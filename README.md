@@ -90,4 +90,4 @@ Each integration lives in `apps/api/src/integrations/` with its own `index.ts` (
 - **API** → Railway (Dockerfile included)
 - **Web** → Cloudflare Pages (`wrangler pages deploy dist`)
 
-See the [build guide](https://buildguide.dev) for step-by-step deployment instructions.
+See the [build guide](https://guide.droov.info) for step-by-step deployment instructions.
