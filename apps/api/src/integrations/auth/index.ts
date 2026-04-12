@@ -1,8 +1,13 @@
 import { Resend } from "resend";
 export { generateCode } from "./utils";
 
+let client: Resend | null = null;
+
 function getClient() {
-  return new Resend(process.env.RESEND_API_KEY);
+  if (!client) {
+    client = new Resend(process.env.RESEND_API_KEY);
+  }
+  return client;
 }
 
 export async function sendVerificationEmail(
@@ -10,8 +15,7 @@ export async function sendVerificationEmail(
   code: string,
   fromAddress: string = "noreply@yourdomain.com"
 ): Promise<void> {
-  const resend = getClient();
-  await resend.emails.send({
+  await getClient().emails.send({
     from: fromAddress,
     to,
     subject: "Your verification code",
@@ -32,8 +36,7 @@ export async function sendMagicLink(
   url: string,
   fromAddress: string = "noreply@yourdomain.com"
 ): Promise<void> {
-  const resend = getClient();
-  await resend.emails.send({
+  await getClient().emails.send({
     from: fromAddress,
     to,
     subject: "Your login link",

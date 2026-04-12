@@ -4,6 +4,7 @@ import { validateEnv } from "./env";
 import { errorHandler } from "./middleware/error";
 import { logger } from "./middleware/logger";
 import { registerRoutes } from "./routes";
+import { query } from "./integrations/database";
 
 validateEnv();
 
@@ -17,8 +18,13 @@ app.use(
   })
 );
 
-app.get("/api/health", (c) => {
-  return c.json({ status: "ok" });
+app.get("/api/health", async (c) => {
+  try {
+    await query("SELECT 1");
+    return c.json({ status: "ok", db: "connected" });
+  } catch {
+    return c.json({ status: "degraded", db: "unreachable" }, 503);
+  }
 });
 
 registerRoutes(app);

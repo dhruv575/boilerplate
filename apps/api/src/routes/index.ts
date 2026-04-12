@@ -1,6 +1,5 @@
 import { Hono } from "hono";
 import auth from "./auth";
-import database from "./database";
 import storage from "./storage";
 import llm from "./llm";
 import payments from "./payments";
@@ -8,7 +7,6 @@ import intake from "./intake";
 
 export function registerRoutes(app: Hono) {
   app.route("/api/auth", auth);
-  app.route("/api/db", database);
   app.route("/api/storage", storage);
   app.route("/api/llm", llm);
   app.route("/api/payments", payments);

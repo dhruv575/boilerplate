@@ -1,7 +1,12 @@
 import Stripe from "stripe";
 
+let client: Stripe | null = null;
+
 function getClient() {
-  return new Stripe(process.env.STRIPE_SECRET_KEY!);
+  if (!client) {
+    client = new Stripe(process.env.STRIPE_SECRET_KEY!);
+  }
+  return client;
 }
 
 export async function createCheckoutSession(options: {
@@ -10,8 +15,7 @@ export async function createCheckoutSession(options: {
   cancelUrl: string;
   customerEmail?: string;
 }): Promise<string> {
-  const stripe = getClient();
-  const session = await stripe.checkout.sessions.create({
+  const session = await getClient().checkout.sessions.create({
     mode: "payment",
     line_items: [{ price: options.priceId, quantity: 1 }],
     success_url: options.successUrl,
@@ -29,8 +33,7 @@ export async function createSubscriptionCheckout(options: {
   cancelUrl: string;
   customerEmail?: string;
 }): Promise<string> {
-  const stripe = getClient();
-  const session = await stripe.checkout.sessions.create({
+  const session = await getClient().checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price: options.priceId, quantity: 1 }],
     success_url: options.successUrl,
@@ -46,8 +49,7 @@ export async function constructWebhookEvent(
   body: string,
   signature: string
 ): Promise<Stripe.Event> {
-  const stripe = getClient();
-  return stripe.webhooks.constructEvent(
+  return getClient().webhooks.constructEvent(
     body,
     signature,
     process.env.STRIPE_WEBHOOK_SECRET!

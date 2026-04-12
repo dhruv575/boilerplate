@@ -6,5 +6,5 @@ export const errorHandler: ErrorHandler = (err, c) => {
 
   console.error(`Error in ${c.req.method} ${c.req.path}:`, message);
 
-  return c.json({ error: message }, 500);
+  return c.json({ error: "Internal server error" }, 500);
 };

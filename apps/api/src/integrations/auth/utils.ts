@@ -1,8 +1,9 @@
 export function generateCode(length: number = 6): string {
-  const chars = "0123456789";
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
   let code = "";
   for (let i = 0; i < length; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
+    code += (bytes[i] % 10).toString();
   }
   return code;
 }

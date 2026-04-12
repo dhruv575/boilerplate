@@ -19,19 +19,31 @@ describe("errorHandler", () => {
     expect(body.status).toBe("ok");
   });
 
-  it("catches thrown errors and returns JSON with 500", async () => {
+  it("catches thrown errors and returns generic 500", async () => {
     const app = createApp();
     app.get("/fail", () => {
-      throw new Error("Something broke");
+      throw new Error("sensitive database error details");
     });
 
     const res = await app.request("/fail");
     expect(res.status).toBe(500);
     const body = await res.json();
-    expect(body.error).toBe("Something broke");
+    expect(body.error).toBe("Internal server error");
   });
 
-  it("includes the error message from async handlers", async () => {
+  it("does not leak error details to the client", async () => {
+    const app = createApp();
+    app.get("/leak", () => {
+      throw new Error("SQLITE_ERROR: no such table: users");
+    });
+
+    const res = await app.request("/leak");
+    const body = await res.json();
+    expect(body.error).not.toContain("SQLITE");
+    expect(body.error).toBe("Internal server error");
+  });
+
+  it("handles async errors", async () => {
     const app = createApp();
     app.get("/async-fail", async () => {
       throw new Error("Async failure");
@@ -40,6 +52,6 @@ describe("errorHandler", () => {
     const res = await app.request("/async-fail");
     expect(res.status).toBe(500);
     const body = await res.json();
-    expect(body.error).toBe("Async failure");
+    expect(body.error).toBe("Internal server error");
   });
 });

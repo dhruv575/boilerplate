@@ -6,7 +6,13 @@ import {
   generateCode,
 } from "../integrations/auth";
 import { requireAuth } from "../middleware/auth";
+import { rateLimit } from "../middleware/rateLimit";
 import type { AppEnv } from "../types";
+
+// 5 requests per 15 minutes for email-sending endpoints
+const authRateLimit = rateLimit(5, 15 * 60 * 1000);
+// 10 attempts per 15 minutes for code verification
+const verifyRateLimit = rateLimit(10, 15 * 60 * 1000);
 
 type User = {
   id: string;
@@ -17,7 +23,7 @@ type User = {
 
 const auth = new Hono<AppEnv>();
 
-auth.post("/send-code", async (c) => {
+auth.post("/send-code", authRateLimit, async (c) => {
   const body = await c.req.json<{ email?: string }>();
 
   if (!body.email) {
@@ -37,7 +43,7 @@ auth.post("/send-code", async (c) => {
   return c.json({ message: "Verification code sent" });
 });
 
-auth.post("/verify-code", async (c) => {
+auth.post("/verify-code", verifyRateLimit, async (c) => {
   const body = await c.req.json<{ email?: string; code?: string }>();
 
   if (!body.email || !body.code) {
@@ -84,8 +90,8 @@ auth.post("/verify-code", async (c) => {
   return c.json({ token });
 });
 
-auth.post("/send-magic-link", async (c) => {
-  const body = await c.req.json<{ email?: string; redirectUrl?: string }>();
+auth.post("/send-magic-link", authRateLimit, async (c) => {
+  const body = await c.req.json<{ email?: string }>();
 
   if (!body.email) {
     return c.json({ error: "Email is required" }, 400);
@@ -99,13 +105,14 @@ auth.post("/send-magic-link", async (c) => {
     [token, body.email, expiresAt]
   );
 
-  const url = `${body.redirectUrl || "http://localhost:3000"}/auth/verify?token=${token}`;
+  const baseUrl = process.env.APP_URL || "http://localhost:3000";
+  const url = `${baseUrl}/auth/verify?token=${token}`;
   await sendMagicLink(body.email, url);
 
   return c.json({ message: "Magic link sent" });
 });
 
-auth.post("/verify-magic-link", async (c) => {
+auth.post("/verify-magic-link", verifyRateLimit, async (c) => {
   const body = await c.req.json<{ token?: string }>();
 
   if (!body.token) {
