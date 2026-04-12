@@ -75,14 +75,17 @@ app.route("/api/my-route", myRoute);
 
 ## Auth flow
 
-The API uses email-based auth via Resend:
+The API uses email/password auth with Bun's built-in password hashing:
 
-1. Client sends email to `POST /api/auth/send-code`
-2. Server generates a 6-digit code, stores it in D1, emails it via Resend
-3. Client submits code to `POST /api/auth/verify-code`
-4. Server verifies, creates a session token, returns it
-5. Client includes `Authorization: Bearer <token>` on subsequent requests
-6. `requireAuth` middleware validates the token against D1
+1. Client registers via `POST /api/auth/register` with email + password
+2. Server hashes password with `Bun.password.hash()` (argon2id), creates user in D1
+3. Server creates a session token, returns it
+4. Client includes `Authorization: Bearer <token>` on subsequent requests
+5. `requireAuth` middleware validates the token against D1
+6. Client logs in via `POST /api/auth/login` — server verifies hash, returns new session
+7. Client logs out via `POST /api/auth/logout` — server deletes session
+
+No external service required. Resend can be added optionally for email notifications.
 
 ## Testing
 
@@ -96,4 +99,4 @@ bun test src/routes/__tests__/auth.test.ts  # Specific file
 
 ## Deployment
 
-The API deploys to Railway via the included Dockerfile. Set all `.env` variables in Railway's dashboard. The server reads `PORT` from the environment (Railway sets this automatically).
+The API deploys to Railway via `railway.toml` at the repo root. Set all `.env` variables in Railway's dashboard using the RAW Editor. Railway sets `PORT` automatically.

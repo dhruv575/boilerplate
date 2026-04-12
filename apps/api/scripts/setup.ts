@@ -25,10 +25,17 @@ async function setup() {
     new URL("../src/schema.sql", import.meta.url)
   ).text();
 
-  const statements = schema
+  // Remove comment-only lines, then split on semicolons
+  const cleaned = schema
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => !line.startsWith("--"))
+    .join("\n");
+
+  const statements = cleaned
     .split(";")
     .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith("--"));
+    .filter((s) => s.length > 0);
 
   for (const sql of statements) {
     try {

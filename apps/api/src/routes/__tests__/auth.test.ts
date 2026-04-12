@@ -9,15 +9,6 @@ mock.module("../../integrations/database", () => ({
   execute: mockExecute,
 }));
 
-const mockSendVerification = mock(() => Promise.resolve());
-const mockSendMagicLink = mock(() => Promise.resolve());
-
-mock.module("../../integrations/auth", () => ({
-  sendVerificationEmail: mockSendVerification,
-  sendMagicLink: mockSendMagicLink,
-  generateCode: mock(() => "123456"),
-}));
-
 let app: Hono;
 
 beforeAll(async () => {
@@ -29,77 +20,109 @@ beforeAll(async () => {
 beforeEach(() => {
   mockQuery.mockReset();
   mockExecute.mockReset();
-  mockSendVerification.mockReset();
-  mockSendMagicLink.mockReset();
-
-  // Default: no results
   mockQuery.mockImplementation(() => Promise.resolve([]));
   mockExecute.mockImplementation(() => Promise.resolve());
 });
 
-describe("POST /api/auth/send-code", () => {
-  it("sends a verification code for a valid email", async () => {
-    const res = await app.request("/api/auth/send-code", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "test@example.com" }),
-    });
-
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.message).toContain("sent");
-    expect(mockExecute).toHaveBeenCalled();
-    expect(mockSendVerification).toHaveBeenCalledWith(
-      "test@example.com",
-      "123456"
-    );
-  });
-
-  it("returns 400 when email is missing", async () => {
-    const res = await app.request("/api/auth/send-code", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-
-    expect(res.status).toBe(400);
-    const body = await res.json();
-    expect(body.error).toContain("Email");
-  });
-});
-
-describe("POST /api/auth/verify-code", () => {
-  it("returns a session token for a valid code", async () => {
-    // First call: verify code (returns match)
-    // Second call: get user id
-    // Third call: auth middleware (if applicable)
+describe("POST /api/auth/register", () => {
+  it("creates a new user and returns a token", async () => {
     let callCount = 0;
     mockQuery.mockImplementation(() => {
       callCount++;
-      if (callCount === 1) return Promise.resolve([{ email: "test@example.com" }]);
+      // 1: check existing user
+      if (callCount === 1) return Promise.resolve([]);
+      // 2: get created user id
       if (callCount === 2) return Promise.resolve([{ id: "user-1" }]);
       return Promise.resolve([]);
     });
 
-    const res = await app.request("/api/auth/verify-code", {
+    const res = await app.request("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "test@example.com", code: "123456" }),
+      body: JSON.stringify({ email: "test@example.com", password: "password123" }),
     });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     const body = await res.json();
     expect(body.token).toBeDefined();
     expect(typeof body.token).toBe("string");
   });
 
-  it("returns 401 for an invalid code", async () => {
-    mockQuery.mockImplementation(() => Promise.resolve([]));
-
-    const res = await app.request("/api/auth/verify-code", {
+  it("returns 400 without email", async () => {
+    const res = await app.request("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "test@example.com", code: "000000" }),
+      body: JSON.stringify({ password: "password123" }),
+    });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 400 without password", async () => {
+    const res = await app.request("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com" }),
+    });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("returns 400 for short password", async () => {
+    const res = await app.request("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "short" }),
+    });
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toContain("8 characters");
+  });
+
+  it("returns 409 if email already exists", async () => {
+    mockQuery.mockImplementation(() =>
+      Promise.resolve([{ id: "existing-user" }])
+    );
+
+    const res = await app.request("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "password123" }),
+    });
+
+    expect(res.status).toBe(409);
+  });
+});
+
+describe("POST /api/auth/login", () => {
+  it("returns a token for valid credentials", async () => {
+    const hash = await Bun.password.hash("password123");
+    mockQuery.mockImplementation(() =>
+      Promise.resolve([{ id: "user-1", password_hash: hash }])
+    );
+
+    const res = await app.request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "password123" }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.token).toBeDefined();
+  });
+
+  it("returns 401 for wrong password", async () => {
+    const hash = await Bun.password.hash("correctpassword");
+    mockQuery.mockImplementation(() =>
+      Promise.resolve([{ id: "user-1", password_hash: hash }])
+    );
+
+    const res = await app.request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "test@example.com", password: "wrongpassword" }),
     });
 
     expect(res.status).toBe(401);
@@ -107,32 +130,20 @@ describe("POST /api/auth/verify-code", () => {
     expect(body.error).toContain("Invalid");
   });
 
-  it("returns 400 when email or code is missing", async () => {
-    const res = await app.request("/api/auth/verify-code", {
+  it("returns 401 for non-existent email", async () => {
+    mockQuery.mockImplementation(() => Promise.resolve([]));
+
+    const res = await app.request("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "test@example.com" }),
+      body: JSON.stringify({ email: "nobody@example.com", password: "password123" }),
     });
 
-    expect(res.status).toBe(400);
-  });
-});
-
-describe("POST /api/auth/send-magic-link", () => {
-  it("sends a magic link for a valid email", async () => {
-    const res = await app.request("/api/auth/send-magic-link", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: "test@example.com" }),
-    });
-
-    expect(res.status).toBe(200);
-    expect(mockSendMagicLink).toHaveBeenCalled();
-    expect(mockExecute).toHaveBeenCalled();
+    expect(res.status).toBe(401);
   });
 
-  it("returns 400 when email is missing", async () => {
-    const res = await app.request("/api/auth/send-magic-link", {
+  it("returns 400 without credentials", async () => {
+    const res = await app.request("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({}),
@@ -142,34 +153,26 @@ describe("POST /api/auth/send-magic-link", () => {
   });
 });
 
-describe("POST /api/auth/verify-magic-link", () => {
-  it("returns a session token for a valid magic link", async () => {
-    let callCount = 0;
-    mockQuery.mockImplementation(() => {
-      callCount++;
-      if (callCount === 1) return Promise.resolve([{ email: "test@example.com" }]);
-      if (callCount === 2) return Promise.resolve([{ id: "user-1" }]);
-      return Promise.resolve([]);
-    });
+describe("POST /api/auth/logout", () => {
+  it("deletes the session", async () => {
+    mockQuery.mockImplementation(() =>
+      Promise.resolve([{ user_id: "user-1", expires_at: "2099-01-01" }])
+    );
 
-    const res = await app.request("/api/auth/verify-magic-link", {
+    const res = await app.request("/api/auth/logout", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: "magic-token-123" }),
+      headers: { Authorization: "Bearer valid-token" },
     });
 
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.token).toBeDefined();
+    expect(mockExecute).toHaveBeenCalled();
   });
 
-  it("returns 401 for an invalid magic link token", async () => {
+  it("returns 401 without auth", async () => {
     mockQuery.mockImplementation(() => Promise.resolve([]));
 
-    const res = await app.request("/api/auth/verify-magic-link", {
+    const res = await app.request("/api/auth/logout", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: "invalid-token" }),
     });
 
     expect(res.status).toBe(401);
@@ -178,6 +181,8 @@ describe("POST /api/auth/verify-magic-link", () => {
 
 describe("GET /api/auth/me", () => {
   it("returns 401 without auth header", async () => {
+    mockQuery.mockImplementation(() => Promise.resolve([]));
+
     const res = await app.request("/api/auth/me");
     expect(res.status).toBe(401);
   });
@@ -186,21 +191,15 @@ describe("GET /api/auth/me", () => {
     let callCount = 0;
     mockQuery.mockImplementation(() => {
       callCount++;
-      // First call: auth middleware session lookup
       if (callCount === 1)
-        return Promise.resolve([
-          { user_id: "user-1", expires_at: "2099-01-01" },
-        ]);
-      // Second call: user lookup
+        return Promise.resolve([{ user_id: "user-1", expires_at: "2099-01-01" }]);
       if (callCount === 2)
-        return Promise.resolve([
-          {
-            id: "user-1",
-            email: "test@example.com",
-            name: "Test User",
-            created_at: "2024-01-01",
-          },
-        ]);
+        return Promise.resolve([{
+          id: "user-1",
+          email: "test@example.com",
+          name: "Test User",
+          created_at: "2024-01-01",
+        }]);
       return Promise.resolve([]);
     });
 
@@ -211,6 +210,5 @@ describe("GET /api/auth/me", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.user.email).toBe("test@example.com");
-    expect(body.user.id).toBe("user-1");
   });
 });

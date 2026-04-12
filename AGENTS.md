@@ -65,12 +65,23 @@ Available integrations: database (D1), storage (R2), auth (Resend), llm (OpenRou
 4. Register it in `src/routes/index.ts`
 5. Write tests in a `__tests__/` directory next to the route
 
+### When using an integration:
+**IMPORTANT:** Whenever you write code that uses an integration (database, storage, auth, llm, payments, intake), you MUST tell the user that they need to add the corresponding API key to their `apps/api/.env` file if they haven't already. Point them to the integration's README for instructions on where to get the key. Do not assume keys are already configured.
+
 ### When adding a new integration:
 1. Create a folder in `apps/api/src/integrations/`
 2. Export helper functions from `index.ts`
 3. Add env vars to `.env.example` and `src/env.ts`
 4. Write a `README.md` with setup instructions
 5. Keep it thin — expose the actual SDK/API calls, don't over-abstract
+6. Tell the user which env vars they need to set and link them to the README
+
+### LLM structured output pattern:
+When using the LLM integration for structured data (tags, categories, metadata), use this pattern:
+- System prompt requesting a specific JSON format
+- Low temperature (0.3) for consistency
+- Always wrap `JSON.parse()` in try/catch — LLMs can return malformed JSON
+- Have a fallback value if parsing fails
 
 ### When adding a frontend page:
 1. Create a component in `apps/web/src/pages/`
@@ -124,7 +135,7 @@ Never commit `.env` files. They are in `.gitignore`.
 
 ## Deployment
 
-- **API** → Railway (Dockerfile in `apps/api/`)
-- **Web** → Cloudflare Pages (`wrangler pages deploy dist`)
+- **API** → Railway (configured via `railway.toml`)
+- **Web** → Cloudflare Pages (via GitHub integration)
 - **Database** → Cloudflare D1 (created via `wrangler d1 create`)
 - **Storage** → Cloudflare R2 (created via `wrangler r2 bucket create`)

@@ -39,15 +39,42 @@ const response = await chat([
 import { ask } from "./integrations/llm";
 
 // Use Claude
+// Use the smartest model for complex tasks
 const response = await ask("Explain monads", {
-  model: "anthropic/claude-sonnet-4",
+  model: "anthropic/claude-opus-4.6",
 });
 
-// Use a free model
-const response2 = await ask("Hello", {
-  model: "meta-llama/llama-3-8b-instruct:free",
+// Use a mid-range model for simpler tasks
+const response2 = await ask("Summarize this text", {
+  model: "qwen/qwen3.6-plus",
 });
 ```
+
+### Structured JSON output
+
+A common pattern: ask the LLM to respond in JSON format, then parse it.
+
+```ts
+import { chat } from "./integrations/llm";
+
+const response = await chat([
+  {
+    role: "system",
+    content: `Analyze the text and respond in this exact JSON format:
+{"summary": "...", "tags": ["tag1", "tag2"]}`,
+  },
+  { role: "user", content: "The text to analyze..." },
+], { temperature: 0.3 });
+
+try {
+  const parsed = JSON.parse(response);
+  console.log(parsed.summary, parsed.tags);
+} catch {
+  // LLM didn't return valid JSON — handle gracefully
+}
+```
+
+Use low temperature (0.3) for structured output to reduce randomness. Always wrap `JSON.parse` in a try/catch — LLMs occasionally return malformed JSON.
 
 ## Available models
 
@@ -55,9 +82,9 @@ Browse all models at https://openrouter.ai/models. Some popular options:
 
 | Model | ID | Notes |
 |---|---|---|
-| GPT-4o Mini | `openai/gpt-4o-mini` | Cheap, fast, good default |
-| Claude Sonnet | `anthropic/claude-sonnet-4` | Strong reasoning |
-| Llama 3 8B | `meta-llama/llama-3-8b-instruct:free` | Free tier |
+| Grok 4.1 Fast | `x-ai/grok-4.1-fast` | Fast, capable, default |
+| Qwen 3.6 Plus | `qwen/qwen3.6-plus` | Mid-range, good value |
+| Claude Opus 4.6 | `anthropic/claude-opus-4.6` | Smartest, best reasoning |
 
 ## Notes
 

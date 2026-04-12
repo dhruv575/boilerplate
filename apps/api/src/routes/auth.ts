@@ -1,18 +1,10 @@
 import { Hono } from "hono";
 import { query, execute } from "../integrations/database";
-import {
-  sendVerificationEmail,
-  sendMagicLink,
-  generateCode,
-} from "../integrations/auth";
 import { requireAuth } from "../middleware/auth";
 import { rateLimit } from "../middleware/rateLimit";
 import type { AppEnv } from "../types";
 
-// 5 requests per 15 minutes for email-sending endpoints
-const authRateLimit = rateLimit(5, 15 * 60 * 1000);
-// 10 attempts per 15 minutes for code verification
-const verifyRateLimit = rateLimit(10, 15 * 60 * 1000);
+const authRateLimit = rateLimit(10, 15 * 60 * 1000);
 
 type User = {
   id: string;
@@ -23,46 +15,32 @@ type User = {
 
 const auth = new Hono<AppEnv>();
 
-auth.post("/send-code", authRateLimit, async (c) => {
-  const body = await c.req.json<{ email?: string }>();
+auth.post("/register", authRateLimit, async (c) => {
+  const body = await c.req.json<{ email?: string; password?: string }>();
 
-  if (!body.email) {
-    return c.json({ error: "Email is required" }, 400);
+  if (!body.email || !body.password) {
+    return c.json({ error: "Email and password are required" }, 400);
   }
 
-  const code = generateCode();
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-
-  await execute(
-    "INSERT INTO verification_codes (email, code, expires_at) VALUES (?, ?, ?)",
-    [body.email, code, expiresAt]
-  );
-
-  await sendVerificationEmail(body.email, code);
-
-  return c.json({ message: "Verification code sent" });
-});
-
-auth.post("/verify-code", verifyRateLimit, async (c) => {
-  const body = await c.req.json<{ email?: string; code?: string }>();
-
-  if (!body.email || !body.code) {
-    return c.json({ error: "Email and code are required" }, 400);
+  if (body.password.length < 8) {
+    return c.json({ error: "Password must be at least 8 characters" }, 400);
   }
 
-  const rows = await query<{ email: string }>(
-    "SELECT email FROM verification_codes WHERE email = ? AND code = ? AND expires_at > datetime('now')",
-    [body.email, body.code]
-  );
-
-  if (rows.length === 0) {
-    return c.json({ error: "Invalid or expired code" }, 401);
-  }
-
-  // Create or get user
-  await execute(
-    "INSERT OR IGNORE INTO users (email) VALUES (?)",
+  // Check if user already exists
+  const existing = await query<{ id: string }>(
+    "SELECT id FROM users WHERE email = ?",
     [body.email]
+  );
+
+  if (existing.length > 0) {
+    return c.json({ error: "Email already registered" }, 409);
+  }
+
+  const passwordHash = await Bun.password.hash(body.password);
+
+  await execute(
+    "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+    [body.email, passwordHash]
   );
 
   const users = await query<{ id: string }>(
@@ -81,78 +59,54 @@ auth.post("/verify-code", verifyRateLimit, async (c) => {
     [token, users[0].id, sessionExpiry]
   );
 
-  // Clean up used code
-  await execute(
-    "DELETE FROM verification_codes WHERE email = ? AND code = ?",
-    [body.email, body.code]
-  );
-
-  return c.json({ token });
+  return c.json({ token }, 201);
 });
 
-auth.post("/send-magic-link", authRateLimit, async (c) => {
-  const body = await c.req.json<{ email?: string }>();
+auth.post("/login", authRateLimit, async (c) => {
+  const body = await c.req.json<{ email?: string; password?: string }>();
 
-  if (!body.email) {
-    return c.json({ error: "Email is required" }, 400);
+  if (!body.email || !body.password) {
+    return c.json({ error: "Email and password are required" }, 400);
   }
 
-  const token = crypto.randomUUID();
-  const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-
-  await execute(
-    "INSERT INTO magic_links (token, email, expires_at) VALUES (?, ?, ?)",
-    [token, body.email, expiresAt]
+  const users = await query<{ id: string; password_hash: string }>(
+    "SELECT id, password_hash FROM users WHERE email = ?",
+    [body.email]
   );
 
-  const baseUrl = process.env.APP_URL || "http://localhost:3000";
-  const url = `${baseUrl}/auth/verify?token=${token}`;
-  await sendMagicLink(body.email, url);
-
-  return c.json({ message: "Magic link sent" });
-});
-
-auth.post("/verify-magic-link", verifyRateLimit, async (c) => {
-  const body = await c.req.json<{ token?: string }>();
-
-  if (!body.token) {
-    return c.json({ error: "Token is required" }, 400);
+  if (users.length === 0) {
+    return c.json({ error: "Invalid email or password" }, 401);
   }
 
-  const rows = await query<{ email: string }>(
-    "SELECT email FROM magic_links WHERE token = ? AND expires_at > datetime('now')",
-    [body.token]
-  );
+  const valid = await Bun.password.verify(body.password, users[0].password_hash);
 
-  if (rows.length === 0) {
-    return c.json({ error: "Invalid or expired link" }, 401);
+  if (!valid) {
+    return c.json({ error: "Invalid email or password" }, 401);
   }
-
-  const email = rows[0].email;
-
-  // Create or get user
-  await execute("INSERT OR IGNORE INTO users (email) VALUES (?)", [email]);
-
-  const users = await query<{ id: string }>(
-    "SELECT id FROM users WHERE email = ?",
-    [email]
-  );
 
   // Create session
-  const sessionToken = crypto.randomUUID();
+  const token = crypto.randomUUID();
   const sessionExpiry = new Date(
     Date.now() + 30 * 24 * 60 * 60 * 1000
   ).toISOString();
 
   await execute(
     "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)",
-    [sessionToken, users[0].id, sessionExpiry]
+    [token, users[0].id, sessionExpiry]
   );
 
-  // Clean up used magic link
-  await execute("DELETE FROM magic_links WHERE token = ?", [body.token]);
+  return c.json({ token });
+});
 
-  return c.json({ token: sessionToken });
+auth.post("/logout", requireAuth, async (c) => {
+  const header = c.req.header("Authorization");
+  const token = header?.slice(7);
+
+  if (token) {
+    await execute("DELETE FROM sessions WHERE token = ?", [token]);
+  }
+
+  return c.json({ success: true });
 });
 
 auth.get("/me", requireAuth, async (c) => {

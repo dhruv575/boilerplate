@@ -80,14 +80,14 @@ Each integration lives in `apps/api/src/integrations/` with its own `index.ts` (
 |---|---|---|
 | Database | Cloudflare D1 | SQL queries via REST API |
 | Storage | Cloudflare R2 | File upload/download (S3-compatible) |
-| Auth | Resend | Email verification codes & magic links |
+| Auth | Built-in | Email/password with Bun password hashing |
 | LLM | OpenRouter | Chat completions with any model |
 | Payments | Stripe | Checkout sessions & webhooks |
 | Intake | X API + RSS | Pull external data into your app |
 
 ## Deployment
 
-- **API** → Railway (Dockerfile included)
-- **Web** → Cloudflare Pages (`wrangler pages deploy dist`)
+- **API** → Railway (via `railway.toml`)
+- **Web** → Cloudflare Pages (via GitHub integration)
 
 See the [build guide](https://guide.droov.info) for step-by-step deployment instructions.

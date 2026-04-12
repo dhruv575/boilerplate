@@ -1,64 +1,54 @@
-# Auth — Email via Resend
+# Auth
 
-Email-based authentication using Resend. Supports verification codes and magic links.
+Authentication is built-in using email/password with Bun's password hashing. No external service required.
 
-## Setup
+## How it works
 
-1. Sign up at https://resend.com
-2. Add and verify your domain (or use the sandbox for testing)
-3. Create an API key at https://resend.com/api-keys
-4. Add to your `.env`:
-   ```
-   RESEND_API_KEY=re_your_api_key
-   ```
+1. User registers with email + password
+2. Password is hashed with `Bun.password.hash()` (argon2id)
+3. A session token is created and returned
+4. Client includes `Authorization: Bearer <token>` on requests
+5. `requireAuth` middleware validates the token against D1
 
-## Install dependency
+## Routes
 
-```bash
-bun add resend
-```
+| Route | Method | Description |
+|---|---|---|
+| `/api/auth/register` | POST | Create account with email + password |
+| `/api/auth/login` | POST | Log in, returns session token |
+| `/api/auth/logout` | POST | Invalidate session (requires auth) |
+| `/api/auth/me` | GET | Get current user (requires auth) |
 
 ## Usage
 
-### Verification code flow
-
 ```ts
-import { sendVerificationEmail, generateCode } from "./integrations/auth";
-import { execute, query } from "./integrations/database";
+// Register
+const res = await fetch("/api/auth/register", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email: "user@example.com", password: "securepassword" }),
+});
+const { token } = await res.json();
 
-// 1. User submits email
-const code = generateCode();
-const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-
-// 2. Store code in database
-await execute(
-  "INSERT INTO verification_codes (email, code, expires_at) VALUES (?, ?, ?)",
-  [email, code, expiresAt]
-);
-
-// 3. Send email
-await sendVerificationEmail(email, code, "noreply@yourdomain.com");
-
-// 4. User submits code — verify it
-const rows = await query(
-  "SELECT * FROM verification_codes WHERE email = ? AND code = ? AND expires_at > datetime('now')",
-  [email, code]
-);
+// Use token for authenticated requests
+const me = await fetch("/api/auth/me", {
+  headers: { Authorization: `Bearer ${token}` },
+});
 ```
 
-### Magic link flow
+## Optional: Email via Resend
 
-```ts
-import { sendMagicLink } from "./integrations/auth";
+If you want to send emails (welcome emails, notifications, password resets), add the Resend integration. This requires a verified domain.
 
-const token = crypto.randomUUID();
-// Store token in DB with expiry, then:
-await sendMagicLink(email, `https://yourapp.com/auth/verify?token=${token}`);
-```
+1. Sign up at https://resend.com
+2. Verify your domain
+3. Add `RESEND_API_KEY=re_your_key` to your `.env`
+
+See `integrations/auth/index.ts` for the email sending helpers.
 
 ## Notes
 
-- Free tier: 3,000 emails/month, 100 emails/day
-- You must verify a domain to send from a custom address
-- For testing, Resend provides a sandbox domain
-- This integration handles email sending only — you'll pair it with the database integration to store/verify codes and sessions
+- Passwords are hashed with argon2id via `Bun.password.hash()`
+- Sessions expire after 30 days
+- Rate limited: 10 attempts per 15 minutes
+- No external service required for basic auth

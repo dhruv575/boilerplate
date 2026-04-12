@@ -29,7 +29,7 @@ export async function chat(
   options: ChatOptions = {}
 ): Promise<string> {
   const {
-    model = "openai/gpt-4o-mini",
+    model = "x-ai/grok-4.1-fast",
     temperature = 0.7,
     maxTokens,
   } = options;

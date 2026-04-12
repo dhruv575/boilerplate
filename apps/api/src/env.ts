@@ -33,9 +33,8 @@ const ENV_VARS: EnvVar[] = [
   // Intake
   { name: "X_BEARER_TOKEN", required: false, integration: "intake" },
 
-  // CORS / URLs
+  // CORS
   { name: "CORS_ORIGIN", required: false, integration: "core" },
-  { name: "APP_URL", required: false, integration: "core" },
 ];
 
 export function validateEnv(): void {

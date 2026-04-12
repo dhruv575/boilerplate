@@ -17,7 +17,11 @@ D1 is Cloudflare's serverless SQL database built on SQLite.
 ## Getting your API token
 
 1. Go to https://dash.cloudflare.com/profile/api-tokens
-2. Create a token with **D1 Edit** permissions
+2. Create Token → **Custom Token** with these permissions:
+   - Account → D1 → Edit
+   - Account → Workers Scripts → Edit
+   - Account → Cloudflare Pages → Edit
+   - Account → R2 Storage → Edit
 3. Copy it into `CLOUDFLARE_API_TOKEN`
 
 ## Usage

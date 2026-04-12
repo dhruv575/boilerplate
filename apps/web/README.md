@@ -49,7 +49,7 @@ Use the `api.ts` service or the `useApi` hook:
 // Direct call
 import { get, post } from "./services/api";
 const data = await get("/api/health");
-await post("/api/auth/send-code", { email: "user@example.com" });
+await post("/api/auth/register", { email: "user@example.com", password: "password123" });
 
 // React hook (auto-fetches on mount)
 import { useApi } from "./hooks/useApi";
@@ -63,9 +63,4 @@ const { data, loading, error } = useApi("/api/health");
 
 ## Deployment
 
-Build and deploy to Cloudflare Pages:
-
-```bash
-bun run build
-wrangler pages deploy dist --project-name=my-app
-```
+Deploy via Cloudflare Pages GitHub integration. Set `VITE_API_URL` as an environment variable in the Pages dashboard. Build command: `cd apps/web && bun install && bun run build`, output directory: `apps/web/dist`.
