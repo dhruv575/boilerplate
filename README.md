@@ -42,8 +42,8 @@ A full-stack monorepo for building and deploying web apps with modern tooling an
 ## Quick start
 
 ```bash
-# 1. Fork this repo on GitHub, then clone your fork
-git clone https://github.com/YOUR_USERNAME/boilerplate.git my-app
+# 1. Click "Use this template" on GitHub to create your own repo, then clone it
+git clone https://github.com/YOUR_USERNAME/my-app.git
 cd my-app
 
 # 2. Install dependencies
