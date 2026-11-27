@@ -1,0 +1,179 @@
+import { useCallback, useMemo, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
+import { signOut, useSession } from "../lib/auth";
+import { useTheme } from "../lib/theme";
+import { Toaster } from "../ui/Toaster";
+import { Avatar, Icon, cx } from "../ui/primitives";
+import { AddPublicationSheet, SignInSheet } from "./sheets";
+import { UiContext } from "./shelf";
+
+export function Logo() {
+  return (
+    <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.03em]" aria-label="Stacks home">
+      <span aria-hidden="true" className="grid size-[18px] grid-rows-3 gap-[2px]">
+        <b className="rounded-[1.5px] bg-fg" />
+        <b className="w-3/4 rounded-[1.5px] bg-fg" />
+        <b className="w-1/2 rounded-[1.5px] bg-fg" />
+      </span>
+      Stacks
+    </Link>
+  );
+}
+
+const pill = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    "press inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap",
+    isActive ? "bg-fg text-bg" : "text-muted-strong hover:text-fg",
+  );
+
+function SearchBox({ className }: { className?: string }) {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const initial = pathname === "/search" ? (params.get("q") ?? "") : "";
+  return (
+    <form
+      role="search"
+      className={cx("flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:text-fg", className)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = new FormData(e.currentTarget).get("q");
+        navigate(`/search?q=${encodeURIComponent(String(q ?? ""))}`);
+      }}
+    >
+      <Icon name="search" className="size-4 shrink-0" />
+      <input
+        key={initial}
+        name="q"
+        defaultValue={initial}
+        placeholder="Search articles, writers, publications"
+        aria-label="Search"
+        className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
+      />
+    </form>
+  );
+}
+
+function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
+  const { user } = useSession();
+  const theme = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative flex items-center gap-1">
+      <button
+        type="button"
+        onClick={theme.toggle}
+        aria-label={theme.resolved === "dark" ? "Use light theme" : "Use dark theme"}
+        className="press grid size-9 place-items-center rounded-full text-muted-strong hover:bg-surface hover:text-fg"
+      >
+        <Icon name={theme.resolved === "dark" ? "sun" : "moon"} className="size-[18px]" />
+      </button>
+      {user ? (
+        <>
+          <button type="button" className="press rounded-full" aria-label="Account" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <Avatar name={user.name} src={user.image} />
+          </button>
+          {open && (
+            <div
+              className="absolute top-11 right-0 z-30 w-48 rounded-[var(--radius-lg)] border border-line bg-bg p-1 text-[14px] [box-shadow:var(--shadow-dialog)]"
+              onClick={() => setOpen(false)}
+            >
+              {user.handle && (
+                <Link to={`/u/${user.handle}`} className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+                  Public profile
+                </Link>
+              )}
+              <Link to="/me" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+                Shelves
+              </Link>
+              <button type="button" onClick={() => void signOut()} className="block w-full rounded-[var(--radius-sm)] px-3 py-2 text-left hover:bg-surface">
+                Sign out
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <button type="button" onClick={onSignIn} className="press h-8 rounded-full bg-fg px-3.5 text-[13.5px] font-medium text-bg">
+          Sign in
+        </button>
+      )}
+    </div>
+  );
+}
+
+function TabBar() {
+  const { user } = useSession();
+  const item = ({ isActive }: { isActive: boolean }) =>
+    cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
+  return (
+    <nav
+      aria-label="Primary"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-bg pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] md:hidden"
+    >
+      <NavLink to="/" end className={item}>
+        <Icon name="home" />
+        Discover
+      </NavLink>
+      <NavLink to="/search" className={item}>
+        <Icon name="search" />
+        Search
+      </NavLink>
+      <NavLink to="/me" className={item}>
+        <Icon name="shelf" />
+        Shelves
+      </NavLink>
+      <NavLink to={user?.handle ? `/u/${user.handle}` : "/account"} className={item}>
+        <Icon name="me" />
+        Me
+      </NavLink>
+    </nav>
+  );
+}
+
+export function Layout() {
+  const { user } = useSession();
+  const [signIn, setSignIn] = useState(false);
+  const [addPub, setAddPub] = useState(false);
+
+  const requireSignIn = useCallback(() => {
+    if (user) return true;
+    setSignIn(true);
+    return false;
+  }, [user]);
+  const ui = useMemo(
+    () => ({ requireSignIn, openAddPublication: () => (requireSignIn() ? setAddPub(true) : undefined) }),
+    [requireSignIn],
+  );
+
+  return (
+    <UiContext.Provider value={ui}>
+      <header className="sticky top-0 z-20 border-b border-line bg-bg max-md:hidden">
+        <div className="shell flex h-[var(--header-h)] items-center gap-5">
+          <Logo />
+          <nav aria-label="Primary" className="flex gap-1">
+            <NavLink to="/" end className={pill}>
+              Discover
+            </NavLink>
+            <NavLink to="/me" className={pill}>
+              Shelves
+            </NavLink>
+            <NavLink to="/following" className={pill}>
+              Following
+            </NavLink>
+          </nav>
+          <SearchBox className="ml-auto w-full max-w-[420px]" />
+          <AccountMenu onSignIn={() => setSignIn(true)} />
+        </div>
+      </header>
+      <main className="pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10">
+        <Outlet />
+      </main>
+      <TabBar />
+      <Toaster />
+      <SignInSheet open={signIn} onOpenChange={setSignIn} />
+      <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />
+    </UiContext.Provider>
+  );
+}
+
+export { SearchBox };

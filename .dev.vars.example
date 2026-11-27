@@ -1,0 +1,15 @@
+# Copy to .dev.vars for local dev. Never commit .dev.vars.
+# Generate with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me-with-a-long-random-string
+BETTER_AUTH_URL=http://localhost:5173
+
+# Optional: social sign-in. Leave blank to use email + password locally.
+# GitHub: https://github.com/settings/developers  callback: <BETTER_AUTH_URL>/api/auth/callback/github
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+# Google: https://console.cloud.google.com/apis/credentials  callback: <BETTER_AUTH_URL>/api/auth/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# Enables POST /api/dev/* helpers (seeding). Never set in production.
+DEV_MODE=1

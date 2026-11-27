@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stacks — design mockup</title>
+<style>
+@font-face{font-family:Geist;src:url(fonts/Geist-Regular.woff2);font-weight:400}
+@font-face{font-family:Geist;src:url(fonts/Geist-Medium.woff2);font-weight:500}
+@font-face{font-family:Geist;src:url(fonts/Geist-SemiBold.woff2);font-weight:600}
+:root{
+  --bg:#fff;--fg:#171717;--muted:#737373;--muted-strong:#525252;--line:#e5e5e5;--line-strong:#d4d4d4;
+  --surface:#f5f5f5;--surface-subtle:#fafafa;--accent:#2563eb;--accent-subtle:#eff6ff;--star:#171717;--new:#b45309;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+.dark{--bg:#101012;--fg:#F2F2EF;--muted:#A4A4A0;--muted-strong:#c4c4c0;--line:#2a2a2e;--line-strong:#343434;
+  --surface:#242428;--surface-subtle:#1a1a1d;--accent:#60a5fa;--accent-subtle:#172554;--star:#F2F2EF;--new:#E3BC80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Geist,system-ui,sans-serif;background:#e9e9e6;color:#171717;padding:48px;font-size:15px;-webkit-font-smoothing:antialiased}
+.frame{background:var(--bg);color:var(--fg);border-radius:14px;overflow:hidden;outline:1px solid rgba(0,0,0,.08)}
+.board{display:flex;gap:40px;align-items:flex-start}
+.label{font-size:13px;color:#737373;margin:0 0 12px 2px}
+.num{font-variant-numeric:tabular-nums}
+/* header */
+.hdr{display:flex;align-items:center;gap:20px;height:56px;padding:0 max(28px,calc((100% - 1120px)/2 + 28px));border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:17px;letter-spacing:-.03em}
+.logo i{width:18px;height:18px;display:grid;grid-template-rows:repeat(3,1fr);gap:2px}
+.logo i b{background:var(--fg);border-radius:1.5px}
+.logo i b:nth-child(2){width:75%}.logo i b:nth-child(3){width:50%}
+.nav{display:flex;gap:4px}
+.pill{white-space:nowrap;flex:none;height:32px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;font-size:13.5px;color:var(--muted-strong);font-weight:500}
+.pill.on{background:var(--fg);color:var(--bg)}
+.search{flex:1;max-width:420px;margin-left:auto;height:36px;border-radius:999px;background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--muted);font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#d6c7a8,#8a7b63)}
+/* content */
+.page{padding:36px 28px 40px;max-width:1120px;margin:0 auto}
+h1{font-size:34px;font-weight:600;letter-spacing:-.04em;line-height:1.1}
+h2{font-size:18px;font-weight:500;letter-spacing:-.02em;margin-bottom:14px;display:flex;align-items:baseline;justify-content:space-between}
+h2 a{font-size:13px;color:var(--muted);font-weight:400}
+.sub{color:var(--muted);margin-top:8px;font-size:15px}
+.rail{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin:34px 0 44px}
+.card .cv{aspect-ratio:3/2;border-radius:8px}
+.card t{display:block;font-weight:500;font-size:14.5px;line-height:1.35;margin-top:10px;letter-spacing:-.01em}
+.meta{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center}
+.cols{display:grid;grid-template-columns:1fr 300px;gap:48px}
+.row{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.row:last-child{border-bottom:0}
+.row .cv{width:84px;height:56px;border-radius:6px;flex:none}
+.row t{font-weight:500;font-size:15px;letter-spacing:-.01em;line-height:1.35;display:block}
+.row p{color:var(--muted);font-size:13.5px;margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.new{color:var(--new);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line-strong);display:inline-flex;align-items:center;font-size:13px}
+.side h3{font-size:14px;font-weight:500;margin:0 0 12px}
+.side section{margin-bottom:32px}
+.pub{display:flex;align-items:center;gap:10px;padding:8px 0}
+.pub .pa{width:32px;height:32px;border-radius:8px;flex:none}
+.pub span{font-size:14px;font-weight:500}.pub small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.btn{height:36px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;border:1px solid transparent}
+.btn.primary{background:var(--fg);color:var(--bg)}
+.btn.sec{border-color:var(--line-strong)}
+.btn.sm{height:30px;padding:0 12px;font-size:13px;margin-left:auto}
+/* generated covers */
+.cv,.pa{position:relative;overflow:hidden}
+.g1{background:#1f3a5f}.g1::after{content:"";position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:#f2c14e;right:-12%;top:20%}
+.g2{background:#e8e1d3}.g2::after{content:"";position:absolute;inset:18% 30%;background:#c2452d;border-radius:4px;transform:rotate(12deg)}
+.g3{background:#2f4a3a}.g3::before,.g3::after{content:"";position:absolute;left:0;right:0;height:22%;background:#d9e4c7}.g3::before{top:24%}.g3::after{top:58%}
+.g4{background:#f0d9c6}.g4::after{content:"";position:absolute;width:120%;height:120%;left:-60%;top:30%;border-radius:50%;background:#3d2c8d}
+.g5{background:#171717}.g5::after{content:"";position:absolute;inset:25%;border:5px solid #f2f2ef;border-radius:50%}
+.g6{background:#c9dbe8}.g6::after{content:"";position:absolute;width:0;height:0;left:22%;bottom:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:44px solid #1d4e89}
+.photo1{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23b9c6cf'/%3E%3Cstop offset='1' stop-color='%23e9dccb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='200' fill='url(%23a)'/%3E%3Cpath d='M0 150 L70 95 L120 130 L190 70 L300 140 V200 H0Z' fill='%23596b5e'/%3E%3Cpath d='M0 175 L90 140 L170 165 L300 150 V200 H0Z' fill='%23384238'/%3E%3C/svg%3E") center/cover}
+.photo2{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'%3E%3Crect width='300' height='200' fill='%23272c35'/%3E%3Crect x='40' y='60' width='60' height='140' fill='%23485263'/%3E%3Crect x='115' y='30' width='70' height='170' fill='%235c6a80'/%3E%3Crect x='200' y='85' width='55' height='115' fill='%233c4552'/%3E%3Ccircle cx='245' cy='40' r='16' fill='%23f3d9a4'/%3E%3C/svg%3E") center/cover}
+/* stars */
+.stars{display:inline-flex;gap:2px;color:var(--star)}
+.stars svg{width:14px;height:14px}
+.big .stars svg{width:28px;height:28px}
+/* article page */
+.art{display:grid;grid-template-columns:1fr 320px;gap:56px}
+.art .hero{aspect-ratio:16/8;border-radius:10px}
+.crumb{font-size:13px;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+.crumb .pa{width:22px;height:22px;border-radius:6px}
+.art h1{font-size:32px}
+.art .ex{font-size:16px;line-height:1.7;color:var(--muted-strong);margin-top:16px;max-width:620px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px}
+.panel + .panel{margin-top:16px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border-radius:8px;padding:3px;margin-top:14px}
+.seg span{height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:6px;color:var(--muted-strong)}
+.seg .on{background:var(--bg);color:var(--fg);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.dist{display:grid;grid-template-columns:14px 1fr 30px;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted)}
+.dist i{height:6px;border-radius:3px;background:var(--surface);position:relative;overflow:hidden}
+.dist i b{position:absolute;inset:0 auto 0 0;background:var(--fg);border-radius:3px}
+.note{padding:14px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.note:last-child{border:0}
+.note .who{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px}
+.note .who .av{width:22px;height:22px}
+/* mobile */
+.phone{width:390px;height:844px;border-radius:44px;padding:0;position:relative}
+.phone .status{height:50px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 30px 8px;font-size:15px;font-weight:600}
+.m{padding:10px 20px 0}
+.m h1{font-size:30px;margin:8px 0 16px}
+.m .search{max-width:none;height:42px;margin:0;border-radius:12px}
+.m .tabs{display:flex;gap:6px;margin:16px 0 4px;overflow:hidden}
+.m .rail2{display:flex;gap:12px;margin:18px -20px 26px;padding:0 20px;overflow:hidden}
+.m .rail2 .card{width:150px;flex:none}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;border-top:1px solid var(--line);background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);padding-top:10px}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.tabbar .on{color:var(--fg)}
+.tabbar svg{width:24px;height:24px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:28px 28px 0 0;padding:10px 22px 34px}
+.grab{width:36px;height:4px;border-radius:2px;background:#555860;margin:0 auto 18px}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="s" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1.2-6L3.3 9.5l6.1-.7z"/></symbol>
+<symbol id="so" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1.2-6L3.3 9.5l6.1-.7z"/></symbol>
+<symbol id="q" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="shelf" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.5-1 2.5 15.5-3.5 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+<symbol id="me" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<p class="label">Desktop · Discover · light</p>
+<div class="frame" style="width:1280px">
+  <div class="hdr">
+    <div class="logo"><i><b></b><b></b><b></b></i>Stacks</div>
+    <div class="nav"><span class="pill on">Discover</span><span class="pill">Shelves</span><span class="pill">Following</span></div>
+    <div class="search"><svg width="16" height="16"><use href="#q"/></svg>Search articles, writers, publications</div>
+    <div class="av"></div>
+  </div>
+  <div class="page">
+    <h1>Good evening, Dhruv</h1>
+    <p class="sub">14 new posts from the 9 publications you follow.</p>
+
+    <div class="rail">
+      <div class="card"><div class="cv photo1"></div><t>The case for boring infrastructure</t><div class="meta">Field Notes · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">4.6</span></div></div>
+      <div class="card"><div class="cv g1"></div><t>Why every startup becomes a bank</t><div class="meta">The Ledger · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">4.4</span></div></div>
+      <div class="card"><div class="cv g2"></div><t>Notes on taste, part two</t><div class="meta">Small Hours · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">4.3</span></div></div>
+      <div class="card"><div class="cv photo2"></div><t>What the city remembers</t><div class="meta">Concrete · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">4.3</span></div></div>
+      <div class="card"><div class="cv g3"></div><t>A field guide to index funds</t><div class="meta">Compound · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">4.2</span></div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h2>New from your follows <a>View all</a></h2>
+        <div class="row"><div class="cv g4"></div><div style="flex:1"><t>The quiet economics of the corner store</t><p>Margins are thin, but the real business is trust, credit, and knowing which regulars will pay you back on Friday.</p><div class="meta"><span class="new">New</span> · Main Street Weekly · 2h</div></div><span class="btn sec sm">Want to read</span></div>
+        <div class="row"><div class="cv g5"></div><div style="flex:1"><t>I tried to read only primary sources for a month</t><p>It was slower, stranger, and much better than I expected. Here is what changed about how I read the news.</p><div class="meta"><span class="new">New</span> · Source Code · 5h</div></div><span class="btn sec sm">Want to read</span></div>
+        <div class="row"><div class="cv photo1"></div><div style="flex:1"><t>Mountains, margins, and the long walk home</t><p>A dispatch from three weeks on foot, and what it taught me about attention.</p><div class="meta">Field Notes · Yesterday · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">4.1</span></div></div><span class="btn sec sm">✓ Read</span></div>
+        <div class="row"><div class="cv g6"></div><div style="flex:1"><t>The spreadsheet that runs the world</t><p>Every big institution has one file nobody is allowed to touch. I went looking for them.</p><div class="meta">The Ledger · 2d · <span class="stars"><svg><use href="#s"/></svg></span><span class="num">3.9</span></div></div><span class="btn sec sm">Want to read</span></div>
+      </div>
+      <div class="side">
+        <section><h3>Browse by category</h3>
+          <div class="chips"><span class="chip">Technology</span><span class="chip">Finance</span><span class="chip">Culture</span><span class="chip">Politics</span><span class="chip">Science</span><span class="chip">Food</span><span class="chip">Sports</span><span class="chip">History</span></div>
+        </section>
+        <section><h3>Publications to follow</h3>
+          <div class="pub"><div class="pa g2"></div><span>Small Hours<small>Culture · 212 ratings</small></span><span class="btn sec sm">Follow</span></div>
+          <div class="pub"><div class="pa g3"></div><span>Compound<small>Finance · 1.4k ratings</small></span><span class="btn sec sm">Follow</span></div>
+          <div class="pub"><div class="pa g5"></div><span>Source Code<small>Technology · 860 ratings</small></span><span class="btn sec sm">Follow</span></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="label" style="margin-top:48px">Desktop · Article · light</p>
+<div class="frame" style="width:1280px">
+  <div class="hdr">
+    <div class="logo"><i><b></b><b></b><b></b></i>Stacks</div>
+    <div class="nav"><span class="pill">Discover</span><span class="pill">Shelves</span><span class="pill">Following</span></div>
+    <div class="search"><svg width="16" height="16"><use href="#q"/></svg>Search articles, writers, publications</div>
+    <div class="av"></div>
+  </div>
+  <div class="page">
+    <div class="art">
+      <div>
+        <div class="hero photo1"></div>
+        <div class="crumb"><div class="pa g3" style="background:#384238"></div>Field Notes · Maya Okafor · Nov 21, 2026 · 9 min read</div>
+        <h1>The case for boring infrastructure</h1>
+        <p class="ex">The most important systems in your life were built to be ignored. Water mains, payment rails, the DNS server your phone asked a question a few seconds ago. This is an essay about why the best engineering is invisible, and why we keep rewarding the opposite.</p>
+        <div style="display:flex;gap:10px;margin-top:24px"><span class="btn primary">Read on Substack ↗</span><span class="btn sec">Share</span></div>
+        <h2 style="margin-top:44px">Notes from readers</h2>
+        <div class="note"><div class="who"><div class="av"></div><b style="font-weight:500">Priya</b><span class="stars"><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg></span><span style="color:var(--muted)">· 3h</span></div>The section on payment rails is the clearest explanation I've read.</div>
+        <div class="note"><div class="who"><div class="av" style="background:linear-gradient(135deg,#a8c6d6,#3f5f7a)"></div><b style="font-weight:500">Sam</b><span class="stars"><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#so"/></svg></span><span style="color:var(--muted)">· 1d</span></div>Great argument, a little long in the middle.</div>
+      </div>
+      <div>
+        <div class="panel big">
+          <div style="font-size:14px;font-weight:500">Your rating</div>
+          <div class="stars" style="margin-top:12px;gap:6px"><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#s"/></svg><svg><use href="#so"/></svg></div>
+          <div class="seg"><span>Want</span><span class="on">✓ Read</span><span>Shelved</span></div>
+          <div style="margin-top:14px;height:40px;border:1px solid var(--line-strong);border-radius:4px;display:flex;align-items:center;padding:0 12px;color:var(--muted);font-size:14px">Add a note…</div>
+        </div>
+        <div class="panel">
+          <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:34px;font-weight:600;letter-spacing:-.04em">4.6</span><span style="color:var(--muted);font-size:13px" class="num">from 1,284 ratings</span></div>
+          <div class="dist num" style="margin-top:14px">
+            <span>5</span><i><b style="width:72%"></b></i><span>72%</span>
+            <span>4</span><i><b style="width:19%"></b></i><span>19%</span>
+            <span>3</span><i><b style="width:6%"></b></i><span>6%</span>
+            <span>2</span><i><b style="width:2%"></b></i><span>2%</span>
+            <span>1</span><i><b style="width:1%"></b></i><span>1%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p class="label" style="margin-top:48px">Mobile · dark</p>
+<div class="board">
+  <div class="frame phone dark">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="m">
+      <h1>Discover</h1>
+      <div class="search"><svg width="18" height="18"><use href="#q"/></svg>Search Stacks</div>
+      <div class="tabs"><span class="pill on">For you</span><span class="pill">Top this week</span><span class="pill">Finance</span><span class="pill">Culture</span></div>
+      <div class="rail2">
+        <div class="card"><div class="cv photo1"></div><t>The case for boring infrastructure</t><div class="meta">Field Notes · ★ <span class="num">4.6</span></div></div>
+        <div class="card"><div class="cv g1"></div><t>Why every startup becomes a bank</t><div class="meta">The Ledger · ★ <span class="num">4.4</span></div></div>
+        <div class="card"><div class="cv g2"></div><t>Notes on taste</t><div class="meta">Small Hours</div></div>
+      </div>
+      <h2>New from your follows</h2>
+      <div class="row"><div class="cv g4" style="width:64px;height:64px"></div><div><t>The quiet economics of the corner store</t><div class="meta"><span class="new">New</span> · Main Street Weekly · 2h</div></div></div>
+      <div class="row"><div class="cv g5" style="width:64px;height:64px"></div><div><t>I tried to read only primary sources for a month</t><div class="meta"><span class="new">New</span> · Source Code · 5h</div></div></div>
+    </div>
+    <div class="tabbar"><span class="on"><svg><use href="#home"/></svg>Discover</span><span><svg><use href="#q"/></svg>Search</span><span><svg><use href="#shelf"/></svg>Shelves</span><span><svg><use href="#me"/></svg>Me</span></div>
+  </div>
+
+  <div class="frame phone dark">
+    <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+    <div class="m">
+      <div class="hero photo1" style="aspect-ratio:16/10;border-radius:14px"></div>
+      <div class="crumb">Field Notes · 9 min</div>
+      <h1 style="font-size:26px;margin-top:0">The case for boring infrastructure</h1>
+    </div>
+    <div class="scrim"></div>
+    <div class="sheet big">
+      <div class="grab"></div>
+      <div style="font-size:17px;font-weight:600;letter-spacing:-.02em;text-align:center">Rate this article</div>
+      <div class="stars" style="display:flex;justify-content:center;gap:10px;margin:20px 0"><svg style="width:36px;height:36px"><use href="#s"/></svg><svg style="width:36px;height:36px"><use href="#s"/></svg><svg style="width:36px;height:36px"><use href="#s"/></svg><svg style="width:36px;height:36px"><use href="#s"/></svg><svg style="width:36px;height:36px"><use href="#so"/></svg></div>
+      <div class="seg" style="background:var(--bg)"><span>Want</span><span class="on" style="background:#30343A;color:var(--fg)">✓ Read</span><span>Shelved</span></div>
+      <div style="margin-top:14px;height:48px;border:1px solid var(--line-strong);border-radius:18px;display:flex;align-items:center;padding:0 16px;color:var(--muted);font-size:16px">Add a note…</div>
+      <div class="btn" style="width:100%;justify-content:center;height:50px;border-radius:24px;margin-top:16px;background:var(--fg);color:var(--bg);font-size:16px">Save</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import type { ArticleCard, DiscoverData } from "../../shared/types";
+import { ArticleRow, ArticleRowSkeleton, ArticleTile, ArticleTileSkeleton, Empty, PubRow } from "../components/articles";
+import { FollowButton } from "../components/FollowButton";
+import { useUi } from "../components/shelf";
+import { useQuery } from "../lib/api";
+import { firstName, greeting, plural } from "../lib/format";
+import { Icon, PillTabs, Skeleton } from "../ui/primitives";
+
+function Heading({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <h2 className="mb-3.5 flex items-baseline justify-between text-[18px] font-medium tracking-[-0.02em]">
+      {children}
+      {action && <span className="text-[13px] font-normal tracking-normal text-muted">{action}</span>}
+    </h2>
+  );
+}
+
+function subline(d: DiscoverData) {
+  if (d.user && d.stats.following > 0) {
+    return `${plural(d.stats.newFromFollows, "new post")} from the ${plural(d.stats.following, "publication")} you follow.`;
+  }
+  return `${d.stats.articles.toLocaleString("en-US")} articles from ${plural(d.stats.publications, "publication")}.`;
+}
+
+function Rail({ items, loading }: { items?: ArticleCard[]; loading: boolean }) {
+  return (
+    <div className="no-scrollbar -mx-[var(--gutter)] flex gap-3 overflow-x-auto px-[var(--gutter)] md:mx-0 md:grid md:grid-cols-5 md:gap-[18px] md:overflow-visible md:px-0">
+      {loading
+        ? Array.from({ length: 5 }, (_, i) => (
+            <div key={i} className="w-[150px] shrink-0 md:w-auto">
+              <ArticleTileSkeleton />
+            </div>
+          ))
+        : items?.map((a) => (
+            <div key={a.id} className="w-[150px] shrink-0 md:w-auto">
+              <ArticleTile a={a} />
+            </div>
+          ))}
+    </div>
+  );
+}
+
+function CategoryList({ name }: { name: string }) {
+  const q = useQuery<{ articles: ArticleCard[] }>(`/categories/${encodeURIComponent(name)}`);
+  if (q.loading) return <ArticleRowSkeleton />;
+  if (!q.data?.articles.length) return <Empty title={`Nothing in ${name} yet`} />;
+  return (
+    <div>
+      {q.data.articles.map((a) => (
+        <ArticleRow key={a.id} a={a} compactRow />
+      ))}
+    </div>
+  );
+}
+
+export function Discover() {
+  const { data, loading } = useQuery<DiscoverData>("/discover");
+  const { openAddPublication } = useUi();
+  const [tab, setTab] = useState("for-you");
+
+  const followsTitle = data?.followsMode === "latest" ? "Latest posts" : "New from your follows";
+  const mobileTabs = [
+    { value: "for-you", label: "For you" },
+    { value: "top", label: "Top this week" },
+    ...(data?.categories.slice(0, 6).map((c) => ({ value: `c:${c.name}`, label: c.name })) ?? []),
+  ];
+
+  return (
+    <div className="shell pt-9 pb-10 max-md:pt-[max(14px,env(safe-area-inset-top))]">
+      {/* Desktop greeting */}
+      <div className="max-md:hidden">
+        {loading || !data ? (
+          <>
+            <Skeleton className="h-[37px] w-80" />
+            <Skeleton className="mt-3 h-4 w-72" />
+          </>
+        ) : (
+          <>
+            <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.04em]">
+              {data.user ? `${greeting()}, ${firstName(data.user.name)}` : greeting()}
+            </h1>
+            <p className="mt-2 text-[15px] text-muted">{subline(data)}</p>
+          </>
+        )}
+      </div>
+
+      {/* Mobile header */}
+      <div className="md:hidden">
+        <h1 className="mt-2 mb-4 text-[30px] leading-[1.1] font-semibold tracking-[-0.04em]">Discover</h1>
+        <Link to="/search" className="flex h-[42px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[14px] text-muted">
+          <Icon name="search" className="size-[18px]" />
+          Search Stacks
+        </Link>
+        <PillTabs label="Discover sections" value={tab} onChange={setTab} options={mobileTabs} className="-mx-[var(--gutter)] mt-4 mb-1 px-[var(--gutter)]" />
+      </div>
+
+      {tab.startsWith("c:") ? (
+        <div className="mt-4 md:hidden">
+          <CategoryList name={tab.slice(2)} />
+        </div>
+      ) : tab === "top" ? (
+        <div className="mt-4 md:hidden">
+          {loading ? <ArticleRowSkeleton /> : data?.top.map((a) => <ArticleRow key={a.id} a={a} compactRow />)}
+        </div>
+      ) : null}
+
+      <div className={tab === "for-you" ? "" : "max-md:hidden"}>
+        <section aria-label="Top rated this week" className="mt-[34px] mb-11 max-md:mt-[18px] max-md:mb-[26px]">
+          <h2 className="sr-only">Top rated this week</h2>
+          <Rail items={data?.top} loading={loading} />
+        </section>
+
+        <div className="grid gap-12 md:grid-cols-[1fr_300px]">
+          <section>
+            <Heading action={data?.followsMode === "follows" ? <Link to="/following" className="hover:text-fg">View all</Link> : undefined}>
+              {followsTitle}
+            </Heading>
+            {loading ? (
+              <ArticleRowSkeleton />
+            ) : data?.fromFollows.length ? (
+              <div>
+                {data.fromFollows.map((a) => (
+                  <ArticleRow key={a.id} a={a} />
+                ))}
+              </div>
+            ) : (
+              <Empty title="No posts yet">Run npm run seed:demo, or add a publication by URL.</Empty>
+            )}
+          </section>
+
+          <aside className="max-md:hidden">
+            <section className="mb-8">
+              <h3 className="mb-3 text-[14px] font-medium">Browse by category</h3>
+              <div className="flex flex-wrap gap-2">
+                {loading
+                  ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-8 w-20 rounded-full" />)
+                  : data?.categories.map((c) => (
+                      <Link
+                        key={c.name}
+                        to={`/c/${encodeURIComponent(c.name)}`}
+                        className="press inline-flex h-8 items-center rounded-full border border-line-strong px-[13px] text-[13px] hover:bg-surface-subtle"
+                      >
+                        {c.name}
+                      </Link>
+                    ))}
+              </div>
+            </section>
+            <section>
+              <h3 className="mb-3 text-[14px] font-medium">Publications to follow</h3>
+              {loading
+                ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="my-2 h-8 w-full" />)
+                : data?.suggestions.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following={false} />} />)}
+              <button
+                type="button"
+                onClick={openAddPublication}
+                className="press mt-3 inline-flex min-h-[32px] items-center gap-1.5 text-[13px] text-muted hover:text-fg"
+              >
+                <Icon name="plus" className="size-3.5" /> Add a publication by URL
+              </button>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,109 @@
+/*
+ * Stacks design tokens. Components consume these roles, never raw colors.
+ * Light = Cosign (white, #171717 ink, hairlines, one blue accent).
+ * Dark  = agentComms warm charcoal, amber only for "New".
+ * Theme follows the system; [data-theme] on <html> forces one.
+ */
+
+@font-face {
+  font-family: "Geist";
+  src: url("../../../node_modules/geist/dist/fonts/geist-sans/Geist-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../../../node_modules/geist/dist/fonts/geist-sans/Geist-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("../../../node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #171717;
+  --muted: #737373;
+  --muted-strong: #525252;
+  --line: #e5e5e5;
+  --line-strong: #d4d4d4;
+  --surface: #f5f5f5;
+  --surface-subtle: #fafafa;
+  --raised: #ffffff; /* active segment, sheets */
+  --accent: #2563eb; /* primary links/actions only */
+  --accent-subtle: #eff6ff;
+  --star: #171717;
+  --new: #b45309;
+  --danger: #b91c1c;
+  --scrim: rgb(0 0 0 / 0.32);
+  --image-outline: rgb(0 0 0 / 0.08);
+  --shadow-dialog: 0 2px 8px rgb(0 0 0 / 8%), 0 24px 64px rgb(0 0 0 / 14%);
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 250ms;
+  --press: 0.96;
+
+  --content: 1120px;
+  --gutter: 28px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --header-h: 56px;
+  --tabbar-h: 64px;
+}
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101012;
+  --fg: #f2f2ef;
+  --muted: #a4a4a0;
+  --muted-strong: #c4c4c0;
+  --line: #2a2a2e;
+  --line-strong: #343434;
+  --surface: #242428;
+  --surface-subtle: #1a1a1d;
+  --raised: #30343a;
+  --accent: #60a5fa;
+  --accent-subtle: #172554;
+  --star: #f2f2ef;
+  --new: #e3bc80;
+  --danger: #f87171;
+  --scrim: rgb(0 0 0 / 0.5);
+  --image-outline: rgb(255 255 255 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101012;
+    --fg: #f2f2ef;
+    --muted: #a4a4a0;
+    --muted-strong: #c4c4c0;
+    --line: #2a2a2e;
+    --line-strong: #343434;
+    --surface: #242428;
+    --surface-subtle: #1a1a1d;
+    --raised: #30343a;
+    --accent: #60a5fa;
+    --accent-subtle: #172554;
+    --star: #f2f2ef;
+    --new: #e3bc80;
+    --danger: #f87171;
+    --scrim: rgb(0 0 0 / 0.5);
+    --image-outline: rgb(255 255 255 / 0.08);
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: 20px;
+  }
+}

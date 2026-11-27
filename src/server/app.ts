@@ -1,0 +1,43 @@
+import { Hono } from "hono";
+import type { SessionUser } from "../shared/types";
+import { createAuth, enabledProviders } from "./auth";
+import { type AppEnv, HttpError } from "./env";
+import { articleRoutes } from "./routes/articles";
+import { discoverRoutes } from "./routes/discover";
+import { imageRoutes } from "./routes/images";
+import { peopleRoutes } from "./routes/people";
+import { publicationRoutes } from "./routes/publications";
+
+export const app = new Hono<AppEnv>().basePath("/api");
+
+// Better Auth owns everything under /api/auth/*.
+app.on(["GET", "POST"], "/auth/*", (c) => createAuth(c.env, new URL(c.req.url).origin).handler(c.req.raw));
+
+// Resolve the session once per request; routes call requireUser() when they need it.
+app.use("*", async (c, next) => {
+  const session = await createAuth(c.env, new URL(c.req.url).origin)
+    .api.getSession({ headers: c.req.raw.headers })
+    .catch(() => null);
+  const u = session?.user as (typeof session extends null ? never : SessionUser) | undefined;
+  c.set(
+    "user",
+    u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: (u as SessionUser).handle ?? null } : null,
+  );
+  await next();
+});
+
+app.get("/health", (c) => c.json({ ok: true }));
+app.get("/session", (c) => c.json({ user: c.get("user"), providers: enabledProviders(c.env) }));
+
+app.route("/", discoverRoutes);
+app.route("/", peopleRoutes);
+app.route("/articles", articleRoutes);
+app.route("/publications", publicationRoutes);
+app.route("/img", imageRoutes);
+
+app.notFound((c) => c.json({ error: "Not found." }, 404));
+app.onError((err, c) => {
+  if (err instanceof HttpError) return c.json({ error: err.message }, err.status);
+  console.error(err);
+  return c.json({ error: "Something went wrong." }, 500);
+});

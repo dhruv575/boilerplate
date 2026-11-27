@@ -1,0 +1,67 @@
+import { betterAuth } from "better-auth";
+
+/**
+ * Better Auth, configured per request because bindings live on `env`.
+ * D1 is passed directly: Better Auth detects the binding and uses its built-in D1 dialect.
+ */
+export function createAuth(env: Env, baseURL?: string) {
+  const socialProviders: Record<string, { clientId: string; clientSecret: string }> = {};
+  if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
+    socialProviders.github = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET };
+  }
+  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
+    socialProviders.google = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET };
+  }
+
+  return betterAuth({
+    appName: "Stacks",
+    database: env.DB,
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL || baseURL,
+    basePath: "/api/auth",
+    trustedOrigins: env.BETTER_AUTH_URL ? [env.BETTER_AUTH_URL] : undefined,
+    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    socialProviders,
+    user: {
+      additionalFields: {
+        handle: { type: "string", required: false, input: false },
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => ({
+            data: { ...user, handle: await uniqueHandle(env.DB, user.name || user.email) },
+          }),
+        },
+      },
+    },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+export function enabledProviders(env: Env) {
+  return {
+    github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+    google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    email: true,
+  };
+}
+
+export async function uniqueHandle(db: D1Database, source: string) {
+  const base =
+    source
+      .split("@")[0]
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "")
+      .slice(0, 20) || "reader";
+  let handle = base;
+  for (let i = 2; i < 50; i++) {
+    const hit = await db.prepare(`SELECT 1 FROM "user" WHERE handle = ?`).bind(handle).first();
+    if (!hit) return handle;
+    handle = `${base}${i}`;
+  }
+  return `${base}${crypto.randomUUID().slice(0, 6)}`;
+}

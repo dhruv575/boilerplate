@@ -1,0 +1,87 @@
+import { Link, useParams } from "react-router";
+import type { ArticleCard, Publication as Pub, PublicationSummary } from "../../shared/types";
+import { ArticleRow, ArticleRowSkeleton, Empty, PubMark, PubRow } from "../components/articles";
+import { FollowButton } from "../components/FollowButton";
+import { useQuery } from "../lib/api";
+import { compact, plural } from "../lib/format";
+import { Skeleton, buttonClass } from "../ui/primitives";
+
+export function Publication() {
+  const { slug } = useParams();
+  const { data, loading, error } = useQuery<{ publication: Pub; articles: ArticleCard[] }>(`/publications/${slug}`);
+  const p = data?.publication;
+
+  if (error) {
+    return (
+      <div className="shell pt-12">
+        <Empty title="Publication not found" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      {loading || !p ? (
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-16 rounded-[var(--radius-lg)]" />
+          <div className="flex-1">
+            <Skeleton className="h-7 w-56" />
+            <Skeleton className="mt-2 h-4 w-40" />
+          </div>
+        </div>
+      ) : (
+        <header className="flex items-start gap-4 max-md:flex-col">
+          <PubMark p={p} className="size-16 rounded-[var(--radius-lg)]" />
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.04em]">{p.name}</h1>
+            <p className="mt-1 text-[13.5px] text-muted">
+              <Link to={`/c/${encodeURIComponent(p.category)}`} className="hover:text-fg">
+                {p.category}
+              </Link>
+              {p.author && ` · ${p.author}`} · {plural(p.articleCount, "post")} · {compact(p.ratingCount)} ratings
+            </p>
+            {p.description && <p className="mt-3 max-w-[620px] text-[15px] leading-[1.6] text-muted-strong">{p.description}</p>}
+          </div>
+          <div className="flex gap-2">
+            <FollowButton slug={p.slug} following={p.following} size="md" />
+            <a href={p.url} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
+              Open on Substack <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </header>
+      )}
+      <h2 className="mt-10 mb-1 text-[18px] font-medium tracking-[-0.02em]">Latest posts</h2>
+      {loading ? (
+        <ArticleRowSkeleton count={6} />
+      ) : data?.articles.length ? (
+        data.articles.map((a) => <ArticleRow key={a.id} a={a} />)
+      ) : (
+        <Empty title="No posts yet">The feed refresh runs every 6 hours.</Empty>
+      )}
+    </div>
+  );
+}
+
+export function Category() {
+  const { name = "" } = useParams();
+  const { data, loading } = useQuery<{ articles: ArticleCard[]; publications: (PublicationSummary & { ratingCount: number })[] }>(
+    `/categories/${encodeURIComponent(name)}`,
+  );
+  return (
+    <div className="shell pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      <h1 className="text-[30px] font-semibold tracking-[-0.04em]">{name}</h1>
+      <div className="mt-8 grid gap-12 md:grid-cols-[1fr_300px]">
+        <section>
+          <h2 className="mb-1 text-[18px] font-medium tracking-[-0.02em]">Latest posts</h2>
+          {loading ? <ArticleRowSkeleton count={6} /> : data?.articles.map((a) => <ArticleRow key={a.id} a={a} />)}
+        </section>
+        <aside>
+          <h3 className="mb-2 text-[14px] font-medium">Publications</h3>
+          {loading
+            ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="my-2 h-8 w-full" />)
+            : data?.publications.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following={false} />} />)}
+        </aside>
+      </div>
+    </div>
+  );
+}

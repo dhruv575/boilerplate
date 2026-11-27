@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "resolveJsonModule": true,
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true,
+    "composite": true,
+    "tsBuildInfoFile": "node_modules/.tmp/test.tsbuildinfo",
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "@cloudflare/vitest-plugin/types"
+    ]
+  },
+  "include": [
+    "test",
+    "src/server",
+    "src/shared",
+    "worker-configuration.d.ts"
+  ]
+}
