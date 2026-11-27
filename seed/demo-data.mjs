@@ -150,7 +150,7 @@ export function buildDemo(now = Date.now()) {
 
   const articles = [];
   // Spread posts from 2 hours ago to ~5 weeks ago; first two of the follows are fresh.
-  const ages = [2, 5, 30, 50, 120, 200, 260, 330, 420, 520, 640, 800];
+  const ages = [30, 50, 120, 200, 260, 330, 420, 520, 640, 800, 900, 1000];
   publications.forEach((p, pi) => {
     TITLES[p.slug].forEach(([title, excerpt], ai) => {
       const age = ages[(pi + ai * 3) % ages.length] + ai * 24 + pi;
@@ -215,7 +215,7 @@ export function buildDemo(now = Date.now()) {
     { user_id: "u_demo", article_id: 44, status: "shelved" },
     ...ratings.filter((r) => r.user_id !== "u_demo").map((r) => ({ user_id: r.user_id, article_id: r.article_id, status: "read" })),
   ];
-  const follows = ["field-notes", "the-ledger", "main-street-weekly", "source-code", "concrete", "lab-notes", "slow-kitchen", "second-half", "small-hours"].map(
+  const follows = ["field-notes", "the-ledger", "main-street-weekly", "source-code", "concrete", "lab-notes"].map(
     (slug) => ({ user_id: "u_demo", publication_id: publications.find((p) => p.slug === slug).id }),
   );
 

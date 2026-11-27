@@ -50,12 +50,12 @@ function unwrap(raw: string | undefined): string | null {
 }
 
 function tag(xml: string, name: string): string | null {
-  const re = new RegExp(`<${name}(?:\s[^>]*)?>([\s\S]*?)</${name}>`, "i");
+  const re = new RegExp(String.raw`<${name}(?:\s[^>]*)?>([\s\S]*?)</${name}>`, "i");
   return unwrap(xml.match(re)?.[1]);
 }
 
 function attr(xml: string, name: string, attribute: string): string | null {
-  const re = new RegExp(`<${name}\s[^>]*${attribute}=["']([^"']+)["'][^>]*>`, "i");
+  const re = new RegExp(String.raw`<${name}\s[^>]*${attribute}=["']([^"']+)["'][^>]*>`, "i");
   const v = xml.match(re)?.[1];
   return v ? decodeEntities(v) : null;
 }

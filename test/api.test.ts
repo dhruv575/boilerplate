@@ -1,0 +1,142 @@
+import { env } from "cloudflare:test";
+import { beforeAll, describe, expect, it } from "vitest";
+import { toFtsQuery } from "../src/server/routes/discover";
+import type { ArticleDetail, DiscoverData, SearchResults, ShelvesData } from "../src/shared/types";
+import { call, seedDemo, signUp } from "./helpers";
+
+beforeAll(async () => {
+  await seedDemo();
+});
+
+const json = async <T>(res: Response | Promise<Response>) => (await (await res).json()) as T;
+
+describe("public reads", () => {
+  it("discover returns the fixture", async () => {
+    const res = await call("/api/discover");
+    expect(res.status).toBe(200);
+    const d = await json<DiscoverData>(res);
+    expect(d.stats.publications).toBe(10);
+    expect(d.stats.articles).toBe(60);
+    expect(d.top).toHaveLength(5);
+    expect(d.followsMode).toBe("latest");
+  });
+
+  it("article detail includes distribution and notes", async () => {
+    const d = await json<ArticleDetail>(call("/api/articles/1"));
+    expect(d.title).toBe("The case for boring infrastructure");
+    expect(d.distribution.reduce((a, b) => a + b, 0)).toBe(d.ratingCount);
+    expect(d.cover).toBeNull();
+    expect((await call("/api/articles/99999")).status).toBe(404);
+  });
+});
+
+describe("search (FTS5)", () => {
+  it("builds safe prefix queries", () => {
+    expect(toFtsQuery(`boring "infra" OR -x*`)).toBe(`"boring"* "infra"* "or"* "x"*`);
+    expect(toFtsQuery("   ")).toBeNull();
+  });
+
+  it("finds by title prefix, author and publication", async () => {
+    const byTitle = await json<SearchResults>(call("/api/search?q=boring%20infra"));
+    expect(byTitle.articles[0].title).toBe("The case for boring infrastructure");
+
+    const byAuthor = await json<SearchResults>(call("/api/search?q=okafor"));
+    expect(byAuthor.articles.length).toBe(6);
+    expect(byAuthor.articles.every((a) => a.publication.slug === "field-notes")).toBe(true);
+
+    const byPub = await json<SearchResults>(call("/api/search?q=ledger"));
+    expect(byPub.publications.map((p) => p.slug)).toContain("the-ledger");
+    expect(byPub.articles.length).toBeGreaterThan(0);
+  });
+
+  it("handles junk input", async () => {
+    const res = await call(`/api/search?q=${encodeURIComponent('"*()^')}`);
+    expect(res.status).toBe(200);
+    expect((await json<SearchResults>(res)).articles).toEqual([]);
+  });
+});
+
+describe("auth-protected routes", () => {
+  it.each([
+    ["PUT", "/api/articles/1/rating", { stars: 4 }],
+    ["DELETE", "/api/articles/1/rating", undefined],
+    ["PUT", "/api/articles/1/shelf", { status: "want" }],
+    ["GET", "/api/me/shelves", undefined],
+    ["GET", "/api/me/following", undefined],
+    ["PUT", "/api/publications/the-ledger/follow", undefined],
+    ["POST", "/api/publications", { url: "example.substack.com" }],
+  ] as const)("%s %s returns 401 when signed out", async (method, path, body) => {
+    const res = await call(path, { method, json: body });
+    expect(res.status).toBe(401);
+  });
+
+  it("session is null when signed out", async () => {
+    const s = await json<{ user: unknown }>(call("/api/session"));
+    expect(s.user).toBeNull();
+  });
+});
+
+describe("ratings", () => {
+  it("validates stars 1-5 and upserts", async () => {
+    const { cookie } = await signUp();
+    for (const stars of [0, 6, 2.5, "4", null]) {
+      const res = await call("/api/articles/2/rating", { method: "PUT", cookie, json: { stars } });
+      expect(res.status, `stars=${stars}`).toBe(422);
+    }
+    const tooLong = await call("/api/articles/2/rating", { method: "PUT", cookie, json: { stars: 3, note: "x".repeat(281) } });
+    expect(tooLong.status).toBe(422);
+
+    expect((await call("/api/articles/2/rating", { method: "PUT", cookie, json: { stars: 2, note: "meh" } })).status).toBe(200);
+    expect((await call("/api/articles/2/rating", { method: "PUT", cookie, json: { stars: 5, note: "  changed   my mind " } })).status).toBe(200);
+
+    const d = await json<ArticleDetail>(call("/api/articles/2", { cookie }));
+    expect(d.myStars).toBe(5);
+    expect(d.myNote).toBe("changed my mind");
+    expect(d.myStatus).toBe("read"); // rating implies read
+
+    const row = await env.DB.prepare(
+      `SELECT count(*) AS n FROM rating r JOIN "user" u ON u.id = r.user_id WHERE r.article_id = 2 AND u.name = 'Test Reader'`,
+    ).first<{ n: number }>();
+    expect(row?.n).toBe(1);
+
+    expect((await call("/api/articles/99999/rating", { method: "PUT", cookie, json: { stars: 3 } })).status).toBe(404);
+    expect((await call("/api/articles/2/rating", { method: "DELETE", cookie })).status).toBe(200);
+    expect((await json<ArticleDetail>(call("/api/articles/2", { cookie }))).myStars).toBeNull();
+  });
+});
+
+describe("shelves and follows", () => {
+  it("moves an article between shelves and removes it", async () => {
+    const { cookie } = await signUp();
+    const put = (status: unknown) => call("/api/articles/5/shelf", { method: "PUT", cookie, json: { status } });
+
+    expect((await put("finished")).status).toBe(422);
+    expect((await put("want")).status).toBe(200);
+    let s = await json<ShelvesData>(call("/api/me/shelves?status=want", { cookie }));
+    expect(s.items.map((a) => a.id)).toEqual([5]);
+    expect(s.counts).toEqual({ want: 1, read: 0, shelved: 0 });
+
+    expect((await put("read")).status).toBe(200);
+    s = await json<ShelvesData>(call("/api/me/shelves?status=read", { cookie }));
+    expect(s.counts).toEqual({ want: 0, read: 1, shelved: 0 });
+    expect(s.items[0].myStatus).toBe("read");
+
+    expect((await put(null)).status).toBe(200);
+    s = await json<ShelvesData>(call("/api/me/shelves?status=read", { cookie }));
+    expect(s.items).toEqual([]);
+  });
+
+  it("follows feed discover, and the public profile shows the read shelf", async () => {
+    const { cookie } = await signUp(undefined, "Shelf Person");
+    await call("/api/publications/the-ledger/follow", { method: "PUT", cookie });
+    const d = await json<DiscoverData>(call("/api/discover", { cookie }));
+    expect(d.followsMode).toBe("follows");
+    expect(d.fromFollows.every((a) => a.publication.slug === "the-ledger")).toBe(true);
+
+    await call("/api/articles/8/rating", { method: "PUT", cookie, json: { stars: 4 } });
+    const session = await json<{ user: { handle: string } }>(call("/api/session", { cookie }));
+    expect(session.user.handle).toMatch(/^shelfperson/);
+    const profile = await json<{ read: { id: number; myStars: number }[] }>(call(`/api/users/${session.user.handle}`));
+    expect(profile.read[0]).toMatchObject({ id: 8, myStars: 4 });
+  });
+});

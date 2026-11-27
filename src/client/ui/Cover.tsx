@@ -26,10 +26,16 @@ export function hash(s: string) {
     h ^= s.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
+  // murmur3 finalizer: spreads FNV's weak low bits so similar names diverge.
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
   return h >>> 0;
 }
 
-function Shape({ kind, fg, bg }: { kind: number; fg: string; bg: string }) {
+function Shape({ kind, fg }: { kind: number; fg: string }) {
   switch (kind) {
     case 0: // sun rising off the right edge
       return <circle cx="250" cy="130" r="105" fill={fg} />;
@@ -61,7 +67,6 @@ function Shape({ kind, fg, bg }: { kind: number; fg: string; bg: string }) {
           {Array.from({ length: 9 }, (_, i) => (
             <circle key={i} cx={90 + (i % 3) * 60} cy={40 + Math.floor(i / 3) * 60} r="16" fill={fg} />
           ))}
-          <rect width="0" height="0" fill={bg} />
         </>
       );
   }
@@ -80,7 +85,7 @@ export function GeneratedCover({ seed, className = "" }: { seed: string; classNa
       style={{ background: bg }}
     >
       <rect width="300" height="200" fill={bg} />
-      <Shape kind={kind} fg={fg} bg={bg} />
+      <Shape kind={kind} fg={fg} />
     </svg>
   );
 }

@@ -18,11 +18,8 @@ app.use("*", async (c, next) => {
   const session = await createAuth(c.env, new URL(c.req.url).origin)
     .api.getSession({ headers: c.req.raw.headers })
     .catch(() => null);
-  const u = session?.user as (typeof session extends null ? never : SessionUser) | undefined;
-  c.set(
-    "user",
-    u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: (u as SessionUser).handle ?? null } : null,
-  );
+  const u = session?.user as (Omit<SessionUser, "image" | "handle"> & { image?: string | null; handle?: string | null }) | undefined;
+  c.set("user", u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: u.handle ?? null } : null);
   await next();
 });
 

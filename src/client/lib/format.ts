@@ -1,5 +1,5 @@
 const DAY = 86_400_000;
-export const NEW_WINDOW = 2 * DAY;
+export const NEW_WINDOW = DAY;
 
 export function isNew(ts: number) {
   return Date.now() - ts < NEW_WINDOW;
