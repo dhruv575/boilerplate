@@ -100,6 +100,18 @@ For the agent, when the human asks to deploy. The human only ever does step 1, o
 
 Report the live URL to the human, plus anything that failed. Redeploy after changes with `bun run deploy` again; migrations are applied each time.
 
+## Pulling template updates
+
+A project made from this template ("Use this template" or a fork) can pull later improvements from it:
+
+```bash
+git remote add template https://github.com/dhruv575/boilerplate.git   # once
+git fetch template
+git merge template/master --allow-unrelated-histories   # --allow-unrelated-histories only the first time ("Use this template" copies have no shared history)
+```
+
+Resolve conflicts in favour of the project's own changes (its name, `wrangler.jsonc` routes and names, its features). On the first merge every file the project changed will conflict; take the template's version only where the project hadn't customised it. Then `bun install`, `bun run verify`, commit, and `bun run deploy` if the human wants it live.
+
 ## Auth
 
 Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`.

@@ -73,10 +73,10 @@ function Lead({ a }: { a: ArticleCard }) {
       <ArticleLink a={a} className="group block">
         <Cover
           priority
-          sizes="(max-width: 767px) 100vw, 720px"
+          sizes="(max-width: 767px) calc(100vw - 40px), 720px"
           src={a.cover}
           seed={a.publication.name}
-          className="aspect-[16/10] w-full rounded-[var(--radius-lg)] max-md:-mx-[var(--gutter)] max-md:w-[calc(100%+var(--gutter)*2)] max-md:rounded-none"
+          className="aspect-[16/10] w-full rounded-[var(--radius-lg)]"
         />
         <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
           <PubMark p={a.publication} className="size-5 rounded-[5px]" />
@@ -200,7 +200,6 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
   );
 }
 
-/** Signed-out intro (phones only): one quiet line and the two ways in. */
 /** Shown on a fresh deploy while the Worker fetches the first feeds (usually under a minute). */
 function LibraryLoading({ publications, articles }: { publications: number; articles: number }) {
   return (
@@ -215,24 +214,6 @@ function LibraryLoading({ publications, articles }: { publications: number; arti
           ? `${publications.toLocaleString()} publications found. Fetching their latest posts${articles ? ` (${articles} so far)` : ""}. This page fills in by itself in a minute or so.`
           : "Getting the publication list ready. This page fills in by itself in a minute or so."}
       </p>
-    </section>
-  );
-}
-
-function Hero({ onSignUp, onSignIn }: { onSignUp: () => void; onSignIn: () => void }) {
-  return (
-    <section className="mt-7 md:hidden">
-      <p className="max-w-[520px] text-[15.5px] leading-[1.5] text-muted">
-        Rate what you read, keep a shelf, and find the posts other readers think are worth your time.
-      </p>
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <button type="button" onClick={onSignUp} className={buttonClass("primary", "md", "h-[44px]")}>
-          Create free account
-        </button>
-        <button type="button" onClick={onSignIn} className={buttonClass("secondary", "md", "h-[44px]")}>
-          Sign in
-        </button>
-      </div>
     </section>
   );
 }
@@ -341,19 +322,12 @@ export function Discover() {
       {/* Lead + Trending side column */}
       <div>
         {loading || !data ? (
-          <>
-            <LeadSkeleton />
-            {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
-          </>
+          <LeadSkeleton />
         ) : warming ? (
           <LibraryLoading publications={data.stats.publications} articles={data.stats.articles} />
         ) : (
           <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="min-w-0">
-              {data.lead && <Lead a={data.lead} />}
-              {/* Phones: the sign-up pitch follows the first story. */}
-              {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
-            </div>
+            <div className="min-w-0">{data.lead && <Lead a={data.lead} />}</div>
             <aside aria-label="Trending" className="min-w-0">
               <div className="mb-1 flex items-baseline justify-between">
                 <h2 className="text-[19px] font-semibold tracking-[-0.03em]">
