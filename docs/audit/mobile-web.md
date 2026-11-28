@@ -45,3 +45,17 @@ The input never unmounts. `?q=` updates use `replace`, and there is no `key` and
 - Touch slop, momentum damping and projection.
 
 vaul would add a second sheet model and about 10 KB without adding behaviour. The gaps were ours, not the drawer's: no height cap, no internal scroll and no pinned footer. Round 6 fixed them in `ui/Sheet.tsx`.
+
+## Incident: stale chunk after deploy (2026-11-27)
+
+An iPhone tab loaded before a deploy showed "Unexpected Application Error! 'text/html' is not a valid JavaScript MIME type … Discover-DnduLx4Y.js".
+
+Causes:
+1. `not_found_handling: "single-page-application"` returned the HTML shell with a 200 for a deleted chunk.
+2. The route error went to react-router's default error element.
+
+Fixes (M19):
+- `/assets/*` misses now return 404.
+- The shell is always revalidated.
+- `recoverChunk` covers route `lazy` and the lazy sheets; `vite:preloadError` is handled too. Both do one reload per build id, then show `RouteError` ("Stacks was updated · Reload").
+- Tests: `test/version-skew.test.ts` (error detection). The Playwright check `pw/skew.mjs` checks the live 404, the one-time reload on a 404 chunk, and the update screen when the chunk stays missing.

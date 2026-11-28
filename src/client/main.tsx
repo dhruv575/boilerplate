@@ -6,6 +6,8 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
 import { prefetch, queryClient } from "./lib/api";
 import { applyTheme } from "./lib/theme";
+import { recoverChunk, reloadOnce } from "./lib/version-skew";
+import { RouteError } from "./components/RouteError";
 // Search is in the main bundle: tapping search must mount its input in the same frame,
 // or keystrokes land in the focus proxy while a chunk downloads (see mobile-web M1).
 import { Search } from "./pages/Search";
@@ -19,30 +21,14 @@ document.querySelectorAll("[data-ssr]").forEach((el) => el.remove());
  * Layout (header, tab bar) stays in the main bundle so chrome renders immediately.
  * Hovering a link preloads the destination chunk and data (components/articles.tsx).
  */
-/**
- * After a deploy, an open tab's old chunks no longer exist. Reload once to pick up the
- * new build instead of showing an error (guarded so a real outage can't loop).
- */
-function reloadForNewBuild(err: unknown): never {
-  const KEY = "stacks-chunk-reload";
-  try {
-    if (Date.now() - Number(sessionStorage.getItem(KEY) ?? 0) > 30_000) {
-      sessionStorage.setItem(KEY, String(Date.now()));
-      location.reload();
-    }
-  } catch {
-    /* storage unavailable: fall through to the error */
-  }
-  throw err;
-}
+// Preload failures (modulepreload of a deleted chunk) take the same one-time reload path.
 window.addEventListener("vite:preloadError", (e) => {
-  e.preventDefault();
-  reloadForNewBuild((e as Event & { payload?: unknown }).payload);
+  if (reloadOnce()) e.preventDefault();
 });
 
 const page =
   <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
-  async () => ({ Component: (await load().catch(reloadForNewBuild))[name] });
+  async () => ({ Component: (await load().catch(recoverChunk<Record<K, React.ComponentType>>))[name] });
 
 /** Start the page's data request alongside its chunk download; never blocks navigation. */
 const warm = (key: (p: Record<string, string | undefined>) => string) => ({ params }: { params: Record<string, string | undefined> }) => {
@@ -69,6 +55,8 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     HydrateFallback: () => null,
+    // Never the raw "Unexpected Application Error!": chunk failures reload once, then explain.
+    ErrorBoundary: RouteError,
     children: [
       { path: "/", loader: warm(() => "/discover"), lazy: page(() => import("./pages/Discover"), "Discover") },
       { path: "/search", Component: Search },

@@ -7,7 +7,9 @@
   "observability": { "enabled": true },
   "assets": {
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    // "none": a missing /assets/* chunk (version skew after a deploy) must be a real 404, never the
+    // HTML shell. The Worker renders every page route itself (seo.ts fetches "/" from ASSETS).
+    "not_found_handling": "none",
     // Worker first for the API and for HTML routes that get server-injected SEO tags.
     // Static assets (/assets/*, favicon, og.jpg) never touch the Worker; unknown paths get a real 404.
     "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/og.jpg", "!/apple-touch-icon.png", "!/icon-192.png", "!/icon-512.png", "!/manifest.webmanifest",

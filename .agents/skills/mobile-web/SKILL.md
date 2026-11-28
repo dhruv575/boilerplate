@@ -55,6 +55,12 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 - Long lists: native momentum scroll (no JS scroll), `content-visibility: auto` for off-screen sections when lists grow, lazy images with `sizes`.
 - Budget for a mid Android: no layout-triggering animation, no per-frame React state while dragging (write `transform` directly), debounce live search (180ms) and abort stale requests.
 
+### 9. Version skew (deploys while a tab is open)
+- Workers static assets serve only the current build, so an open tab's lazy chunks vanish on deploy. Phones keep tabs alive for days.
+- A missing `/assets/*` must be a **404**, never the HTML shell (`not_found_handling: "none"`; the Worker renders page routes itself). Otherwise Safari reports "'text/html' is not a valid JavaScript MIME type".
+- HTML shell is `max-age=0, must-revalidate`.
+- Every dynamic import goes through `recoverChunk` (route `lazy`, React.lazy) and `vite:preloadError` → `reloadOnce()` (one hard reload per build id). The root `ErrorBoundary` (`RouteError`) shows "Stacks was updated · Reload", never the raw router error.
+
 ## Checklist
 
 | # | Check |
@@ -77,6 +83,7 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 | M16 | No horizontal page scroll at 320–430px |
 | M17 | Horizontal shelves snap and bleed; images lazy with `sizes` |
 | M18 | Hardware-only items listed in the audit as "needs device" |
+| M19 | Version skew: `/assets/*` miss is 404; chunk failure reloads once per build, then a friendly update screen |
 
 ## References
 - `src/client/components/Layout.tsx` (SearchBox, openSearch, TabBar), `src/client/ui/Sheet.tsx`, `src/client/components/avatar-editor.tsx`, `src/client/styles/app.css`, `index.html`

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { recoverChunk } from "../lib/version-skew";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from "react-router";
 import { signOut, useSession } from "../lib/auth";
 import { useTheme } from "../lib/theme";
@@ -7,7 +8,7 @@ import { Avatar, Icon, cx } from "../ui/primitives";
 import { SkeletonTheme } from "../ui/skeleton";
 
 // Sheets (UI SDK Dialog/Drawer + Better Auth) load on first use, warmed on intent.
-const loadSheets = () => import("./sheets");
+const loadSheets = () => import("./sheets").catch(recoverChunk<typeof import("./sheets")>);
 const SignInSheet = lazy(() => loadSheets().then((m) => ({ default: m.SignInSheet })));
 const AddPublicationSheet = lazy(() => loadSheets().then((m) => ({ default: m.AddPublicationSheet })));
 import { UiContext } from "./shelf";

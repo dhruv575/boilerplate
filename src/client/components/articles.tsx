@@ -13,8 +13,8 @@ import { setShelf, useUi } from "./shelf";
 
 /** Route chunks, preloaded alongside data on intent. */
 export const preloadRoute = {
-  article: () => import("../pages/Article"),
-  publication: () => import("../pages/Publication"),
+  article: () => import("../pages/Article").catch(() => undefined), // warm-up only; navigation handles failures
+  publication: () => import("../pages/Publication").catch(() => undefined),
 };
 
 /**
