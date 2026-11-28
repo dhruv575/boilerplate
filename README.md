@@ -40,24 +40,26 @@ bun run seed                # or: bun run seed --limit 50
 
 ## Commands
 
-| Command               | What it does                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------- |
-| `bun run dev`         | Vite dev server with the Worker, local D1 and R2                                   |
-| `bun run build`       | Production build (`vite build` under Bun)                                          |
-| `bun run typecheck`   | Type-check the app, worker, tests, E2E and seed scripts                            |
-| `bun run test`        | `bun test`: API and unit tests against a real local D1 (Miniflare)                 |
-| `bun run check`       | oxfmt check, oxlint (+ shadcn and Stxcks skill rules), skill coverage, query plans |
-| `bun run lint`        | oxlint only (`bun run format` rewrites with oxfmt)                                 |
-| `bun run e2e`         | Playwright against `vite preview` (mobile 390x664 dark, desktop light)             |
-| `bun run verify`      | typecheck, check, test, build and e2e. Run it before calling work done             |
-| `bun run setup`       | First run: `.dev.vars`, local migrations, demo data (`--fixture` for offline)      |
-| `bun run db:migrate`  | Apply migrations locally                                                           |
-| `bun run schema:docs` | Regenerate `docs/schema.md` (Mermaid ERD); explore live at `/schema` in dev        |
-| `bun run seed:demo`   | Demo readers on the real catalog, or the offline fixture (`--fixture`)             |
-| `bun run seed`        | Fetch every feed in `seed/publications.json` into local D1                         |
-| `bun run deploy`      | Build, apply migrations remotely, `wrangler deploy` (creates D1 + R2 on first run) |
-| `bun run seed:remote` | Optional: load the full catalog into the deployed database now                     |
-| `bun run cf-typegen`  | Regenerate binding types after editing `wrangler.jsonc`                            |
+| Command                | What it does                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| `bun run dev`          | Vite dev server with the Worker, local D1 and R2                                   |
+| `bun run build`        | Production build (`vite build` under Bun)                                          |
+| `bun run typecheck`    | Type-check the app, worker, tests, E2E and seed scripts                            |
+| `bun run test`         | `bun test`: API and unit tests against a real local D1 (Miniflare)                 |
+| `bun run check`        | oxfmt check, oxlint (+ shadcn and Stxcks skill rules), skill coverage, query plans |
+| `bun run lint`         | oxlint only (`bun run format` rewrites with oxfmt)                                 |
+| `bun run e2e`          | Playwright against `vite preview` (mobile 390x664 dark, desktop light)             |
+| `bun run e2e:canvas`   | Playwright against `vite dev`: the dev-only design canvas at `/canvas`             |
+| `bun run shots:canvas` | Screenshots of the whole canvas into `docs/design/canvas/`                         |
+| `bun run verify`       | typecheck, check, test, build and e2e. Run it before calling work done             |
+| `bun run setup`        | First run: `.dev.vars`, local migrations, demo data (`--fixture` for offline)      |
+| `bun run db:migrate`   | Apply migrations locally                                                           |
+| `bun run schema:docs`  | Regenerate `docs/schema.md` (Mermaid ERD); explore live at `/schema` in dev        |
+| `bun run seed:demo`    | Demo readers on the real catalog, or the offline fixture (`--fixture`)             |
+| `bun run seed`         | Fetch every feed in `seed/publications.json` into local D1                         |
+| `bun run deploy`       | Build, apply migrations remotely, `wrangler deploy` (creates D1 + R2 on first run) |
+| `bun run seed:remote`  | Optional: load the full catalog into the deployed database now                     |
+| `bun run cf-typegen`   | Regenerate binding types after editing `wrangler.jsonc`                            |
 
 E2E needs demo data (`bun run seed:demo`) and a browser: `bunx playwright install chromium` (on Windows it uses the installed Chrome).
 
@@ -93,7 +95,8 @@ The usual path, with a coding agent doing the work:
 
 1. On GitHub, click **Use this template** (or fork) and clone your copy.
 2. `bun install && bun run setup && bun run dev`, then build your idea with your agent.
-3. Ask your agent to deploy. It follows [AGENTS.md › Deploying](AGENTS.md#deploying): the only thing it needs from you is a one-time `bunx wrangler login` (a browser sign-in to a free Cloudflare account). Then `bun run deploy` builds, creates the D1 database and R2 bucket on the first run, applies migrations and deploys the Worker.
+3. **Open [localhost:5173/canvas](http://localhost:5173/canvas) to make it yours.** The design canvas (dev only, never deployed) shows every screen and state on one board, phone and desktop side by side. Pick a preset or edit colors, font, radius, density and type size in the panel on the right; every screen updates live and contrast problems are flagged. **Save** writes your choices to `src/client/styles/tokens.css`. Ask your agent to run `bun run shots:canvas` and review the result.
+4. Ask your agent to deploy. It follows [AGENTS.md › Deploying](AGENTS.md#deploying): the only thing it needs from you is a one-time `bunx wrangler login` (a browser sign-in to a free Cloudflare account). Then `bun run deploy` builds, creates the D1 database and R2 bucket on the first run, applies migrations and deploys the Worker.
 
 That's the whole setup. There are no API tokens, secrets or environment variables to set: the auth secret is generated on first use and kept in D1, URLs come from each request, and a fresh database loads the catalog of 1,000+ publications on the first visit (Discover says "Stxcks is loading the library…" for about a minute). `bun run seed:remote` loads the full catalog in one go if you'd rather not wait.
 

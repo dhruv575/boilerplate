@@ -59,7 +59,7 @@ bun run ui:find --all              # the whole inventory, most-used first
 | Count badge (pending requests)        | `Badge` (`components/friends`)                                                        | a red dot per page                     |
 | Page head tags on SPA navigation      | `Seo` (`components/Seo`)                                                              | `document.title` in an effect          |
 
-Keep this table current: a new shared component adds a row in the same change.
+Keep this table current: a new shared component adds a row in the same change. It also needs an entry in the design canvas registry (`src/client/canvas/registry.tsx`: its variants, sizes and forced states), or `bun run check` fails (U31).
 
 ## 3. Component rules
 
@@ -120,6 +120,14 @@ Tests prove behaviour, not looks. For every changed screen:
 2. **Look at the images** against U1–U30. Check wrapping, alignment to the shell, button heights in a row, separators, empty states, and anything owner/visitor-specific.
 3. Fix, re-shoot, repeat until nothing on the list fails. Keep the final shots in `docs/design/<round>/` when the change is a redesign.
 
+### Design canvas (dev only)
+
+`bun run dev`, then open `/canvas`: every screen and state (signed in/out, empty, loading, error, sheets open) as real routes in phone and desktop frames, plus the component sheet (`/canvas/components`) driven by `src/client/canvas/registry.tsx`. Frames get deterministic data from fixtures (`?fixture=<name>`, `src/client/canvas/fixtures.ts`), so no database is needed.
+
+- **Review a visual change across the app at once:** `bun run shots:canvas` writes `docs/design/canvas/*.png` (board, one image per section, theme panel, presets). Look at them against this checklist.
+- **Change the look with tokens, not components:** edit colors (light and dark), font, radius, density and type scale in the docked theme panel; frames update live and contrast warnings show AA failures. Save writes `src/client/styles/tokens.css` (only that file); then re-run `shots:canvas`.
+- **New screen or state:** add a scenario to `src/client/canvas/scenarios.ts` (and fixture data if needed). **New component or variant:** add it to the registry (U31). `bun run e2e:canvas` fails on any frame with console errors or horizontal overflow.
+
 ## 6. Accessibility baseline
 
 react-design D13–D16 and mobile-web own the details. Minimum for any component: a real `button` for actions and `Link` for navigation; icon-only controls have `aria-label`; one `h1` per screen and sections labelled by their `h2` (`aria-labelledby`); 44px targets on touch; state not by color alone (`aria-pressed`, `aria-current`, text next to stars); skeleton samples `inert` and one status per region.
@@ -173,6 +181,7 @@ Verification
 
 - [ ] U29 Screenshots at 390x664 dark and desktop light for every changed screen, looked at and fixed
 - [ ] U30 Accessibility baseline (labels, one h1, labelled sections, 44px targets, state not color-only)
+- [ ] U31 Every ui/ and shared component (and every inventory row) has a design canvas registry entry with its variants and states
 
 ## Enforcement
 

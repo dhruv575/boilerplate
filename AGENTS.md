@@ -54,6 +54,8 @@ bun run test         # bun test (Miniflare D1, Worker called in-process)
 bun run check        # oxfmt check + oxlint (skill rules) + skill coverage + query plans/budgets (needs setup)
 bun run lint         # oxlint only; bun run format fixes formatting (oxfmt)
 bun run e2e          # Playwright, mobile + desktop (needs seed:demo data)
+bun run e2e:canvas   # Playwright against the dev server: the design canvas (/canvas)
+bun run shots:canvas # screenshots of the whole canvas into docs/design/canvas/
 bun run verify       # all of the above. REQUIRED before claiming a task is done
 bun run setup        # first run: .dev.vars + local migrations + demo data
 bun run db:migrate   # apply migrations to the LOCAL D1
@@ -155,6 +157,21 @@ Repo skills live in `.agents/skills/` (SKILL.md format; Codex and Claude Code re
 - `optimizing-queries`: every SQL change. D1 bills rows read (Free: 5M/day): bounded reads, EXPLAIN QUERY PLAN, no per-row subqueries, trigger-maintained counters, keyset pagination, batching, FTS5. Measure with `bun scripts/measure-queries.ts`. Checklist Q1–Q21.
 
 Latest audits: `docs/audit/ui.md`, `docs/audit/responsiveness-and-react.md`, `docs/audit/mobile-web.md`, `docs/audit/seo.md`, `docs/audit/queries.md`.
+
+## Design canvas
+
+A dev-only board at **`/canvas`** (`bun run dev`): every screen and state rendered as real routes in phone (390x844) and desktop (1280x800) iframes, grouped in sections, plus the component sheet (`/canvas/components`). It is never in the production bundle: `main.tsx` imports `src/client/canvas/boot.tsx` behind `import.meta.env.DEV`, the Worker 404s `/canvas`, and `e2e/canvas-prod.spec.ts` checks the built assets.
+
+- **Fixtures.** A frame loads its route with `?fixture=<name>` (`signed-out`, `signed-in`, `new-reader`, `rated`, `followed`, `no-results`, `onboarding`, `loading`, `error`). Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=rate|note|signin|add-publication` opens a sheet by clicking its real trigger. `scripts/canvas-plugin.ts` (Vite, serve only) serves the SPA shell for canvas and fixture URLs and the tokens endpoint.
+- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun run check` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
+- **Theme panel.** Colors (bg, ink, muted, surface, hairline, accent; light and dark), font, radius, density and type scale, four presets, light/dark/system, AA contrast warnings. Changes are broadcast to every frame (BroadcastChannel). **Save** validates and rewrites only `src/client/styles/tokens.css`; **Reset** reloads it; **Copy CSS** copies the override block.
+
+**How agents use it** for any visual or theming change:
+
+1. Change tokens (panel + Save, or edit `tokens.css` directly). Prefer a token over a component change.
+2. `bun run shots:canvas` writes `docs/design/canvas/` (`board.png`, `section-<id>.png`, `theme-panel.png`, `preset-<id>.png`). It reuses a dev server on :5174 or starts one.
+3. Look at the images against the ui skill checklist (U1–U31) at both widths and in light and dark, fix, repeat.
+4. `bun run e2e:canvas` (part of `verify`) fails on a frame with console errors or horizontal overflow, if a theme change doesn't reach the frames, or if Save doesn't round-trip.
 
 ## Images
 
