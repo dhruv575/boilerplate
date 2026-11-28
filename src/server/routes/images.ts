@@ -4,16 +4,45 @@ import { USER_AGENT } from "../feeds";
 
 /**
  * Cover images are cached in R2 on first view so we don't hotlink Substack's CDN.
- * GET /api/img/:articleId
+ * GET /api/img/:articleId?w=160|320|960
  */
 export const imageRoutes = new Hono<AppEnv>();
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
+/** Allowed display widths (CSS px x2). Anything else snaps to the next size up. */
+export const WIDTHS = [160, 320, 960] as const;
+const snap = (w: number) => WIDTHS.find((x) => x >= w) ?? WIDTHS.at(-1)!;
+
+/**
+ * Substack serves every post image through its public image CDN, which resizes on
+ * request. Ask it for the size we display instead of the multi-megabyte original.
+ * Non-Substack hosts are fetched as-is.
+ */
+export function resizedUrl(url: string, width: number): string {
+  const t = `w_${width},c_limit,f_webp,q_auto:good,fl_progressive:steep`;
+  try {
+    const u = new URL(url);
+    if (u.hostname === "substackcdn.com" && u.pathname.startsWith("/image/fetch/")) {
+      // /image/fetch/<transforms>/<encoded source>
+      const rest = u.pathname.slice("/image/fetch/".length);
+      const source = rest.slice(rest.indexOf("/") + 1);
+      return `https://substackcdn.com/image/fetch/${t}/${source}`;
+    }
+    if (u.hostname === "substack-post-media.s3.amazonaws.com") {
+      return `https://substackcdn.com/image/fetch/${t}/${encodeURIComponent(url)}`;
+    }
+  } catch {
+    /* fall through */
+  }
+  return url;
+}
+
 imageRoutes.get("/:id", async (c) => {
   const id = Number(c.req.param("id"));
   if (!Number.isInteger(id)) return c.notFound();
-  const key = `covers/${id}`;
+  const width = snap(Number(c.req.query("w")) || 960);
+  const key = `covers/${id}/${width}`;
   const headers = { "cache-control": "public, max-age=604800, immutable" };
 
   const cached = await c.env.BUCKET.get(key);
@@ -26,7 +55,7 @@ imageRoutes.get("/:id", async (c) => {
   const row = await c.env.DB.prepare(`SELECT cover_url FROM article WHERE id = ?`).bind(id).first<{ cover_url: string | null }>();
   if (!row?.cover_url || !row.cover_url.startsWith("https://")) return c.notFound();
 
-  const upstream = await fetch(row.cover_url, {
+  const upstream = await fetch(resizedUrl(row.cover_url, width), {
     headers: { "user-agent": USER_AGENT },
     signal: AbortSignal.timeout(8000),
   }).catch(() => null);

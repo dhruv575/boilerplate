@@ -1,6 +1,7 @@
 import { env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 import { toFtsQuery } from "../src/server/routes/discover";
+import { resizedUrl } from "../src/server/routes/images";
 import type { ArticleDetail, DiscoverData, SearchResults, ShelvesData } from "../src/shared/types";
 import { call, seedDemo, signUp } from "./helpers";
 
@@ -150,5 +151,15 @@ describe("rating moves Want to Read", () => {
     await call("/api/articles/11/shelf", { method: "PUT", cookie, json: { status: "shelved" } });
     await call("/api/articles/11/rating", { method: "PUT", cookie, json: { stars: 2 } });
     expect((await json<ArticleDetail>(call("/api/articles/11", { cookie }))).myStatus).toBe("shelved");
+  });
+});
+
+describe("cover resizing", () => {
+  it("asks Substack's image CDN for the display width", () => {
+    const s3 = "https://substack-post-media.s3.amazonaws.com/public/images/a.png";
+    expect(resizedUrl(s3, 320)).toBe(`https://substackcdn.com/image/fetch/w_320,c_limit,f_webp,q_auto:good,fl_progressive:steep/${encodeURIComponent(s3)}`);
+    const cdn = `https://substackcdn.com/image/fetch/w_1456,c_limit,f_auto/${encodeURIComponent(s3)}`;
+    expect(resizedUrl(cdn, 160)).toContain("/w_160,");
+    expect(resizedUrl("https://example.com/a.jpg", 160)).toBe("https://example.com/a.jpg");
   });
 });
