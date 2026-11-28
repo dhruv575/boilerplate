@@ -10,6 +10,7 @@
  * Rules live in .agents/skills/seo/SKILL.md. Every injected value is escaped here.
  */
 import { Hono } from "hono";
+
 import { CATEGORIES } from "../shared/types";
 import { opt } from "./bootstrap";
 import type { AppEnv } from "./env";

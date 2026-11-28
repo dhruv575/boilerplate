@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+
 import type { MeProfile, ProfileData, UserRatings } from "../src/shared/types";
 import { call, seedDemo, signUp } from "./helpers";
 

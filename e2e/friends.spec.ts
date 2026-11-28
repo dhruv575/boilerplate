@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
+
 import { anyArticleId, isMobile, ORIGIN } from "./helpers";
 
 async function newReader(browser: Browser, name: string, use: { viewport: { width: number; height: number } | null; colorScheme?: string }) {

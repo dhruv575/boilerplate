@@ -1,6 +1,7 @@
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
 import { Drawer, DrawerBackdrop, DrawerContent, DrawerTitle } from "@ui-sdk/react/drawer";
 import { type ReactNode, useEffect, useState } from "react";
+
 import { useIsMobile } from "../lib/media";
 import { Icon } from "./primitives";
 

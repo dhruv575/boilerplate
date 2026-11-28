@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { signInDemo } from "./helpers";
 
 test("me page: actions row with settings gear; activity above the checklist; settings screen", async ({ page }) => {

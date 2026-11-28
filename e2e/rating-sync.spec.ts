@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { signUpFresh } from "./helpers";
 
 const avgText = (t: string | null) => (t ?? "").replace(/\s+/g, " ").trim();

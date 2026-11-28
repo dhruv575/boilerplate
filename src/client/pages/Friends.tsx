@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, Navigate, useParams } from "react-router";
+
 import type { FriendPerson, FriendsData, UserRatings as UserRatingsData } from "../../shared/types";
 import { RatedRow, RatedRowSkeleton } from "../components/articles";
 import { BackHeader } from "../components/BackHeader";

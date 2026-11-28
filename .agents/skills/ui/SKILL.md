@@ -1,5 +1,4 @@
 ---
-
 name: ui
 description: Component architecture, reuse and the final layer of UI polish for the web client. Use before creating or changing any component, page, row, card, header, action row, empty state, form, sheet or list; when two screens show the same thing differently; when a screen "looks off", feels cluttered, wraps at phone width, or has a duplicated pattern; and for every polish or design-review pass. Find the owning component first (`bun run ui:find <term>`), then apply the polish rules and checklist U1–U30.
 ---

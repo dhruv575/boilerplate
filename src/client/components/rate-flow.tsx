@@ -14,13 +14,14 @@
  * The sheet's title row follows the stage through `SheetEntityTitle` (Article.tsx).
  */
 import { useEffect, useRef, useState } from "react";
+
 import type { ArticleDetail } from "../../shared/types";
 import { Cover } from "../ui/Cover";
 import { DrawnCheck, Spinner } from "../ui/feedback";
 import { Button, cx, StarRow } from "../ui/primitives";
 import { STAR_WORDS, StarPicker } from "../ui/stars";
-import { notify } from "../ui/Toaster";
 import { TextArea } from "../ui/text-input";
+import { notify } from "../ui/Toaster";
 import { saveRating, useUi } from "./shelf";
 
 const NOTE_MAX = 280;

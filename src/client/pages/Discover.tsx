@@ -7,13 +7,14 @@
 
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
+
 import { type ArticleCard, type DiscoverData, type FriendActivity, type RecentNote, WARM_ARTICLES } from "../../shared/types";
 import { ArticleLink, ArticleTile, ArticleTileSkeleton, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
 import { openSearch } from "../components/Layout";
 import { SignUpCard } from "../components/profile";
-import { Seo } from "../components/Seo";
 import { SAMPLE_ARTICLE, samples } from "../components/samples";
+import { Seo } from "../components/Seo";
 import { saveRating, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";

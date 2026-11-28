@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+
 import type { SessionUser } from "../shared/types";
 import { createAuth, enabledProviders } from "./auth";
 import { authSecret } from "./bootstrap";

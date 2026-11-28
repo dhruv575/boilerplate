@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { articleCard, H, pubCard, userCard, W } from "../src/server/og-cards";
 
 const text = (node: unknown): string => {

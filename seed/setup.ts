@@ -7,6 +7,7 @@
  * Then: bun run dev
  */
 import { existsSync } from "node:fs";
+
 import { wrangler } from "./wrangler";
 
 if (!existsSync(".dev.vars")) {

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+
 import type { ArticleDetail, ReaderNote, ShelfStatus } from "../../shared/types";
 import { SHELF_STATUSES } from "../../shared/types";
 import { articles } from "../db";
@@ -48,14 +49,12 @@ articleRoutes.get("/:id", async (c) => {
   const detail: ArticleDetail = {
     ...card,
     distribution,
-    notes: notes.results.map(
-      (n): ReaderNote => ({
-        stars: n.stars,
-        note: n.note,
-        createdAt: n.created_at,
-        user: { name: n.name, handle: n.handle, image: n.image },
-      }),
-    ),
+    notes: notes.results.map((n): ReaderNote => ({
+      stars: n.stars,
+      note: n.note,
+      createdAt: n.created_at,
+      user: { name: n.name, handle: n.handle, image: n.image },
+    })),
     myNote: mine?.note ?? null,
     friendRatings: (friendRows?.results ?? []).map((r) => ({
       stars: r.stars,

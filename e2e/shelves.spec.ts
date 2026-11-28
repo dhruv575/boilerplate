@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { signInDemo } from "./helpers";
 
 test("shelves: switching tabs is instant (no request, counts never change or flicker)", async ({ page }) => {

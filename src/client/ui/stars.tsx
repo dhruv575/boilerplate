@@ -4,6 +4,7 @@
  * which is what made the old sheet look pre-rated on iPhone (focus moved to star 1).
  */
 import { useState } from "react";
+
 import { cx, StarIcon } from "./primitives";
 
 export const STAR_WORDS = ["", "Didn't like it", "It was OK", "Liked it", "Really liked it", "It was amazing"];

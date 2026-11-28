@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+
 import type { MeProfile, ProfileData } from "../../shared/types";
 import { compact } from "../lib/format";
 import { Avatar, buttonClass, cx, Icon } from "../ui/primitives";

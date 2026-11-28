@@ -5,6 +5,7 @@
  * popular publications/categories.
  */
 import { Link, useSearchParams } from "react-router";
+
 import type { DiscoverData, SearchResults } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, PubRow, PubRowSkeleton } from "../components/articles";
 import { FriendButton, PersonRow } from "../components/friends";

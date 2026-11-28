@@ -5,6 +5,7 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+
 import type { MeProfile, ProfileData } from "../../shared/types";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
@@ -15,8 +16,8 @@ import { MeasuredSkeleton } from "../ui/skeleton";
 import { ArticleRow, ArticleRowSkeleton, RatedRow, RatedRowSkeleton } from "./articles";
 import { Badge, FriendButton, useFriendBadge } from "./friends";
 import { CompletenessCard, ProfileHeader, profileStats, SignUpCard } from "./profile";
-import { Seo } from "./Seo";
 import { SAMPLE_PROFILE } from "./samples";
+import { Seo } from "./Seo";
 import { useUi } from "./shelf";
 
 const firstName = (n: string) => n.split(/\s+/)[0] || n;

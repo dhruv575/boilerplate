@@ -5,6 +5,7 @@
  *   bun scripts/shots-rate.ts <origin> <outDir> [articleId]
  */
 import { mkdirSync, readdirSync, renameSync } from "node:fs";
+
 import { chromium } from "@playwright/test";
 
 const [origin = "http://localhost:5173", out = "docs/design/shots", idArg] = process.argv.slice(2);

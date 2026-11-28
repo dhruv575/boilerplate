@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+
 import type { SessionUser } from "../shared/types";
 
 export type AppEnv = {

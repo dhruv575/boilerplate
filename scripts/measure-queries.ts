@@ -9,6 +9,7 @@
  * See .agents/skills/optimizing-queries/SKILL.md and docs/audit/queries.md.
  */
 import { getPlatformProxy } from "wrangler";
+
 import worker from "../src/server/index";
 
 type Stat = { sql: string; rowsRead: number; rowsWritten: number; ms: number };

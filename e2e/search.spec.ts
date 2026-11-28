@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { isMobile } from "./helpers";
 
 test("search: focus stays on the same input while typing; URL follows; nothing lost", async ({ page }) => {

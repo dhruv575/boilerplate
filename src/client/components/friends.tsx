@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+
 import type { FriendPerson, FriendState } from "../../shared/types";
 import { ApiError, api, invalidate, patchCache, useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";

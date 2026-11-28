@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { anyArticleId, softNavigate } from "./helpers";
 
 test("missing assets are real 404s (never the HTML shell); unknown pages 404", async ({ request }) => {

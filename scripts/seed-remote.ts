@@ -10,6 +10,7 @@
  * Optional: a fresh deploy fills itself over time without this.
  */
 import { mkdirSync } from "node:fs";
+
 import { query, wrangler } from "../seed/wrangler";
 
 const WRANGLER = [process.execPath, "node_modules/wrangler/bin/wrangler.js"];

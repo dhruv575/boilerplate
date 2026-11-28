@@ -3,6 +3,7 @@
  * The drawn check uses a CSS stroke animation; reduced motion shows it instantly.
  */
 import type { ReactNode } from "react";
+
 import { Icon } from "./primitives";
 
 /** Small busy ring that sits beside a label that stays visible (Cosign keeps labels while busy). */

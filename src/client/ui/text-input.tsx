@@ -1,5 +1,6 @@
 import { Input as SdkInput } from "@ui-sdk/react/input";
 import { type ComponentProps, type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
+
 import { cx } from "./primitives";
 
 /* ---------- Input (UI SDK) ---------- */

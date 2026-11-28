@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+
 import type { ArticleDetail } from "../../shared/types";
 import { PubMark } from "../components/articles";
 import { RateFlow, SheetEntityTitle, type Stage } from "../components/rate-flow";
-import { Seo } from "../components/Seo";
 import { SAMPLE_DETAIL } from "../components/samples";
+import { Seo } from "../components/Seo";
 import { setSaved, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { longDate, relativeDate } from "../lib/format";

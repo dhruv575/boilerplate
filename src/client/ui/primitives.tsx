@@ -6,6 +6,7 @@
 import { AvatarFallback, AvatarImage, Avatar as SdkAvatar } from "@ui-sdk/react/avatar";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef } from "react";
+
 import { GeneratedCover } from "./Cover";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");

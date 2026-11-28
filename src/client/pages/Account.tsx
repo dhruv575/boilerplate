@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
+
 import type { MeProfile } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
 import { BackHeader } from "../components/BackHeader";
-import { ProfileScreen } from "../components/ProfileScreen";
 import { ProfileHeader, profileStats } from "../components/profile";
+import { ProfileScreen } from "../components/ProfileScreen";
 import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
 import { ApiError, api, invalidate, useQuery } from "../lib/api";

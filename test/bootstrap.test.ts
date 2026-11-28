@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import catalog from "../seed/publications.json";
 import { authSecret, ensureLibrary } from "../src/server/bootstrap";
 import { dispatch, env } from "./harness";

@@ -1,8 +1,8 @@
 {
   "name": "stxcks",
-  "description": "Goodreads for Substack articles: a full-stack Cloudflare Workers boilerplate (React, Hono, D1, R2, Better Auth). One click to deploy.",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
+  "description": "Goodreads for Substack articles: a full-stack Cloudflare Workers boilerplate (React, Hono, D1, R2, Better Auth). One click to deploy.",
   "type": "module",
   "scripts": {
     "dev": "bunx vite dev",
@@ -60,15 +60,10 @@
     "vite": "8.4.0",
     "wrangler": "4.169.0"
   },
-  "packageManager": "bun@1.4.5",
   "engines": {
     "bun": ">=1.4.5"
   },
-  "trustedDependencies": [
-    "workerd",
-    "esbuild",
-    "sharp"
-  ],
+  "packageManager": "bun@1.4.5",
   "cloudflare": {
     "bindings": {
       "DB": {
@@ -87,5 +82,10 @@
         "description": "Leave at `1`: a fresh deploy loads 1,000+ Substack publications and starts fetching their feeds by itself. `0` starts empty."
       }
     }
-  }
+  },
+  "trustedDependencies": [
+    "workerd",
+    "esbuild",
+    "sharp"
+  ]
 }

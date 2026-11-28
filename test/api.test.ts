@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+
 import { toFtsQuery } from "../src/server/routes/discover";
 import { resizedUrl } from "../src/server/routes/images";
 import type { ArticleDetail, DiscoverData, ProfileData, SearchResults, ShelvesData } from "../src/shared/types";

@@ -1,9 +1,10 @@
 import { Link, useParams } from "react-router";
+
 import type { ArticleCard, Publication as Pub, PublicationSummary } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
-import { Seo } from "../components/Seo";
 import { SAMPLE_PUB } from "../components/samples";
+import { Seo } from "../components/Seo";
 import { useQuery } from "../lib/api";
 import { compact, plural } from "../lib/format";
 import { EmptyAction } from "../ui/feedback";

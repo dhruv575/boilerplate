@@ -8,6 +8,7 @@
  */
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
+
 import { type ArticleCard, CATEGORIES, type Onboarding, type PublicationSummary } from "../../shared/types";
 import { PubMark } from "../components/articles";
 import { AvatarEditor } from "../components/avatar-editor";
@@ -20,8 +21,8 @@ import { Cover } from "../ui/Cover";
 import { Spinner } from "../ui/feedback";
 import { Button, buttonClass, cx, Icon, Sep } from "../ui/primitives";
 import { StarPicker } from "../ui/stars";
-import { notify } from "../ui/Toaster";
 import { PrefixInput } from "../ui/text-input";
+import { notify } from "../ui/Toaster";
 import { useHandleCheck } from "./Account";
 
 const TOTAL = 4;

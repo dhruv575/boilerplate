@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+
 import { FRIEND_REQUESTS_PER_DAY } from "../src/server/routes/friends";
 import type { ArticleDetail, DiscoverData, FriendsData, ProfileData, SearchResults } from "../src/shared/types";
 import { env } from "./harness";

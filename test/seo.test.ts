@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+
 import { ARTICLE_INDEXABLE, esc, jsonLd, metaFor, renderPage, robotsTxt, SITEMAP_PAGE } from "../src/server/seo";
 import { env } from "./harness";
 import { call, seedDemo } from "./helpers";

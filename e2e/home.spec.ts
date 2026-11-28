@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { isMobile } from "./helpers";
 
 test("signed-out home: lead story inside the content gutters, no sign-up block under it", async ({ page }) => {

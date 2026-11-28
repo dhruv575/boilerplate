@@ -1,6 +1,7 @@
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 import type { ReactNode } from "react";
+
 import { cx } from "./primitives";
 
 /* ---------- Pill tabs (UI SDK Tabs) with animated indicator ---------- */

@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+
 import { opt } from "./bootstrap";
 import { handleProblem } from "./routes/profile";
 

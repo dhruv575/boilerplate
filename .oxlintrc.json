@@ -1,13 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "unicorn",
-    "oxc",
-    "react",
-    "jsx-a11y",
-    "import"
-  ],
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
   "categories": {
     "correctness": "error",
     "suspicious": "error"
@@ -16,14 +9,7 @@
     "browser": true,
     "es2024": true
   },
-  "ignorePatterns": [
-    "worker-configuration.d.ts",
-    "dist/**",
-    "playwright-report/**",
-    "test-results/**",
-    "docs/design/**",
-    ".wrangler/**"
-  ],
+  "ignorePatterns": ["worker-configuration.d.ts", "dist/**", "playwright-report/**", "test-results/**", "docs/design/**", ".wrangler/**"],
   "rules": {
     "no-unused-vars": [
       "error",
@@ -97,10 +83,7 @@
     "typescript/no-namespace": "error",
     "typescript/prefer-as-const": "error",
     "typescript/no-inferrable-types": "error",
-    "eqeqeq": [
-      "error",
-      "smart"
-    ],
+    "eqeqeq": ["error", "smart"],
     "no-var": "error",
     "prefer-const": "error",
     "no-param-reassign": "off",
@@ -127,13 +110,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "test/**",
-        "e2e/**",
-        "seed/**",
-        "scripts/**",
-        "lint/**"
-      ],
+      "files": ["test/**", "e2e/**", "seed/**", "scripts/**", "lint/**"],
       "env": {
         "node": true
       }

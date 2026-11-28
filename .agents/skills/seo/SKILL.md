@@ -1,5 +1,4 @@
 ---
-
 name: seo
 description: Search, social and AI-crawler rules for Stxcks (an SPA on Cloudflare Workers with Worker-injected head tags). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
 ---
