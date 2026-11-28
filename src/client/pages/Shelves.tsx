@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Seo } from "../components/Seo";
 import { Link, useParams } from "react-router";
 import type { ProfileData, PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
@@ -32,6 +33,7 @@ export function Shelves() {
   const label = (s: ShelfStatus, name: string) => `${name}${data ? ` ${data.counts[s]}` : ""}`;
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      <Seo title="Your shelves" index={false} />
       <h1 className="text-[30px] font-semibold tracking-[-0.04em]">Shelves</h1>
       <PillTabs
         label="Shelf"
@@ -68,6 +70,7 @@ export function Following() {
   if (!sessionLoading && !user) return <SignedOut what="follows" />;
   return (
     <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-9">
+      <Seo title="Following" index={false} />
       <div className="flex items-center justify-between">
         <h1 className="text-[30px] font-semibold tracking-[-0.04em]">Following</h1>
         <Button onClick={openAddPublication}>
@@ -94,6 +97,7 @@ export function Profile() {
   if (error) {
     return (
       <div className="shell pt-12">
+        <Seo title="Reader not found" index={false} />
         <Empty title="Reader not found" />
       </div>
     );
@@ -101,6 +105,7 @@ export function Profile() {
   const list = data ? data[tab] : [];
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      {data && <Seo title={`${data.user.name} (@${data.user.handle})`} path={`/u/${data.user.handle}`} index={data.counts.ratings >= 3} />}
       <MeasuredSkeleton label="Loading profile" announce={false} loading={loading || !data}>
         <header className="flex items-center gap-4">
           <Avatar name={data?.user.name ?? "Sample Reader"} src={data?.user.image} size={64} />
@@ -151,6 +156,7 @@ export function Account() {
   const theme = useTheme();
   return (
     <div className="shell pt-[max(16px,env(safe-area-inset-top))] md:pt-9">
+      <Seo title="Account" index={false} />
       <h1 className="text-[30px] font-semibold tracking-[-0.04em]">{user ? user.name : "Me"}</h1>
       <div className="mt-6 flex flex-col divide-y divide-line border-y border-line text-[15px]">
         {user ? (
@@ -186,6 +192,7 @@ export function Account() {
 export function NotFound() {
   return (
     <div className="shell pt-12">
+      <Seo title="Page not found" index={false} />
       <Empty title="Page not found">
         <Link to="/" className="text-accent">
           Back to Discover

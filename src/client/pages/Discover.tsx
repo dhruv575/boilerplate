@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Seo } from "../components/Seo";
 import { Link } from "react-router";
 import type { ArticleCard, DiscoverData } from "../../shared/types";
 import { CATEGORIES } from "../../shared/types";
@@ -89,6 +90,7 @@ export function Discover() {
 
   return (
     <div className="shell pt-9 pb-10 max-md:pt-[max(14px,env(safe-area-inset-top))]">
+      <Seo title="Stacks" path="/" />
       {/* Desktop greeting */}
       <div className="max-md:hidden">
         <MeasuredSkeleton label="Loading Discover" announce={false} loading={loading || !data}>

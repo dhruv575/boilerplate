@@ -8,6 +8,8 @@ import { prefetch, queryClient } from "./lib/api";
 import { applyTheme } from "./lib/theme";
 
 applyTheme();
+// The Worker injected per-route head tags for crawlers; <Seo> owns them from here on.
+document.querySelectorAll("[data-ssr]").forEach((el) => el.remove());
 
 /*
  * Route-level code splitting: each page is its own chunk (react-router `lazy`).
@@ -27,7 +29,13 @@ const warm = (key: (p: Record<string, string | undefined>) => string) => ({ para
 /** The article hero (LCP) URL is known from the route, so fetch it in parallel with data. */
 function preloadHero(id: string | undefined) {
   if (!id || !/^\d+$/.test(id) || document.querySelector(`link[data-hero="${id}"]`)) return;
-  const link = Object.assign(document.createElement("link"), { rel: "preload", as: "image", href: `/api/img/${id}?w=960` });
+  // Same srcset/sizes as the hero <img> in pages/Article.tsx, so the preload is reused.
+  const link = Object.assign(document.createElement("link"), {
+    rel: "preload",
+    as: "image",
+    imageSrcset: [160, 320, 640, 960, 1456].map((w) => `/api/img/${id}?w=${w} ${w}w`).join(", "),
+    imageSizes: "(max-width: 767px) calc(100vw - 40px), 760px",
+  });
   link.setAttribute("fetchpriority", "high");
   link.dataset.hero = id;
   document.head.append(link);

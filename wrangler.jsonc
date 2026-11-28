@@ -8,7 +8,11 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    // Worker first for the API and for HTML routes that get server-injected SEO tags.
+    // Static assets (/assets/*, favicon, og.jpg) never touch the Worker; unknown paths get a real 404.
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/og.jpg",
+      // Vite dev-server module paths (no such files exist in production builds).
+      "!/src/*", "!/node_modules/*", "!/@vite/*", "!/@react-refresh", "!/@id/*", "!/@fs/*"]
   },
   "d1_databases": [
     {
@@ -21,5 +25,12 @@
   ],
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "stacks-covers" }],
   "triggers": { "crons": ["0 */6 * * *"] },
-  "vars": { "APP_NAME": "Stacks" }
+  "vars": {
+    "APP_NAME": "Stacks",
+    // "1" = resize non-Substack covers with Cloudflare Images (cf.image). Free plan:
+    // 5,000 unique transformations/month; see AGENTS.md "Images" before enabling.
+    "IMAGE_TRANSFORMS": "0",
+    // Public origin used for canonical URLs, sitemap and OG tags.
+    "PUBLIC_URL": "http://localhost:5173"
+  }
 }

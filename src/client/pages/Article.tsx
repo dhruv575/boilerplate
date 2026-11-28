@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { Seo } from "../components/Seo";
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail, ShelfStatus } from "../../shared/types";
@@ -213,7 +214,7 @@ function Distribution({ a }: { a: ArticleDetail }) {
 function ArticleHead({ a }: { a: ArticleDetail }) {
   return (
     <>
-      <Cover priority width={960} src={a.cover} seed={a.publication.name} className="aspect-[2/1] w-full rounded-[var(--radius-lg)] max-md:aspect-[16/10] max-md:rounded-[14px]" />
+      <Cover priority sizes="(max-width: 767px) calc(100vw - 40px), 760px" src={a.cover} seed={a.publication.name} className="aspect-[2/1] w-full rounded-[var(--radius-lg)] max-md:aspect-[16/10] max-md:rounded-[14px]" />
       {/* One line: publication and author truncate, the date never wraps onto its own line. */}
       <div className="mt-[22px] mb-2.5 flex min-w-0 items-center gap-2 text-[13px] text-muted">
         <PubMark p={a.publication} className="size-[22px] shrink-0 rounded-[var(--radius-sm)]" />
@@ -269,6 +270,7 @@ export function Article() {
   if (error || !a)
     return (
       <div className="shell pt-12">
+        <Seo title="Article not found" index={false} />
         <Empty title="Article not found">
           <Link to="/" className="text-accent">
             Back to Discover
@@ -279,6 +281,7 @@ export function Article() {
 
   return (
     <div className="shell grid gap-14 pt-9 max-md:gap-8 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_320px]">
+      {a && <Seo title={`${a.title} · ${a.publication.name}`} description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`} path={`/a/${a.id}`} index={a.ratingCount > 0} />}
       <article>
         <ArticleHead a={a} />
         <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">

@@ -1,4 +1,5 @@
 import { Link, useParams } from "react-router";
+import { Seo } from "../components/Seo";
 import type { ArticleCard, Publication as Pub, PublicationSummary } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, Empty, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
@@ -50,6 +51,7 @@ export function Publication() {
   if (error) {
     return (
       <div className="shell pt-12">
+        <Seo title="Publication not found" index={false} />
         <Empty title="Publication not found" />
       </div>
     );
@@ -57,6 +59,7 @@ export function Publication() {
 
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      {p && <Seo title={p.name} description={p.description ?? undefined} path={`/p/${p.slug}`} index={p.articleCount >= 3} />}
       <MeasuredSkeleton label="Loading publication" announce={false} loading={loading || !p}>
         <PubHeader p={p ?? SAMPLE_PUBLICATION} />
       </MeasuredSkeleton>
@@ -79,6 +82,7 @@ export function Category() {
   );
   return (
     <div className="shell pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      <Seo title={`${name} on Substack: top-rated articles`} path={`/c/${encodeURIComponent(name)}`} index={!!data?.publications.length} />
       <h1 className="text-[30px] font-semibold tracking-[-0.04em]">{name}</h1>
       <div className="mt-8 grid gap-12 md:grid-cols-[1fr_300px]">
         <section>

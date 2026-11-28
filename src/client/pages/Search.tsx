@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router";
+import { Seo } from "../components/Seo";
 import type { SearchResults } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, Empty, PubRow } from "../components/articles";
 import { SearchBox } from "../components/Layout";
@@ -11,6 +12,7 @@ export function Search() {
 
   return (
     <div className="shell max-w-[calc(760px+var(--gutter)*2)] pt-9 max-md:pt-[max(14px,env(safe-area-inset-top))]">
+      <Seo title="Search" index={false} />
       <SearchBox className="h-[42px] rounded-[12px] md:hidden" />
       {!q ? (
         <p className="mt-8 text-[15px] text-muted">Search by title, writer or publication.</p>
