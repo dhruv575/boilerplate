@@ -1,0 +1,105 @@
+# AGENTS.md
+
+Guidance for coding agents (Codex, Claude Code, Cursor) working in this repo. Read it before you change anything.
+
+## What this is
+
+**Stacks** is Goodreads for Substack articles: people rate articles 1–5, put them on a Want, Read or Shelved shelf, follow publications, and read everything on Substack itself. It is a boilerplate. The whole app is **one Cloudflare Worker** that serves the React SPA as static assets and the Hono API under `/api/*`.
+
+We store **metadata only** (title, subtitle, link, date, an excerpt of up to 300 characters, cover URL, author). Never store article bodies and never scrape substack.com pages or internal APIs. The only way in is a publication's official RSS feed at `https://<publication>/feed`.
+
+## Architecture
+
+```
+browser ──> Worker (wrangler.jsonc)
+            ├─ assets (dist/client, SPA fallback)     ← src/client (React 19 + React Router + Tailwind v4 + UI SDK)
+            └─ run_worker_first: /api/*  → Hono app   ← src/server/app.ts
+                 ├─ /api/auth/*   Better Auth 1.7 (D1 passed directly)
+                 ├─ /api/discover, /api/search, /api/categories/:name
+                 ├─ /api/articles/:id (+ /rating, /shelf)
+                 ├─ /api/publications (+ /:slug, /:slug/follow, POST add-by-URL)
+                 ├─ /api/me/shelves, /api/me/following, /api/users/:handle
+                 └─ /api/img/:articleId   cover image cached in R2
+            scheduled() every 6h → src/server/cron.ts → re-poll the stalest feeds
+Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
+```
+
+| Path | Purpose |
+| --- | --- |
+| `src/server/app.ts` | Hono app: session middleware, route mounting, error handling |
+| `src/server/auth.ts` | `createAuth(env)`: Better Auth with GitHub, Google and email/password, plus the `handle` field |
+| `src/server/feeds.ts` | RSS parsing (no dependencies), URL normalization, `storeItems`, `refreshPublication` |
+| `src/server/cron.ts` | `refreshFeeds(env)`, called by `scheduled()` |
+| `src/server/db.ts` | `ARTICLE_SELECT` + `articles()` helper: every list of articles has the same shape |
+| `src/server/routes/*` | One file per area. Throw `HttpError`, call `requireUser(c)` for anything that needs auth |
+| `src/shared/types.ts` | API response types, shared by the server and the client. Change these first |
+| `src/client/lib/api.ts` | `api()` fetch wrapper, `useQuery(key)` (a small SWR cache), `invalidate(prefix)`, `patchCache` |
+| `src/client/ui/` | Our primitives. Pages import from here, never from `@ui-sdk/*` directly |
+| `src/client/components/` | App components: Layout (header, tab bar, sheets), article rows and tiles, follow button |
+| `src/client/pages/` | One file per route; routes are registered in `src/client/main.tsx` |
+| `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables |
+| `migrations/` | D1 SQL. `0001_auth.sql` is the Better Auth schema; `0002_app.sql` holds the app tables, FTS5 and triggers |
+| `seed/` | `publications.json` (validated feeds), `seed.mjs`, `validate.mjs`, `demo-data.mjs` (fixture) |
+| `test/` | Vitest in the Workers runtime with a real local D1 (`@cloudflare/vitest-plugin`) |
+
+## Commands
+
+```bash
+npm run dev          # Vite + Worker with local D1/R2 (http://localhost:5173)
+npm run build        # production build (client + worker)
+npm run typecheck    # tsc -b across app, worker and tests
+npm test             # vitest run (Workers runtime, migrations applied per file)
+npm run db:migrate   # apply migrations to the LOCAL D1
+npm run seed:demo    # wipe app tables and load the fixture (10 publications, 60 articles, readers)
+npm run seed         # fetch every feed in seed/publications.json into local D1 (takes several minutes)
+npm run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars
+node seed/validate.mjs candidates.json   # check new candidate feeds, then merge them into publications.json
+```
+
+Demo login after `seed:demo`: `demo@stacks.local` / `stacks-demo`.
+
+Never run commands with `--remote`, `wrangler deploy` or `wrangler d1 create` unless the human asks.
+
+## Conventions
+
+- TypeScript strict. No new runtime dependencies without a reason; the RSS parser is deliberately dependency-free.
+- SQL is written by hand with `prepare().bind()`. Always bind values, never interpolate them. Time is stored as milliseconds since the epoch (`INTEGER`).
+- New tables or columns go in a **new** migration file (`migrations/000N_name.sql`). Never edit an applied migration.
+- API errors: `throw new HttpError(status, "Sentence-case message.")`. Validate input by hand at the top of the handler and return 422 for bad input.
+- Auth: `c.get("user")` is `SessionUser | null`; `requireUser(c)` throws 401.
+- Client data: `useQuery<T>("/path")` to read, `api()` to write, then `invalidate("/prefix")`. Update optimistically with `patchCache` when the UI should react instantly (see `components/shelf.ts`).
+- Every page has a loading skeleton shaped like its loaded layout, plus an empty state.
+
+## Design rules (condensed from Cosign `design.md` and tokens)
+
+- **Tokens only.** Use `bg-bg`, `text-fg`, `text-muted`, `border-line`, `bg-surface`, `text-accent`, `text-new` and so on. Never hard-code colors in components; the generated-cover palette in `ui/Cover.tsx` is the one exception.
+- **Light theme** (default): white, `#171717` ink, `#737373` muted, `#e5e5e5` hairlines. Blue `#2563eb` is the only accent, for links and primary actions.
+- **Dark theme**: warm charcoal `#101012` background, `#242428` surface, `#F2F2EF` ink, `#A4A4A0` muted, `#343434` lines. Amber `#E3BC80` is used **only** for "New".
+- The theme follows the system; the header toggle forces one (`data-theme` on `<html>`).
+- **Typography**: Geist. Tight negative tracking on large text (`tracking-[-0.04em]` on h1). Tabular numbers (`.num`) for ratings and counts.
+- **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Want to read", "Follow", "Add publication".
+- **Rows, not heavy cards**: cover thumbnail, title, then publication · date · ★ 4.2, with a hairline between rows.
+- **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
+- **Motion**: one easing, `cubic-bezier(0.2,0,0,1)` (`ease-out` in Tailwind, `--ease` in CSS), 150–250ms, press scale 0.96 (`.press`). Respect `prefers-reduced-motion`. No decorative entrance animations.
+- **Layout**: 1120px content shell (`.shell`); the header aligns to the same shell. On mobile there is a bottom tab bar (Discover / Search / Shelves / Me), touch targets are at least 44px, and the rating UI opens in a bottom sheet.
+- **Generated covers**: an article without an image gets a flat shape and color derived from a hash of its publication name (`GeneratedCover`), so it stays consistent per publication.
+
+## UI SDK notes
+
+`@ui-sdk/react` and `@ui-sdk/core` are pinned to exact beta versions. We use Dialog, Drawer, Rating, SegmentedControl, Tabs, Toast, Avatar and Input, each wrapped in `src/client/ui/`. `@ui-sdk/core/web.css` is a full default theme: `app.css` maps its `--ui-*` variables to our tokens and overrides its global `a` styles, the rating star mask and the tab underline. When you add an SDK component, check its `data-slot` rules in `node_modules/@ui-sdk/core/dist/web.css`, then override them in the `@layer components` block in `app.css`. The component docs ship in `node_modules/@ui-sdk/react/docs/components/*.md`.
+
+## How to add a feature (recipe)
+
+Example: "reading lists" that readers can name and share.
+
+1. **Schema**: add `migrations/0003_lists.sql` (`CREATE TABLE list (...)`, indexes). Run `npm run db:migrate`.
+2. **Types**: add the response shapes to `src/shared/types.ts`.
+3. **API**: create `src/server/routes/lists.ts` with a `new Hono<AppEnv>()`, use `requireUser`, `HttpError` and `articles(db, userId, tail, ...params)` for article lists. Mount it in `src/server/app.ts` (`app.route("/lists", listRoutes)`).
+4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `npm test`.
+5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a skeleton and an empty state. Register the route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
+6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
+7. **Verify**: run `npm run typecheck && npm test && npm run build`, then check it in `npm run dev` at desktop width and at 390px in dark mode.
+
+## Freshness and limits
+
+The cron polls `REFRESH_LIMIT` (45) of the stalest publications every 6 hours, which stays inside the Workers Free plan's subrequest budget. For the full catalog, raise the limit on the Paid plan or run the cron more often. Cover images are fetched lazily on first view and cached in R2 under `covers/<articleId>`.
