@@ -4,17 +4,8 @@
  * @ui-sdk directly, so swapping a primitive touches one file.
  */
 import { Avatar as SdkAvatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
-import { Input as SdkInput } from "@ui-sdk/react/input";
-import { Rating, RatingItem } from "@ui-sdk/react/rating";
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
-import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/react/tabs";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
-import { forwardRef, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import type { ButtonHTMLAttributes } from "react";
+import { forwardRef } from "react";
 import { GeneratedCover } from "./Cover";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -32,7 +23,7 @@ const VARIANTS: Record<Variant, string> = {
 };
 const SIZES: Record<Size, string> = {
   sm: "h-[30px] px-3 text-[13px] rounded-[var(--radius)] max-md:min-h-[44px] max-md:h-auto",
-  md: "h-9 px-4 text-[14px] rounded-[var(--radius)]",
+  md: "h-9 px-4 text-[14px] rounded-[var(--radius)] max-md:h-11",
   lg: "h-[50px] px-5 text-[16px] rounded-[24px]",
 };
 
@@ -136,165 +127,6 @@ export function StarRow({ value, size = "size-3.5" }: { value: number; size?: st
   );
 }
 
-/* ---------- Rating input (UI SDK Rating) ---------- */
-
-export function RatingInput({
-  value,
-  onChange,
-  size = "size-7",
-  gap = "gap-1.5",
-  className,
-  label = "Your rating",
-}: {
-  value: number | null;
-  onChange: (v: number | null) => void;
-  size?: string;
-  gap?: string;
-  className?: string;
-  label?: string;
-}) {
-  return (
-    <Rating
-      aria-label={label}
-      value={value}
-      onValueChange={(v) => onChange(v)}
-      deselectable
-      getValueLabel={(v) => `${v} star${v === 1 ? "" : "s"}`}
-      className={cx("flex", gap, className)}
-    >
-      <RatingItem
-        className="relative grid cursor-pointer place-items-center rounded-md text-[var(--star)] max-md:min-h-[44px]"
-      >
-        {({ fill, index, highlighted }: { fill: number; index: number; highlighted: boolean }) => (
-          <AnimatedStar filled={fill >= 1} index={index} highlighted={highlighted} size={size} />
-        )}
-      </RatingItem>
-    </Rating>
-  );
-}
-
-/**
- * One star: fills with a small spring "pop", staggered left to right, like a count
- * landing. Hover previews lift slightly. Reduced motion: instant fill, no pop.
- */
-function AnimatedStar({ filled, index, highlighted, size }: { filled: boolean; index: number; highlighted: boolean; size: string }) {
-  const reduce = useReducedMotion();
-  const was = useRef(filled);
-  const [pop, setPop] = useState(0);
-  useEffect(() => {
-    if (filled && !was.current) setPop((p) => p + 1);
-    was.current = filled;
-  }, [filled]);
-  return (
-    <motion.span
-      className="grid place-items-center"
-      key={reduce ? "s" : `pop-${pop}`}
-      initial={reduce || pop === 0 ? false : { scale: 0.6 }}
-      animate={{ scale: highlighted && !filled ? 1.08 : 1 }}
-      whileTap={reduce ? undefined : { scale: 0.92 }}
-      transition={
-        reduce
-          ? { duration: 0 }
-          : { type: "spring", stiffness: 520, damping: 18, mass: 0.6, delay: pop ? (index - 1) * 0.035 : 0 }
-      }
-    >
-      <StarIcon filled={filled || highlighted} className={size} />
-    </motion.span>
-  );
-}
-
-/* ---------- Segmented control (UI SDK) ---------- */
-
-export function Segmented<T extends string>({
-  value,
-  onChange,
-  options,
-  label,
-  className,
-  activeClass = "bg-[var(--raised)] text-fg",
-}: {
-  value: T | null;
-  onChange: (v: T | null) => void;
-  options: { value: T; label: ReactNode }[];
-  label: string;
-  className?: string;
-  activeClass?: string;
-}) {
-  return (
-    <SegmentedControl
-      aria-label={label}
-      value={value}
-      onValueChange={(v) => onChange(v as T | null)}
-      className={cx("relative isolate grid rounded-[var(--radius)] bg-surface p-[3px]", className)}
-      style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
-    >
-      <SegmentedControlIndicator
-        className={cx(
-          "absolute -z-10 rounded-[var(--radius-sm)] transition-[left,width] duration-200 ease-out not-data-visible:hidden",
-          "[box-shadow:0_1px_2px_rgb(0_0_0/0.06)]",
-          activeClass,
-        )}
-        style={{
-          left: "var(--segmented-control-indicator-left)",
-          width: "var(--segmented-control-indicator-width)",
-          top: "var(--segmented-control-indicator-top)",
-          height: "var(--segmented-control-indicator-height)",
-        }}
-      />
-      {options.map((o) => (
-        <SegmentedControlItem
-          key={o.value}
-          value={o.value}
-          className="press flex h-8 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[13px] text-muted-strong data-checked:font-medium data-checked:text-fg max-md:h-11"
-        >
-          {o.label}
-        </SegmentedControlItem>
-      ))}
-    </SegmentedControl>
-  );
-}
-
-/* ---------- Pill tabs (UI SDK Tabs) with animated indicator ---------- */
-
-export function PillTabs<T extends string>({
-  value,
-  onChange,
-  options,
-  label,
-  className,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: ReactNode }[];
-  label: string;
-  className?: string;
-}) {
-  return (
-    <Tabs value={value} onValueChange={(v) => onChange(v as T)}>
-      <TabsList aria-label={label} className={cx("no-scrollbar relative isolate flex gap-1.5 overflow-x-auto", className)}>
-        <TabsIndicator
-          className="absolute -z-10 rounded-full bg-fg transition-[left,width] duration-200 ease-out not-data-visible:hidden"
-          style={{
-            left: "var(--active-tab-left)",
-            width: "var(--active-tab-width)",
-            top: "var(--active-tab-top)",
-            height: "var(--active-tab-height)",
-          }}
-        />
-        {options.map((o) => (
-          <TabsTab
-            key={o.value}
-            value={o.value}
-            className="press inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap text-muted-strong data-selected:text-bg max-md:h-9"
-          >
-            {o.label}
-          </TabsTab>
-        ))}
-      </TabsList>
-    </Tabs>
-  );
-}
-
 /* ---------- Avatar (UI SDK) ---------- */
 
 export function Avatar({ name, src, size = 30 }: { name: string; src?: string | null; size?: number }) {
@@ -321,28 +153,6 @@ export function Avatar({ name, src, size = 30 }: { name: string; src?: string | 
       </AvatarFallback>
     </SdkAvatar>
   );
-}
-
-/* ---------- Input (UI SDK) ---------- */
-
-type TextInputProps = ComponentProps<typeof SdkInput>;
-
-export function TextInput({ className, ...rest }: TextInputProps): ReactNode {
-  return (
-    <SdkInput
-      className={cx(
-        "h-10 w-full rounded-[var(--radius-sm)] border border-line-strong bg-bg px-3 text-[14px] text-fg placeholder:text-muted outline-none focus-visible:border-fg max-md:h-12 max-md:rounded-[18px] max-md:px-4 max-md:text-[16px]",
-        typeof className === "string" ? className : undefined,
-      )}
-      {...rest}
-    />
-  );
-}
-
-/* ---------- Skeleton ---------- */
-
-export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cx("skeleton", className)} />;
 }
 
 export { cx };

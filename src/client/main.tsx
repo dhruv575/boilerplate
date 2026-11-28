@@ -1,44 +1,61 @@
 import "./styles/app.css";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
-import { useSession } from "./lib/auth";
+import { prefetch, queryClient } from "./lib/api";
 import { applyTheme } from "./lib/theme";
-import { Article } from "./pages/Article";
-import { Discover } from "./pages/Discover";
-import { Category, Publication } from "./pages/Publication";
-import { Search } from "./pages/Search";
-import { Account, Following, NotFound, Profile, Shelves } from "./pages/Shelves";
 
 applyTheme();
 
-function MeRedirect() {
-  // /account is the mobile "Me" tab; same component either way.
-  useSession();
-  return <Account />;
+/*
+ * Route-level code splitting: each page is its own chunk (react-router `lazy`).
+ * Layout (header, tab bar) stays in the main bundle so chrome renders immediately.
+ * Hovering a link preloads the destination chunk and data (components/articles.tsx).
+ */
+const page =
+  <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
+  async () => ({ Component: (await load())[name] });
+
+/** Start the page's data request alongside its chunk download; never blocks navigation. */
+const warm = (key: (p: Record<string, string | undefined>) => string) => ({ params }: { params: Record<string, string | undefined> }) => {
+  prefetch(key(params));
+  return null;
+};
+
+/** The article hero (LCP) URL is known from the route, so fetch it in parallel with data. */
+function preloadHero(id: string | undefined) {
+  if (!id || !/^\d+$/.test(id) || document.querySelector(`link[data-hero="${id}"]`)) return;
+  const link = Object.assign(document.createElement("link"), { rel: "preload", as: "image", href: `/api/img/${id}?w=960` });
+  link.setAttribute("fetchpriority", "high");
+  link.dataset.hero = id;
+  document.head.append(link);
 }
 
 const router = createBrowserRouter([
   {
     element: <Layout />,
+    HydrateFallback: () => null,
     children: [
-      { path: "/", element: <Discover /> },
-      { path: "/search", element: <Search /> },
-      { path: "/a/:id", element: <Article /> },
-      { path: "/p/:slug", element: <Publication /> },
-      { path: "/c/:name", element: <Category /> },
-      { path: "/me", element: <Shelves /> },
-      { path: "/following", element: <Following /> },
-      { path: "/u/:handle", element: <Profile /> },
-      { path: "/account", element: <MeRedirect /> },
-      { path: "*", element: <NotFound /> },
+      { path: "/", loader: warm(() => "/discover"), lazy: page(() => import("./pages/Discover"), "Discover") },
+      { path: "/search", lazy: page(() => import("./pages/Search"), "Search") },
+      { path: "/a/:id", loader: warm((p) => (preloadHero(p.id), `/articles/${p.id}`)), lazy: page(() => import("./pages/Article"), "Article") },
+      { path: "/p/:slug", loader: warm((p) => `/publications/${p.slug}`), lazy: page(() => import("./pages/Publication"), "Publication") },
+      { path: "/c/:name", lazy: page(() => import("./pages/Publication"), "Category") },
+      { path: "/me", lazy: page(() => import("./pages/Shelves"), "Shelves") },
+      { path: "/following", lazy: page(() => import("./pages/Shelves"), "Following") },
+      { path: "/u/:handle", lazy: page(() => import("./pages/Shelves"), "Profile") },
+      { path: "/account", lazy: page(() => import("./pages/Shelves"), "Account") },
+      { path: "*", lazy: page(() => import("./pages/Shelves"), "NotFound") },
     ],
   },
 ]);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   </StrictMode>,
 );

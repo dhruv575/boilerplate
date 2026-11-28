@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { CATEGORIES } from "../../shared/types";
 import { api, ApiError, invalidate } from "../lib/api";
-import { authClient, useAuthConfig } from "../lib/auth";
+import { getAuthClient, useAuthConfig } from "../lib/auth";
 import { Sheet } from "../ui/Sheet";
 import { notify } from "../ui/Toaster";
-import { Button, TextInput } from "../ui/primitives";
+import { Button } from "../ui/primitives";
+import { TextInput } from "../ui/text-input";
 
 function GitHubMark() {
   return (
@@ -25,7 +26,7 @@ export function SignInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
   const [pending, setPending] = useState(false);
 
   async function social(provider: "github") {
-    await authClient.signIn.social({ provider, callbackURL: window.location.pathname });
+    await (await getAuthClient()).signIn.social({ provider, callbackURL: window.location.pathname });
   }
 
   async function submit(form: FormData) {
@@ -34,6 +35,7 @@ export function SignInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
     const email = String(form.get("email") ?? "");
     const password = String(form.get("password") ?? "");
     const name = String(form.get("name") ?? "") || email.split("@")[0];
+    const authClient = await getAuthClient();
     const res =
       mode === "up"
         ? await authClient.signUp.email({ email, password, name })

@@ -1,10 +1,15 @@
-import { useCallback, useMemo, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from "react-router";
 import { signOut, useSession } from "../lib/auth";
 import { useTheme } from "../lib/theme";
 import { Toaster } from "../ui/Toaster";
 import { Avatar, Icon, cx } from "../ui/primitives";
-import { AddPublicationSheet, SignInSheet } from "./sheets";
+import { SkeletonTheme } from "../ui/skeleton";
+
+// Sheets (UI SDK Dialog/Drawer + Better Auth) load on first use, warmed on intent.
+const loadSheets = () => import("./sheets");
+const SignInSheet = lazy(() => loadSheets().then((m) => ({ default: m.SignInSheet })));
+const AddPublicationSheet = lazy(() => loadSheets().then((m) => ({ default: m.AddPublicationSheet })));
 import { UiContext } from "./shelf";
 
 export function Logo() {
@@ -93,7 +98,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
           )}
         </>
       ) : (
-        <button type="button" onClick={onSignIn} className="press h-8 rounded-full bg-fg px-3.5 text-[13.5px] font-medium text-bg">
+        <button type="button" onClick={onSignIn} onMouseEnter={() => void loadSheets()} onFocus={() => void loadSheets()} className="press h-8 rounded-full bg-fg px-3.5 text-[13.5px] font-medium text-bg">
           Sign in
         </button>
       )}
@@ -132,21 +137,33 @@ function TabBar() {
 
 export function Layout() {
   const { user } = useSession();
-  const [signIn, setSignIn] = useState(false);
-  const [addPub, setAddPub] = useState(false);
+  const [signIn, setSignInState] = useState(false);
+  const [addPub, setAddPubState] = useState(false);
+  // Keep a sheet mounted after first open so its exit animation can run.
+  const [signInMounted, setSignInMounted] = useState(false);
+  const [addPubMounted, setAddPubMounted] = useState(false);
+  const setSignIn = useCallback((o: boolean) => {
+    if (o) setSignInMounted(true);
+    setSignInState(o);
+  }, []);
+  const setAddPub = useCallback((o: boolean) => {
+    if (o) setAddPubMounted(true);
+    setAddPubState(o);
+  }, []);
 
   const requireSignIn = useCallback(() => {
     if (user) return true;
     setSignIn(true);
     return false;
-  }, [user]);
+  }, [user, setSignIn]);
   const ui = useMemo(
     () => ({ requireSignIn, openAddPublication: () => (requireSignIn() ? setAddPub(true) : undefined) }),
-    [requireSignIn],
+    [requireSignIn, setAddPub],
   );
 
   return (
     <UiContext.Provider value={ui}>
+      <SkeletonTheme>
       <header className="sticky top-0 z-20 border-b border-line bg-bg max-md:hidden">
         <div className="shell flex h-[var(--header-h)] items-center gap-5">
           <Logo />
@@ -170,8 +187,12 @@ export function Layout() {
       </main>
       <TabBar />
       <Toaster />
-      <SignInSheet open={signIn} onOpenChange={setSignIn} />
-      <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />
+      <Suspense fallback={null}>
+        {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} />}
+        {(addPub || addPubMounted) && <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />}
+      </Suspense>
+      <ScrollRestoration />
+      </SkeletonTheme>
     </UiContext.Provider>
   );
 }

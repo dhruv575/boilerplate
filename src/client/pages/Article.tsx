@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail, ShelfStatus } from "../../shared/types";
 import { Empty, PubMark } from "../components/articles";
@@ -11,7 +11,11 @@ import { Cover } from "../ui/Cover";
 import { Sheet, useIsMobile } from "../ui/Sheet";
 import { DrawnCheck, EASE, type SaveState, SaveStatus, Spinner, Ticker } from "../ui/motion";
 import { notify } from "../ui/Toaster";
-import { Avatar, Button, Icon, RatingInput, Segmented, Skeleton, StarRow, TextInput, buttonClass } from "../ui/primitives";
+import { Avatar, Button, Icon, StarRow, buttonClass } from "../ui/primitives";
+import { RatingInput, Segmented } from "../ui/rating";
+import { MeasuredSkeleton } from "../ui/skeleton";
+import { TextInput } from "../ui/text-input";
+import { SAMPLE_DETAIL } from "../components/samples";
 
 const SHELF_OPTIONS: { value: ShelfStatus; label: React.ReactNode }[] = [
   { value: "want", label: "Want" },
@@ -34,11 +38,6 @@ function withCheck(value: ShelfStatus | null) {
   }));
 }
 
-function readMinutes(a: ArticleDetail) {
-  // We don't store bodies; estimate from nothing rather than invent. Show the date instead.
-  return longDate(a.publishedAt);
-}
-
 /**
  * Your rating + shelf + note, modeled on Cosign's cosign/connect flow
  * (docs/design/rating-interaction.md).
@@ -56,11 +55,6 @@ function YourRating({ a, onSaved, big = false }: { a: ArticleDetail; onSaved?: (
   const [save, setSave] = useState<SaveState>("idle");
   const [done, setDone] = useState(false);
   const seq = useRef(0);
-  useEffect(() => {
-    setStars(a.myStars);
-    setNote(a.myNote ?? "");
-    setStatus(a.myStatus);
-  }, [a.id, a.myStars, a.myNote, a.myStatus]);
 
   /** Run a save optimistically; roll local state back if it fails. */
   async function commit(apply: () => void, rollback: () => void, run: () => Promise<unknown>, what: string) {
@@ -215,21 +209,51 @@ function Distribution({ a }: { a: ArticleDetail }) {
   );
 }
 
-function ArticleSkeleton() {
+/** Cover, byline, title, excerpt. Shared by the page and its measured skeleton. */
+function ArticleHead({ a }: { a: ArticleDetail }) {
   return (
-    <div className="shell grid gap-14 pt-9 md:grid-cols-[1fr_320px]" aria-busy="true">
-      <div>
-        <Skeleton className="aspect-[2/1] w-full rounded-[var(--radius-lg)]" />
-        <Skeleton className="mt-6 h-4 w-64" />
-        <Skeleton className="mt-4 h-9 w-4/5" />
-        <Skeleton className="mt-5 h-4 w-full" />
-        <Skeleton className="mt-2 h-4 w-11/12" />
+    <>
+      <Cover priority width={960} src={a.cover} seed={a.publication.name} className="aspect-[2/1] w-full rounded-[var(--radius-lg)] max-md:aspect-[16/10] max-md:rounded-[14px]" />
+      {/* One line: publication and author truncate, the date never wraps onto its own line. */}
+      <div className="mt-[22px] mb-2.5 flex min-w-0 items-center gap-2 text-[13px] text-muted">
+        <PubMark p={a.publication} className="size-[22px] shrink-0 rounded-[var(--radius-sm)]" />
+        <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
+          <Link to={`/p/${a.publication.slug}`} className="min-w-0 truncate hover:text-fg">
+            {a.publication.name}
+          </Link>
+          {a.author && <span className="min-w-0 truncate max-md:hidden">· {a.author}</span>}
+          <span className="shrink-0">· {longDate(a.publishedAt)}</span>
+        </span>
       </div>
-      <div className="max-md:hidden">
-        <Skeleton className="h-48 w-full rounded-[var(--radius-lg)]" />
-        <Skeleton className="mt-4 h-40 w-full rounded-[var(--radius-lg)]" />
+      <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:text-[26px]">{a.title}</h1>
+      {a.excerpt && <p className="mt-4 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
+    </>
+  );
+}
+
+function ArticleSkeleton() {
+  const a = SAMPLE_DETAIL;
+  return (
+    <MeasuredSkeleton label="Loading article">
+      <div className="shell grid gap-14 pt-9 max-md:gap-8 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_320px]">
+        <article>
+          <ArticleHead a={a} />
+          <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">
+            <span className={buttonClass("primary", "md", "max-md:h-11")}>Read on Substack ↗</span>
+            <span className={buttonClass("secondary", "md", "h-11 md:hidden")}>Rate</span>
+            <span className={buttonClass("secondary", "md", "max-md:h-11")}>Share</span>
+          </div>
+        </article>
+        <aside className="max-md:hidden">
+          <div className="rounded-[var(--radius-lg)] border border-line p-5">
+            <div className="text-[14px] font-medium">Your rating</div>
+            <RatingInput value={null} onChange={() => {}} className="mt-3" />
+            <Segmented label="Shelf" value={null} onChange={() => {}} options={withCheck(null)} className="mt-3.5" />
+          </div>
+          <div className="mt-4 h-[214px] rounded-[var(--radius-lg)] border border-line" />
+        </aside>
       </div>
-    </div>
+    </MeasuredSkeleton>
   );
 }
 
@@ -256,17 +280,7 @@ export function Article() {
   return (
     <div className="shell grid gap-14 pt-9 max-md:gap-8 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_320px]">
       <article>
-        <Cover src={a.cover} seed={a.publication.name} className="aspect-[2/1] w-full rounded-[var(--radius-lg)] max-md:aspect-[16/10] max-md:rounded-[14px]" />
-        <div className="mt-[22px] mb-2.5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
-          <PubMark p={a.publication} className="size-[22px] rounded-[var(--radius-sm)]" />
-          <Link to={`/p/${a.publication.slug}`} className="hover:text-fg">
-            {a.publication.name}
-          </Link>
-          {a.author && <span>· {a.author}</span>}
-          <span>· {readMinutes(a)}</span>
-        </div>
-        <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] max-md:text-[26px]">{a.title}</h1>
-        {a.excerpt && <p className="mt-4 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
+        <ArticleHead a={a} />
         <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">
           <a href={a.url} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md", "max-md:h-11")}>
             Read on Substack <span aria-hidden="true">↗</span>
@@ -307,8 +321,8 @@ export function Article() {
 
         <h2 className="mt-11 mb-1 text-[18px] font-medium tracking-[-0.02em]">Notes from readers</h2>
         {a.notes.length ? (
-          a.notes.map((n, i) => (
-            <div key={i} className="border-b border-line py-3.5 text-[14px] leading-[1.5] last:border-b-0">
+          a.notes.map((n) => (
+            <div key={`${n.user.handle ?? n.user.name}-${n.createdAt}`} className="border-b border-line py-3.5 text-[14px] leading-[1.5] last:border-b-0">
               <div className="mb-1.5 flex items-center gap-2 text-[13px]">
                 <Avatar name={n.user.name} src={n.user.image} size={22} />
                 {n.user.handle ? (
@@ -333,7 +347,7 @@ export function Article() {
         <aside>
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
             {user ? (
-              <YourRating a={a} />
+              <YourRating key={a.id} a={a} />
             ) : (
               <>
                 <div className="text-[14px] font-medium">Your rating</div>
@@ -356,7 +370,7 @@ export function Article() {
 
       {mobile && (
         <Sheet open={sheet} onOpenChange={setSheet} title="Rate this article">
-          <YourRating a={a} big onSaved={() => setSheet(false)} />
+          <YourRating key={a.id} a={a} big onSaved={() => setSheet(false)} />
         </Sheet>
       )}
     </div>

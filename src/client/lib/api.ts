@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+/*
+ * Client data layer: TanStack Query.
+ *
+ * Why TanStack Query over SWR: first-class prefetch (hover/focus intent), cache-wide
+ * optimistic patches with snapshot/rollback, and gcTime so Back renders instantly from
+ * cache while revalidating. SWR is smaller, but we'd rebuild those three by hand.
+ *
+ * Query keys are the API path ("/articles/12"), so invalidation by prefix is simple.
+ */
+import { QueryClient, useQuery as useTanstackQuery } from "@tanstack/react-query";
 
 export class ApiError extends Error {
   constructor(
@@ -21,86 +30,58 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   return data;
 }
 
-/*
- * A tiny stale-while-revalidate cache. Every useQuery(key) shares one entry, and
- * invalidate(prefix) refetches anything mounted under that prefix. Swap for
- * TanStack Query if your app outgrows it.
- */
-type Entry = { data?: unknown; error?: Error; promise?: Promise<void> };
-const cache = new Map<string, Entry>();
-const listeners = new Set<() => void>();
-let version = 0;
-const emit = () => {
-  version++;
-  for (const l of listeners) l();
-};
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000, // fresh for 30s: Back and re-visits render instantly with no refetch
+      gcTime: 10 * 60_000, // kept 10 min after leaving a page
+      retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
-function load(key: string) {
-  const entry = cache.get(key) ?? {};
-  if (entry.promise) return entry.promise;
-  entry.promise = api<unknown>(key)
-    .then((data) => {
-      cache.set(key, { data });
-    })
-    .catch((error: Error) => {
-      cache.set(key, { data: entry.data, error });
-    })
-    .finally(emit);
-  cache.set(key, entry);
-  return entry.promise;
-}
+const fetchKey = ({ queryKey }: { queryKey: readonly unknown[] }) => api<unknown>(queryKey[0] as string);
 
 export function useQuery<T>(key: string | null) {
-  useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => version,
-  );
-  useEffect(() => {
-    if (key) void load(key);
-  }, [key]);
-  const entry = key ? cache.get(key) : undefined;
-  const refetch = useCallback(() => (key ? load(key) : Promise.resolve()), [key]);
+  const q = useTanstackQuery({
+    queryKey: [key],
+    queryFn: fetchKey,
+    enabled: key != null,
+  });
   return {
-    data: entry?.data as T | undefined,
-    error: entry?.error,
-    loading: Boolean(key) && entry?.data === undefined && !entry?.error,
-    refetch,
+    data: q.data as T | undefined,
+    error: q.error ?? undefined,
+    loading: key != null && q.isPending,
+    refetch: q.refetch,
   };
 }
 
+/** Warm the cache on intent (hover, focus, touch). Bounded: one key, deduped, respects staleTime. */
+export function prefetch(key: string) {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) return;
+  void queryClient.prefetchQuery({ queryKey: [key], queryFn: fetchKey, staleTime: 30_000 });
+}
+
+const byPrefix = (prefix: string) => ({
+  predicate: (q: { queryKey: readonly unknown[] }) => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(prefix),
+});
+
 export function invalidate(prefix = "/") {
-  for (const key of [...cache.keys()]) {
-    if (key.startsWith(prefix)) {
-      const entry = cache.get(key)!;
-      cache.set(key, { data: entry.data });
-      void load(key);
-    }
-  }
+  void queryClient.invalidateQueries(byPrefix(prefix));
 }
 
-/** Optimistically patch cached responses (e.g. shelf status) before the server answers. */
+/**
+ * Optimistically patch every cached response, returning a rollback that restores the
+ * exact previous snapshots.
+ */
 export function patchCache(fn: (key: string, data: unknown) => unknown) {
-  for (const [key, entry] of cache) {
-    if (entry.data !== undefined) cache.set(key, { ...entry, data: fn(key, entry.data) });
+  const snapshot = queryClient.getQueriesData(byPrefix("/"));
+  for (const [queryKey, data] of snapshot) {
+    if (data !== undefined) queryClient.setQueryData(queryKey, fn(queryKey[0] as string, data));
   }
-  emit();
-}
-
-export function useMutation<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
-  const [pending, setPending] = useState(false);
-  const run = useCallback(
-    async (...args: A) => {
-      setPending(true);
-      try {
-        return await fn(...args);
-      } finally {
-        setPending(false);
-      }
-    },
-    [fn],
-  );
-  return [run, pending] as const;
+  return () => {
+    for (const [queryKey, data] of snapshot) queryClient.setQueryData(queryKey, data);
+  };
 }

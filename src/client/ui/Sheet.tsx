@@ -37,7 +37,7 @@ export function Sheet({
       <Drawer open={open} onOpenChange={(o) => onOpenChange(o)}>
         <DrawerBackdrop className="fixed inset-0 bg-[var(--scrim)]" />
         <DrawerContent className="w-full rounded-t-[28px] bg-surface px-[22px] pt-2.5 pb-[max(34px,env(safe-area-inset-bottom))] text-fg outline-none">
-          <div aria-hidden="true" className="mx-auto mb-[18px] h-1 w-9 rounded-full bg-[#555860]" />
+          <div aria-hidden="true" className="mx-auto mb-[18px] h-1 w-9 rounded-full bg-line-strong" />
           <DrawerTitle className="text-center text-[17px] font-semibold tracking-[-0.02em]">{title}</DrawerTitle>
           {children}
         </DrawerContent>

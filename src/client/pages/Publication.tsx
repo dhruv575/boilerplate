@@ -1,36 +1,26 @@
 import { Link, useParams } from "react-router";
 import type { ArticleCard, Publication as Pub, PublicationSummary } from "../../shared/types";
-import { ArticleRow, ArticleRowSkeleton, Empty, PubMark, PubRow } from "../components/articles";
+import { ArticleRow, ArticleRowSkeleton, Empty, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
 import { useQuery } from "../lib/api";
 import { compact, plural } from "../lib/format";
-import { Skeleton, buttonClass } from "../ui/primitives";
+import { buttonClass } from "../ui/primitives";
+import { MeasuredSkeleton } from "../ui/skeleton";
+import { SAMPLE_PUB } from "../components/samples";
 
-export function Publication() {
-  const { slug } = useParams();
-  const { data, loading, error } = useQuery<{ publication: Pub; articles: ArticleCard[] }>(`/publications/${slug}`);
-  const p = data?.publication;
+const SAMPLE_PUBLICATION: Pub = {
+  ...SAMPLE_PUB,
+  author: "Sample Writer",
+  description: "A typical one or two line description of what this publication covers and who writes it.",
+  url: "#",
+  articleCount: 20,
+  following: false,
+  lastPolledAt: null,
+};
 
-  if (error) {
-    return (
-      <div className="shell pt-12">
-        <Empty title="Publication not found" />
-      </div>
-    );
-  }
-
+function PubHeader({ p }: { p: Pub }) {
   return (
-    <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
-      {loading || !p ? (
-        <div className="flex items-center gap-4">
-          <Skeleton className="size-16 rounded-[var(--radius-lg)]" />
-          <div className="flex-1">
-            <Skeleton className="h-7 w-56" />
-            <Skeleton className="mt-2 h-4 w-40" />
-          </div>
-        </div>
-      ) : (
-        <header className="flex items-start gap-4 max-md:flex-col">
+    <header className="flex items-start gap-4 max-md:flex-col">
           <PubMark p={p} className="size-16 rounded-[var(--radius-lg)]" />
           <div className="min-w-0 flex-1">
             <h1 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.04em]">{p.name}</h1>
@@ -49,7 +39,27 @@ export function Publication() {
             </a>
           </div>
         </header>
-      )}
+  );
+}
+
+export function Publication() {
+  const { slug } = useParams();
+  const { data, loading, error } = useQuery<{ publication: Pub; articles: ArticleCard[] }>(`/publications/${slug}`);
+  const p = data?.publication;
+
+  if (error) {
+    return (
+      <div className="shell pt-12">
+        <Empty title="Publication not found" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      <MeasuredSkeleton label="Loading publication" announce={false} loading={loading || !p}>
+        <PubHeader p={p ?? SAMPLE_PUBLICATION} />
+      </MeasuredSkeleton>
       <h2 className="mt-10 mb-1 text-[18px] font-medium tracking-[-0.02em]">Latest posts</h2>
       {loading ? (
         <ArticleRowSkeleton count={6} />
@@ -78,7 +88,7 @@ export function Category() {
         <aside>
           <h3 className="mb-2 text-[14px] font-medium">Publications</h3>
           {loading
-            ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="my-2 h-8 w-full" />)
+            ? <PubRowSkeleton count={5} />
             : data?.publications.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following={false} />} />)}
         </aside>
       </div>

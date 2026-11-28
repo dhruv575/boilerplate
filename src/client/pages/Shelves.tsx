@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ProfileData, PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
-import { ArticleRow, ArticleRowSkeleton, Empty, PubRow } from "../components/articles";
+import { ArticleRow, ArticleRowSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
+import { MeasuredSkeleton } from "../ui/skeleton";
 import { FollowButton } from "../components/FollowButton";
 import { useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { signOut, useSession } from "../lib/auth";
 import { useTheme } from "../lib/theme";
-import { Avatar, Button, Icon, PillTabs, Skeleton, StarRow } from "../ui/primitives";
+import { Avatar, Button, Icon, StarRow } from "../ui/primitives";
+import { PillTabs } from "../ui/tabs";
 
 function SignedOut({ what }: { what: string }) {
   const { requireSignIn } = useUi();
@@ -74,7 +76,7 @@ export function Following() {
       </div>
       <div className="mt-5">
         {loading || sessionLoading ? (
-          Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="my-3 h-8 w-full" />)
+          <PubRowSkeleton count={5} announce />
         ) : data?.publications.length ? (
           data.publications.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following />} />)
         ) : (
@@ -99,22 +101,17 @@ export function Profile() {
   const list = data ? data[tab] : [];
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
-      {loading || !data ? (
-        <div className="flex items-center gap-4">
-          <Skeleton className="size-16 rounded-full" />
-          <Skeleton className="h-7 w-48" />
-        </div>
-      ) : (
+      <MeasuredSkeleton label="Loading profile" announce={false} loading={loading || !data}>
         <header className="flex items-center gap-4">
-          <Avatar name={data.user.name} src={data.user.image} size={64} />
+          <Avatar name={data?.user.name ?? "Sample Reader"} src={data?.user.image} size={64} />
           <div>
-            <h1 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.04em]">{data.user.name}</h1>
+            <h1 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.04em]">{data?.user.name ?? "Sample Reader"}</h1>
             <p className="num mt-1 text-[13.5px] text-muted">
-              @{data.user.handle} · {data.counts.read} read · {data.counts.ratings} ratings
+              @{data?.user.handle ?? "reader"} · {data?.counts.read ?? 12} read · {data?.counts.ratings ?? 8} ratings
             </p>
           </div>
         </header>
-      )}
+      </MeasuredSkeleton>
       <PillTabs
         label="Shelf"
         value={tab}

@@ -23,16 +23,16 @@ function patchArticle(id: number, patch: Partial<ArticleCard>) {
     }
     return v;
   };
-  patchCache((_k, data) => visit(data));
+  return patchCache((_k, data) => visit(data));
 }
 
-/** Optimistic: the UI changes now; on failure the cache is refetched (rollback) and the error rethrown. */
+/** Optimistic: every cached view changes now; on failure the exact snapshot is restored and the error rethrown. */
 export async function setShelf(id: number, status: ShelfStatus | null) {
-  patchArticle(id, { myStatus: status });
+  const rollback = patchArticle(id, { myStatus: status });
   try {
     await api(`/articles/${id}/shelf`, { method: "PUT", json: { status } });
   } catch (err) {
-    invalidate("/");
+    rollback();
     throw err;
   } finally {
     invalidate("/me");
@@ -41,12 +41,12 @@ export async function setShelf(id: number, status: ShelfStatus | null) {
 }
 
 export async function saveRating(id: number, stars: number | null, note: string | null) {
-  patchArticle(id, stars == null ? { myStars: null } : { myStars: stars });
+  const rollback = patchArticle(id, stars == null ? { myStars: null } : { myStars: stars });
   try {
     if (stars == null) await api(`/articles/${id}/rating`, { method: "DELETE" });
     else await api(`/articles/${id}/rating`, { method: "PUT", json: { stars, note } });
   } catch (err) {
-    invalidate("/");
+    rollback();
     throw err;
   }
   invalidate(`/articles/${id}`);

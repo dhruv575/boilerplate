@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import type { ArticleCard, DiscoverData } from "../../shared/types";
-import { ArticleRow, ArticleRowSkeleton, ArticleTile, ArticleTileSkeleton, Empty, PubRow } from "../components/articles";
+import { CATEGORIES } from "../../shared/types";
+import { ArticleRow, ArticleRowSkeleton, ArticleTile, ArticleTileSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
+import { MeasuredSkeleton } from "../ui/skeleton";
+import { SAMPLE_ARTICLE, samples } from "../components/samples";
 import { FollowButton } from "../components/FollowButton";
 import { useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { firstName, greeting, plural } from "../lib/format";
-import { Icon, PillTabs, Skeleton } from "../ui/primitives";
+import { Icon } from "../ui/primitives";
+import { PillTabs } from "../ui/tabs";
 
 function Heading({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
@@ -24,12 +28,28 @@ function subline(d: DiscoverData) {
   return `${d.stats.articles.toLocaleString("en-US")} articles from ${plural(d.stats.publications, "publication")}.`;
 }
 
+function Chips({ names }: { names: readonly string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {names.map((n) => (
+        <Link
+          key={n}
+          to={`/c/${encodeURIComponent(n)}`}
+          className="press inline-flex h-8 items-center rounded-full border border-line-strong px-[13px] text-[13px] hover:bg-surface-subtle max-md:h-11"
+        >
+          {n}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function Rail({ items, loading }: { items?: ArticleCard[]; loading: boolean }) {
   return (
     <div className="no-scrollbar -mx-[var(--gutter)] flex gap-3 overflow-x-auto px-[var(--gutter)] md:mx-0 md:grid md:grid-cols-5 md:gap-[18px] md:overflow-visible md:px-0">
       {loading
-        ? Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="w-[150px] shrink-0 md:w-auto">
+        ? samples(SAMPLE_ARTICLE, 5).map((a) => (
+            <div key={a.id} className="w-[150px] shrink-0 md:w-auto">
               <ArticleTileSkeleton />
             </div>
           ))
@@ -44,7 +64,7 @@ function Rail({ items, loading }: { items?: ArticleCard[]; loading: boolean }) {
 
 function CategoryList({ name }: { name: string }) {
   const q = useQuery<{ articles: ArticleCard[] }>(`/categories/${encodeURIComponent(name)}`);
-  if (q.loading) return <ArticleRowSkeleton />;
+  if (q.loading) return <ArticleRowSkeleton compactRow />;
   if (!q.data?.articles.length) return <Empty title={`Nothing in ${name} yet`} />;
   return (
     <div>
@@ -71,19 +91,12 @@ export function Discover() {
     <div className="shell pt-9 pb-10 max-md:pt-[max(14px,env(safe-area-inset-top))]">
       {/* Desktop greeting */}
       <div className="max-md:hidden">
-        {loading || !data ? (
-          <>
-            <Skeleton className="h-[37px] w-80" />
-            <Skeleton className="mt-3 h-4 w-72" />
-          </>
-        ) : (
-          <>
-            <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.04em]">
-              {data.user ? `${greeting()}, ${firstName(data.user.name)}` : greeting()}
-            </h1>
-            <p className="mt-2 text-[15px] text-muted">{subline(data)}</p>
-          </>
-        )}
+        <MeasuredSkeleton label="Loading Discover" announce={false} loading={loading || !data}>
+          <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.04em]">
+            {data?.user ? `${greeting()}, ${firstName(data.user.name)}` : `${greeting()}${data ? "" : ", Reader"}`}
+          </h1>
+          <p className="mt-2 text-[15px] text-muted">{data ? subline(data) : "12 new posts from the 8 publications you follow."}</p>
+        </MeasuredSkeleton>
       </div>
 
       {/* Mobile header */}
@@ -102,7 +115,7 @@ export function Discover() {
         </div>
       ) : tab === "top" ? (
         <div className="mt-4 md:hidden">
-          {loading ? <ArticleRowSkeleton /> : data?.top.map((a) => <ArticleRow key={a.id} a={a} compactRow />)}
+          {loading ? <ArticleRowSkeleton compactRow /> : data?.top.map((a) => <ArticleRow key={a.id} a={a} compactRow />)}
         </div>
       ) : null}
 
@@ -133,24 +146,20 @@ export function Discover() {
           <aside className="max-md:hidden">
             <section className="mb-8">
               <h3 className="mb-3 text-[14px] font-medium">Browse by category</h3>
-              <div className="flex flex-wrap gap-2">
-                {loading
-                  ? Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-8 w-20 rounded-full" />)
-                  : data?.categories.map((c) => (
-                      <Link
-                        key={c.name}
-                        to={`/c/${encodeURIComponent(c.name)}`}
-                        className="press inline-flex h-8 items-center rounded-full border border-line-strong px-[13px] text-[13px] hover:bg-surface-subtle"
-                      >
-                        {c.name}
-                      </Link>
-                    ))}
+              <div>
+                {loading ? (
+                  <MeasuredSkeleton label="Loading categories" announce={false} className="w-full">
+                    <Chips names={CATEGORIES.slice(0, 10)} />
+                  </MeasuredSkeleton>
+                ) : (
+                  <Chips names={data?.categories.map((c) => c.name) ?? []} />
+                )}
               </div>
             </section>
             <section>
               <h3 className="mb-3 text-[14px] font-medium">Publications to follow</h3>
               {loading
-                ? Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="my-2 h-8 w-full" />)
+                ? <PubRowSkeleton />
                 : data?.suggestions.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following={false} />} />)}
               <button
                 type="button"

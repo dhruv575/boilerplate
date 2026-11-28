@@ -96,7 +96,13 @@ export function Cover({
   seed,
   className = "",
   alt = "",
+  priority = false,
+  width = 320,
 }: {
+  /** Rendered CSS width in px, roughly; the proxy serves a 2x size (160, 320 or 960). */
+  width?: 160 | 320 | 960;
+  /** The page's LCP image: load eagerly at high priority. Everything else is lazy. */
+  priority?: boolean;
   src: string | null | undefined;
   seed: string;
   className?: string;
@@ -109,10 +115,11 @@ export function Cover({
     >
       {src && !failed ? (
         <img
-          src={src}
+          src={src.startsWith("/api/img/") ? `${src}?w=${width}` : src}
           alt={alt}
-          loading="lazy"
-          decoding="async"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding={priority ? "sync" : "async"}
           onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover"
         />

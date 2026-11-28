@@ -1,13 +1,9 @@
 import { createToaster, Toast, ToastDescription, ToastRegion, ToastTitle } from "@ui-sdk/react/toast";
 
-/** App-wide toaster (UI SDK). Call `notify("Saved")` from anywhere. */
+/** The UI SDK toast region. Loaded lazily by ./Toaster.tsx; don't import directly. */
 export const toaster = createToaster();
 
-export function notify(title: string, description?: string) {
-  toaster(title, description ? { description } : undefined);
-}
-
-export function Toaster() {
+export function ToastRegionView() {
   return (
     <ToastRegion
       toaster={toaster}

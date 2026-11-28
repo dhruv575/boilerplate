@@ -8,35 +8,8 @@ import { useEffect, useRef, useState } from "react";
 
 export const EASE = [0.2, 0, 0, 1] as const;
 
-/** Small busy ring that keeps the label visible next to it (Cosign keeps labels while busy). */
-export function Spinner({ className = "size-3.5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={`${className} animate-spin motion-reduce:animate-none`} aria-hidden="true">
-      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-      <path d="M14 8a6 6 0 0 0-6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** A checkmark that draws itself in ~220ms. */
-export function DrawnCheck({ className = "size-3.5", delay = 0 }: { className?: string; delay?: number }) {
-  const reduce = useReducedMotion();
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <motion.path
-        d="M5 12.5l4.5 4.5L19 7.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={reduce ? false : { pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.22, ease: EASE, delay }}
-      />
-    </svg>
-  );
-}
+export { DrawnCheck, Spinner } from "./feedback";
+import { DrawnCheck, Spinner } from "./feedback";
 
 /** A number that ticks from its previous value to the new one (tabular, so nothing jumps). */
 export function Ticker({ value, decimals = 0, className = "" }: { value: number | null; decimals?: number; className?: string }) {

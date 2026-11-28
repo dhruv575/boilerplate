@@ -129,11 +129,6 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .skeleton {
-    background: var(--surface);
-    border-radius: var(--radius-sm);
-    animation: pulse 1.4s var(--ease) infinite;
-  }
   .no-scrollbar {
     scrollbar-width: none;
   }
@@ -142,9 +137,14 @@
   }
 }
 
-@keyframes pulse {
-  50% {
-    opacity: 0.55;
+.draw-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-check 220ms var(--ease) forwards;
+}
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
