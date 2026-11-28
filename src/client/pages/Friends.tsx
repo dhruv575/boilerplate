@@ -27,7 +27,7 @@ export function Friends() {
     void api("/me/friends/seen", { method: "POST" }).then(() => invalidate("/me/friends/badge"));
   }, [unseen]);
   if (!user && !sessionLoading) return <Navigate to="/account" replace />;
-  const d = data ?? { incoming: [{ ...SAMPLE_PERSON, unseen: false }], outgoing: [], friends: [SAMPLE_PERSON, SAMPLE_PERSON] };
+  const d = data ?? { incoming: [{ ...SAMPLE_PERSON, unseen: false }], outgoing: [], friends: [SAMPLE_PERSON, { ...SAMPLE_PERSON, handle: "reader-2" }] };
   return (
     <div className="shell max-w-shell-640 pt-safe-12 pb-10 md:pt-10">
       <Seo title="Friends" index={false} />
@@ -95,7 +95,7 @@ export function UserFriends() {
       <BackHeader title={data ? `${data.name}'s friends` : "Friends"} />
       <MeasuredSkeleton label="Loading friends" loading={loading || !data}>
         <div className="mt-3">
-          {(data?.friends ?? [SAMPLE_PERSON, SAMPLE_PERSON]).map((p, i) => (
+          {(data?.friends ?? [SAMPLE_PERSON, { ...SAMPLE_PERSON, handle: "reader-2" }]).map((p, i) => (
             <PersonRow key={p.handle ?? i} p={p} />
           ))}
           {data && !data.friends.length && <p className="py-3 text-14 text-muted">No friends yet.</p>}
