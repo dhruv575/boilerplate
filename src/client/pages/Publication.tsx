@@ -59,7 +59,7 @@ export function Publication() {
 
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
-      {p && <Seo title={p.name} description={p.description ?? undefined} path={`/p/${p.slug}`} index={p.articleCount >= 3} />}
+      {p && <Seo title={p.name} description={p.description ?? undefined} path={`/p/${p.slug}`} index={p.articleCount >= 1} />}
       <MeasuredSkeleton label="Loading publication" announce={false} loading={loading || !p}>
         <PubHeader p={p ?? SAMPLE_PUBLICATION} />
       </MeasuredSkeleton>

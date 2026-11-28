@@ -131,3 +131,14 @@ describe("HTML injection", () => {
     expect(jsonLd({ a: "</script><script>" })).not.toContain("</script>");
   });
 });
+
+describe("indexing rules (option A)", () => {
+  it("indexes every publication with posts, noindexes one with none", async () => {
+    await env.DB.prepare(`INSERT INTO publication (slug, name, url, category) VALUES ('empty-pub', 'Empty', 'https://empty.substack.com', 'Culture')`).run();
+    expect((await metaFor("/p/empty-pub", env.DB, BASE)).index).toBe(false);
+    const one = await env.DB.prepare(`SELECT p.slug FROM publication p WHERE (SELECT COUNT(*) FROM article x WHERE x.publication_id = p.id) BETWEEN 1 AND 2 LIMIT 1`).first<{ slug: string }>();
+    if (one) expect((await metaFor(`/p/${one.slug}`, env.DB, BASE)).index).toBe(true);
+    const xml = await (await call("/sitemaps/publications-1.xml")).text();
+    expect(xml).not.toContain("/p/empty-pub<");
+  });
+});

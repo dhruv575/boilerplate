@@ -15,9 +15,9 @@ Before this pass, every URL returned the same SPA shell: title "Stacks", one gen
 | S6 | Absolute canonical; og:url = canonical; none on noindex | **fixed** | `PUBLIC_URL` var; `headTags()` |
 | S7 | Stable slugs; category canonicalization | pass / **fixed** | Slugs from the host (`feeds.ts slugFromUrl`, collision suffix in `seed/seed.mjs`); `/c/culture` resolves to the `Culture` canonical |
 | S8 | Real 404s | **fixed** | `notFound()` meta → status 404 + noindex; unknown paths are 404 (previously a 200 SPA shell) |
-| S9 | Thin pages noindex,follow via shared SQL | **fixed** | `ARTICLE_INDEXABLE` (≥1 rating), `PUB_INDEXABLE` (≥3 posts), `USER_INDEXABLE` (handle + ≥3 ratings), categories need an indexable publication |
+| S9 | Thin pages noindex,follow via shared SQL | **fixed** | Principle: index where Stacks adds original value. Rules (user decision, option A): `ARTICLE_INDEXABLE` = ≥1 rating or note; `PUB_INDEXABLE` = ≥1 post (all publications); `USER_INDEXABLE` = handle + ≥3 ratings; categories need an indexable publication |
 | S10 | Private and search pages noindex | **fixed** | meta + `X-Robots-Tag` + robots.txt Disallow for `/search`, `/me`, `/following`, `/account` |
-| S11 | Sitemap index + paged files | **fixed** | `/sitemap.xml` → `static`, `publications-N`, `articles-N`, `users-N`, with `SITEMAP_PAGE` = 5,000. The local data has 1,026 publications and 26 indexable articles of 19,890; the rest are thin until rated. |
+| S11 | Sitemap index + paged files | **fixed** | `/sitemap.xml` → `static`, `publications-N`, `articles-N`, `users-N`, with `SITEMAP_PAGE` = 5,000. Local data (2026-11-27): 1,038 of 1,038 publications and 26 of 19,891 articles are indexable. |
 | S12 | 503 on failure | **fixed** | `unavailable()` |
 | S13 | robots.txt | **fixed** | `robotsTxt()`. AI crawlers (training and retrieval) are allowed by user decision on 2026-11-27; `BLOCKED_BOTS` is empty. Private-path disallows are kept. |
 | S14 | llms.txt | **fixed** | `/llms.txt` (states that AI crawlers are welcome) |

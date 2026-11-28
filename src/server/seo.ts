@@ -78,10 +78,14 @@ const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)
 
 /* ---------------- indexability rules (shared with sitemap) ---------------- */
 
-/** Article pages are indexable once readers have added something (rating) — otherwise they're thin copies of a feed excerpt. */
-export const ARTICLE_INDEXABLE = `(SELECT COUNT(*) FROM rating r WHERE r.article_id = a.id) >= 1`;
-/** Publications need a few posts to be a useful page. */
-export const PUB_INDEXABLE = `(SELECT COUNT(*) FROM article x WHERE x.publication_id = p.id) >= 3`;
+/*
+ * Principle: index pages where Stacks adds original value. Cosign's rule applies:
+ * noindex when absent or too thin, and never put a noindexed URL in the sitemap.
+ */
+/** Articles: at least 1 reader rating or note (notes live on the rating row). Otherwise the page is a copy of a feed excerpt. */
+export const ARTICLE_INDEXABLE = `EXISTS (SELECT 1 FROM rating r WHERE r.article_id = a.id AND (r.stars IS NOT NULL OR r.note IS NOT NULL))`;
+/** Publications: every publication with at least one post (its post list and ratings are ours). */
+export const PUB_INDEXABLE = `EXISTS (SELECT 1 FROM article x WHERE x.publication_id = p.id)`;
 /** Reader profiles need at least 3 public ratings. */
 export const USER_INDEXABLE = `u.handle IS NOT NULL AND (SELECT COUNT(*) FROM rating r WHERE r.user_id = u.id) >= 3`;
 
@@ -198,7 +202,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       title: `${p.name} · ${SITE}`,
       description,
       path,
-      index: p.n >= 3,
+      index: p.n >= 1,
       jsonLd: [
         {
           "@context": "https://schema.org",

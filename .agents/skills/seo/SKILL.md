@@ -29,7 +29,12 @@ tags right during SPA navigation. Both follow the same rules.
 
 ### Indexability and thin pages
 - **Missing → real 404** (status 404, noindex). Never serve a 200 SPA shell for a missing entity.
-- **Thin → `noindex, follow`.** Articles need at least 1 rating. Publications need at least 3 posts. Reader profiles need a handle and at least 3 ratings. Categories need an indexable publication. These rules live as SQL fragments (`ARTICLE_INDEXABLE`, …) shared by pages and sitemaps.
+- **Principle: index pages where Stacks adds original value.** Cosign's rule: noindex when absent or too thin, and never put a noindexed URL in the sitemap.
+- **Thin → `noindex, follow`.** The current per-type rules are user decisions. They live as SQL fragments (`ARTICLE_INDEXABLE`, `PUB_INDEXABLE`, `USER_INDEXABLE`) shared by pages and sitemaps:
+  - Articles: at least 1 reader rating or note
+  - Publications: every publication with at least 1 post
+  - Profiles: a handle and at least 3 ratings
+  - Categories: at least one indexable publication
 - **A noindexed URL never appears in a sitemap**, and an indexable one always does.
 - **Private and personal pages are noindex:** `/search`, `/me`, `/following`, `/account`. Send the `X-Robots-Tag` header and disallow them in robots.txt.
 - Don't mass-produce thin variants (filters, sort orders, per-star pages). Add a new page type only with a thinness rule.
