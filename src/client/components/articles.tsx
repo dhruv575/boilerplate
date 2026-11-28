@@ -44,7 +44,7 @@ function Dot() {
 export function ArticleTile({ a }: { a: Card }) {
   return (
     <ArticleLink a={a} className="group block min-w-0">
-      <Cover src={a.cover} seed={a.publication.name} className="aspect-[3/2] w-full rounded-[var(--radius)]" />
+      <Cover sizes="(max-width: 767px) 150px, 210px" src={a.cover} seed={a.publication.name} className="aspect-[3/2] w-full rounded-[var(--radius)]" />
       <span className="clamp-2 mt-2.5 block text-[14.5px] leading-[1.35] font-medium tracking-[-0.01em] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
         {a.title}
       </span>
@@ -110,7 +110,7 @@ export function ArticleRow({ a, action = true, compactRow = false }: { a: Card; 
     <div className="flex items-start gap-3.5 border-b border-line py-3.5 last:border-b-0">
       <ArticleLink a={a} className="shrink-0" tabIndex={-1} aria-hidden="true">
         <Cover
-          width={160}
+          sizes="84px"
           src={a.cover}
           seed={a.publication.name}
           className={compactRow ? "size-16 rounded-[var(--radius-sm)]" : "h-14 w-[84px] rounded-[var(--radius-sm)] max-md:size-16"}
@@ -171,7 +171,7 @@ export function ArticleTileSkeleton() {
 }
 
 export function PubMark({ p, className = "size-8 rounded-[var(--radius)]" }: { p: Pick<PublicationSummary, "name" | "image">; className?: string }) {
-  return <Cover width={160} src={p.image} seed={p.name} className={className} />;
+  return <Cover sizes="64px" src={p.image} seed={p.name} className={className} />;
 }
 
 export function PubRow({ p, action }: { p: PublicationSummary & { ratingCount?: number }; action?: React.ReactNode }) {

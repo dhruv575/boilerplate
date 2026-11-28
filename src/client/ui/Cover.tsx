@@ -20,6 +20,13 @@ const PALETTES: [string, string][] = [
   ["#24323f", "#9cc5a1"],
 ];
 
+/** Must match WIDTHS in src/server/routes/images.ts. */
+const WIDTHS = [160, 320, 640, 960, 1456];
+const fallbackWidth = (sizes: string, w?: number) => {
+  const px = w ?? Number(/(\d+)px\s*$/.exec(sizes)?.[1] ?? 320);
+  return WIDTHS.find((x) => x >= px * 2) ?? 1456;
+};
+
 export function hash(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) {
@@ -97,10 +104,13 @@ export function Cover({
   className = "",
   alt = "",
   priority = false,
-  width = 320,
+  sizes = "160px",
+  width,
 }: {
-  /** Rendered CSS width in px, roughly; the proxy serves a 2x size (160, 320 or 960). */
-  width?: 160 | 320 | 960;
+  /** CSS `sizes` for the rendered width; the browser picks from WIDTHS via srcset. */
+  sizes?: string;
+  /** @deprecated use sizes */
+  width?: number;
   /** The page's LCP image: load eagerly at high priority. Everything else is lazy. */
   priority?: boolean;
   src: string | null | undefined;
@@ -109,13 +119,16 @@ export function Cover({
   alt?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const proxied = !!src?.startsWith("/api/img/");
   return (
     <div
       className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-[var(--image-outline)] ${className}`}
     >
       {src && !failed ? (
         <img
-          src={src.startsWith("/api/img/") ? `${src}?w=${width}` : src}
+          src={proxied ? `${src}?w=${fallbackWidth(sizes, width)}` : src}
+          srcSet={proxied ? WIDTHS.map((w) => `${src}?w=${w} ${w}w`).join(", ") : undefined}
+          sizes={proxied ? sizes : undefined}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}

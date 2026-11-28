@@ -4,14 +4,14 @@ import { USER_AGENT } from "../feeds";
 
 /**
  * Cover images are cached in R2 on first view so we don't hotlink Substack's CDN.
- * GET /api/img/:articleId?w=160|320|960
+ * GET /api/img/:articleId?w=160|320|640|960|1456
  */
 export const imageRoutes = new Hono<AppEnv>();
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
-/** Allowed display widths (CSS px x2). Anything else snaps to the next size up. */
-export const WIDTHS = [160, 320, 960] as const;
+/** Allowed widths for srcset. Anything else snaps to the next size up (bounded cache). */
+export const WIDTHS = [160, 320, 640, 960, 1456] as const;
 const snap = (w: number) => WIDTHS.find((x) => x >= w) ?? WIDTHS.at(-1)!;
 
 /**
@@ -55,10 +55,20 @@ imageRoutes.get("/:id", async (c) => {
   const row = await c.env.DB.prepare(`SELECT cover_url FROM article WHERE id = ?`).bind(id).first<{ cover_url: string | null }>();
   if (!row?.cover_url || !row.cover_url.startsWith("https://")) return c.notFound();
 
-  const upstream = await fetch(resizedUrl(row.cover_url, width), {
+  // 1) Substack's public image CDN resizes for free with no quota (covers ~all rows).
+  // 2) Other hosts: Cloudflare Images `cf.image` when IMAGE_TRANSFORMS=1 (quota-limited;
+  //    each result is stored in R2 so a given id+width is transformed once).
+  // 3) Otherwise the original bytes.
+  const sized = resizedUrl(row.cover_url, width);
+  const useCf = sized === row.cover_url && String(c.env.IMAGE_TRANSFORMS) === "1";
+  const init: RequestInit<RequestInitCfProperties> = {
     headers: { "user-agent": USER_AGENT },
     signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
+    ...(useCf ? { cf: { image: { width, fit: "scale-down", format: "webp", quality: 80 } } } : {}),
+  };
+  let upstream = await fetch(sized, init).catch(() => null);
+  // Transform failed (quota 9422, unsupported, local mock): fall back to the original.
+  if (useCf && !upstream?.ok) upstream = await fetch(row.cover_url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(8000) }).catch(() => null);
   const type = upstream?.headers.get("content-type") ?? "";
   if (!upstream?.ok || !type.startsWith("image/")) return c.notFound();
   const bytes = await upstream.arrayBuffer();

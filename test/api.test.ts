@@ -160,6 +160,7 @@ describe("cover resizing", () => {
     expect(resizedUrl(s3, 320)).toBe(`https://substackcdn.com/image/fetch/w_320,c_limit,f_webp,q_auto:good,fl_progressive:steep/${encodeURIComponent(s3)}`);
     const cdn = `https://substackcdn.com/image/fetch/w_1456,c_limit,f_auto/${encodeURIComponent(s3)}`;
     expect(resizedUrl(cdn, 160)).toContain("/w_160,");
+    expect(resizedUrl(cdn, 640)).toContain("/w_640,");
     expect(resizedUrl("https://example.com/a.jpg", 160)).toBe("https://example.com/a.jpg");
   });
 });
