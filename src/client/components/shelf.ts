@@ -1,8 +1,6 @@
 import { createContext, useContext } from "react";
-import type { ArticleCard, ShelfStatus, ShelvesData } from "../../shared/types";
+import type { ArticleCard, ShelvesData } from "../../shared/types";
 import { api, invalidate, patchCache, queryClient } from "../lib/api";
-
-export const SHELF_LABEL: Record<ShelfStatus, string> = { want: "Saved", read: "Read", shelved: "Shelved" };
 
 /** Sign-in and add-publication sheets are opened from anywhere through this context. */
 /**
@@ -32,7 +30,7 @@ function patchArticle(id: number, patch: Patch) {
 }
 
 /** A field of the article as any cached response knows it (for optimistic count updates). */
-function cachedField<T>(id: number, field: "myStatus" | "myStars"): T | null {
+function cachedField<T>(id: number, field: "saved" | "myStars"): T | null {
   let found: T | null | undefined;
   const visit = (v: unknown) => {
     if (found !== undefined || !v || typeof v !== "object") return;
@@ -47,7 +45,6 @@ function cachedField<T>(id: number, field: "myStatus" | "myStars"): T | null {
   for (const [, data] of queryClient.getQueriesData({})) visit(data);
   return found ?? null;
 }
-const currentStatus = (id: number) => cachedField<ShelfStatus>(id, "myStatus");
 
 /**
  * The article as every view shows it after my rating changes from `before` to `after`:
@@ -74,26 +71,28 @@ function withMyRating(before: number | null, after: number | null) {
   };
 }
 
-/** Optimistic: every cached view changes now; on failure the exact snapshot is restored and the error rethrown. */
-export async function setShelf(id: number, status: ShelfStatus | null) {
-  const before = currentStatus(id);
+/**
+ * Save for later, a bookmark independent of the reading status (rating marks Read; saved stays).
+ * Optimistic: every cached view and the Saved count change now; on failure the exact snapshot
+ * is restored and the error rethrown.
+ */
+export async function setSaved(id: number, saved: boolean) {
+  const before = cachedField<boolean>(id, "saved") ?? false;
   const rollbackCounts = patchCache((key, data) => {
-    if (key !== "/me/shelves" || before === status) return data;
+    if (key !== "/me/shelves" || before === saved) return data;
     const d = data as ShelvesData;
-    const counts = { ...d.counts };
-    if (before) counts[before] = Math.max(0, counts[before] - 1);
-    if (status) counts[status] += 1;
-    return { ...d, counts };
+    return { ...d, counts: { ...d.counts, want: Math.max(0, d.counts.want + (saved ? 1 : -1)) } };
   });
-  const rollbackArticle = patchArticle(id, { myStatus: status });
-  const rollback = () => {
+  const rollbackArticle = patchArticle(id, (o) => ({
+    saved,
+    // A saved-only row disappears when unsaved; saving an unshelved article puts it on Want.
+    myStatus: saved ? (o.myStatus ?? "want") : o.myStatus === "want" ? null : o.myStatus,
+  }));
+  try {
+    await api(`/articles/${id}/saved`, { method: "PUT", json: { saved } });
+  } catch (err) {
     rollbackArticle();
     rollbackCounts();
-  };
-  try {
-    await api(`/articles/${id}/shelf`, { method: "PUT", json: { status } });
-  } catch (err) {
-    rollback();
     throw err;
   } finally {
     invalidate("/me");

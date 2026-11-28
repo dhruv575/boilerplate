@@ -75,7 +75,7 @@ profileRoutes.get("/me/profile", async (c) => {
     db
       .prepare(
         `SELECT (SELECT COUNT(*) FROM shelf WHERE user_id = ?1 AND status = 'read') AS read,
-                (SELECT COUNT(*) FROM shelf WHERE user_id = ?1 AND status = 'want') AS want,
+                (SELECT COUNT(*) FROM shelf WHERE user_id = ?1 AND saved_at IS NOT NULL) AS want,
                 (SELECT COUNT(*) FROM rating WHERE user_id = ?1) AS ratings,
                 (SELECT COUNT(*) FROM rating WHERE user_id = ?1 AND note IS NOT NULL AND note != '') AS notes,
                 (SELECT COUNT(*) FROM follow WHERE user_id = ?1) AS following`,

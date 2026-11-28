@@ -61,6 +61,8 @@ export interface ArticleCard {
   avg: number | null;
   ratingCount: number;
   myStatus: ShelfStatus | null;
+  /** Save for later: independent of myStatus (a rated, Read article can still be saved). */
+  saved: boolean;
   myStars: number | null;
 }
 

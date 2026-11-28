@@ -35,7 +35,9 @@ peopleRoutes.get("/me/shelves", async (c) => {
   const [counts, items] = await Promise.all([
     shelfCounts(c.env.DB, user.id),
     raw
-      ? articles(c.env.DB, user.id, `WHERE s.status = ?2 ORDER BY s.updated_at DESC LIMIT 200`, raw)
+      ? raw === "want"
+        ? articles(c.env.DB, user.id, `WHERE s.saved_at IS NOT NULL ORDER BY s.saved_at DESC LIMIT 200`)
+        : articles(c.env.DB, user.id, `WHERE s.status = ?2 ORDER BY s.updated_at DESC LIMIT 200`, raw)
       : articles(c.env.DB, user.id, `WHERE s.status IS NOT NULL ORDER BY s.updated_at DESC LIMIT 600`),
   ]);
   return c.json({ counts, items } satisfies ShelvesData);
@@ -70,7 +72,7 @@ peopleRoutes.get("/users/:handle", async (c) => {
     articles(
       c.env.DB,
       viewer?.id,
-      `JOIN shelf us ON us.article_id = a.id AND us.user_id = ?2 AND us.status = 'want' ORDER BY us.updated_at DESC LIMIT ?3`,
+      `JOIN shelf us ON us.article_id = a.id AND us.user_id = ?2 AND us.saved_at IS NOT NULL ORDER BY us.saved_at DESC LIMIT ?3`,
       u.id,
       PROFILE_RECENT,
     ),

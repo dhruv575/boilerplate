@@ -293,6 +293,7 @@ export function demoSql(now = Date.now()) {
   for (const f of d.follows) {
     out.push(`INSERT INTO follow (user_id, publication_id, created_at) VALUES (${[f.user_id, f.publication_id, now].map(q).join(", ")});`);
   }
+  out.push("UPDATE shelf SET saved_at = updated_at WHERE status = 'want' AND saved_at IS NULL;");
   return out.join("\n");
 }
 
@@ -376,5 +377,6 @@ export function realDemoSql(recent: { id: number; slug: string }[], now = Date.n
   picked.slice(3, 7).forEach((a) => {
     out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${["u_demo", a.id, "want", now].map(q).join(", ")});`);
   });
+  out.push("UPDATE shelf SET saved_at = updated_at WHERE status = 'want' AND saved_at IS NULL;");
   return out.join("\n");
 }

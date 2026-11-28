@@ -133,8 +133,9 @@ describe("shelves and follows", () => {
 
     expect((await put("read")).status).toBe(200);
     s = await json<ShelvesData>(call("/api/me/shelves?status=read", { cookie }));
-    expect(s.counts).toEqual({ want: 0, read: 1, shelved: 0 });
-    expect(s.items[0].myStatus).toBe("read");
+    // Saved is a bookmark: reading it doesn't unsave it.
+    expect(s.counts).toEqual({ want: 1, read: 1, shelved: 0 });
+    expect(s.items[0]).toMatchObject({ myStatus: "read", saved: true });
 
     expect((await put(null)).status).toBe(200);
     s = await json<ShelvesData>(call("/api/me/shelves?status=read", { cookie }));
@@ -159,6 +160,42 @@ describe("shelves and follows", () => {
     expect(d2.because?.seed.id).toBe(8);
     expect(d2.because?.articles.some((a) => a.id === 8)).toBe(false);
     expect(d2.shelves[0].reason).toBe("follows");
+  });
+});
+
+describe("save for later", () => {
+  it("is a bookmark independent of Read", async () => {
+    const { cookie } = await signUp();
+    const save = (saved: unknown) => call("/api/articles/12/saved", { method: "PUT", cookie, json: { saved } });
+    const get = () => json<ArticleDetail>(call("/api/articles/12", { cookie }));
+    expect((await call("/api/articles/12/saved", { method: "PUT", json: { saved: true } })).status).toBe(401);
+    expect((await save("yes")).status).toBe(422);
+
+    // Rate first: Read, not saved.
+    await call("/api/articles/12/rating", { method: "PUT", cookie, json: { stars: 4 } });
+    expect(await get()).toMatchObject({ myStatus: "read", saved: false });
+    // Save: still Read, now saved and on the Saved shelf.
+    expect((await save(true)).status).toBe(200);
+    expect(await get()).toMatchObject({ myStatus: "read", saved: true });
+    let s = await json<ShelvesData>(call("/api/me/shelves?status=want", { cookie }));
+    expect(s.items.map((a) => a.id)).toEqual([12]);
+    expect(s.counts).toEqual({ want: 1, read: 1, shelved: 0 });
+    // Unsave keeps Read.
+    await save(false);
+    expect(await get()).toMatchObject({ myStatus: "read", saved: false });
+
+    // Saved, then rated: moves to Read and stays saved.
+    await save(true);
+    await call("/api/articles/13/saved", { method: "PUT", cookie, json: { saved: true } });
+    expect((await json<ArticleDetail>(call("/api/articles/13", { cookie }))).myStatus).toBe("want");
+    await call("/api/articles/13/rating", { method: "PUT", cookie, json: { stars: 5 } });
+    expect(await json<ArticleDetail>(call("/api/articles/13", { cookie }))).toMatchObject({ myStatus: "read", saved: true });
+    // Unsaving a saved-only article removes it from every shelf.
+    await call("/api/articles/14/saved", { method: "PUT", cookie, json: { saved: true } });
+    await call("/api/articles/14/saved", { method: "PUT", cookie, json: { saved: false } });
+    expect(await json<ArticleDetail>(call("/api/articles/14", { cookie }))).toMatchObject({ myStatus: null, saved: false });
+    s = await json<ShelvesData>(call("/api/me/shelves", { cookie }));
+    expect(s.counts).toEqual({ want: 2, read: 2, shelved: 0 });
   });
 });
 

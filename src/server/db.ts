@@ -12,6 +12,7 @@ export const ARTICLE_SELECT = `
          CASE WHEN a.rating_count > 0 THEN a.rating_sum * 1.0 / a.rating_count END AS avg,
          a.rating_count AS rating_count,
          s.status AS my_status,
+         s.saved_at IS NOT NULL AS my_saved,
          mr.stars AS my_stars
   FROM article a
   JOIN publication p ON p.id = a.publication_id
@@ -37,6 +38,7 @@ export interface ArticleRow {
   avg: number | null;
   rating_count: number;
   my_status: ShelfStatus | null;
+  my_saved: number | null;
   my_stars: number | null;
 }
 
@@ -60,6 +62,7 @@ export function toCard(r: ArticleRow): ArticleCard {
     avg: r.avg, // full precision: views round for display; optimistic updates stay exact
     ratingCount: r.rating_count ?? 0,
     myStatus: r.my_status ?? null,
+    saved: !!r.my_saved,
     myStars: r.my_stars ?? null,
   };
 }
@@ -90,10 +93,14 @@ export const toPub = (r: PubRow): PublicationSummary => ({
 
 export async function shelfCounts(db: D1Database, userId: string) {
   const { results } = await db
-    .prepare(`SELECT status, count(*) AS n FROM shelf WHERE user_id = ? GROUP BY status`)
+    .prepare(`SELECT status, count(*) AS n, sum(saved_at IS NOT NULL) AS saved FROM shelf WHERE user_id = ? GROUP BY status`)
     .bind(userId)
-    .all<{ status: ShelfStatus; n: number }>();
+    .all<{ status: ShelfStatus; n: number; saved: number }>();
+  // "want" is the Saved shelf: every saved row, read or not (migrations/0007_saved.sql).
   const counts = { want: 0, read: 0, shelved: 0 };
-  for (const r of results) counts[r.status] = r.n;
+  for (const r of results) {
+    if (r.status !== "want") counts[r.status] = r.n;
+    counts.want += r.saved ?? 0;
+  }
   return counts;
 }

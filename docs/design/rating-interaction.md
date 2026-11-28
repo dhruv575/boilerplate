@@ -58,3 +58,15 @@ Stages enter with Cosign's onboarding rise (260ms, `cubic-bezier(0.23,1,0.32,1)`
 - Mobile: a "Want to read" button next to "Rate". Rating files the article under Read automatically.
 
 Recordings: `docs/design/r5/rating-flow-mobile-dark.mp4` and `rating-flow-desktop-light.mp4`. Stills: `docs/design/r5/rate-*.png`.
+
+## One card sheet, Cosign's note sheet (round 11)
+
+Superseded parts of the revision above: the panel variant, the boxed note field, Skip, the counter line and the article preview block are gone.
+
+- **Card sheet.** Both stages live in `Sheet card` (`ui/Sheet.tsx`), Cosign iOS's `BottomSheet` shape (`packages/ui/src/native/index.tsx`: `marginHorizontal 8, marginBottom 8, borderRadius 30`, grab 32x4, title row with a close X): an inset floating card 10px from the screen edges, all corners 30px, above the keyboard (the SDK drawer viewport follows the visual viewport).
+- **Title row** follows the stage: "Rate [cover] Title", "Note for [cover] Title" (`SheetEntityTitle`, one line, the title truncates), close X at the right. No separate centered title, no preview block.
+- **Note.** A small stars line ("★★★★☆ Really liked it") under the title, then a borderless composer (`TextArea variant="bare"`: 22/30, muted placeholder "What made this worth reading?", auto-grows, 40dvh cap). The 280 limit is silent; the remaining count appears only in the last 40 characters. Footer: **Cancel** (outlined) and **Save** (filled, dimmed until the note changes) at equal width, 52px, 14px radius (`Button size="sheet"`). Cancel closes; the rating is already saved.
+- **Keyboard.** The note field is mounted (visually hidden) from the star stage, so the star tap focuses it synchronously and iOS raises the keyboard; it is revealed when the stage advances.
+- **Save for later is a bookmark** (`shelf.saved_at`, `PUT /api/articles/:id/saved`), independent of Read. Rating marks Read and never touches it; the action row is Rate (or "★ 4"), Read ↗, Save for later / Saved ✓, Share.
+
+Stills and video: `docs/design/r11/`.

@@ -13,7 +13,8 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 /* ---------- Button ---------- */
 
 type Variant = "primary" | "secondary" | "ghost" | "accent";
-type Size = "sm" | "md" | "lg";
+/** `sheet`: the equal-width footer pair of a card sheet (Cosign: 52px, 14px radius, not a pill). */
+type Size = "sm" | "md" | "lg" | "sheet";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-fg text-bg hover:opacity-90",
@@ -25,6 +26,7 @@ const SIZES: Record<Size, string> = {
   sm: "h-[30px] px-3 text-[13px] rounded-[var(--radius)] max-md:min-h-[44px] max-md:h-auto",
   md: "h-9 px-4 text-[14px] rounded-[var(--radius)] max-md:h-11",
   lg: "h-[50px] px-5 text-[16px] rounded-[24px]",
+  sheet: "h-[52px] px-5 text-[16px] rounded-[14px]",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }>(function Button(
@@ -77,7 +79,7 @@ export function Icon({
   name,
   className = "size-6",
 }: {
-  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back" | "settings" | "share";
+  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back" | "settings" | "share" | "close";
   className?: string;
 }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -108,6 +110,7 @@ export function Icon({
       {name === "arrow" && <path d="M8 16L16 8M9 8h7v7" {...p} />}
       {name === "chevron" && <path d="M9.5 6l6 6-6 6" {...p} />}
       {name === "back" && <path d="M14.5 6l-6 6 6 6" {...p} />}
+      {name === "close" && <path d="M6 6l12 12M18 6L6 18" {...p} strokeWidth={1.8} />}
       {name === "share" && <path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" {...p} strokeWidth={1.7} />}
       {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
       {name === "settings" && (

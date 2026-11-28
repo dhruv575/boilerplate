@@ -26,6 +26,7 @@ export const SAMPLE_ARTICLE: ArticleCard = {
   avg: 4.2,
   ratingCount: 12,
   myStatus: null,
+  saved: false,
   myStars: null,
 };
 

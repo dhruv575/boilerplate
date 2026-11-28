@@ -40,7 +40,9 @@ bun run ui:find --all              # the whole inventory, most-used first
 | Avatar / cover image                  | `Avatar`, `Cover` (generated fallback built in)                                       | `<img>` with a grey box                |
 | Text input / prefix / multi-line      | `TextInput`, `PrefixInput`, `TextArea` (`ui/text-input`)                              | raw `<input>`/`<textarea>`             |
 | Tabs / segmented choice               | `PillTabs`, `Segmented` (`ui/tabs`)                                                   | a hand-rolled radiogroup               |
-| Sheet / dialog                        | `Sheet` (`ui/Sheet`)                                                                  | SDK Drawer/Dialog directly             |
+| Sheet / dialog                        | `Sheet` (`ui/Sheet`); `card` for short tasks                                          | SDK Drawer/Dialog directly             |
+| Sheet title with an entity            | `SheetEntityTitle` ("Note for [cover] Title", `components/rate-flow`)                 | centered title + a preview block       |
+| Composer in a card sheet              | `TextArea variant="bare"` + `Button size="sheet"` pair                                | a boxed textarea in a short-task sheet |
 | Toast                                 | `notify()` (`ui/Toaster`)                                                             | custom banners                         |
 | Spinner, drawn check, empty state     | `Spinner`, `DrawnCheck`, `EmptyAction` (`ui/feedback`)                                | dashed "nothing here" boxes            |
 | Loading                               | `MeasuredSkeleton` over the real component + `components/samples.ts`                  | grey divs, spinners                    |
@@ -97,6 +99,11 @@ Keep this table current: a new shared component adds a row in the same change.
 
 - **Actions are optimistic and visibly instant**; don't toast a result already visible on screen. Toasts only for errors, undo and invisible effects (mobile-web toasts; react-design).
 - **Motion has a direction:** sheets slide in from the edge they live on and slide back out; dialogs scale + fade; nothing "spawns" from nowhere. One easing, reduced motion respected (react-design D12, mobile-web §5).
+
+### Sheets
+
+- **Inset floating card sheets for short tasks** (rate, a note, a quick choice): `Sheet card`. A card inset ~10px from the screen edges with all corners rounded (~30px), grab handle, one left-aligned title row (the entity inline: "Note for [thumb] Name", truncating) with a close X on the same row, content straight on the card surface (borderless composer, large muted placeholder), and an equal-width Cancel | Save pair (52px, 14px radius, Save dimmed until there is a change). It sits just above the keyboard. Every stage of one task uses the same card so it reads as one surface.
+- **Full-width drawers** (top corners only, centered title) for longer forms and lists (sign-up, add publication, avatar).
 
 ### Forms
 
@@ -156,7 +163,7 @@ Content
 Feedback, motion, forms
 
 - [ ] U25 Actions optimistic and instant; no toast for a visible result
-- [ ] U26 Sheets slide from their edge and back; dialogs scale + fade; nothing spawns; one easing; reduced motion
+- [ ] U26 Short tasks use the inset card sheet (title row with entity + close, borderless composer, equal Cancel | Save); sheets slide from their edge and back; dialogs scale + fade; nothing spawns; one easing; reduced motion
 - [ ] U27 Input adornments never overlap text
 - [ ] U28 Confirm/destructive actions always reachable (sticky footer, dvh, safe areas)
 

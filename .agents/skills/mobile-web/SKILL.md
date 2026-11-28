@@ -33,6 +33,7 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 ### 3. Gestures and sheets
 
 - Sheets are the UI SDK Drawer (`ui/Sheet.tsx`): fling velocity dismissal (`minFlingVelocity` 0.5), UIKit-fitted rubber-band, touch slop, momentum damping. Don't add `vaul` on top: same model, second dependency.
+- Short tasks use the **inset floating card** (`Sheet card`): inset from the edges, all corners rounded, riding above the keyboard via the SDK drawer viewport's `--keyboard-inset` / `--visual-viewport-height` (don't add your own visualViewport math on top). If a later stage needs the keyboard, mount its field hidden in the earlier stage and focus it inside the tap that advances (rate-flow's note field).
 - Sheet height ≤ `100dvh` minus top inset; body scrolls internally (`overscroll-behavior: contain`); primary actions go in the pinned `footer` above `safe-area-inset-bottom`.
 - Drags use pointer capture and ignore extra pointers (except deliberate pinch). Boundaries damp, never hard-stop.
 - Never hijack the left-edge swipe-back; no horizontal gesture handlers on full-width page containers.

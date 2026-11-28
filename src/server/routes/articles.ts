@@ -128,11 +128,38 @@ articleRoutes.put("/:id/shelf", async (c) => {
     await c.env.DB.prepare(`DELETE FROM shelf WHERE user_id = ? AND article_id = ?`).bind(user.id, id).run();
   } else {
     await c.env.DB.prepare(
-      `INSERT INTO shelf (user_id, article_id, status, updated_at) VALUES (?1, ?2, ?3, ?4)
-       ON CONFLICT (user_id, article_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at`,
+      `INSERT INTO shelf (user_id, article_id, status, updated_at, saved_at) VALUES (?1, ?2, ?3, ?4, CASE WHEN ?3 = 'want' THEN ?4 END)
+       ON CONFLICT (user_id, article_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at,
+         saved_at = coalesce(shelf.saved_at, excluded.saved_at)`,
     )
       .bind(user.id, id, status, Date.now())
       .run();
   }
   return c.json({ ok: true, status });
+});
+
+/** Save for later: a bookmark independent of the reading status (rating marks Read; saved stays). */
+articleRoutes.put("/:id/saved", async (c) => {
+  const user = requireUser(c);
+  const id = articleId(c.req.param("id"));
+  const body = (await c.req.json().catch(() => null)) as { saved?: unknown } | null;
+  if (typeof body?.saved !== "boolean") throw new HttpError(422, "Saved must be true or false.");
+  await ensureArticle(c.env.DB, id);
+  const db = c.env.DB;
+  if (body.saved) {
+    await db
+      .prepare(
+        `INSERT INTO shelf (user_id, article_id, status, updated_at, saved_at) VALUES (?1, ?2, 'want', ?3, ?3)
+         ON CONFLICT (user_id, article_id) DO UPDATE SET saved_at = coalesce(shelf.saved_at, excluded.saved_at)`,
+      )
+      .bind(user.id, id, Date.now())
+      .run();
+  } else {
+    // Saved-only rows go away; a Read or Shelved row keeps its status and just loses the bookmark.
+    await db.batch([
+      db.prepare(`DELETE FROM shelf WHERE user_id = ?1 AND article_id = ?2 AND status = 'want'`).bind(user.id, id),
+      db.prepare(`UPDATE shelf SET saved_at = NULL WHERE user_id = ?1 AND article_id = ?2`).bind(user.id, id),
+    ]);
+  }
+  return c.json({ ok: true, saved: body.saved });
 });

@@ -33,7 +33,7 @@ export function Shelves() {
   const [status, setStatus] = useState<ShelfStatus>("want");
   // One query for all shelves: tabs filter locally, counts never refetch on a tab switch.
   const { data, loading } = useQuery<ShelvesData>(user ? "/me/shelves" : null);
-  const items = data?.items.filter((a) => a.myStatus === status) ?? [];
+  const items = data?.items.filter((a) => (status === "want" ? a.saved : a.myStatus === status)) ?? [];
   if (!sessionLoading && !user) return <SignedOut what="shelves" />;
   const label = (s: ShelfStatus, name: string) => `${name}${data ? ` ${data.counts[s]}` : ""}`;
   return (

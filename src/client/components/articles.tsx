@@ -9,7 +9,7 @@ import { AvgStars, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives"
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { notify } from "../ui/Toaster";
 import { SAMPLE_ARTICLE, SAMPLE_PUB, SAMPLE_RATED, samples } from "./samples";
-import { setShelf, useUi } from "./shelf";
+import { setSaved, useUi } from "./shelf";
 
 /** Route chunks, preloaded alongside data on intent. */
 export const preloadRoute = {
@@ -66,8 +66,7 @@ function ShelfAction({ a }: { a: Card }) {
   const { requireSignIn } = useUi();
   const [busy, setBusy] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
-  const read = a.myStatus === "read";
-  const on = a.myStatus === "want" || read;
+  const on = a.saved;
   return (
     <button
       type="button"
@@ -79,12 +78,12 @@ function ShelfAction({ a }: { a: Card }) {
       )}
       onClick={async (e) => {
         e.preventDefault();
-        if (busy || read || !requireSignIn("Sign up to save articles for later")) return; // Read is set by rating, on the article page.
-        const next = on ? null : "want";
+        if (busy || !requireSignIn("Sign up to save articles for later")) return;
+        const next = !on;
         setBusy(true);
         setJustSaved(false);
         try {
-          await setShelf(a.id, next);
+          await setSaved(a.id, next);
           if (next) setJustSaved(true);
         } catch {
           notify("Couldn't update your shelf", "Your change was undone.");
@@ -94,7 +93,7 @@ function ShelfAction({ a }: { a: Card }) {
       }}
     >
       {busy ? <Spinner /> : on ? justSaved ? <DrawnCheck /> : <Icon name="check" className="size-3.5" /> : null}
-      {read ? "Read" : on ? "Saved" : "Save for later"}
+      {on ? "Saved" : "Save for later"}
     </button>
   );
 }

@@ -1,5 +1,5 @@
 import { Input as SdkInput } from "@ui-sdk/react/input";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, type Ref, useLayoutEffect, useRef } from "react";
 import { cx } from "./primitives";
 
 /* ---------- Input (UI SDK) ---------- */
@@ -19,8 +19,33 @@ export function TextInput({ className, ...rest }: TextInputProps): ReactNode {
 }
 
 /** Multi-line text (notes, bio). 16px on phones; styles live in app.css `.note-field`. */
-export function TextArea({ className, ...rest }: ComponentProps<"textarea">): ReactNode {
-  return <textarea className={cx("note-field", className)} {...rest} />;
+export function TextArea({
+  className,
+  variant = "boxed",
+  ref,
+  ...rest
+}: ComponentProps<"textarea"> & {
+  /**
+   * `boxed`: bordered field (forms, bio). `bare`: Cosign's note composer, borderless large type
+   * straight on the sheet surface, growing with its content (use in a card sheet with its own
+   * Cancel/Save footer).
+   */
+  variant?: "boxed" | "bare";
+}): ReactNode {
+  const own = useRef<HTMLTextAreaElement | null>(null);
+  // Auto-grow (bare): measure after each value change; field-sizing isn't in every Safari yet.
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (variant !== "bare" || !el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  });
+  const setRef = (el: HTMLTextAreaElement | null) => {
+    own.current = el;
+    if (typeof ref === "function") ref(el);
+    else if (ref) (ref as { current: HTMLTextAreaElement | null }).current = el;
+  };
+  return <textarea ref={setRef as Ref<HTMLTextAreaElement>} className={cx(variant === "bare" ? "note-bare" : "note-field", className)} {...rest} />;
 }
 
 /**

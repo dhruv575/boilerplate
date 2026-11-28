@@ -12,7 +12,7 @@ import { type ArticleCard, CATEGORIES, type Onboarding, type PublicationSummary 
 import { PubMark } from "../components/articles";
 import { AvatarEditor } from "../components/avatar-editor";
 import { Seo } from "../components/Seo";
-import { saveRating, setShelf } from "../components/shelf";
+import { saveRating, setSaved } from "../components/shelf";
 import { api, invalidate, useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { compact } from "../lib/format";
@@ -360,7 +360,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
                     onClick={() => {
                       const next = !want[a.id];
                       setWant({ ...want, [a.id]: next });
-                      void setShelf(a.id, next ? "want" : null).catch(() => notify("Couldn't update your shelf"));
+                      void setSaved(a.id, next).catch(() => notify("Couldn't update your shelf"));
                     }}
                     className={cx(
                       "press inline-flex h-11 items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[13px] font-medium disabled:opacity-40",
