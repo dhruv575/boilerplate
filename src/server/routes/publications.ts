@@ -49,7 +49,7 @@ async function loadPublication(db: D1Database, slug: string, userId?: string): P
 publicationRoutes.get("/", async (c) => {
   const category = c.req.query("category");
   const stmt = category
-    ? c.env.DB.prepare(`SELECT id, slug, name, category, image FROM publication WHERE category = ? ORDER BY name`).bind(category)
+    ? c.env.DB.prepare(`SELECT id, slug, name, category, image FROM publication WHERE category = ? ORDER BY name LIMIT 500`).bind(category)
     : c.env.DB.prepare(`SELECT id, slug, name, category, image FROM publication ORDER BY name LIMIT 500`);
   const { results } = await stmt.all();
   return c.json({ publications: results });

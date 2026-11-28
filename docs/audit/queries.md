@@ -23,6 +23,8 @@ Measured with `bun scripts/measure-queries.ts` on the local seeded catalog: 1,03
 | Sitemap articles            |           19,917 |    26 | 1 → 1      | 25 → 11    |
 | Sitemap publications        |            3,114 | 1,038 | 1 → 1      | 13 → 29    |
 | Cron: pick stalest 45       |            2,076 | 2,076 | 1 → 1      | 6 → 6      |
+| Publications list           |            2,076 |   500 | 1 → 1      |            |
+| Publications by category    |              403 |   202 | 1 → 1      |            |
 
 Before, Discover cost ~123k rows per signed-out view (~40 views/day on the Free plan); after, ~3.5k (~1,400 views/day).
 
@@ -47,4 +49,5 @@ Correctness: `test/counters.test.ts` recomputes every counter from the live tabl
 - Publication search uses `LIKE '%q%'` over ~1k publications (~1.1k rows); FTS for publications if the catalog grows 10x.
 - Discover activity strip scans `rating` (small today); move to counters when ratings pass ~50k.
 - Sitemap pages use OFFSET over the partial "rated" index (small set).
+- `/api/publications` (A–Z list) scanned and temp-sorted the whole publication table; `publication_name_idx` and `publication_category_name_idx` (migration 0008) walk the index in order and stop at `LIMIT 500`.
 - Cron's stalest-45 query is index-ordered (`publication_polled_idx`). Miniflare reports 2,076 rows read locally; remote D1 (stxcks.cc) reports **45**. Remote check of the counters: `SELECT n FROM counter` reads 1 row vs 19,505 for `COUNT(*) FROM article`.

@@ -297,8 +297,9 @@ Table | domain: catalog | created in `0002_app.sql`
 
 | Index                          | Columns                          | Unique | Partial |
 | ------------------------------ | -------------------------------- | ------ | ------- |
-| publication_category_idx       | category                         |        |         |
+| publication_category_name_idx  | category, name                   |        |         |
 | publication_category_rated_idx | category, rating_count, name     |        |         |
+| publication_name_idx           | name                             |        |         |
 | publication_polled_idx         | last_polled_at                   |        |         |
 | publication_popular_idx        | follower_count, rating_count, id |        |         |
 | publication_rated_idx          | rating_count, name               |        |         |

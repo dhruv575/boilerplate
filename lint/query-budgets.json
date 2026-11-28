@@ -19,5 +19,7 @@
   "Publication page HTML (SEO)": 50,
   "Sitemap index": 2700,
   "Sitemap articles": 100,
-  "Sitemap publications": 1600
+  "Sitemap publications": 1600,
+  "Publications list": 750,
+  "Publications by category": 300
 }

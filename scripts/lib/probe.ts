@@ -98,6 +98,8 @@ export const endpoints: [string, string, boolean][] = [
   ["Sitemap index", "/sitemap.xml", false],
   ["Sitemap articles", "/sitemaps/articles-1.xml", false],
   ["Sitemap publications", "/sitemaps/publications-1.xml", false],
+  ["Publications list", "/api/publications", false],
+  ["Publications by category", "/api/publications?category=Technology", false],
 ];
 
 export const dispose = () => proxy.dispose();
