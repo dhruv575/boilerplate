@@ -14,7 +14,8 @@ import { SAMPLE_ARTICLE, samples } from "../components/samples";
 import { FollowButton } from "../components/FollowButton";
 import { saveRating, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
-import { compact, firstName, greeting, plural, relativeDate } from "../lib/format";
+import { firstName, greeting, plural, relativeDate } from "../lib/format";
+import { SignUpCard } from "../components/profile";
 import { Avatar, Icon, StarRow, buttonClass, cx } from "../ui/primitives";
 import { useSession } from "../lib/auth";
 import { Cover } from "../ui/Cover";
@@ -175,46 +176,21 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
   );
 }
 
-/** Signed-out hero: what Stacks is, with live numbers and the latest real reader notes. */
-function Hero({ data, onSignUp, onSignIn }: { data?: DiscoverData; onSignUp: () => void; onSignIn: () => void }) {
-  const act = data?.activity;
+/** Signed-out intro (phones only): one quiet line and the two ways in. */
+function Hero({ onSignUp, onSignIn }: { onSignUp: () => void; onSignIn: () => void }) {
   return (
-    <section className="grid items-end gap-8 border-b border-line pb-10 max-md:pb-8 md:grid-cols-[1fr_380px]">
-      <div>
-        {/* Mobile's visible "Stacks" title is the h1; desktop gets an sr-only one. */}
-        <h1 className="sr-only max-md:hidden">Stacks</h1>
-        <p className="max-w-[640px] text-[32px] leading-[1.18] font-medium tracking-[-0.035em] text-balance max-md:text-[22px] max-md:leading-[1.3] max-md:tracking-[-0.025em]">
-          Rate what you read, keep a shelf, and find the posts other readers think are worth your time.
-        </p>
-        <div className="mt-7 flex max-md:mt-5 gap-2.5 max-md:grid max-md:grid-cols-2">
-          <button type="button" onClick={onSignUp} className={buttonClass("primary", "md", "max-md:h-[44px]")}>
-            Create free account
-          </button>
-          <button type="button" onClick={onSignIn} className={buttonClass("secondary", "md", "max-md:h-[44px]")}>
-            Sign in
-          </button>
-        </div>
+    <section className="mb-8 md:hidden">
+      <p className="max-w-[520px] text-[15.5px] leading-[1.5] text-muted">
+        Rate what you read, keep a shelf, and find the posts other readers think are worth your time.
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <button type="button" onClick={onSignUp} className={buttonClass("primary", "md", "h-[44px]")}>
+          Create free account
+        </button>
+        <button type="button" onClick={onSignIn} className={buttonClass("secondary", "md", "h-[44px]")}>
+          Sign in
+        </button>
       </div>
-      <dl className="num grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-4 md:grid-cols-1 md:gap-3 md:border-l md:border-line md:pl-8">
-        {(
-          [
-            [data?.stats.publications ?? 1000, "publications"],
-            [data?.stats.articles ?? 1000, "articles"],
-            [act?.ratings ?? 0, act && act.ratingsToday >= 10 ? `ratings · ${act.ratingsToday} today` : "reader ratings"],
-            [act?.notes ?? 0, "reader notes"],
-          ] as [number, string][]
-        )
-          // Only numbers worth showing: a "0 ratings" stat undersells a new site.
-          .filter(([n]) => n >= 10)
-          .slice(0, 3)
-          .map(([n, l]) => (
-          <div key={l} className="md:flex md:items-baseline md:gap-3">
-            <dt className="sr-only">{l}</dt>
-            <dd className="text-[30px] leading-none font-semibold tracking-[-0.04em] max-md:text-[24px]">{data ? compact(n) : "–"}</dd>
-            <dd className="mt-1 text-[13px] text-muted md:mt-0">{l}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }
@@ -278,7 +254,8 @@ export function Discover() {
         </a>
       </div>
 
-      {signedOut && <Hero data={data} onSignUp={signUp} onSignIn={() => requireSignIn()} />}
+      {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
+      {signedOut && <h1 className="sr-only max-md:hidden">Stacks</h1>}
 
       {resume && (
         <Link to="/welcome" className="press mb-8 flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4">
@@ -297,7 +274,7 @@ export function Discover() {
       )}
 
       {/* Lead + Trending side column */}
-      <div className={signedOut ? "mt-10 max-md:mt-8" : ""}>
+      <div>
         {loading || !data ? (
           <LeadSkeleton />
         ) : (
@@ -336,6 +313,12 @@ export function Discover() {
         <Section title="What readers are saying" action={`${num(data.activity.notes)} ${data.activity.notes === 1 ? "note" : "notes"}`}>
           <Notes notes={data.notes} />
         </Section>
+      )}
+
+      {signedOut && (
+        <div className="mt-12 max-md:mt-9">
+          <SignUpCard compactCard title="Keep a shelf of what you read" body="Rate articles, save them for later and follow the writers you like." onSignUp={signUp} />
+        </div>
       )}
 
       {(loading ? [{ name: "Politics", reason: "popular" as const, articles: [] }] : shelves).map((s) => (
