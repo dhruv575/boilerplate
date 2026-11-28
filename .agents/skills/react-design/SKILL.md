@@ -44,6 +44,7 @@ Vercel React rules that hold in the browser and skip the server-only ones.
 - **One easing** (`var(--ease)` / `EASE`). Small transitions take 150–250 ms and animate transform or opacity only. No `transition: all`.
 - **Motion has a job:** confirm an action, preserve continuity. No staggered entrances, and reading is never delayed.
 - Radii come from tokens (`--radius-sm`, `--radius`, `--radius-lg`). Rows separate with `border-line`, not nested cards.
+- **Separators are a vertical bar.** Inline metadata ("Publication | Nov 27, 2026 | ★ 4.0 (2)") uses `<Sep />` from `ui/primitives.tsx` (muted, even spacing, `aria-hidden`), never `·` or `•`; plain strings (titles, OG, SEO text) use `" | "`. `bun run check` fails on dot separators in `src/` and `public/`.
 - Do: `className="text-[13px] text-muted"`. Don't: `className="text-xs uppercase tracking-widest text-gray-400 shadow-lg"`
 
 ## Accessibility

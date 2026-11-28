@@ -15,6 +15,7 @@ import { Hono } from "hono";
 import { CATEGORIES, type MeProfile, type Onboarding, type ProfileActivity } from "../../shared/types";
 import { articles, type PubRow, toPub } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
+import { friendCount } from "./friends";
 
 export const profileRoutes = new Hono<AppEnv>();
 
@@ -62,7 +63,7 @@ export function parseOnboarding(raw: string | null): Onboarding | null {
 profileRoutes.get("/me/profile", async (c) => {
   const user = requireUser(c);
   const db = c.env.DB;
-  const [row, stats, recent] = await Promise.all([
+  const [row, stats, recent, friends] = await Promise.all([
     db.prepare(`SELECT name, handle, image, bio, onboarding, createdAt FROM "user" WHERE id = ?`).bind(user.id).first<{
       name: string;
       handle: string | null;
@@ -80,7 +81,7 @@ profileRoutes.get("/me/profile", async (c) => {
                 (SELECT COUNT(*) FROM follow WHERE user_id = ?1) AS following`,
       )
       .bind(user.id)
-      .first<MeProfile["counts"]>(),
+      .first<Omit<MeProfile["counts"], "friends">>(),
     db
       .prepare(
         `SELECT a.id, a.title, p.name AS pub, r.stars, r.note, r.updated_at AS at FROM rating r
@@ -89,9 +90,10 @@ profileRoutes.get("/me/profile", async (c) => {
       )
       .bind(user.id)
       .all<ProfileActivity>(),
+    friendCount(db, user.id),
   ]);
   if (!row) throw new HttpError(404, "Account not found.");
-  const counts = stats ?? { read: 0, want: 0, ratings: 0, notes: 0, following: 0 };
+  const counts = { ...(stats ?? { read: 0, want: 0, ratings: 0, notes: 0, following: 0 }), friends };
   const steps = {
     photo: !!row.image,
     bio: !!row.bio,

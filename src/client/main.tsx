@@ -79,6 +79,7 @@ const router = createBrowserRouter([
       { path: "/account/edit", lazy: page(() => import("./pages/Account"), "EditProfile") },
       { path: "/friends", lazy: page(() => import("./pages/Friends"), "Friends") },
       { path: "/u/:handle/friends", lazy: page(() => import("./pages/Friends"), "UserFriends") },
+      { path: "/u/:handle/ratings", lazy: page(() => import("./pages/Friends"), "UserRatings") },
       { path: "/account/settings", lazy: page(() => import("./pages/Account"), "AccountSettings") },
       { path: "/welcome", lazy: page(() => import("./pages/Welcome"), "Welcome") },
       { path: "*", lazy: page(() => import("./pages/Shelves"), "NotFound") },

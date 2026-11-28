@@ -17,15 +17,19 @@ test("rate: stars, then the note stage, then the confirmation", async ({ page, r
   await page.goto("/");
   await signUpFresh(page, "Rater");
   await page.goto(`/a/${await anyArticleId(request)}`);
-  await page.getByRole("radiogroup", { name: "Your rating" }).first().getByRole("radio").nth(3).click();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Rate", exact: true }).first().click();
+  await page.getByRole("dialog").getByRole("radio").nth(3).click();
   const note = page.getByPlaceholder("What made it worth reading?");
   await expect(note).toBeVisible();
   await note.fill("Clear and well argued.");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Rated", { exact: true })).toBeVisible();
+  // The action row now shows the rating, tappable to change it.
+  await expect(page.getByRole("button", { name: /Your rating: 4 stars/ }).first()).toBeVisible();
 });
 
-test("want to read: toggles and persists", async ({ page, request }) => {
+test("save for later: toggles and persists", async ({ page, request }) => {
   await page.goto("/");
   await signUpFresh(page, "Shelver");
   const id = await anyArticleId(request);
@@ -33,7 +37,7 @@ test("want to read: toggles and persists", async ({ page, request }) => {
   // Wait for the session to load (signed-out UI would open the sign-in sheet instead of saving).
   await expect(page.getByRole("button", { name: "Sign in" })).toHaveCount(0);
   await page.waitForLoadState("networkidle");
-  const want = isMobile(page) ? page.getByRole("button", { name: "Want to read" }) : page.getByRole("radio", { name: "Want" });
+  const want = page.getByRole("button", { name: /^Save( for later)?$/ }).first();
   await want.click();
   await expect.poll(async () => (await (await page.request.get(`/api/articles/${id}`)).json()).myStatus).toBe("want");
 });

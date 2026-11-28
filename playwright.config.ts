@@ -29,6 +29,13 @@ export default defineConfig({
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium", viewport: { width: 390, height: 664 }, colorScheme: "dark" },
     },
     { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 860 }, colorScheme: "light" } },
+    // Real WebKit (iOS engine) for the scroll-stability checks only. layout-shift entries are Chromium-only;
+    // here the document-height assertion does the work.
+    {
+      name: "mobile-webkit",
+      testMatch: /layout-shift\.spec\.ts/,
+      use: { ...devices["iPhone 13"], viewport: { width: 390, height: 664 }, colorScheme: "dark", launchOptions: {} },
+    },
   ],
   webServer: {
     command: `bunx vite preview --port ${PORT} --strictPort`,

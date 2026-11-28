@@ -158,6 +158,13 @@ export interface ProfileData {
   want: ArticleCard[];
 }
 
+/** GET /api/users/:handle/ratings: a reader's ratings, newest first (their stars and note on each card). */
+export interface UserRatings {
+  name: string;
+  handle: string;
+  items: (ArticleCard & { theirStars: number; theirNote: string | null; ratedAt: number })[];
+}
+
 export interface Onboarding {
   /** 1 handle+photo, 2 categories, 3 follow, 4 rate, 5 finished */
   step: number;
@@ -176,7 +183,7 @@ export interface ProfileActivity {
 
 export interface MeProfile {
   user: { name: string; handle: string | null; image: string | null; bio: string | null; joinedAt: number };
-  counts: { read: number; want: number; ratings: number; notes: number; following: number };
+  counts: { read: number; want: number; ratings: number; notes: number; following: number; friends: number };
   completeness: { photo: boolean; bio: boolean; rated: boolean; following: boolean; done: number; total: number };
   recent: ProfileActivity[];
   onboarding: Onboarding | null;

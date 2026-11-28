@@ -163,8 +163,11 @@ Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Fre
 - **Dark theme**: warm charcoal `#101012` background, `#242428` surface, `#F2F2EF` ink, `#A4A4A0` muted, `#343434` lines. Amber `#E3BC80` is used **only** for "New".
 - The theme follows the system; the header toggle forces one (`data-theme` on `<html>`).
 - **Typography**: Geist. Tight negative tracking on large text (`tracking-[-0.04em]` on h1). Tabular numbers (`.num`) for ratings and counts.
-- **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Want to read", "Follow", "Add publication".
-- **Rows, not heavy cards**: cover thumbnail, title, then publication · date · ★ 4.2, with a hairline between rows.
+- **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Save for later", "Follow", "Add publication".
+- **Rows, not heavy cards**: cover thumbnail, title, then publication | date | ★ 4.2, with a hairline between rows.
+- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`: muted, even spacing, `aria-hidden`); in plain strings (titles, OG cards, server SEO text, llms.txt) use `" | "` ("Stxcks | What's worth reading"). `bun run check` runs `scripts/check-separators.ts`, which fails on `·`/`•` in `src/` and `public/`.
+- **Toasts** (`ui/Toaster.tsx`, `notify()`) only for errors, undo and effects the user can't see ("Link copied"). If the result of an action is visible on screen, don't toast it.
+- **Sheets** slide up from the bottom on phones (UI SDK Drawer spring, backdrop fades) and slide down on dismiss; desktop dialogs scale 0.97 to 1 with a fade (200ms) and close instantly. `ui/Sheet.tsx` mounts closed and opens on the next frame, because the SDK skips the entrance for a popup that is open on its first render.
 - **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
 - **Motion**: one easing, `cubic-bezier(0.2,0,0,1)` (`ease-out` in Tailwind, `--ease` in CSS), 150–250ms, press scale 0.96 (`.press`). Respect `prefers-reduced-motion`. No decorative entrance animations.
 - **Layout**: 1120px content shell (`.shell`); the header aligns to the same shell. On mobile there is a bottom tab bar (Discover / Search / Shelves / Me), touch targets are at least 44px, and the rating UI opens in a bottom sheet.
@@ -173,7 +176,7 @@ Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Fre
 
 ## UI SDK notes
 
-`@ui-sdk/react` and `@ui-sdk/core` are pinned to exact beta versions. We use Dialog, Drawer, Rating, SegmentedControl, Tabs, Toast, Avatar and Input, each wrapped in `src/client/ui/`. `@ui-sdk/core/web.css` is a full default theme: `app.css` maps its `--ui-*` variables to our tokens and overrides its global `a` styles, the rating star mask and the tab underline. When you add an SDK component, check its `data-slot` rules in `node_modules/@ui-sdk/core/dist/web.css`, then override them in the `@layer components` block in `app.css`. The component docs ship in `node_modules/@ui-sdk/react/docs/components/*.md`.
+`@ui-sdk/react` and `@ui-sdk/core` are pinned to exact beta versions. We use Dialog, Drawer, Rating, SegmentedControl, Tabs, Avatar and Input (toasts are our own, `ui/Toaster.tsx`), each wrapped in `src/client/ui/`. `@ui-sdk/core/web.css` is a full default theme: `app.css` maps its `--ui-*` variables to our tokens and overrides its global `a` styles, the rating star mask and the tab underline. When you add an SDK component, check its `data-slot` rules in `node_modules/@ui-sdk/core/dist/web.css`, then override them in the `@layer components` block in `app.css`. The component docs ship in `node_modules/@ui-sdk/react/docs/components/*.md`.
 
 ## How to add a feature (recipe)
 

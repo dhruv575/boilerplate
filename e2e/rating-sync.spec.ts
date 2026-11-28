@@ -16,20 +16,28 @@ test("rating on the Discover lead shows the same average, count and stars on the
 
   await lead.getByRole("radiogroup").getByRole("radio").nth(2).click(); // 3 stars
   const leadAvg = avgText(await lead.locator(".num").last().textContent());
-  expect(leadAvg).toMatch(/\d\.\d\s*· \d+ ratings?/);
+  expect(leadAvg).toMatch(/^\d\.\d\s*\|\s*\d+ ratings?$/);
+  const [avg, count] = leadAvg.match(/(\d\.\d)\s*\|\s*(\d+)/)?.slice(1) ?? [];
 
   // Client-side navigation: the cached article detail must already agree.
   await lead.locator("a[href^='/a/']").first().click();
   await expect(page).toHaveURL(/\/a\/\d+/);
-  const rating = page.getByRole("radiogroup", { name: "Your rating" }).first();
-  await expect(rating.getByRole("radio", { checked: true })).toHaveAccessibleName(/3/);
-  const [avg, count] = leadAvg.match(/(\d\.\d)\s*· (\d+)/)?.slice(1) ?? [];
-  // The star row holds the stars and the community average side by side.
-  await expect(rating.locator("xpath=..")).toContainText(new RegExp(`${avg.replace(".", "\\.")}\\s*·\\s*${count} ratings?`));
+  await expect(page.getByRole("button", { name: /Your rating: 3 stars/ }).first()).toBeVisible();
+  // The meta line under the title carries the community average: "| ★ 4.0 (2)".
+  await expect(page.getByTestId("avg")).toHaveText(new RegExp(`★\\s*${avg.replace(".", "\\.")}\\s*\\(${count}\\)`));
 
   // And back: change it on the article, Discover agrees.
-  await rating.getByRole("radio").nth(4).click(); // 5 stars
-  if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: /Your rating: 3 stars/ })
+    .first()
+    .click();
+  const sheet = page.getByRole("dialog");
+  // Let the sheet finish sliding up (the spring keeps the stars moving for ~0.5s).
+  await expect(sheet.getByRole("radio").first()).toBeVisible();
+  await page.waitForTimeout(700);
+  await sheet.getByRole("radio", { name: /^5 stars/ }).click();
+  await expect(page.getByRole("button", { name: /Your rating: 5 stars/ }).first()).toBeAttached();
+  if (await sheet.isVisible()) await page.keyboard.press("Escape");
   await page.goBack();
   await expect(page.locator("article").first().getByRole("radiogroup").getByRole("radio", { checked: true })).toHaveAccessibleName(/5/);
 });

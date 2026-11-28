@@ -6,7 +6,7 @@ test("shelves: switching tabs is instant (no request, counts never change or fli
   await signInDemo(page);
   await page.goto("/me");
   const tabs = page.getByRole("tablist", { name: "Shelf" }).getByRole("tab");
-  await expect(tabs.first()).toHaveText(/Want \d+/);
+  await expect(tabs.first()).toHaveText(/Saved \d+/);
   await page.waitForLoadState("networkidle");
   const labels = await tabs.allTextContents();
 
@@ -24,7 +24,7 @@ test("shelves: switching tabs is instant (no request, counts never change or fli
     if (list) new MutationObserver(() => w.labelLog.push(list.textContent ?? "")).observe(list, { subtree: true, characterData: true, childList: true });
   });
 
-  for (const name of [/^Read/, /^Shelved/, /^Want/, /^Read/]) {
+  for (const name of [/^Read/, /^Shelved/, /^Saved/, /^Read/]) {
     await tabs.filter({ hasText: name }).click();
     await expect(tabs.filter({ hasText: name })).toHaveAttribute("aria-selected", "true");
     await expect(page.locator("main a[href^='/a/']").first().or(page.getByText("Nothing here yet"))).toBeVisible();

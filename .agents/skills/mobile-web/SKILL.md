@@ -38,9 +38,13 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 - Never hijack the left-edge swipe-back; no horizontal gesture handlers on full-width page containers.
 - Horizontal shelves: `overflow-x-auto snap-x snap-mandatory scroll-px-[gutter]`, bleed to the screen edge, `data-scroll-lock` (overscroll contain), hidden scrollbar.
 
+- Sheets must visibly slide up (translateY 100% to 0, the SDK spring, backdrop fade) and slide down on dismiss or flick. A popup that is open on its first render skips its entrance in the SDK, so `Sheet` mounts closed and opens on the next frame. Check it with a frame-by-frame probe, not by eye.
+
 ### 4. Viewport
 
 - `viewport-fit=cover`; pad with `env(safe-area-inset-*)`; `100dvh` for app-height, `svh` for heroes. Never `100vh`.
+- **Static document height.** Nothing in normal flow may depend on the toolbar state: no `env(safe-area-inset-bottom)` in page padding (Chrome on iOS flips it between 0 and 34px as its bottom toolbar shows and hides at the end of the page), no `dvh` on content height (use `svh`), no content mounted/unmounted by IntersectionObserver or scroll position (sticky bars are `fixed` and toggle opacity/transform only), and every lazy element reserves its size. Bottom clearance for the tab bar is a constant. A height change at the bottom of the page reads as a ~200px jump on iOS. `e2e/layout-shift.spec.ts` scrolls Discover and an article to the end in Chromium and WebKit and fails on any layout shift > 0.01 or document-height change.
+- End pages just below the last section: one bottom clearance (the layout's), not page padding on top of it.
 - `theme-color` per scheme, and `applyTheme()` re-points it when the user forces light/dark.
 - Installable: `manifest.webmanifest`, `apple-touch-icon.png` (180, full-bleed), `apple-mobile-web-app-*` metas. New public files must be excluded from `run_worker_first`.
 
@@ -49,6 +53,12 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 - Ease-out `cubic-bezier(0.23,1,0.32,1)` for UI, drawer curve from the SDK; 150–250ms; never `ease-in`; never `transition: all`.
 - Animate transform and opacity only. Don't animate from `scale(0)` (start ≥0.95 with opacity). CSS transitions over keyframes for interruptible UI.
 - `prefers-reduced-motion`: drop movement, keep opacity.
+
+### 5b. Toasts
+
+- Only for errors, undo and invisible effects ("Link copied"). Never for results the user can see ("Signed in", "Rated", "Publication added").
+- Centered in the content shell with the page gutters (and safe-area insets), max-width 360px, above the tab bar; never full width or past the edge.
+- Auto-dismiss after ~3s, pause while pressed, tap or swipe to dismiss. In: fade + 8px slide up, 200ms ease-out; out: the reverse. Reduced motion: opacity only.
 
 ### 6. Native navigation
 
@@ -93,6 +103,9 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 | M16 | No horizontal page scroll at 320–430px                                                                     |
 | M17 | Horizontal shelves snap and bleed; images lazy with `sizes`                                                |
 | M18 | Hardware-only items listed in the audit as "needs device"                                                  |
+| M20 | Document height is static while scrolling to the end (layout-shift e2e passes in Chromium + WebKit)        |
+| M21 | Toasts: only errors/undo/invisible effects; centered in the shell, ≤360px, auto-dismiss, swipe/tap         |
+| M22 | Sheets slide up/down on phones; dialogs scale+fade in, close instantly                                     |
 | M19 | Version skew: `/assets/*` miss is 404; chunk failure reloads once per build, then a friendly update screen |
 
 ## References

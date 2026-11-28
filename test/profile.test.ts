@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "bun:test";
-import type { MeProfile, ProfileData } from "../src/shared/types";
+import type { MeProfile, ProfileData, UserRatings } from "../src/shared/types";
 import { call, seedDemo, signUp } from "./helpers";
 
 beforeAll(async () => {
@@ -128,5 +128,25 @@ describe("onboarding", () => {
     const arts = (await (await call(`/api/onboarding/articles?pubs=${slugs.join(",")}`)).json()) as { articles: { publication: { slug: string } }[] };
     expect(arts.articles.length).toBeGreaterThan(0);
     expect(arts.articles.every((a) => slugs.includes(a.publication.slug))).toBe(true);
+  });
+});
+
+describe("ratings view and friends count", () => {
+  it("lists a reader's ratings with their stars and note, newest first; /me/profile counts friends", async () => {
+    const { cookie } = await signUp(undefined, "Rater View");
+    const handle = (await me(cookie)).user.handle!;
+    const d = (await (await call("/api/discover")).json()) as { lead?: { id: number }; top: { id: number }[] };
+    const ids = [d.lead?.id, ...d.top.map((a) => a.id)].filter((x): x is number => !!x).slice(0, 2);
+    await call(`/api/articles/${ids[0]}/rating`, { method: "PUT", cookie, json: { stars: 4, note: "Sharp." } });
+    await Bun.sleep(5);
+    await call(`/api/articles/${ids[1]}/rating`, { method: "PUT", cookie, json: { stars: 2 } });
+    const r = (await (await call(`/api/users/${handle}/ratings`)).json()) as UserRatings;
+    expect(r.items.map((i) => i.id)).toEqual([ids[1], ids[0]]);
+    expect(r.items[1]).toMatchObject({ theirStars: 4, theirNote: "Sharp." });
+    expect(r.items[0]).toMatchObject({ theirStars: 2, theirNote: null });
+    expect((await call("/api/users/nobody_here_xyz/ratings")).status).toBe(404);
+    const m = await me(cookie);
+    expect(m.counts.friends).toBe(0);
+    expect(m.counts.ratings).toBe(2);
   });
 });

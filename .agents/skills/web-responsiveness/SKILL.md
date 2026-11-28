@@ -36,6 +36,7 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - **Pending keeps the label.** A busy button keeps its text and width, swaps the icon for `Spinner`, and sets `aria-busy`. Don't replace the label with "Saving…" or disable the layout.
 - Do: `const rollback = patchArticle(id, {myStatus}); try { await api(...) } catch { rollback(); notify(...) }`
 - Don't: `await api(...); refetch()` with nothing changing until the server answers.
+- **Toast only what the user can't see.** Errors (with the undo already applied), undo offers, and invisible effects ("Link copied"). A visible result (the star fills, the button says "Saved", the page navigates) is its own confirmation: no "Signed in", "Rated", "Publication added" toasts. Toasts sit centered in the content shell (≤360px, gutters + safe area), above the tab bar, and auto-dismiss in ~3s.
 
 ### Actions feel instant
 
@@ -55,6 +56,7 @@ The reader acts; the screen answers in the same frame. Never make them watch dat
 - **LCP image is eager.** The page hero uses `<Cover priority>` (eager, `fetchPriority="high"`). Everything else is `loading="lazy"` and `decoding="async"`.
 - **Fonts don't reflow.** Geist is self-hosted (package `geist`) with `font-display: swap`, in three weights only. Don't add CDN webfonts or more weights; verify CLS after font changes.
 - **Late controls get a lane.** Follow and shelf buttons, counts and avatars have fixed heights and widths so their arrival doesn't rewrap text.
+- **No height changes at the end of the page.** Nothing mounts, unmounts or resizes in flow based on scroll position or viewport/toolbar size (see mobile-web "Static document height"); `e2e/layout-shift.spec.ts` guards Discover and the article page.
 - **One-line metadata.** Byline and meta rows use `min-w-0` + `truncate` on flexible parts and `shrink-0` on dates, so the date never drops to its own line on a phone.
 
 ### JavaScript cost

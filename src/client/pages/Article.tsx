@@ -1,80 +1,31 @@
 import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
-import type { ArticleDetail, ShelfStatus } from "../../shared/types";
+import type { ArticleDetail } from "../../shared/types";
 import { Empty, PubMark } from "../components/articles";
 import { ShareIcon } from "../components/profile";
 import { RateFlow, type Stage } from "../components/rate-flow";
 import { Seo } from "../components/Seo";
 import { SAMPLE_DETAIL } from "../components/samples";
-import { saveRating, setShelf, useUi } from "../components/shelf";
+import { setShelf, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
-import { useSession } from "../lib/auth";
 import { longDate, relativeDate } from "../lib/format";
 import { shareLink } from "../lib/share";
 import { Cover } from "../ui/Cover";
 import { Ticker } from "../ui/motion";
-import { Avatar, Button, buttonClass, cx, Icon, StarRow } from "../ui/primitives";
-import { Segmented } from "../ui/rating";
+import { Avatar, Button, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
 import { Sheet, useIsMobile } from "../ui/Sheet";
 import { MeasuredSkeleton } from "../ui/skeleton";
-import { STAR_WORDS, StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
 
-const SHELF_OPTIONS: { value: ShelfStatus; label: React.ReactNode }[] = [
-  { value: "want", label: "Want" },
-  { value: "read", label: "Read" },
-  { value: "shelved", label: "Shelved" },
-];
-
-function withCheck(value: ShelfStatus | null) {
-  return SHELF_OPTIONS.map((o) => ({
-    ...o,
-    label:
-      o.value === value ? (
-        <>
-          <Icon name="check" className="size-3.5" />
-          {o.label}
-        </>
-      ) : (
-        o.label
-      ),
-  }));
-}
-
-/**
- * Shelf, secondary to rating: rating already files an article under Read. Saves
- * optimistically and rolls back on failure.
- */
-function ShelfControl({ a }: { a: ArticleDetail }) {
-  const { requireSignIn } = useUi();
-  const [busy, setBusy] = useState(false);
-  async function set(v: ShelfStatus | null) {
-    if (!requireSignIn("Sign up to keep a shelf") || busy) return;
-    setBusy(true);
-    try {
-      await setShelf(a.id, v);
-    } catch {
-      notify("Couldn't update your shelf", "Your change was undone.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <div>
-      <div className="mb-2 text-[13px] text-muted">Shelf</div>
-      <Segmented label="Shelf" value={a.myStatus} onChange={set} options={withCheck(a.myStatus)} />
-    </div>
-  );
-}
-
-/** Mobile: one tap to save for later; shows where it is once shelved. */
-function WantButton({ a }: { a: ArticleDetail }) {
+/** One tap to save for later; shows where it is once shelved. Short label on phones so the row never wraps. */
+function SaveButton({ a, tabIndex }: { a: ArticleDetail; tabIndex?: number }) {
   const { requireSignIn } = useUi();
   const status = a.myStatus;
   return (
     <Button
-      className="h-11 flex-1"
+      className="h-11 min-w-0 px-1.5 whitespace-nowrap max-md:text-[13.5px]"
       aria-pressed={status === "want"}
+      tabIndex={tabIndex}
       onClick={async () => {
         if (!requireSignIn("Sign up to save articles for later")) return;
         if (status === "read" || status === "shelved") return;
@@ -85,8 +36,8 @@ function WantButton({ a }: { a: ArticleDetail }) {
         }
       }}
     >
-      {status ? <Icon name="check" className="size-4" /> : null}
-      {status === "read" ? "Read" : status === "shelved" ? "Shelved" : "Want to read"}
+      {status ? <Icon name="check" className="size-4 shrink-0" /> : null}
+      {status === "read" ? "Read" : status === "shelved" ? "Shelved" : status === "want" ? "Saved" : "Save for later"}
     </Button>
   );
 }
@@ -123,8 +74,25 @@ function Byline({ a }: { a: ArticleDetail }) {
         <Link to={`/p/${a.publication.slug}`} className="min-w-0 truncate hover:text-fg">
           {a.publication.name}
         </Link>
-        {a.author && <span className="min-w-0 truncate max-md:hidden">· {a.author}</span>}
-        <span className="shrink-0">· {longDate(a.publishedAt)}</span>
+        {a.author && (
+          <span className="min-w-0 truncate max-md:hidden">
+            <Sep className="ml-0" />
+            {a.author}
+          </span>
+        )}
+        <span className="shrink-0">
+          <Sep className="ml-0" />
+          {longDate(a.publishedAt)}
+        </span>
+        {a.ratingCount > 0 && (
+          <span className="num shrink-0" data-testid="avg">
+            <Sep className="ml-0" />
+            <span className="text-fg">
+              ★ <Ticker value={a.avg ?? 0} decimals={1} />
+            </span>{" "}
+            (<Ticker value={a.ratingCount} />)
+          </span>
+        )}
       </span>
     </div>
   );
@@ -135,18 +103,20 @@ function ArticleHead({ a }: { a: ArticleDetail }) {
   return (
     <>
       <Cover priority sizes="760px" src={a.cover} seed={a.publication.name} className="mb-6 aspect-[3/1] w-full rounded-[var(--radius-lg)] max-md:hidden" />
-      <Byline a={a} />
-      <div className="mt-3 flex items-start gap-3.5">
+      <div className="flex items-start gap-3.5">
         <Cover priority sizes="76px" src={a.cover} seed={a.publication.name} className="size-[76px] shrink-0 rounded-[14px] md:hidden" />
         <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:text-[22px] max-md:leading-[1.2] max-md:tracking-[-0.03em]">
           {a.title}
         </h1>
       </div>
+      <div className="mt-3">
+        <Byline a={a} />
+      </div>
     </>
   );
 }
 
-/** Community average on the same row as the stars: "3.0 · 1 rating" or "No ratings yet". */
+/** Community average for the ratings panel: "3.0 | 1 rating" or "No ratings yet". */
 export function AvgInline({ a }: { a: { avg: number | null; ratingCount: number } }) {
   if (!a.ratingCount) return <span className="shrink-0 text-[13px] text-muted">No ratings yet</span>;
   return (
@@ -154,26 +124,14 @@ export function AvgInline({ a }: { a: { avg: number | null; ratingCount: number 
       <b className="text-[20px] leading-none font-semibold tracking-[-0.04em] text-fg">
         <Ticker value={a.avg ?? 0} decimals={1} />
       </b>
-      · <Ticker value={a.ratingCount} /> {a.ratingCount === 1 ? "rating" : "ratings"}
+      <Sep className="mx-0.5" />
+      <Ticker value={a.ratingCount} /> {a.ratingCount === 1 ? "rating" : "ratings"}
     </span>
   );
 }
 
-/**
- * Mobile rating block, the subject of the page: big inline stars (44px targets) with
- * the community average beside them. A tap saves the rating and opens the note sheet.
- */
-function RatingBlock({ a, onRate, blockRef }: { a: ArticleDetail; onRate: (v: number) => void; blockRef: React.Ref<HTMLElement> }) {
-  return (
-    <section ref={blockRef} aria-label="Rating" className="mt-5 rounded-[18px] bg-surface px-4 pt-3 pb-2">
-      <h2 className="text-[13px] text-muted">{a.myStars ? `Your rating · ${STAR_WORDS[a.myStars]}` : "Rate this article"}</h2>
-      <div className="flex items-center justify-between gap-3">
-        <StarPicker value={a.myStars} onChange={onRate} size="size-9" className="-ml-1.5 gap-0" label="Your rating" />
-        <AvgInline a={a} />
-      </div>
-    </section>
-  );
-}
+/** Read | Rate | Save share the width; Share is a square icon. Never wraps at 390px. */
+const ROW = "mt-5 grid grid-cols-[1fr_1fr_1fr_44px] gap-2";
 
 function ArticleSkeleton() {
   const a = SAMPLE_DETAIL;
@@ -182,11 +140,11 @@ function ArticleSkeleton() {
       <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_340px]">
         <article>
           <ArticleHead a={a} />
-          <div className="mt-5 h-[118px] rounded-[18px] bg-surface md:hidden" />
-          <div className="mt-4 flex gap-2.5">
-            <span className={buttonClass("secondary", "md", "max-md:h-11 max-md:flex-1")}>Read on Substack ↗</span>
-            <span className={buttonClass("secondary", "md", "max-md:h-11 max-md:flex-1 md:hidden")}>Want to read</span>
-            <span className={buttonClass("secondary", "md", "aspect-square px-0 max-md:h-11")} />
+          <div className={ROW}>
+            <span className={buttonClass("secondary", "md", "h-11")}>Read</span>
+            <span className={buttonClass("primary", "md", "h-11")}>Rate</span>
+            <span className={buttonClass("secondary", "md", "h-11")}>Save for later</span>
+            <span className={buttonClass("secondary", "md", "size-11 px-0")} />
           </div>
         </article>
         <aside className="max-md:hidden">
@@ -200,14 +158,13 @@ function ArticleSkeleton() {
 export function Article() {
   const { id } = useParams();
   const { data: a, loading, error } = useQuery<ArticleDetail>(`/articles/${id}`);
-  const { user } = useSession();
   const { requireSignIn } = useUi();
   const mobile = useIsMobile();
   const [sheet, setSheet] = useState<{ initial?: number } | null>(null);
   const [stage, setStage] = useState<Stage>("stars");
   const [blockVisible, setBlockVisible] = useState(true);
   const io = useRef<IntersectionObserver | null>(null);
-  // Callback ref: observe the rating block (external system); the sticky bar shows once it scrolls away.
+  // Callback ref: observe the action row (external system); the sticky bar shows once it scrolls away.
   const blockRef = useCallback((el: HTMLElement | null) => {
     io.current?.disconnect();
     if (!el) return;
@@ -228,52 +185,56 @@ export function Article() {
       </div>
     );
 
-  const article = a;
-  function rateInline(v: number) {
-    if (!requireSignIn("Sign up to rate this")) return;
-    saveRating(article.id, v, article.myNote).catch(() => notify("Couldn't save your rating", "Your change was undone."));
-    setStage("note");
-    setSheet({ initial: v });
-  }
   function openRate() {
     if (!requireSignIn("Sign up to rate this")) return;
     setStage("stars");
     setSheet({});
   }
-  const readLink = (cls: string, tabIndex?: number) => (
-    <a href={a.url} target="_blank" rel="noopener noreferrer" className={cls} tabIndex={tabIndex}>
-      Read on Substack <span aria-hidden="true">↗</span>
+  const tab = (sticky?: boolean) => (sticky && blockVisible ? -1 : undefined);
+  const readLink = (sticky?: boolean) => (
+    <a
+      href={a.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Read on Substack"
+      className={buttonClass("secondary", "md", "h-11 min-w-0 px-2 whitespace-nowrap")}
+      tabIndex={tab(sticky)}
+    >
+      Read <span aria-hidden="true">↗</span>
     </a>
+  );
+  const rateButton = (sticky?: boolean) => (
+    <Button
+      variant="primary"
+      className="h-11 min-w-0 px-2 whitespace-nowrap"
+      aria-label={a.myStars ? `Your rating: ${a.myStars} stars. Change` : "Rate"}
+      tabIndex={tab(sticky)}
+      onClick={openRate}
+    >
+      {a.myStars ? `★ ${a.myStars}` : "Rate"}
+    </Button>
   );
 
   return (
     <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] max-md:pb-[72px] md:grid-cols-[1fr_340px]">
       <Seo
-        title={`${a.title} · ${a.publication.name}`}
+        title={`${a.title} | ${a.publication.name}`}
         description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`}
         path={`/a/${a.id}`}
         index={a.ratingCount > 0}
       />
       <article className="min-w-0">
         <ArticleHead a={a} />
-        {mobile && <RatingBlock a={a} onRate={rateInline} blockRef={blockRef} />}
-
-        <div className="mt-4 flex gap-2.5">
-          {readLink(buttonClass("secondary", "md", "max-md:h-11 max-md:flex-1"))}
-          {mobile && <WantButton a={a} />}
-          <Button variant="secondary" className="aspect-square shrink-0 px-0 max-md:h-11" aria-label="Share" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
+        <div ref={blockRef} className={ROW}>
+          {readLink()}
+          {rateButton()}
+          <SaveButton a={a} />
+          <Button variant="secondary" className="h-11! w-11 px-0" aria-label="Share" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
             <ShareIcon />
           </Button>
         </div>
 
         {a.excerpt && <p className="mt-6 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
-
-        {mobile && a.ratingCount > 0 && (
-          <section className="mt-8">
-            <h2 className="text-[16px] font-medium tracking-[-0.02em]">Ratings</h2>
-            <Distribution a={a} />
-          </section>
-        )}
 
         {a.friendRatings.length > 0 && (
           <section aria-labelledby="friend-ratings" className="mt-8">
@@ -315,7 +276,10 @@ export function Article() {
                   <b className="font-medium">{n.user.name}</b>
                 )}
                 <StarRow value={n.stars} />
-                <span className="text-muted">· {relativeDate(n.createdAt)}</span>
+                <span className="text-muted">
+                  <Sep className="ml-0" />
+                  {relativeDate(n.createdAt)}
+                </span>
               </div>
               {n.note}
             </div>
@@ -328,15 +292,10 @@ export function Article() {
       {!mobile && (
         <aside className="self-start md:sticky md:top-[84px]">
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            <RateFlow key={`${a.id}-${user?.id ?? "anon"}`} a={a} variant="panel" trailing={<AvgInline a={a} />} />
-            {a.ratingCount > 0 && (
-              <div className="mt-5 border-t border-line pt-4">
-                <Distribution a={a} />
-              </div>
-            )}
-            <div className="mt-5 border-t border-line pt-4">
-              <ShelfControl a={a} />
-            </div>
+            <h2 className="mb-1 flex items-baseline justify-between text-[16px] font-medium tracking-[-0.02em]">
+              Ratings <AvgInline a={a} />
+            </h2>
+            {a.ratingCount > 0 ? <Distribution a={a} /> : <p className="mt-2 text-[14px] text-muted">Be the first to rate it.</p>}
           </div>
         </aside>
       )}
@@ -349,33 +308,30 @@ export function Article() {
           )}
           aria-hidden={blockVisible}
         >
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button variant="primary" className="h-11" tabIndex={blockVisible ? -1 : 0} onClick={openRate}>
-              {a.myStars ? `Rated ${a.myStars}/5 · Change` : "Rate"}
-            </Button>
-            {readLink(buttonClass("secondary", "md", "h-11"), blockVisible ? -1 : 0)}
+          <div className="grid grid-cols-3 gap-2">
+            {readLink(true)}
+            {rateButton(true)}
+            <SaveButton a={a} tabIndex={tab(true)} />
           </div>
         </div>
       )}
 
-      {mobile && (
-        <Sheet
-          open={!!sheet}
-          onOpenChange={(o) => !o && setSheet(null)}
-          title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}
-        >
-          {sheet && (
-            <RateFlow
-              key={`${a.id}-${sheet.initial ?? 0}`}
-              a={a}
-              variant="sheet"
-              initialStars={sheet.initial}
-              onStage={setStage}
-              onClose={() => setSheet(null)}
-            />
-          )}
-        </Sheet>
-      )}
+      <Sheet
+        open={!!sheet}
+        onOpenChange={(o) => !o && setSheet(null)}
+        title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}
+      >
+        {sheet && (
+          <RateFlow
+            key={`${a.id}-${sheet.initial ?? 0}`}
+            a={a}
+            variant="sheet"
+            initialStars={sheet.initial}
+            onStage={setStage}
+            onClose={() => setSheet(null)}
+          />
+        )}
+      </Sheet>
     </div>
   );
 }

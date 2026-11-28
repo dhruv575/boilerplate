@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { ProfileData, ShelfStatus, ShelvesData } from "../../shared/types";
+import type { ProfileData, ShelfStatus, ShelvesData, UserRatings } from "../../shared/types";
 import { SHELF_STATUSES } from "../../shared/types";
 import { articles, shelfCounts } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
@@ -69,4 +69,28 @@ peopleRoutes.get("/users/:handle", async (c) => {
     want,
   };
   return c.json(data);
+});
+
+/** A reader's ratings (public, like their Read shelf). Newest first, capped at 100. */
+peopleRoutes.get("/users/:handle/ratings", async (c) => {
+  const viewer = c.get("user");
+  const db = c.env.DB;
+  const u = await db
+    .prepare(`SELECT id, name, handle FROM "user" WHERE handle = ?`)
+    .bind(c.req.param("handle").toLowerCase())
+    .first<{ id: string; name: string; handle: string }>();
+  if (!u) throw new HttpError(404, "Reader not found.");
+  const [cards, theirs] = await Promise.all([
+    articles(db, viewer?.id, `JOIN rating ur ON ur.article_id = a.id AND ur.user_id = ?2 ORDER BY ur.updated_at DESC LIMIT 100`, u.id),
+    db
+      .prepare(`SELECT article_id, stars, note, updated_at FROM rating WHERE user_id = ? ORDER BY updated_at DESC LIMIT 100`)
+      .bind(u.id)
+      .all<{ article_id: number; stars: number; note: string | null; updated_at: number }>(),
+  ]);
+  const by = new Map(theirs.results.map((r) => [r.article_id, r]));
+  const items = cards.flatMap((a) => {
+    const r = by.get(a.id);
+    return r ? [{ ...a, theirStars: r.stars, theirNote: r.note || null, ratedAt: r.updated_at }] : [];
+  });
+  return c.json({ name: u.name, handle: u.handle, items } satisfies UserRatings);
 });

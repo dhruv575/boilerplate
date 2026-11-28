@@ -335,7 +335,11 @@ export function Layout() {
             />
           </div>
         </header>
-        <main className={focused ? "" : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10"}>
+        {/* Bottom clearance for the fixed tab bar is a constant (tab bar + the largest home-indicator inset),
+            never env(safe-area-inset-bottom): Chrome on iOS flips that inset between 0 and 34px as its bottom
+            toolbar shows and hides at the end of the page, which changed the document height there and made
+            the page jump (mobile-web skill, "Static document height"). */}
+        <main className={focused ? "" : "pb-[calc(var(--tabbar-h)+34px+12px)] md:pb-10"}>
           <Outlet />
         </main>
         {/* Onboarding is a focused, full-screen flow on phones. */}

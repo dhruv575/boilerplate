@@ -33,7 +33,7 @@ test("A requests B, B accepts from the inbox, both are friends, A's rating shows
   await expect(b.page.getByText(/new friend request/).first()).toBeAttached();
   await onMe(b.page);
   await b.page
-    .getByRole("link", { name: /Friends/ })
+    .getByRole("link", { name: /^Requests/ })
     .first()
     .click();
   await expect(b.page).toHaveURL(/\/friends$/);
