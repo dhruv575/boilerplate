@@ -10,3 +10,6 @@ GITHUB_CLIENT_SECRET=
 
 # Enables POST /api/dev/* helpers (seeding). Never set in production.
 DEV_MODE=1
+
+# Origin for canonical/OG/sitemap URLs (production value lives in wrangler.jsonc vars).
+PUBLIC_URL=http://localhost:5173

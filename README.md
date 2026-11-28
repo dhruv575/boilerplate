@@ -65,16 +65,18 @@ wrangler.jsonc  AGENTS.md  README.md
 
 ## Deploy to Cloudflare
 
-These steps are documented here but have not been run for this repo.
+Live demo: **https://stacks.dhruv575.workers.dev** (Workers Free plan). It runs D1 `stacks-db`, R2 `stacks-covers` and a 6-hourly cron. Its database holds the full 1,038-publication catalog. The demo accounts are not created there because their password is public; sign up with email instead.
+
+To deploy your own fork:
 
 ```bash
 npx wrangler login
-npx wrangler d1 create stacks              # copy the database_id into wrangler.jsonc
+npx wrangler d1 create stacks-db           # put the printed database_id in wrangler.jsonc
 npx wrangler r2 bucket create stacks-covers
 npx wrangler d1 migrations apply DB --remote
 
 npx wrangler secret put BETTER_AUTH_SECRET   # openssl rand -base64 32
-npx wrangler secret put BETTER_AUTH_URL      # https://stacks.<you>.workers.dev (or your domain)
+npx wrangler secret put BETTER_AUTH_URL      # https://stacks.<you>.workers.dev (or your domain); also set PUBLIC_URL in wrangler.jsonc
 npx wrangler secret put GITHUB_CLIENT_ID     # optional
 npx wrangler secret put GITHUB_CLIENT_SECRET
 
@@ -83,7 +85,7 @@ npm run deploy
 
 **GitHub sign-in (optional).** Create a GitHub OAuth app with callback `<BETTER_AUTH_URL>/api/auth/callback/github`; for local dev, a second app pointing at `http://localhost:5173`.
 
-**Production data.** `npm run seed` writes to the local database only. To seed production, generate the SQL locally (`npm run seed`), then run `npx wrangler d1 execute DB --remote --file seed/.generated/seed.sql`. After that, the cron keeps it fresh.
+**Production data.** `npm run seed` writes to the local database only. To seed production, seed locally (`npm run seed`), export the content (`npx wrangler d1 export DB --local --no-schema --table publication --table article --output seed/.generated/content.sql`), then run `npx wrangler d1 execute DB --remote --file seed/.generated/content.sql`. That's how the live demo was loaded (15 MB, one import). After that, the cron keeps it fresh.
 
 **Cover images.** `/api/img/:id?w=160|320|640|960|1456` returns display-sized WebP, and the client serves it through `srcset`/`sizes`. Substack-hosted covers (nearly all of them) are resized by Substack's public image CDN, which is free with no quota. Each size is stored once in R2.
 Cloudflare Images (`cf.image`) was evaluated and is **off by default** (`IMAGE_TRANSFORMS="0"`):

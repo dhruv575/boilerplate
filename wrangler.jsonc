@@ -17,9 +17,9 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "stacks",
-      // Replace with the id printed by `npx wrangler d1 create stacks` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "stacks-db",
+      // Created with `npx wrangler d1 create stacks-db`. Forks: create your own and replace this id.
+      "database_id": "6498dc88-7b93-4755-8380-d4d9fe63f3cb",
       "migrations_dir": "migrations"
     }
   ],
@@ -30,7 +30,7 @@
     // "1" = resize non-Substack covers with Cloudflare Images (cf.image). Free plan:
     // 5,000 unique transformations/month; see AGENTS.md "Images" before enabling.
     "IMAGE_TRANSFORMS": "0",
-    // Public origin used for canonical URLs, sitemap and OG tags.
-    "PUBLIC_URL": "http://localhost:5173"
+    // Public origin for canonical URLs, sitemap and OG tags. Local dev overrides it in .dev.vars.
+    "PUBLIC_URL": "https://stacks.dhruv575.workers.dev"
   }
 }
