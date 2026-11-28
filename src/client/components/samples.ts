@@ -36,6 +36,7 @@ export const SAMPLE_DETAIL: ArticleDetail = {
   distribution: [1, 1, 2, 4, 4],
   notes: [],
   myNote: null,
+  friendRatings: [],
 };
 
 export const samples = <T>(item: T, n: number): T[] => Array.from({ length: n }, (_, i) => ({ ...item, id: -1 - i }) as T);

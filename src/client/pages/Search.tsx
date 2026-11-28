@@ -7,6 +7,7 @@
 import { Link, useSearchParams } from "react-router";
 import type { DiscoverData, SearchResults } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, PubRow, PubRowSkeleton } from "../components/articles";
+import { FriendButton, PersonRow } from "../components/friends";
 import { SearchBox } from "../components/Layout";
 import { EmptyAction } from "../components/profile";
 import { Seo } from "../components/Seo";
@@ -38,7 +39,7 @@ export function Search() {
   const active = q.length >= MIN;
   const { data, loading, stale } = useQuery<SearchResults>(active ? `/search?q=${encodeURIComponent(q)}` : null, { keepPrevious: true });
   const shown = active ? data : undefined;
-  const hasResults = !!shown && (shown.articles.length > 0 || shown.publications.length > 0);
+  const hasResults = !!shown && (shown.articles.length > 0 || shown.publications.length > 0 || (shown.people?.length ?? 0) > 0);
 
   return (
     <div className="shell max-w-[calc(760px+var(--gutter)*2)] pt-9 pb-10 max-md:pt-[max(14px,env(safe-area-inset-top))]">
@@ -58,6 +59,14 @@ export function Search() {
           <p className="text-[13px] text-muted" role="status" aria-live="polite">
             {stale ? "Updating…" : hasResults ? `Results for “${q}”` : ""}
           </p>
+          {shown?.people?.length ? (
+            <section className="mt-3">
+              <h2 className="mb-1 text-[14px] font-medium">People</h2>
+              {shown.people.map((p) => (
+                <PersonRow key={p.handle} p={p} right={<FriendButton handle={p.handle} name={p.name.split(/\s+/)[0]} state={p.friend} compact />} />
+              ))}
+            </section>
+          ) : null}
           {shown?.publications.length ? (
             <section className="mt-3">
               <h2 className="mb-1 text-[14px] font-medium">Publications</h2>

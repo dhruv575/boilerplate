@@ -3,6 +3,7 @@ import type { ProfileData, ShelfStatus, ShelvesData } from "../../shared/types";
 import { SHELF_STATUSES } from "../../shared/types";
 import { articles, shelfCounts } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
+import { friendCount, friendState } from "./friends";
 
 export const peopleRoutes = new Hono<AppEnv>();
 
@@ -41,7 +42,7 @@ peopleRoutes.get("/users/:handle", async (c) => {
   const tail = (status: ShelfStatus) =>
     `JOIN shelf us ON us.article_id = a.id AND us.user_id = ?2 AND us.status = '${status}'
      ORDER BY us.updated_at DESC LIMIT 60`;
-  const [counts, ratings, read, want] = await Promise.all([
+  const [counts, ratings, read, want, friends, friend] = await Promise.all([
     shelfCounts(c.env.DB, u.id),
     c.env.DB.prepare(
       `SELECT count(*) AS n, sum(note IS NOT NULL AND note != '') AS notes, (SELECT count(*) FROM follow WHERE user_id = ?1) AS following
@@ -51,6 +52,8 @@ peopleRoutes.get("/users/:handle", async (c) => {
       .first<{ n: number; notes: number | null; following: number }>(),
     articles(c.env.DB, viewer?.id, tail("read"), u.id),
     articles(c.env.DB, viewer?.id, tail("want"), u.id),
+    friendCount(c.env.DB, u.id),
+    friendState(c.env.DB, viewer?.id, u.id),
   ]);
   // Show the profile owner's stars on their public read shelf.
   const { results: theirStars } = await c.env.DB.prepare(`SELECT article_id, stars FROM rating WHERE user_id = ?`)
@@ -59,8 +62,9 @@ peopleRoutes.get("/users/:handle", async (c) => {
   const starMap = new Map(theirStars.map((r) => [r.article_id, r.stars]));
   const data: ProfileData = {
     user: { name: u.name, handle: u.handle, image: u.image, bio: u.bio, joinedAt: new Date(u.createdAt).getTime() },
-    counts: { ...counts, ratings: ratings?.n ?? 0, notes: ratings?.notes ?? 0, following: ratings?.following ?? 0 },
+    counts: { ...counts, ratings: ratings?.n ?? 0, notes: ratings?.notes ?? 0, following: ratings?.following ?? 0, friends },
     isOwner: viewer?.id === u.id,
+    friend,
     read: read.map((a) => ({ ...a, myStars: starMap.get(a.id) ?? null })),
     want,
   };

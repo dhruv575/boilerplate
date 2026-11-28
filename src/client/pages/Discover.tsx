@@ -7,7 +7,7 @@
 
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
-import { type ArticleCard, type DiscoverData, type RecentNote, WARM_ARTICLES } from "../../shared/types";
+import { type ArticleCard, type DiscoverData, type FriendActivity, type RecentNote, WARM_ARTICLES } from "../../shared/types";
 import { ArticleLink, ArticleTile, ArticleTileSkeleton, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
 import { openSearch } from "../components/Layout";
@@ -144,7 +144,7 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
   );
 }
 
-function NoteCard({ n }: { n: RecentNote }) {
+function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
   return (
     <Link to={`/a/${n.article.id}`} className="press flex h-full w-[272px] shrink-0 snap-start flex-col rounded-[var(--radius-lg)] bg-surface p-4 md:w-[300px]">
       <span className="flex items-center gap-2 text-[13px]">
@@ -154,15 +154,27 @@ function NoteCard({ n }: { n: RecentNote }) {
           <StarRow value={n.stars} size="size-3" />
         </span>
       </span>
-      <q className="mt-3 line-clamp-4 flex-1 text-[15px] leading-[1.45] tracking-[-0.01em] before:content-['“'] after:content-['”']">{n.note}</q>
+      {n.note ? (
+        <q className="mt-3 line-clamp-4 flex-1 text-[15px] leading-[1.45] tracking-[-0.01em] before:content-['“'] after:content-['”']">{n.note}</q>
+      ) : (
+        <span className="mt-3 line-clamp-3 flex-1 text-[15px] leading-[1.45] font-medium tracking-[-0.01em]">{n.article.title}</span>
+      )}
       <span className="mt-3 truncate text-[12.5px] text-muted">
-        on <span className="text-fg">{n.article.title}</span>
+        {n.note ? (
+          <>
+            on <span className="text-fg">{n.article.title}</span>
+          </>
+        ) : (
+          <>
+            {n.article.publication} · {relativeDate(n.createdAt)}
+          </>
+        )}
       </span>
     </Link>
   );
 }
 
-function Notes({ notes }: { notes: RecentNote[] }) {
+function Notes({ notes }: { notes: (RecentNote | FriendActivity)[] }) {
   return (
     <div
       data-scroll-lock
@@ -338,6 +350,19 @@ export function Discover() {
           </div>
         )}
       </div>
+
+      {data && data.friends.length > 0 && (
+        <Section
+          title="Friends are reading"
+          action={
+            <Link to="/friends" className="hover:text-fg">
+              Your friends
+            </Link>
+          }
+        >
+          <Notes notes={data.friends} />
+        </Section>
+      )}
 
       {following && data && follows.length > 0 && (
         <Section

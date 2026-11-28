@@ -135,9 +135,13 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
   }
 
   const [head, id] = seg;
-  if (seg.length === 1 && ["search", "me", "following", "account", "welcome"].includes(head)) {
-    return privatePage({ search: "Search", me: "Your shelves", following: "Following", account: "Your account", welcome: "Welcome" }[head]!);
+  if (seg.length === 1 && ["search", "me", "following", "account", "welcome", "friends"].includes(head)) {
+    return privatePage(
+      { search: "Search", me: "Your shelves", following: "Following", account: "Your account", welcome: "Welcome", friends: "Friends" }[head]!,
+    );
   }
+  if (seg.length === 3 && head === "u" && seg[2] === "friends") return privatePage("Friends");
+  if (seg.length === 2 && head === "account" && id === "settings") return privatePage("Settings");
   if (seg.length === 2 && head === "account" && id === "edit") return privatePage("Edit profile");
 
   if (head === "a" && id && seg.length === 2) {

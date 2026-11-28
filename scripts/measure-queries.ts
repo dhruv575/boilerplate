@@ -95,6 +95,8 @@ const endpoints: [string, string, boolean][] = [
   ["Onboarding publications", "/api/onboarding/publications?topics=Technology,Science,Culture", true],
   ["Onboarding articles", `/api/onboarding/articles?pubs=${pubs}`, true],
   ["Session", "/api/session", true],
+  ["Friends inbox", "/api/me/friends", true],
+  ["Friends badge", "/api/me/friends/badge", true],
   ["Article page HTML (SEO)", `/a/${art.id}`, false],
   ["Publication page HTML (SEO)", `/p/${pub.slug}`, false],
   ["Sitemap index", "/sitemap.xml", false],

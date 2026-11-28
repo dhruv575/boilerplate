@@ -112,6 +112,12 @@ git merge template/master --allow-unrelated-histories   # --allow-unrelated-hist
 
 Resolve conflicts in favour of the project's own changes (its name, `wrangler.jsonc` routes and names, its features). On the first merge every file the project changed will conflict; take the template's version only where the project hadn't customised it. Then `bun install`, `bun run verify`, commit, and `bun run deploy` if the human wants it live.
 
+## Friends
+
+Request -> accept, mutual (Cosign's connect flow). One `friendship` row per unordered pair (`user_lo < user_hi`, enforced); decline, cancel and remove delete the row; asking someone who already asked you accepts. Sends are rate-limited (`FRIEND_REQUESTS_PER_DAY`). The badge counts pending incoming requests not yet seen; opening `/friends` marks them seen.
+
+**Privacy choice:** ratings, notes and shelves are public (as before). A reader's friend **count and list are public** (`/u/:handle/friends`, noindex); requests (incoming/sent) are visible only to the people in them. Friend pages are never indexed.
+
 ## Auth
 
 Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`.

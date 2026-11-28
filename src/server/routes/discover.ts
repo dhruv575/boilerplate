@@ -1,7 +1,8 @@
 import { Hono } from "hono";
-import type { ArticleCard, DiscoverData, RecentNote, SearchResults } from "../../shared/types";
+import type { ArticleCard, DiscoverData, FriendState, RecentNote, SearchResults } from "../../shared/types";
 import { articles, type PubRow, toPub } from "../db";
 import type { AppEnv } from "../env";
+import { FRIEND_IDS } from "./friends";
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -125,9 +126,10 @@ discoverRoutes.get("/search", async (c) => {
   const q = (c.req.query("q") ?? "").trim().slice(0, 100);
   const user = c.get("user");
   const fts = toFtsQuery(q);
-  if (!fts) return c.json({ q, articles: [], publications: [] } satisfies SearchResults);
+  if (!fts) return c.json({ q, articles: [], publications: [], people: [] } satisfies SearchResults);
   const db = c.env.DB;
-  const [arts, pubs] = await Promise.all([
+  const like = `%${q.replace(/[%_]/g, "")}%`;
+  const [arts, pubs, people] = await Promise.all([
     articles(
       db,
       user?.id,
@@ -139,13 +141,30 @@ discoverRoutes.get("/search", async (c) => {
     ),
     db
       .prepare(`${PUB_WITH_RATINGS} WHERE p.name LIKE ?1 OR p.author LIKE ?1 OR p.slug LIKE ?1 ORDER BY p.name LIMIT 6`)
-      .bind(`%${q.replace(/[%_]/g, "")}%`)
+      .bind(like)
       .all<PubRow & { rating_count: number }>(),
+    // Readers by name or handle (LIKE over the user table: small; FTS if it grows, see optimizing-queries Q17).
+    db
+      .prepare(
+        `SELECT u.id, u.name, u.handle, u.image,
+                (SELECT CASE WHEN f.status = 'accepted' THEN 'friends' WHEN f.requester = ?2 THEN 'outgoing' ELSE 'incoming' END
+                   FROM friendship f WHERE f.user_lo = min(u.id, ?2) AND f.user_hi = max(u.id, ?2)) AS rel
+         FROM "user" u WHERE u.handle IS NOT NULL AND (u.name LIKE ?1 OR u.handle LIKE ?1)
+         ORDER BY u.name LIMIT 6`,
+      )
+      .bind(like, user?.id ?? "")
+      .all<{ id: string; name: string; handle: string; image: string | null; rel: string | null }>(),
   ]);
   const data: SearchResults = {
     q,
     articles: arts,
     publications: pubs.results.map((r) => ({ ...toPub(r), ratingCount: r.rating_count })),
+    people: people.results.map((p) => ({
+      name: p.name,
+      handle: p.handle,
+      image: p.image,
+      friend: (user?.id === p.id ? "self" : ((p.rel as FriendState | null) ?? "none")) as FriendState,
+    })),
   };
   return c.json(data);
 });
@@ -163,7 +182,7 @@ const POPULAR_PUBS = `SELECT p.id FROM publication p
  */
 export async function frontPage(db: D1Database, userId: string | undefined, top: ArticleCard[], cats: { name: string; count: number }[]) {
   const uid = userId ?? "";
-  const [rated, fresh, activity, notesRows, tileRows, seed, followCats, onboarding] = await Promise.all([
+  const [rated, fresh, activity, notesRows, tileRows, seed, followCats, onboarding, friendRows] = await Promise.all([
     articles(
       db,
       userId,
@@ -232,6 +251,28 @@ export async function frontPage(db: D1Database, userId: string | undefined, top:
           .all<{ name: string }>()
       : null,
     uid ? db.prepare(`SELECT onboarding FROM "user" WHERE id = ?1`).bind(uid).first<{ onboarding: string | null }>() : null,
+    uid
+      ? db
+          .prepare(
+            `SELECT r.stars, r.note, r.created_at, u.name, u.handle, u.image, a.id AS aid, a.title, a.cover_url, p.name AS pub
+             FROM rating r JOIN "user" u ON u.id = r.user_id JOIN article a ON a.id = r.article_id
+             JOIN publication p ON p.id = a.publication_id
+             WHERE r.user_id IN (${FRIEND_IDS(1)}) ORDER BY r.created_at DESC LIMIT 10`,
+          )
+          .bind(uid)
+          .all<{
+            stars: number;
+            note: string | null;
+            created_at: number;
+            name: string;
+            handle: string | null;
+            image: string | null;
+            aid: number;
+            title: string;
+            cover_url: string | null;
+            pub: string;
+          }>()
+      : null,
   ]);
 
   const trendingRated = rated.length >= 3;
@@ -300,6 +341,13 @@ export async function frontPage(db: D1Database, userId: string | undefined, top:
     shelves,
     because: because?.articles.length ? because : null,
     notes,
+    friends: (friendRows?.results ?? []).map((r) => ({
+      stars: r.stars,
+      note: r.note,
+      createdAt: r.created_at,
+      user: { name: r.name, handle: r.handle, image: r.image },
+      article: { id: r.aid, title: r.title, publication: r.pub, cover: r.cover_url ? `/api/img/${r.aid}` : null },
+    })),
     activity: {
       ratings: activity?.ratings ?? 0,
       notes: activity?.notes ?? 0,

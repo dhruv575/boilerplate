@@ -75,6 +75,33 @@ export interface ArticleDetail extends ArticleCard {
   distribution: [number, number, number, number, number]; // counts for 1..5
   notes: ReaderNote[];
   myNote: string | null;
+  /** The viewer's friends who rated this article (signed in, has friends). */
+  friendRatings: FriendRating[];
+}
+
+/** Viewer's relation to another reader. */
+export type FriendState = "none" | "outgoing" | "incoming" | "friends" | "self";
+export interface FriendPerson {
+  name: string;
+  handle: string | null;
+  image: string | null;
+  /** When the request was sent / the friendship began. */
+  at: number;
+}
+export interface FriendsData {
+  incoming: (FriendPerson & { unseen: boolean })[];
+  outgoing: FriendPerson[];
+  friends: FriendPerson[];
+}
+export interface FriendRating {
+  stars: number;
+  note: string | null;
+  createdAt: number;
+  user: { name: string; handle: string | null; image: string | null };
+}
+/** Discover strip: what friends rated lately. */
+export interface FriendActivity extends FriendRating {
+  article: { id: number; title: string; publication: string; cover: string | null };
 }
 
 export interface DiscoverData {
@@ -94,6 +121,8 @@ export interface DiscoverData {
   shelves: { name: string; reason: "follows" | "topics" | "popular"; articles: ArticleCard[] }[];
   because: { seed: { id: number; title: string }; articles: ArticleCard[] } | null;
   notes: RecentNote[];
+  /** Friends' recent ratings and notes (empty when signed out or no friends). */
+  friends: FriendActivity[];
   activity: { ratings: number; notes: number; readers: number; ratingsToday: number };
   /** Category browser: latest covered article per category, for an image tile. */
   categoryTiles: { name: string; count: number; cover: string | null }[];
@@ -111,6 +140,7 @@ export interface SearchResults {
   q: string;
   articles: ArticleCard[];
   publications: (PublicationSummary & { ratingCount: number })[];
+  people: { name: string; handle: string; image: string | null; friend: FriendState }[];
 }
 
 export interface ShelvesData {
@@ -120,8 +150,10 @@ export interface ShelvesData {
 
 export interface ProfileData {
   user: { name: string; handle: string; image: string | null; bio: string | null; joinedAt: number };
-  counts: Record<ShelfStatus, number> & { ratings: number; notes: number; following: number };
+  counts: Record<ShelfStatus, number> & { ratings: number; notes: number; following: number; friends: number };
   isOwner: boolean;
+  /** The viewer's relation to this reader. */
+  friend: FriendState;
   read: ArticleCard[];
   want: ArticleCard[];
 }

@@ -47,4 +47,4 @@ Correctness: `test/counters.test.ts` recomputes every counter from the live tabl
 - Publication search uses `LIKE '%q%'` over ~1k publications (~1.1k rows); FTS for publications if the catalog grows 10x.
 - Discover activity strip scans `rating` (small today); move to counters when ratings pass ~50k.
 - Sitemap pages use OFFSET over the partial "rated" index (small set).
-- Cron's stalest-45 query is index-ordered (`publication_polled_idx`, `SCAN … USING INDEX`); Miniflare still reports 2,076 rows read for it locally, verify on remote D1.
+- Cron's stalest-45 query is index-ordered (`publication_polled_idx`). Miniflare reports 2,076 rows read locally; remote D1 (stxcks.cc) reports **45**. Remote check of the counters: `SELECT n FROM counter` reads 1 row vs 19,505 for `COUNT(*) FROM article`.

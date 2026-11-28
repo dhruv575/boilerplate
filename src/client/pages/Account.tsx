@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import type { MeProfile } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
+import { Badge, useFriendBadge } from "../components/friends";
 import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
@@ -38,6 +39,7 @@ export function Account() {
   const { user, loading: sessionLoading } = useSession();
   const { requireSignIn } = useUi();
   const { data, loading } = useQuery<MeProfile>(user ? "/me/profile" : null);
+  const friendBadge = useFriendBadge();
 
   if (!user && !sessionLoading) {
     return (
@@ -89,6 +91,19 @@ export function Account() {
         />
       </MeasuredSkeleton>
 
+      {m && (
+        <Link
+          to="/friends"
+          className="press mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-surface px-4 hover:bg-surface-subtle"
+        >
+          <span className="flex items-center gap-2 text-[15px] font-medium">
+            Friends <Badge n={friendBadge} />
+          </span>
+          <span className="flex items-center gap-1 text-[13px] text-muted">
+            {friendBadge ? "New requests" : "Requests and friends"} <Icon name="chevron" className="size-4" />
+          </span>
+        </Link>
+      )}
       {m && (
         <div className="mt-8 flex flex-col gap-6">
           {resume && (

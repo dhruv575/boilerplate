@@ -16,7 +16,7 @@ export function requireUser(c: AppContext): SessionUser {
 
 export class HttpError extends Error {
   constructor(
-    public status: 400 | 401 | 403 | 404 | 409 | 422 | 502,
+    public status: 400 | 401 | 403 | 404 | 409 | 422 | 429 | 502,
     message: string,
   ) {
     super(message);

@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router";
 import type { MeProfile, ProfileData, PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
+import { FriendButton } from "../components/friends";
 import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon, SignUpCard } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
@@ -138,6 +139,7 @@ export function Profile() {
             { label: "ratings", value: d.counts.ratings },
             { label: "notes", value: d.counts.notes },
             { label: "following", value: d.counts.following, to: owner ? "/following" : undefined },
+            { label: d.counts.friends === 1 ? "friend" : "friends", value: d.counts.friends, to: owner ? "/friends" : `/u/${d.user.handle}/friends` },
           ]}
           actions={
             owner ? (
@@ -150,9 +152,12 @@ export function Profile() {
                 </button>
               </>
             ) : (
-              <button type="button" className={buttonClass("secondary", "md", "max-md:col-span-2")} onClick={share}>
-                <ShareIcon /> Share
-              </button>
+              <>
+                <FriendButton handle={d.user.handle} name={firstName(d.user.name)} state={d.friend} />
+                <button type="button" aria-label="Share profile" className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")} onClick={share}>
+                  <ShareIcon />
+                </button>
+              </>
             )
           }
         />
@@ -226,8 +231,9 @@ const firstName = (n: string) => n.split(/\s+/)[0] || n;
 
 const SAMPLE_PROFILE: ProfileData = {
   user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
-  counts: { want: 4, read: 12, shelved: 0, ratings: 8, notes: 3, following: 6 },
+  counts: { want: 4, read: 12, shelved: 0, ratings: 8, notes: 3, following: 6, friends: 5 },
   isOwner: false,
+  friend: "none",
   read: [],
   want: [],
 };

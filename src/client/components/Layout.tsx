@@ -7,6 +7,7 @@ import { recoverChunk } from "../lib/version-skew";
 import { Avatar, cx, Icon } from "../ui/primitives";
 import { SkeletonTheme } from "../ui/skeleton";
 import { Toaster } from "../ui/Toaster";
+import { Badge, useFriendBadge } from "./friends";
 
 // Sheets (UI SDK Dialog/Drawer + Better Auth) load on first use, warmed on intent.
 const loadSheets = () => import("./sheets").catch(recoverChunk<typeof import("./sheets")>);
@@ -164,6 +165,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
   const { user } = useSession();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
+  const friendBadge = useFriendBadge();
   return (
     <div className="relative flex items-center gap-1">
       <button
@@ -176,8 +178,9 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
       </button>
       {user ? (
         <>
-          <button type="button" className="press rounded-full" aria-label="Account" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" className="press relative rounded-full" aria-label="Account" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Avatar name={user.name} src={user.image} />
+            <Badge n={friendBadge} className="absolute -top-1.5 -right-2" />
           </button>
           {open && (
             // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegation only, to close the menu after an item (a real link/button with its own keyboard handling) is chosen.
@@ -193,6 +196,9 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
                   Public profile
                 </Link>
               )}
+              <Link to="/friends" className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+                Friends <Badge n={friendBadge} />
+              </Link>
               <Link to="/account/edit" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
                 Edit profile
               </Link>
@@ -221,6 +227,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
 }
 
 function TabBar() {
+  const friendBadge = useFriendBadge();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Native tab bars: tapping the tab you're on scrolls it back to the top.
@@ -256,7 +263,10 @@ function TabBar() {
         Shelves
       </NavLink>
       <NavLink to="/account" className={item} onClick={retap("/account")}>
-        <Icon name="me" />
+        <span className="relative">
+          <Icon name="me" />
+          <Badge n={friendBadge} className="absolute -top-1 -right-2.5" />
+        </span>
         Me
       </NavLink>
     </nav>

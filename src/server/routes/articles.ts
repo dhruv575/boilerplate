@@ -3,6 +3,7 @@ import type { ArticleDetail, ReaderNote, ShelfStatus } from "../../shared/types"
 import { SHELF_STATUSES } from "../../shared/types";
 import { articles } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
+import { FRIEND_IDS } from "./friends";
 
 export const articleRoutes = new Hono<AppEnv>();
 
@@ -19,7 +20,7 @@ articleRoutes.get("/:id", async (c) => {
   const [card] = await articles(db, user?.id, "WHERE a.id = ?2", id);
   if (!card) throw new HttpError(404, "Article not found.");
 
-  const [dist, notes, mine] = await Promise.all([
+  const [dist, notes, mine, friendRows] = await Promise.all([
     db.prepare(`SELECT stars, count(*) AS n FROM rating WHERE article_id = ? GROUP BY stars`).bind(id).all<{ stars: number; n: number }>(),
     db
       .prepare(
@@ -31,6 +32,15 @@ articleRoutes.get("/:id", async (c) => {
       .bind(id)
       .all<{ stars: number; note: string; created_at: number; name: string; handle: string | null; image: string | null }>(),
     user ? db.prepare(`SELECT note FROM rating WHERE article_id = ? AND user_id = ?`).bind(id, user.id).first<{ note: string | null }>() : null,
+    user
+      ? db
+          .prepare(
+            `SELECT r.stars, r.note, r.created_at, u.name, u.handle, u.image FROM rating r JOIN "user" u ON u.id = r.user_id
+             WHERE r.article_id = ?2 AND r.user_id IN (${FRIEND_IDS(1)}) ORDER BY r.created_at DESC LIMIT 12`,
+          )
+          .bind(user.id, id)
+          .all<{ stars: number; note: string | null; created_at: number; name: string; handle: string | null; image: string | null }>()
+      : null,
   ]);
 
   const distribution: ArticleDetail["distribution"] = [0, 0, 0, 0, 0];
@@ -47,6 +57,12 @@ articleRoutes.get("/:id", async (c) => {
       }),
     ),
     myNote: mine?.note ?? null,
+    friendRatings: (friendRows?.results ?? []).map((r) => ({
+      stars: r.stars,
+      note: r.note,
+      createdAt: r.created_at,
+      user: { name: r.name, handle: r.handle, image: r.image },
+    })),
   };
   return c.json(detail);
 });

@@ -275,6 +275,32 @@ export function Article() {
           </section>
         )}
 
+        {a.friendRatings.length > 0 && (
+          <section aria-labelledby="friend-ratings" className="mt-8">
+            <h2 id="friend-ratings" className="text-[16px] font-medium tracking-[-0.02em]">
+              Rated by your friends
+            </h2>
+            <ul className="mt-2 flex flex-col">
+              {a.friendRatings.map((r) => (
+                <li key={`${r.user.handle ?? r.user.name}`} className="flex items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+                  <Avatar name={r.user.name} src={r.user.image} size={32} />
+                  <span className="min-w-0 flex-1">
+                    {r.user.handle ? (
+                      <Link to={`/u/${r.user.handle}`} className="block truncate text-[14px] font-medium hover:underline">
+                        {r.user.name}
+                      </Link>
+                    ) : (
+                      <span className="block truncate text-[14px] font-medium">{r.user.name}</span>
+                    )}
+                    {r.note && <span className="clamp-2 block text-[13.5px] leading-[1.45] text-muted-strong">“{r.note}”</span>}
+                  </span>
+                  <StarRow value={r.stars} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <h2 className="mt-10 mb-1 text-[18px] font-medium tracking-[-0.02em]">Notes from readers</h2>
         {a.notes.length ? (
           a.notes.map((n) => (
