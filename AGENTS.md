@@ -78,7 +78,7 @@ For the agent, when the human asks to deploy. The human only ever does step 1, o
 
 1. **Logged in?** Run `bunx wrangler whoami`. If it says you are not authenticated, stop and ask the human to run `bunx wrangler login` in their own terminal (it opens a browser to sign in to Cloudflare; a free account is enough). Don't ask for API tokens. If `whoami` lists several accounts, ask which one, then set `"account_id"` in `wrangler.jsonc` (or export `CLOUDFLARE_ACCOUNT_ID` for the commands).
 2. **Pick names (first deploy of a new copy).** In `wrangler.jsonc`, `name` becomes `https://<name>.<subdomain>.workers.dev`, and `database_name` / `bucket_name` are created with those names. Rename them to the project's name if they are still the template defaults (`stxcks`, `stxcks-db`, `stxcks-covers`) and the human's account might already use them. Never add a `database_id`: Wrangler finds the database by name.
-3. **Check:** `bun run verify` passes.
+3. **Check:** on a fresh clone run `bun run setup` once (local database + demo data; E2E also needs a browser: `bunx playwright install chromium`), then `bun run verify` must pass.
 4. **Deploy:** `bun run deploy`. It builds, applies migrations to the remote D1, then runs `wrangler deploy`. On the very first deploy Wrangler creates the D1 database and R2 bucket (you'll see "DB provisioned"); the script then migrates right after. Nothing else to configure: no secrets, no variables.
 5. **Verify** with the URL Wrangler printed:
    - `curl -s <url>/api/health` returns ok
@@ -96,7 +96,7 @@ For the agent, when the human asks to deploy. The human only ever does step 1, o
    "workers_dev": true, // keep the workers.dev URL too (optional)
    ```
 
-   then `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
+   then `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`; if your machine cached "not found" for a brand-new hostname, check through Cloudflare DNS instead: `curl -sI --doh-url https://1.1.1.1/dns-query https://www.example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
 
 Report the live URL to the human, plus anything that failed. Redeploy after changes with `bun run deploy` again; migrations are applied each time.
 

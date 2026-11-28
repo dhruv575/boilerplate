@@ -1,0 +1,6 @@
+# LF everywhere (Biome checks line endings; Windows checkouts would otherwise get CRLF).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ttf binary
+*.wasm binary
