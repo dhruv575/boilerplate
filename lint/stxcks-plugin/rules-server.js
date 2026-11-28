@@ -40,7 +40,7 @@ export const noSelectStar = {
   },
 };
 
-/** AGENTS.md conventions: always bind values, never interpolate them into SQL. */
+/** docs/ARCHITECTURE.md conventions: always bind values, never interpolate them into SQL. */
 export const noSqlInterpolation = {
   meta: { type: "problem", docs: { description: "No interpolated/concatenated SQL" } },
   create(context) {
@@ -70,7 +70,7 @@ export const noSqlInterpolation = {
           "Interpolated values are an injection risk and defeat D1's statement cache.",
           'bind it: prepare("... WHERE id = ?").bind(id). Module SQL fragments (UPPER_CASE consts) and placeholder lists (xs.map(() => "?").join(",")) are fine; anything else needs a disable with the reason it is safe.',
           "agents",
-          "conventions, SQL is bound",
+          "security basics, SQL is bound",
         ),
       });
     return {
@@ -230,7 +230,7 @@ export const noBunInSrc = {
               "The app runs on Cloudflare workerd, where Bun does not exist.",
               "use Web/Workers APIs (fetch, crypto.subtle, Response, ...); Bun is for scripts/, seed/ and test/ only.",
               "agents",
-              "commands, Bun runs the tooling",
+              "stack, Bun runs the tooling",
             ),
           });
       },

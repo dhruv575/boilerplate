@@ -158,7 +158,7 @@ async function friendsOf(db: D1Database, userId: string): Promise<FriendPerson[]
   return results;
 }
 
-/** Public: a reader's friends (count is public too; see AGENTS.md › Friends). */
+/** Public: a reader's friends (count is public too; see docs/ARCHITECTURE.md › Friends). */
 friendRoutes.get("/users/:handle/friends", async (c) => {
   const u = await target(c.env.DB, c.req.param("handle"));
   return c.json({ name: u.name, friends: await friendsOf(c.env.DB, u.id) });

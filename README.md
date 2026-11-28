@@ -2,6 +2,18 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/dhruv575/boilerplate)
 
+## Start here (no coding needed)
+
+1. **Fork** this repo on GitHub (or click **Use this template**), then clone it, or open it straight from GitHub.
+2. **Open the folder in [Codex](https://openai.com/codex) or [Claude Code](https://claude.com/claude-code).**
+3. **Say: "Let's set up this project."**
+
+The agent follows [CUSTOMIZE.md](CUSTOMIZE.md): it asks what you want to build (three short rounds), helps you install the tools and sign in to GitHub and Cloudflare (you do the logins yourself), designs a look with you, builds your app milestone by milestone while checking its own work, and puts it live. Progress is saved in `.setup-state.json`, so you can stop and pick up later.
+
+The app it starts from, Stxcks, is described below and in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## What ships in the template
+
 Goodreads for Substack articles, and a full-stack boilerplate you can deploy with one click and then turn into your own idea.
 
 - Rate articles 1–5, add a one-line note, and shelve them as **Want**, **Read** or **Shelved**.
@@ -84,10 +96,11 @@ migrations/   D1 SQL (Better Auth schema, app tables + FTS5)
 seed/         publications.json, seed.ts, validate.ts, demo-data.ts, og-default.ts (Bun scripts)
 test/         bun test: API and unit tests (harness.ts: Miniflare D1 + the Worker in-process)
 e2e/          Playwright specs (mobile + desktop projects)
-wrangler.jsonc  AGENTS.md  README.md
+docs/         ARCHITECTURE.md, schema.md, design/, audit/
+wrangler.jsonc  AGENTS.md  CUSTOMIZE.md  README.md  .setup-state.json
 ```
 
-`AGENTS.md` explains the architecture, conventions, design rules and a step-by-step recipe for adding a feature. Point your coding agent at it.
+`AGENTS.md` is the general guide for coding agents (role, quality loop, skills, commands, deploy). App-specific architecture, conventions, design rules and the feature recipe are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). `CUSTOMIZE.md` is the first-run playbook.
 
 ## Make it yours and deploy
 
@@ -138,15 +151,15 @@ Social apps cache cards. To refresh: Facebook's [Sharing Debugger](https://devel
 Recommended [skills.sh](https://skills.sh) installs for agents working on this repo:
 
 ```bash
-bunx skills add cloudflare/skills
-bunx skills add better-auth/skills
-bunx skills add anthropics/skills --skill frontend-design
-bunx skills add anthropics/skills --skill webapp-testing
-bunx skills add vercel-labs/ui --skill ui-sdk
-bunx skills add vercel-labs/agent-skills --skill react-best-practices
+npx skills add cloudflare/skills
+npx skills add better-auth/skills
+npx skills add anthropics/skills --skill frontend-design
+npx skills add anthropics/skills --skill webapp-testing
+npx skills add vercel-labs/ui --skill ui-sdk
+npx skills add vercel-labs/agent-skills --skill react-best-practices
 ```
 
-Repo skills in `.agents/skills/` (read by Codex and Claude Code): `web-responsiveness`, `react-design`, `seo`. Audits against them are in `docs/audit/`.
+Repo skills in `.agents/skills/` (read by Codex and Claude Code): `ui`, `react-design`, `web-responsiveness`, `mobile-web`, `seo`, `optimizing-queries`. Audits against them are in `docs/audit/`.
 
 ## About the seed list
 
