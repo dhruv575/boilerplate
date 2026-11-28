@@ -80,10 +80,12 @@ async function settle(maxMs = 6000) {
 }
 
 async function openSheet(steps: string[]) {
-  for (const name of steps) {
+  for (const [step, name] of steps.entries()) {
     let el: HTMLElement | null = null;
-    for (let i = 0; i < 40 && !el; i++) {
+    for (let i = 0; i < 80 && !el; i++) {
       el = findTrigger(name);
+      // A slow frame can swallow the previous click (sheet chunk still loading): click it again.
+      if (!el && step > 0 && i % 20 === 19) findTrigger(steps[step - 1]!)?.click();
       if (!el) await sleep(100);
     }
     if (!el) {

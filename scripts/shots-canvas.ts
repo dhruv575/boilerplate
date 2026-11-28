@@ -23,7 +23,7 @@ const up = () =>
     .catch(() => false);
 let server: ReturnType<typeof Bun.spawn> | null = null;
 if (!(await up())) {
-  server = Bun.spawn(["bunx", "vite", "dev", "--port", "5174", "--strictPort"], { stdout: "ignore", stderr: "inherit" });
+  server = Bun.spawn(["bunx", "vite", "dev", "--port", "5174", "--strictPort", "--bypass-lock"], { stdout: "ignore", stderr: "inherit" });
   for (let i = 0; i < 120 && !(await up()); i++) await Bun.sleep(1000);
 }
 

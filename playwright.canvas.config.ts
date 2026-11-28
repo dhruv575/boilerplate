@@ -23,7 +23,7 @@ export default defineConfig({
     ...(localWindows ? { launchOptions: { executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" } } : {}),
   },
   webServer: {
-    command: `bunx vite dev --port ${PORT} --strictPort`,
+    command: `bunx vite dev --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}/__canvas/tokens`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

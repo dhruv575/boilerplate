@@ -12,8 +12,6 @@ const localWindows = process.platform === "win32" && !process.env.CI;
 
 export default defineConfig({
   testDir: "e2e",
-  // e2e/canvas runs against the dev server (playwright.canvas.config.ts, `bun run e2e:canvas`).
-  testIgnore: /e2e[\\/]canvas[\\/]/,
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: false,
@@ -29,10 +27,15 @@ export default defineConfig({
   projects: [
     {
       name: "mobile",
-      testIgnore: /schema-(canvas|prod)\.spec\.ts/,
+      // e2e/canvas runs against the dev server (playwright.canvas.config.ts, `bun run e2e:canvas`).
+      testIgnore: [/schema-(canvas|prod)\.spec\.ts/, /e2e[\\/]canvas[\\/]/],
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium", viewport: { width: 390, height: 664 }, colorScheme: "dark" },
     },
-    { name: "desktop", testIgnore: /schema-canvas\.spec\.ts/, use: { browserName: "chromium", viewport: { width: 1280, height: 860 }, colorScheme: "light" } },
+    {
+      name: "desktop",
+      testIgnore: [/schema-canvas\.spec\.ts/, /e2e[\\/]canvas[\\/]/],
+      use: { browserName: "chromium", viewport: { width: 1280, height: 860 }, colorScheme: "light" },
+    },
     // Real WebKit (iOS engine) for the scroll-stability checks only. layout-shift entries are Chromium-only;
     // here the document-height assertion does the work.
     {
