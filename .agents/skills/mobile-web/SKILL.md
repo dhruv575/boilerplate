@@ -109,6 +109,10 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 | M22 | Sheets slide up/down on phones; dialogs scale+fade in, close instantly                                     |
 | M19 | Version skew: `/assets/*` miss is 404; chunk failure reloads once per build, then a friendly update screen |
 
+## Enforcement
+
+Most checklist items are automated. `lint/coverage.json` (key `"mobile-web"`) names the lint rule, test or check script behind each id; `bun run check:skills` prints the % automated. Lint messages cite these ids: follow the fix they give. Items marked `manual` there still need your judgment.
+
 ## References
 
 - `src/client/components/Layout.tsx` (SearchBox, openSearch, TabBar), `src/client/ui/Sheet.tsx`, `src/client/components/avatar-editor.tsx`, `src/client/styles/app.css`, `index.html`

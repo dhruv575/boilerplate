@@ -51,7 +51,8 @@ bun run dev          # Vite + Worker with local D1/R2 (http://localhost:5173)
 bun run build        # production build (client + worker)
 bun run typecheck    # tsc -b across app, worker, tests, e2e and seed scripts
 bun run test         # bun test (Miniflare D1, Worker called in-process)
-bun run check        # Biome lint + format + imports (bun run format to fix)
+bun run check        # oxfmt check + oxlint (skill rules) + skill coverage + query plans/budgets (needs setup)
+bun run lint         # oxlint only; bun run format fixes formatting (oxfmt)
 bun run e2e          # Playwright, mobile + desktop (needs seed:demo data)
 bun run verify       # all of the above. REQUIRED before claiming a task is done
 bun run setup        # first run: .dev.vars + local migrations + demo data
@@ -96,7 +97,7 @@ For the agent, when the human asks to deploy. The human only ever does step 1, o
    "workers_dev": true, // keep the workers.dev URL too (optional)
    ```
 
-   then `bun run format` (Biome formats `wrangler.jsonc` too; CI fails otherwise) and `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`; if your machine cached "not found" for a brand-new hostname, check through Cloudflare DNS instead: `curl -sI --doh-url https://1.1.1.1/dns-query https://www.example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
+   then `bun run format` (oxfmt formats `wrangler.jsonc` too; CI fails otherwise) and `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`; if your machine cached "not found" for a brand-new hostname, check through Cloudflare DNS instead: `curl -sI --doh-url https://1.1.1.1/dns-query https://www.example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
 
 Report the live URL to the human, plus anything that failed. Redeploy after changes with `bun run deploy` again; migrations are applied each time.
 
@@ -132,6 +133,15 @@ Email + password works with no setup. GitHub is the one optional provider, enabl
 - Client data: `useQuery<T>("/path")` to read, `api()` to write, then `invalidate("/prefix")`. Update optimistically with `patchCache` and call its returned rollback on failure (see `components/shelf.ts`).
 - Every page has a loading skeleton shaped like its loaded layout, plus an empty state.
 
+## Tooling and lint
+
+- **Oxc toolchain.** `oxlint` lints (`.oxlintrc.json`: correctness + suspicious, react, react-hooks, jsx-a11y, typescript, import, unicorn), `oxfmt` formats (`.oxfmtrc.json`, import sorting). No Biome, no Prettier, no ESLint.
+- **Two JS plugins.** `@shadcn/lint` keeps the design system honest (no restyling primitives, tokens only, no arbitrary values or inline styles; dynamic values go through CSS custom properties: `style={{ "--pct": `${n}%` } as CSSProperties}` + `w-(--pct)`). `lint/stxcks-plugin` encodes the skill rules (35 rules, tests in `test/skills/lint-rules.test.ts`).
+- **Lint errors cite skill rules: follow the message.** Each says what is wrong, why, the fix and the checklist id (e.g. `(mobile-web M5: .agents/skills/mobile-web/SKILL.md)`). Fix the code; do not disable. A disable is only for a deliberate exception and must carry its reason: `// oxlint-disable-next-line stxcks/<rule> -- <why this case is fine>`.
+- **Coverage.** `lint/coverage.json` maps every skill checklist id to the lint rule, test (`test/skills/*.test.ts`, `e2e/skills/*.spec.ts`) or check script that enforces it; `scripts/check-skills.ts` (in `bun run check`) fails on an untagged or dangling item and prints the % automated per skill. A new checklist item needs a tag in the same change.
+- **Queries.** `scripts/check-queries.ts` EXPLAINs every statement the endpoints run on the seeded local D1 and enforces `lint/query-budgets.json`; a new full scan of a large table must be fixed with an index or listed in `lint/query-allowlist.json` with a reason.
+- Details and the Biome mapping: `docs/audit/lint.md`.
+
 ## Skills
 
 Repo skills live in `.agents/skills/` (SKILL.md format; Codex and Claude Code read them). Load them before client work and audit against their checklists:
@@ -166,7 +176,7 @@ Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Fre
 - **Typography**: Geist. Tight negative tracking on large text (`tracking-[-0.04em]` on h1). Tabular numbers (`.num`) for ratings and counts.
 - **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Save for later", "Follow", "Add publication".
 - **Rows, not heavy cards**: cover thumbnail, title, then publication | date | ★ 4.2, with a hairline between rows.
-- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`: muted, even spacing, `aria-hidden`); in plain strings (titles, OG cards, server SEO text, llms.txt) use `" | "` ("Stxcks | What's worth reading"). `bun run check` runs `scripts/check-separators.ts`, which fails on `·`/`•` in `src/` and `public/`.
+- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`: muted, even spacing, `aria-hidden`); in plain strings (titles, OG cards, server SEO text, llms.txt) use `" | "` ("Stxcks | What's worth reading"). The `stxcks/no-dot-separator` lint rule fails on `·`/`•` in code; `test/skills/static-skills.test.ts` covers CSS, HTML and `public/`.
 - **Toasts** (`ui/Toaster.tsx`, `notify()`) only for errors, undo and effects the user can't see ("Link copied"). If the result of an action is visible on screen, don't toast it.
 - **Sheets** for short tasks (rate, note) are **inset floating cards** on phones (`Sheet card`: 10px from the edges, 30px corners, title row with a close X, above the keyboard); longer forms use the full-width drawer. Both slide up from the bottom on phones (UI SDK Drawer spring, backdrop fades) and slide down on dismiss; desktop dialogs scale 0.97 to 1 with a fade (200ms) and close instantly. `ui/Sheet.tsx` mounts closed and opens on the next frame, because the SDK skips the entrance for a popup that is open on its first render.
 - **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
@@ -189,7 +199,7 @@ Example: "reading lists" that readers can name and share.
 4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `bun run test`.
 5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a `MeasuredSkeleton` over the real rows with samples, and an empty state. Register it as a `lazy` route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
 6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
-7. **Verify**: run `bun run verify` (typecheck, Biome, tests, build, E2E), then check it in `bun run dev` at desktop width and at 390px in dark mode.
+7. **Verify**: run `bun run verify` (typecheck, check, tests, build, E2E), then check it in `bun run dev` at desktop width and at 390px in dark mode.
 
 ## Freshness and limits
 

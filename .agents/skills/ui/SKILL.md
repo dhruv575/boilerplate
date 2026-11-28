@@ -174,6 +174,10 @@ Verification
 - [ ] U29 Screenshots at 390x664 dark and desktop light for every changed screen, looked at and fixed
 - [ ] U30 Accessibility baseline (labels, one h1, labelled sections, 44px targets, state not color-only)
 
+## Enforcement
+
+Most checklist items are automated. `lint/coverage.json` (key `"ui"`) names the lint rule, test or check script behind each id; `bun run check:skills` prints the % automated. Lint messages cite these ids: follow the fix they give. Items marked `manual` there still need your judgment.
+
 ## References
 
 - `scripts/ui-find.ts` (`bun run ui:find`): inventory search over `src/client/ui` and `src/client/components`

@@ -105,6 +105,10 @@ tags right during SPA navigation. Both follow the same rules.
 - [ ] S19 Tests cover robots, sitemaps, meta injection, 404s and escaping
 - [ ] S20 Lighthouse SEO is 1.0 on home, article, publication, category and profile
 
+## Enforcement
+
+Most checklist items are automated. `lint/coverage.json` (key `"seo"`) names the lint rule, test or check script behind each id; `bun run check:skills` prints the % automated. Lint messages cite these ids: follow the fix they give. Items marked `manual` there still need your judgment.
+
 ## References
 
 - C:\dev\a16z\cosign\docs\ai-seo.md: publish contract, thin pages, sitemap serializer limits, structured-data types, measurement loop

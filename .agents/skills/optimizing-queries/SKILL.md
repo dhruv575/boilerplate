@@ -82,6 +82,10 @@ Ported from Cosign's data-access and hot-path audits (Convex) and translated to 
 - [ ] Q19 Cache ownership, key, lifetime and invalidation written down
 - [ ] Q21 Cron batches bounded and index-driven
 
+## Enforcement
+
+Most checklist items are automated. `lint/coverage.json` (key `"optimizing-queries"`) names the lint rule, test or check script behind each id; `bun run check:skills` prints the % automated. Lint messages cite these ids: follow the fix they give. Items marked `manual` there still need your judgment.
+
 ## References
 
 - `scripts/measure-queries.ts`, `docs/audit/queries.md`, `migrations/0005_counters.sql`, `test/counters.test.ts`

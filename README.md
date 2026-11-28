@@ -13,7 +13,7 @@ Goodreads for Substack articles, and a full-stack boilerplate you can deploy wit
 
 **Stack:** one Cloudflare Worker serves both the React 19 + Vite 8 + React Router SPA (static assets) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for cached images and share cards, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives.
 
-**Bun runs your tooling; Cloudflare runs your app.** Installs, scripts, seeding, unit tests (`bun test`), lint (Biome) and E2E (Playwright) all go through Bun. In production the Worker runs on Cloudflare's workerd runtime, not Bun, so server code sticks to Web/Workers APIs.
+**Bun runs your tooling; Cloudflare runs your app.** Installs, scripts, seeding, unit tests (`bun test`), lint (oxlint), formatting (oxfmt) and E2E (Playwright) all go through Bun. In production the Worker runs on Cloudflare's workerd runtime, not Bun, so server code sticks to Web/Workers APIs.
 
 There is one deploy, and there is no CORS or second host to manage.
 
@@ -46,7 +46,8 @@ bun run seed                # or: bun run seed --limit 50
 | `bun run build`       | Production build (`vite build` under Bun)                                          |
 | `bun run typecheck`   | Type-check the app, worker, tests, E2E and seed scripts                            |
 | `bun run test`        | `bun test`: API and unit tests against a real local D1 (Miniflare)                 |
-| `bun run check`       | Biome: lint, format and import order (`lint` and `format` also exist)              |
+| `bun run check`       | oxfmt check, oxlint (+ shadcn and Stxcks skill rules), skill coverage, query plans |
+| `bun run lint`        | oxlint only (`bun run format` rewrites with oxfmt)                                 |
 | `bun run e2e`         | Playwright against `vite preview` (mobile 390x664 dark, desktop light)             |
 | `bun run verify`      | typecheck, check, test, build and e2e. Run it before calling work done             |
 | `bun run setup`       | First run: `.dev.vars`, local migrations, demo data (`--fixture` for offline)      |
@@ -126,7 +127,7 @@ Social apps cache cards. To refresh: Facebook's [Sharing Debugger](https://devel
 
 ## CI
 
-`.github/workflows/ci.yml` checks every push and pull request: frozen install, typecheck, `biome ci`, `bun test`, build, then Playwright (mobile + desktop) with the Chromium download cached; the Playwright report is uploaded when it fails. It needs no secrets. Deploys are Workers Builds' job.
+`.github/workflows/ci.yml` checks every push and pull request: frozen install, setup (fixture data), typecheck, `bun run check`, `bun test`, build, then Playwright (mobile + desktop) with the Chromium download cached; the Playwright report is uploaded when it fails. It needs no secrets. Deploys are Workers Builds' job.
 
 ## Agent skills
 

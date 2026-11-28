@@ -102,6 +102,10 @@ The reader acts; the screen answers in the same frame. Never make them watch dat
 - [ ] R25 Adjacent tabs are loaded or prefetched; scroll is kept per tab
 - [ ] R26 Pending indicators appear only after ~150 ms
 
+## Enforcement
+
+Most checklist items are automated. `lint/coverage.json` (key `"web-responsiveness"`) names the lint rule, test or check script behind each id; `bun run check:skills` prints the % automated. Lint messages cite these ids: follow the fix they give. Items marked `manual` there still need your judgment.
+
 ## References
 
 - C:\dev\a16z\cosign\design.md: loading, motion and skeleton visual rules

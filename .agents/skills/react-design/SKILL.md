@@ -46,7 +46,7 @@ Vercel React rules that hold in the browser and skip the server-only ones.
 - **One easing** (`var(--ease)` / `EASE`). Small transitions take 150–250 ms and animate transform or opacity only. No `transition: all`.
 - **Motion has a job:** confirm an action, preserve continuity. No staggered entrances, and reading is never delayed.
 - Radii come from tokens (`--radius-sm`, `--radius`, `--radius-lg`). Rows separate with `border-line`, not nested cards.
-- **Separators are a vertical bar.** Inline metadata ("Publication | Nov 27, 2026 | ★ 4.0 (2)") uses `<Sep />` from `ui/primitives.tsx` (muted, even spacing, `aria-hidden`), never `·` or `•`; plain strings (titles, OG, SEO text) use `" | "`. `bun run check` fails on dot separators in `src/` and `public/`.
+- **Separators are a vertical bar.** Inline metadata ("Publication | Nov 27, 2026 | ★ 4.0 (2)") uses `<Sep />` from `ui/primitives.tsx` (muted, even spacing, `aria-hidden`), never `·` or `•`; plain strings (titles, OG, SEO text) use `" | "`. `stxcks/no-dot-separator` fails on dot separators in code; a test covers CSS, HTML and `public/`.
 - Do: `className="text-[13px] text-muted"`. Don't: `className="text-xs uppercase tracking-widest text-gray-400 shadow-lg"`
 
 ## Accessibility
@@ -76,6 +76,10 @@ Vercel React rules that hold in the browser and skip the server-only ones.
 - [ ] D14 Inputs and icon buttons are labelled
 - [ ] D15 AA contrast in light and dark
 - [ ] D16 Semantic elements and one h1; state is not conveyed by color alone
+
+## Enforcement
+
+Most checklist items are automated. `lint/coverage.json` (key `"react-design"`) names the lint rule, test or check script behind each id; `bun run check:skills` prints the % automated. Lint messages cite these ids: follow the fix they give. Items marked `manual` there still need your judgment.
 
 ## References
 
