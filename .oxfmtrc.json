@@ -14,6 +14,7 @@
     "docs/design/**",
     "**/*.html",
     "playwright-report/**",
+    "playwright-report-canvas/**",
     "test-results/**",
     "dist/**",
     ".wrangler/**",

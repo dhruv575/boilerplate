@@ -51,6 +51,9 @@ jobs:
       - name: E2E (Playwright, mobile + desktop)
         run: bun run e2e
 
+      - name: E2E design canvas (dev server, dev-only /canvas)
+        run: bun run e2e:canvas
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
@@ -58,5 +61,6 @@ jobs:
           name: playwright-report
           path: |
             playwright-report
+            playwright-report-canvas
             test-results
           retention-days: 7

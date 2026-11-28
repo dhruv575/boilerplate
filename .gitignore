@@ -8,4 +8,5 @@ dist
 *.log
 seed/.generated
 playwright-report
+playwright-report-canvas
 test-results

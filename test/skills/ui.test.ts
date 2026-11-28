@@ -4,7 +4,8 @@ import { describe, expect, it } from "bun:test";
 import { exportsOf, files, read } from "./static";
 
 const OWNERS = [...files("src/client/ui", /\.tsx?$/), ...files("src/client/components", /\.tsx?$/)];
-const ALL = files("src/client", /\.tsx?$/);
+// The design canvas registry renders every component; it must not count as a caller (it would hide dead code).
+const ALL = files("src/client", /\.tsx?$/).filter((f) => !f.startsWith("src/client/canvas/"));
 const text = new Map(ALL.map((f) => [f, read(f)]));
 // Exports that exist for tests or samples rather than for callers.
 const INTERNAL = new Set(["_toasts", "hash", "STAR_PATH", "SAMPLE_DETAIL", "SAMPLE_PERSON"]);

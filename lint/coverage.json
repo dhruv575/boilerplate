@@ -78,6 +78,10 @@
     "U30": {
       "enforcedBy": ["test:e2e/skills/ui.spec.ts#U30", "test:e2e/skills/react-design.spec.ts#U30", "test:e2e/skills/mobile-web.spec.ts#M5"],
       "reason": "One h1, labelled sections, axe names/contrast, 44px targets."
+    },
+    "U31": {
+      "enforcedBy": ["check:check-canvas", "test:e2e/canvas/canvas.spec.ts#every registry entry"],
+      "reason": "check-canvas fails when an exported ui/ or components/ component, or an inventory row, has no registry entry (or one with neither variants nor a skip reason); the canvas e2e renders every entry."
     }
   },
   "react-design": {

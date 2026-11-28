@@ -11,10 +11,12 @@
     "typecheck": "tsc -b",
     "test": "bun test",
     "e2e": "bunx playwright test",
+    "e2e:canvas": "bunx playwright test -c playwright.canvas.config.ts",
+    "shots:canvas": "bun scripts/shots-canvas.ts",
     "lint": "oxlint",
     "format": "oxfmt",
-    "check": "bun run format:check && bun run lint && bun scripts/check-skills.ts && bun scripts/check-queries.ts && bun scripts/schema-docs.ts --check",
-    "verify": "bun run typecheck && bun run check && bun run test && bun run build && bun run e2e",
+    "check": "bun run format:check && bun run lint && bun scripts/check-skills.ts && bun scripts/check-canvas.ts && bun scripts/check-queries.ts && bun scripts/schema-docs.ts --check",
+    "verify": "bun run typecheck && bun run check && bun run test && bun run build && bun run e2e && bun run e2e:canvas",
     "cf-typegen": "wrangler types --env-interface Env worker-configuration.d.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "seed": "bun seed/seed.ts",
@@ -28,7 +30,8 @@
     "check:skills": "bun scripts/check-skills.ts",
     "check:queries": "bun scripts/check-queries.ts",
     "schema:docs": "bun scripts/schema-docs.ts",
-    "shots:schema": "bun scripts/shots-schema.ts"
+    "shots:schema": "bun scripts/shots-schema.ts",
+    "check:canvas": "bun scripts/check-canvas.ts"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "2.6.2",

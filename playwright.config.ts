@@ -12,6 +12,8 @@ const localWindows = process.platform === "win32" && !process.env.CI;
 
 export default defineConfig({
   testDir: "e2e",
+  // e2e/canvas runs against the dev server (playwright.canvas.config.ts, `bun run e2e:canvas`).
+  testIgnore: /e2e[\\/]canvas[\\/]/,
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: false,

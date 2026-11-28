@@ -9,7 +9,15 @@
     "browser": true,
     "es2024": true
   },
-  "ignorePatterns": ["worker-configuration.d.ts", "dist/**", "playwright-report/**", "test-results/**", "docs/design/**", ".wrangler/**"],
+  "ignorePatterns": [
+    "worker-configuration.d.ts",
+    "dist/**",
+    "playwright-report/**",
+    "playwright-report-canvas/**",
+    "test-results/**",
+    "docs/design/**",
+    ".wrangler/**"
+  ],
   "rules": {
     "no-unused-vars": [
       "error",
