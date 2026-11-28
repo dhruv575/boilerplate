@@ -40,6 +40,7 @@
   --star: #171717;
   --new: #b45309;
   --danger: #b91c1c;
+  --mark: #fdf0b4; /* search match highlight */
   --success: #047857; /* confirmations only ("Saved", "Rated") */
   --scrim: rgb(0 0 0 / 0.32);
   --image-outline: rgb(0 0 0 / 0.08);
@@ -77,6 +78,7 @@
   --star: #f2f2ef;
   --new: #e3bc80;
   --danger: #f87171;
+  --mark: #4a3f12;
   --success: #34d399;
   --scrim: rgb(0 0 0 / 0.5);
   --image-outline: rgb(255 255 255 / 0.08);
@@ -99,8 +101,10 @@
     --star: #f2f2ef;
     --new: #e3bc80;
     --danger: #f87171;
+  --mark: #4a3f12;
   --success: #34d399;
-    --success: #34d399;
+    --mark: #4a3f12;
+  --success: #34d399;
     --scrim: rgb(0 0 0 / 0.5);
     --image-outline: rgb(255 255 255 / 0.08);
   }

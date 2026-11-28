@@ -13,7 +13,7 @@ import { type ThemePref, setTheme, useTheme } from "../lib/theme";
 import { Spinner } from "../ui/feedback";
 import { Button, Icon, StarRow, buttonClass, cx } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
-import { TextInput } from "../ui/text-input";
+import { PrefixInput, TextInput } from "../ui/text-input";
 
 const SAMPLE_ME: MeProfile = {
   user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
@@ -289,9 +289,7 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
             hint={h.problem ?? (h.checking ? "Checking…" : h.value !== me.user.handle ? "Available" : `${location.host}/u/${h.value}`)}
             tone={h.problem ? "danger" : h.value !== me.user.handle && h.ok ? "success" : undefined}
           >
-            <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-muted">@</span>
-              <TextInput
+            <PrefixInput prefix="@"
                 id="handle"
                 value={handle}
                 maxLength={21}
@@ -300,10 +298,9 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
                 spellCheck={false}
                 aria-invalid={!!h.problem}
                 aria-describedby="handle-hint"
-                className="pl-7"
+                
                 onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
               />
-            </div>
           </Field>
           <Field label="Bio" htmlFor="bio" hint={`${bio.length}/160`}>
             <textarea

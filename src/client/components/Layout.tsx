@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from "react-router";
 import { signOut, useSession } from "../lib/auth";
 import { useTheme } from "../lib/theme";
@@ -31,31 +31,107 @@ const pill = ({ isActive }: { isActive: boolean }) =>
     isActive ? "bg-fg text-bg" : "text-muted-strong hover:text-fg",
   );
 
-function SearchBox({ className }: { className?: string }) {
+/**
+ * Live search box. Typing updates /search?q= after a short debounce (replace, so
+ * Back leaves search in one step). The header copy on desktop and the page copy on
+ * phones are the same component.
+ */
+function SearchBox({ className, autoFocus = false }: { className?: string; autoFocus?: boolean }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { pathname } = useLocation();
-  const initial = pathname === "/search" ? (params.get("q") ?? "") : "";
+  const onSearch = pathname === "/search";
+  const urlQ = onSearch ? (params.get("q") ?? "") : "";
+  const [value, setValue] = useState(urlQ);
+  const [lastUrlQ, setLastUrlQ] = useState(urlQ);
+  // Follow external URL changes (Back/Forward, suggestion taps) without an effect.
+  if (urlQ !== lastUrlQ) {
+    setLastUrlQ(urlQ);
+    if (urlQ !== value.trim()) setValue(urlQ);
+  }
+  const timer = useRef<number | undefined>(undefined);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Take over focus from the tap-time proxy so the iOS keyboard stays open.
+  useEffect(() => {
+    if (autoFocus) input.current?.focus({ preventScroll: true });
+  }, [autoFocus]);
+
+  const go = (q: string, replace: boolean) => navigate(`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`, { replace });
   return (
     <form
       role="search"
       className={cx("flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:text-fg", className)}
       onSubmit={(e) => {
         e.preventDefault();
-        const q = new FormData(e.currentTarget).get("q");
-        navigate(`/search?q=${encodeURIComponent(String(q ?? ""))}`);
+        window.clearTimeout(timer.current);
+        go(value.trim(), onSearch);
+        input.current?.blur();
       }}
     >
       <Icon name="search" className="size-4 shrink-0" />
       <input
-        key={initial}
+        ref={input}
         name="q"
-        defaultValue={initial}
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        value={value}
+        // Desktop header box: focusing it from any page opens /search; this same input
+        // stays mounted in the layout, so focus (and the caret) carries over.
+        onFocus={() => {
+          if (!onSearch) navigate("/search");
+        }}
+        onChange={(e) => {
+          const v = e.currentTarget.value;
+          setValue(v);
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(() => go(v.trim(), onSearch), 180);
+        }}
         placeholder="Search articles, writers, publications"
         aria-label="Search"
-        className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
+        className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted max-md:text-[16px] [&::-webkit-search-cancel-button]:hidden"
       />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          className="-mr-2 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:text-fg max-md:size-11"
+          onClick={() => {
+            setValue("");
+            window.clearTimeout(timer.current);
+            if (onSearch) go("", true);
+            input.current?.focus();
+          }}
+        >
+          <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M7 7l10 10M17 7L7 17" />
+          </svg>
+        </button>
+      )}
     </form>
+  );
+}
+
+/**
+ * iOS Safari only opens the keyboard if focus() runs synchronously inside the tap.
+ * Focus this always-mounted proxy input in the tap handler, then navigate; the Search
+ * page input takes focus on mount and the keyboard stays up.
+ */
+export function openSearch(navigate: (to: string) => void) {
+  document.getElementById("search-focus-proxy")?.focus({ preventScroll: true });
+  navigate("/search");
+}
+
+function SearchFocusProxy() {
+  return (
+    <input
+      id="search-focus-proxy"
+      type="search"
+      aria-hidden="true"
+      tabIndex={-1}
+      className="pointer-events-none fixed top-0 left-0 h-px w-px text-[16px] opacity-0"
+    />
   );
 }
 
@@ -113,6 +189,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
 }
 
 function TabBar() {
+  const navigate = useNavigate();
   const item = ({ isActive }: { isActive: boolean }) =>
     cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
   return (
@@ -124,7 +201,15 @@ function TabBar() {
         <Icon name="home" />
         Discover
       </NavLink>
-      <NavLink to="/search" className={item}>
+      <NavLink
+        to="/search"
+        className={item}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          openSearch(navigate);
+        }}
+      >
         <Icon name="search" />
         Search
       </NavLink>
@@ -200,6 +285,7 @@ export function Layout() {
       </main>
       {/* Onboarding is a focused, full-screen flow on phones. */}
       {!focused && <TabBar />}
+      <SearchFocusProxy />
       <Toaster />
       <Suspense fallback={null}>
         {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}

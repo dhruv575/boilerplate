@@ -131,3 +131,19 @@ These new screens were re-checked against both checklists.
 | Bug: pre-filled star / "Shelved" | **fixed** | See `docs/design/rating-interaction.md` "Two-stage rating" |
 
 Screens are in `docs/design/r5/` (mobile dark + desktop light), with recordings `rating-flow-*.mp4` and `onboarding-mobile-dark.mp4`.
+
+## Round 6 (2026-11-27): iPhone Safari feedback
+
+Checked at 390x664 (Safari's toolbar takes about 180px of an 844px screen), mobile dark, and at 1280x860 desktop light. Screenshots are in `docs/design/r6/`. The script is `pw/round6.mjs`; every assertion passes except the one below.
+
+| Screen | Finding | Fix |
+|---|---|---|
+| Crop sheet | Cancel and "Use photo" were pushed below the fold | `Sheet` has a max height of `100dvh` minus the top safe area, the body scrolls internally, and the new `footer` slot is pinned above `safe-area-inset-bottom`. Measured: "Use photo" ends at 626px of 664. |
+| Crop sheet | Three sliders, with the fill drawn on the wrong side | Drag pans and pinch or wheel zooms on the image. Pointer events are captured and `touch-action: none` is set. One zoom slider remains, styled by `.range` with a neutral track and no partial fill. The crop math is in `lib/crop.ts` and tested in `test/crop.test.ts`. |
+| Handle input | The "@" was drawn over the first letter (TextInput's `max-md:px-4` beat `pl-7`) | `PrefixInput`: the border is on the wrapper and the prefix is a flex item, so the two can't overlap. The text is 16px on phones (no iOS zoom). Measured: prefix right edge 52px, text starts at 62px. |
+| Discover → search | The keyboard didn't open on iOS | The tap handler focuses an always-mounted proxy input synchronously, then navigates. The /search input takes focus on mount. The tab-bar Search does the same. On desktop, the persistent header box opens /search on focus. The test checks `document.activeElement` on /search for all three paths. |
+| Search | Results only appeared on submit | Results are live. The URL updates 180ms after typing stops, with `replace` (history length stays at 3). `keepPreviousData` keeps results visible, dimmed, while the next query loads. The query `AbortSignal` cancels stale requests. Results need at least 2 characters. Matches are wrapped in `<mark>`. The empty state shows recent searches, categories and popular publications. |
+| Article | The rating sat below the hero, actions and excerpt | The mobile header is compact (76px thumbnail beside the title), with the rating block right after it: 44px stars plus the average and count. Its top is at 178px of 664. Tapping a star saves and opens the note sheet. Read on Substack and Want are secondary. A sticky Rate / Read on Substack bar sits above the tab bar once the block scrolls away. On desktop the rating, average, distribution and shelf share one sticky panel beside the title, and the banner is 3:1. |
+| Global | `h-11` measures 41px because the root font is 15px on phones | New tap targets use an explicit `h-[44px]`. |
+
+Known test limit: Playwright's mobile emulation (`isMobile`) ignores wheel events, so wheel zoom is asserted on desktop only. Pinch uses the same handler (two pointers) and needs a real device to check.

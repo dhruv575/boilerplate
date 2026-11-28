@@ -27,20 +27,23 @@ export function RateFlow({
   variant,
   onClose,
   onStage,
+  initialStars,
 }: {
   a: ArticleDetail;
   variant: "sheet" | "panel";
   onClose?: () => void;
   /** The sheet owns its title; it follows the stage so there's one heading per screen. */
   onStage?: (s: Stage) => void;
+  /** Already rated from the page's inline stars: open straight on the note stage. */
+  initialStars?: number;
 }) {
   const { requireSignIn } = useUi();
-  const [stage, setStageState] = useState<Stage>("stars");
+  const [stage, setStageState] = useState<Stage>(initialStars ? "note" : "stars");
   const setStage = (s: Stage) => {
     setStageState(s);
     onStage?.(s);
   };
-  const [stars, setStars] = useState<number | null>(a.myStars);
+  const [stars, setStars] = useState<number | null>(initialStars ?? a.myStars);
   const [note, setNote] = useState(a.myNote ?? "");
   const [savingNote, setSavingNote] = useState(false);
   const [error, setError] = useState<string | null>(null);

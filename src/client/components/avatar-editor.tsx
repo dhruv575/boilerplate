@@ -2,6 +2,7 @@
  * Profile photo: pick → crop to a square (zoom + position, like Cosign's
  * ProfilePhotoUpload "Adjust profile picture") → 512×512 WebP → PUT /api/me/avatar (R2).
  */
+import { type Crop, MAX_ZOOM, clampCrop } from "../lib/crop";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, invalidate } from "../lib/api";
 import { Sheet } from "../ui/Sheet";
@@ -13,20 +14,16 @@ const OUT = 512;
 const MAX_INPUT = 15 * 1024 * 1024; // what we accept from the picker; output is always small
 const MAX_UPLOAD = 2 * 1024 * 1024;
 
-export interface Crop {
-  zoom: number; // 1..3
-  x: number; // 0..100
-  y: number; // 0..100
-}
+export type { Crop };
 
-/** Draw the cropped square into `canvas` at `size` px. Exported for the live preview. */
+/** Draw the cropped square into `canvas` at `size` px. */
 export function drawCrop(canvas: HTMLCanvasElement, img: HTMLImageElement, crop: Crop, size: number) {
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
   const side = Math.min(img.naturalWidth, img.naturalHeight) / crop.zoom;
-  const sx = (img.naturalWidth - side) * (crop.x / 100);
-  const sy = (img.naturalHeight - side) * (crop.y / 100);
+  const sx = crop.cx * img.naturalWidth - side / 2;
+  const sy = crop.cy * img.naturalHeight - side / 2;
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
 }
@@ -140,10 +137,12 @@ export function AvatarEditor({ name, image, onChange, size = 88 }: { name: strin
 }
 
 function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: () => void; onDone: (b: Blob) => void; busy: boolean }) {
-  const [crop, setCrop] = useState<Crop>({ zoom: 1, x: 50, y: 50 });
+  const [crop, setCrop] = useState<Crop>({ zoom: 1, cx: 0.5, cy: 0.5 });
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ dist: number; zoom: number } | null>(null);
 
   // Load the picked file (external resource) once.
   useEffect(() => {
@@ -157,44 +156,50 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
     if (img && canvas.current) drawCrop(canvas.current, img, crop, 512);
   }, [img, crop]);
 
-  const slider = (label: string, key: keyof Crop, min: number, max: number, step: number) => (
-    <label className="block">
-      <span className="flex justify-between text-[13px] text-muted">
-        {label}
-      </span>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={crop[key]}
-        onChange={(e) => setCrop({ ...crop, [key]: Number(e.currentTarget.value) })}
-        className="mt-1 h-11 w-full accent-[var(--fg)] md:h-6"
-      />
-    </label>
-  );
+  const update = (next: Crop) => img && setCrop(clampCrop(img, next));
+
+  // Drag pans, two pointers pinch-zoom (iOS Safari, trackpads), wheel zooms on desktop.
+  const onPointerDown = (e: React.PointerEvent) => {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      const [p1, p2] = [...pointers.current.values()];
+      pinch.current = { dist: Math.hypot(p1.x - p2.x, p1.y - p2.y), zoom: crop.zoom };
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const prev = pointers.current.get(e.pointerId);
+    if (!prev || !img) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2 && pinch.current) {
+      const [p1, p2] = [...pointers.current.values()];
+      update({ ...crop, zoom: pinch.current.zoom * (Math.hypot(p1.x - p2.x, p1.y - p2.y) / pinch.current.dist) });
+      return;
+    }
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect().width;
+    const side = Math.min(img.naturalWidth, img.naturalHeight) / crop.zoom;
+    const scale = side / box; // image px per screen px
+    update({ ...crop, cx: crop.cx - ((e.clientX - prev.x) * scale) / img.naturalWidth, cy: crop.cy - ((e.clientY - prev.y) * scale) / img.naturalHeight });
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
+  };
 
   return (
-    <Sheet open onOpenChange={(o) => !o && onCancel()} title="Adjust profile photo">
-      <div className="mt-4 space-y-3">
-        <div className="relative mx-auto aspect-square w-full max-w-64 overflow-hidden rounded-full bg-surface">
-          <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-label="Cropped photo preview" role="img" />
-        </div>
-        {error && (
-          <p role="alert" className="text-center text-[13px] text-danger">
-            {error}
-          </p>
-        )}
-        {slider("Zoom", "zoom", 1, 3, 0.05)}
-        {slider("Horizontal position", "x", 0, 100, 1)}
-        {slider("Vertical position", "y", 0, 100, 1)}
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <Button size="md" onClick={onCancel}>
+    <Sheet
+      open
+      onOpenChange={(o) => !o && onCancel()}
+      title="Adjust profile photo"
+      footer={
+        <div className="grid grid-cols-2 gap-3">
+          <Button size="md" className="h-12 md:h-10" onClick={onCancel}>
             Cancel
           </Button>
           <Button
             variant="primary"
             size="md"
+            className="h-12 md:h-10"
             disabled={!img || busy}
             aria-busy={busy}
             onClick={async () => {
@@ -210,6 +215,37 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
             Use photo
           </Button>
         </div>
+      }
+    >
+      <div className="mt-4 space-y-3 pb-2">
+        <div
+          className="relative mx-auto aspect-square w-full max-w-[min(18rem,42dvh)] cursor-grab touch-none overflow-hidden rounded-full bg-bg select-none active:cursor-grabbing"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onWheel={(e) => update({ ...crop, zoom: crop.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08) })}
+        >
+          <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" aria-label="Cropped photo preview" role="img" />
+        </div>
+        <p className="text-center text-[13px] text-muted">Drag to move · pinch or scroll to zoom</p>
+        {error && (
+          <p role="alert" className="text-center text-[13px] text-danger">
+            {error}
+          </p>
+        )}
+        <label className="flex items-center gap-3">
+          <span className="text-[13px] text-muted">Zoom</span>
+          <input
+            type="range"
+            min={1}
+            max={MAX_ZOOM}
+            step={0.01}
+            value={crop.zoom}
+            onChange={(e) => update({ ...crop, zoom: Number(e.currentTarget.value) })}
+            className="range flex-1"
+          />
+        </label>
       </div>
     </Sheet>
   );

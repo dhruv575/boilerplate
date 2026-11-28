@@ -24,6 +24,7 @@
     "test",
     "src/server",
     "src/shared",
+    "src/client/lib/crop.ts",
     "worker-configuration.d.ts"
   ]
 }

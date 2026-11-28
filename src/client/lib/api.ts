@@ -7,7 +7,7 @@
  *
  * Query keys are the API path ("/articles/12"), so invalidation by prefix is simple.
  */
-import { QueryClient, useQuery as useTanstackQuery } from "@tanstack/react-query";
+import { keepPreviousData, QueryClient, useQuery as useTanstackQuery } from "@tanstack/react-query";
 
 export class ApiError extends Error {
   constructor(
@@ -41,18 +41,25 @@ export const queryClient = new QueryClient({
   },
 });
 
-const fetchKey = ({ queryKey }: { queryKey: readonly unknown[] }) => api<unknown>(queryKey[0] as string);
+/** The query's AbortSignal cancels the request when the key changes (stale searches). */
+const fetchKey = ({ queryKey, signal }: { queryKey: readonly unknown[]; signal?: AbortSignal }) => api<unknown>(queryKey[0] as string, { signal });
 
-export function useQuery<T>(key: string | null) {
+/**
+ * `keepPrevious`: while a new key loads, keep showing the last data (live search),
+ * with `stale` true so the UI can mark it as updating.
+ */
+export function useQuery<T>(key: string | null, opts: { keepPrevious?: boolean } = {}) {
   const q = useTanstackQuery({
     queryKey: [key],
     queryFn: fetchKey,
     enabled: key != null,
+    placeholderData: opts.keepPrevious ? keepPreviousData : undefined,
   });
   return {
     data: q.data as T | undefined,
     error: q.error ?? undefined,
     loading: key != null && q.isPending,
+    stale: q.isPlaceholderData,
     refetch: q.refetch,
   };
 }

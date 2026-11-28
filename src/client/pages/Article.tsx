@@ -1,9 +1,9 @@
 import { Seo } from "../components/Seo";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail, ShelfStatus } from "../../shared/types";
 import { Empty, PubMark } from "../components/articles";
-import { setShelf, useUi } from "../components/shelf";
+import { saveRating, setShelf, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { longDate, relativeDate } from "../lib/format";
@@ -11,9 +11,9 @@ import { Cover } from "../ui/Cover";
 import { Sheet, useIsMobile } from "../ui/Sheet";
 import { Ticker } from "../ui/motion";
 import { notify } from "../ui/Toaster";
-import { Avatar, Button, Icon, StarRow, buttonClass } from "../ui/primitives";
+import { Avatar, Button, Icon, StarRow, buttonClass, cx } from "../ui/primitives";
 import { Segmented } from "../ui/rating";
-import { StarPicker } from "../ui/stars";
+import { STAR_WORDS, StarPicker } from "../ui/stars";
 import { RateFlow, type Stage } from "../components/rate-flow";
 import { ShareIcon } from "../components/profile";
 import { shareLink } from "../lib/share";
@@ -114,25 +114,71 @@ function Distribution({ a }: { a: ArticleDetail }) {
   );
 }
 
-/** Cover, byline, title, excerpt. Shared by the page and its measured skeleton. */
+/** Byline: publication and author truncate, the date never wraps onto its own line. */
+function Byline({ a }: { a: ArticleDetail }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2 text-[13px] text-muted">
+      <PubMark p={a.publication} className="size-[22px] shrink-0 rounded-[var(--radius-sm)]" />
+      <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
+        <Link to={`/p/${a.publication.slug}`} className="min-w-0 truncate hover:text-fg">
+          {a.publication.name}
+        </Link>
+        {a.author && <span className="min-w-0 truncate max-md:hidden">· {a.author}</span>}
+        <span className="shrink-0">· {longDate(a.publishedAt)}</span>
+      </span>
+    </div>
+  );
+}
+
+/** Compact header: small cover beside the title on phones, a short banner on desktop. */
 function ArticleHead({ a }: { a: ArticleDetail }) {
   return (
     <>
-      <Cover priority sizes="(max-width: 767px) calc(100vw - 40px), 760px" src={a.cover} seed={a.publication.name} className="aspect-[2/1] w-full rounded-[var(--radius-lg)] max-md:aspect-[16/10] max-md:rounded-[14px]" />
-      {/* One line: publication and author truncate, the date never wraps onto its own line. */}
-      <div className="mt-[22px] mb-2.5 flex min-w-0 items-center gap-2 text-[13px] text-muted">
-        <PubMark p={a.publication} className="size-[22px] shrink-0 rounded-[var(--radius-sm)]" />
-        <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
-          <Link to={`/p/${a.publication.slug}`} className="min-w-0 truncate hover:text-fg">
-            {a.publication.name}
-          </Link>
-          {a.author && <span className="min-w-0 truncate max-md:hidden">· {a.author}</span>}
-          <span className="shrink-0">· {longDate(a.publishedAt)}</span>
-        </span>
+      <Cover priority sizes="760px" src={a.cover} seed={a.publication.name} className="mb-6 aspect-[3/1] w-full rounded-[var(--radius-lg)] max-md:hidden" />
+      <Byline a={a} />
+      <div className="mt-3 flex items-start gap-3.5">
+        <Cover priority sizes="76px" src={a.cover} seed={a.publication.name} className="size-[76px] shrink-0 rounded-[14px] md:hidden" />
+        <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:text-[22px] max-md:leading-[1.2] max-md:tracking-[-0.03em]">{a.title}</h1>
       </div>
-      <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:text-[26px]">{a.title}</h1>
-      {a.excerpt && <p className="mt-4 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
     </>
+  );
+}
+
+function Average({ a, big = false }: { a: ArticleDetail; big?: boolean }) {
+  return (
+    <div className={cx("flex flex-col", big ? "" : "items-end text-right")}>
+      <span className={cx("num leading-none font-semibold tracking-[-0.04em]", big ? "text-[34px]" : "text-[26px]")}>
+        {a.ratingCount ? <Ticker value={a.avg} decimals={1} /> : "–"}
+      </span>
+      <span className="num mt-1 text-[12.5px] text-muted">
+        {a.ratingCount ? (
+          <>
+            <Ticker value={a.ratingCount} /> {a.ratingCount === 1 ? "rating" : "ratings"}
+          </>
+        ) : (
+          "No ratings yet"
+        )}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Mobile rating block, the subject of the page: big inline stars (44px targets) with
+ * the community average beside them. A tap saves the rating and opens the note sheet.
+ */
+function RatingBlock({ a, onRate, blockRef }: { a: ArticleDetail; onRate: (v: number) => void; blockRef: React.Ref<HTMLElement> }) {
+  return (
+    <section ref={blockRef} aria-label="Rating" className="mt-5 rounded-[18px] bg-surface px-4 pt-3.5 pb-3">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-[14px] font-medium">{a.myStars ? "Your rating" : "Rate this article"}</h2>
+          <StarPicker value={a.myStars} onChange={onRate} size="size-9" className="mt-1 -ml-1.5 gap-0" label="Your rating" />
+          <p className={cx("text-[13px]", a.myStars ? "text-fg" : "text-muted")}>{a.myStars ? STAR_WORDS[a.myStars] : "Tap a star"}</p>
+        </div>
+        <Average a={a} />
+      </div>
+    </section>
   );
 }
 
@@ -140,23 +186,17 @@ function ArticleSkeleton() {
   const a = SAMPLE_DETAIL;
   return (
     <MeasuredSkeleton label="Loading article">
-      <div className="shell grid gap-14 pt-9 max-md:gap-8 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_320px]">
+      <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_340px]">
         <article>
           <ArticleHead a={a} />
-          <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">
-            <span className={buttonClass("primary", "md", "max-md:h-11")}>Read on Substack ↗</span>
-            <span className={buttonClass("secondary", "md", "h-11 md:hidden")}>Rate</span>
-            <span className={buttonClass("secondary", "md", "h-11 md:hidden")}>Want to read</span>
-            <span className={buttonClass("secondary", "md", "max-md:hidden")}>Share</span>
+          <div className="mt-5 h-[118px] rounded-[18px] bg-surface md:hidden" />
+          <div className="mt-4 grid grid-cols-2 gap-2.5 md:flex">
+            <span className={buttonClass("secondary", "md", "max-md:h-11")}>Read on Substack ↗</span>
+            <span className={buttonClass("secondary", "md", "max-md:h-11")}>Want to read</span>
           </div>
         </article>
         <aside className="max-md:hidden">
-          <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            <div className="text-[14px] font-medium">Your rating</div>
-            <StarPicker value={null} onChange={() => {}} size="size-7" className="mt-2 -ml-2.5" />
-            <p className="mt-1 text-[14px]">Tap a star to rate</p>
-          </div>
-          <div className="mt-4 h-[214px] rounded-[var(--radius-lg)] border border-line" />
+          <div className="h-[300px] rounded-[var(--radius-lg)] border border-line" />
         </aside>
       </div>
     </MeasuredSkeleton>
@@ -169,8 +209,17 @@ export function Article() {
   const { user } = useSession();
   const { requireSignIn } = useUi();
   const mobile = useIsMobile();
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState<{ initial?: number } | null>(null);
   const [stage, setStage] = useState<Stage>("stars");
+  const [blockVisible, setBlockVisible] = useState(true);
+  const io = useRef<IntersectionObserver | null>(null);
+  // Callback ref: observe the rating block (external system); the sticky bar shows once it scrolls away.
+  const blockRef = useCallback((el: HTMLElement | null) => {
+    io.current?.disconnect();
+    if (!el) return;
+    io.current = new IntersectionObserver(([e]) => setBlockVisible(e.isIntersecting));
+    io.current.observe(el);
+  }, []);
 
   if (loading) return <ArticleSkeleton />;
   if (error || !a)
@@ -185,50 +234,49 @@ export function Article() {
       </div>
     );
 
+  const article = a;
+  function rateInline(v: number) {
+    if (!requireSignIn("Sign up to rate this")) return;
+    saveRating(article.id, v, article.myNote).catch(() => notify("Couldn't save your rating", "Your change was undone."));
+    setStage("note");
+    setSheet({ initial: v });
+  }
+  function openRate() {
+    if (!requireSignIn("Sign up to rate this")) return;
+    setStage("stars");
+    setSheet({});
+  }
+  const readLink = (cls: string, tabIndex?: number) => (
+    <a href={a.url} target="_blank" rel="noopener noreferrer" className={cls} tabIndex={tabIndex}>
+      Read on Substack <span aria-hidden="true">↗</span>
+    </a>
+  );
+
   return (
-    <div className="shell grid gap-14 pt-9 max-md:gap-8 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_320px]">
-      {a && <Seo title={`${a.title} · ${a.publication.name}`} description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`} path={`/a/${a.id}`} index={a.ratingCount > 0} />}
-      <article>
+    <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] max-md:pb-[72px] md:grid-cols-[1fr_340px]">
+      <Seo title={`${a.title} · ${a.publication.name}`} description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`} path={`/a/${a.id}`} index={a.ratingCount > 0} />
+      <article className="min-w-0">
         <ArticleHead a={a} />
-        <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">
-          <a href={a.url} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md", "max-md:h-11")}>
-            Read on Substack <span aria-hidden="true">↗</span>
-          </a>
-          {mobile && (
-            <>
-              <Button
-                className="h-11"
-                onClick={() => {
-                  if (requireSignIn("Sign up to rate this")) setSheet(true);
-                }}
-              >
-                {a.myStars ? (
-                  <>
-                    <StarRow value={a.myStars} size="size-3.5" />
-                    <span className="sr-only">Your rating: {a.myStars} stars. Change</span>
-                  </>
-                ) : (
-                  "Rate"
-                )}
-              </Button>
-              <WantButton a={a} />
-            </>
-          )}
-          <Button className="max-md:col-span-2 max-md:h-11" variant={mobile ? "ghost" : "secondary"} onClick={() => shareLink(a.title, `/a/${a.id}`)}>
+        {mobile && <RatingBlock a={a} onRate={rateInline} blockRef={blockRef} />}
+
+        <div className="mt-4 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2">
+          {readLink(buttonClass("secondary", "md", "max-md:h-11"))}
+          {mobile && <WantButton a={a} />}
+          <Button className="max-md:col-span-2 max-md:h-11" variant="ghost" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
             <ShareIcon /> Share
           </Button>
         </div>
 
-        {mobile && (
-          <div className="mt-8 flex items-baseline gap-2">
-            <span className="num text-[28px] font-semibold tracking-[-0.04em]"><Ticker value={a.avg} decimals={1} /></span>
-            <span className="num text-[13px] text-muted">
-              {a.ratingCount ? <>from <Ticker value={a.ratingCount} /> ratings</> : "No ratings yet"}
-            </span>
-          </div>
+        {a.excerpt && <p className="mt-6 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
+
+        {mobile && a.ratingCount > 0 && (
+          <section className="mt-8">
+            <h2 className="text-[16px] font-medium tracking-[-0.02em]">Ratings</h2>
+            <Distribution a={a} />
+          </section>
         )}
 
-        <h2 className="mt-11 mb-1 text-[18px] font-medium tracking-[-0.02em]">Notes from readers</h2>
+        <h2 className="mt-10 mb-1 text-[18px] font-medium tracking-[-0.02em]">Notes from readers</h2>
         {a.notes.length ? (
           a.notes.map((n) => (
             <div key={`${n.user.handle ?? n.user.name}-${n.createdAt}`} className="border-b border-line py-3.5 text-[14px] leading-[1.5] last:border-b-0">
@@ -253,28 +301,40 @@ export function Article() {
       </article>
 
       {!mobile && (
-        <aside>
+        <aside className="self-start md:sticky md:top-[84px]">
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
             <RateFlow key={`${a.id}-${user?.id ?? "anon"}`} a={a} variant="panel" />
             <div className="mt-5 border-t border-line pt-4">
+              <Average a={a} big />
+              {a.ratingCount > 0 && <Distribution a={a} />}
+            </div>
+            <div className="mt-5 border-t border-line pt-4">
               <ShelfControl a={a} />
             </div>
-          </div>
-          <div className="mt-4 rounded-[var(--radius-lg)] border border-line p-5">
-            <div className="flex items-baseline gap-2">
-              <span className="num text-[34px] font-semibold tracking-[-0.04em]"><Ticker value={a.avg} decimals={1} /></span>
-              <span className="num text-[13px] text-muted">
-                {a.ratingCount ? <>from <Ticker value={a.ratingCount} /> ratings</> : "No ratings yet"}
-              </span>
-            </div>
-            <Distribution a={a} />
           </div>
         </aside>
       )}
 
       {mobile && (
-        <Sheet open={sheet} onOpenChange={(o) => (setSheet(o), o && setStage("stars"))} title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}>
-          {sheet && <RateFlow key={a.id} a={a} variant="sheet" onStage={setStage} onClose={() => setSheet(false)} />}
+        <div
+          className={cx(
+            "fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-30 border-t border-line bg-bg px-[var(--gutter)] py-2 transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            blockVisible ? "pointer-events-none translate-y-2 opacity-0" : "opacity-100",
+          )}
+          aria-hidden={blockVisible}
+        >
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="primary" className="h-11" tabIndex={blockVisible ? -1 : 0} onClick={openRate}>
+              {a.myStars ? `Rated ${a.myStars}/5 · Change` : "Rate"}
+            </Button>
+            {readLink(buttonClass("secondary", "md", "h-11"), blockVisible ? -1 : 0)}
+          </div>
+        </div>
+      )}
+
+      {mobile && (
+        <Sheet open={!!sheet} onOpenChange={(o) => !o && setSheet(null)} title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}>
+          {sheet && <RateFlow key={`${a.id}-${sheet.initial ?? 0}`} a={a} variant="sheet" initialStars={sheet.initial} onStage={setStage} onClose={() => setSheet(null)} />}
         </Sheet>
       )}
     </div>

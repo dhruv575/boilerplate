@@ -104,7 +104,28 @@ function ShelfAction({ a }: { a: Card }) {
 }
 
 /** List row: cover thumb, title, excerpt, New · publication · date · ★, and a shelf action. */
-export function ArticleRow({ a, action = true, compactRow = false }: { a: Card; action?: boolean; compactRow?: boolean }) {
+/** Wrap each search term match in <mark>. Case-insensitive, whole query words. */
+export function Highlight({ text, q }: { text: string; q?: string }) {
+  const terms = (q ?? "").toLowerCase().split(/\s+/).filter((t) => t.length >= 2);
+  if (!terms.length) return <>{text}</>;
+  const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const re = new RegExp(`(${escaped.join("|")})`, "gi");
+  return (
+    <>
+      {text.split(re).map((part, i) =>
+        i % 2 ? (
+          <mark key={i} className="rounded-[2px] bg-[var(--mark)] text-fg">
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+export function ArticleRow({ a, action = true, compactRow = false, highlight }: { a: Card; action?: boolean; compactRow?: boolean; highlight?: string }) {
   const fresh = isNew(a.publishedAt);
   return (
     <div className="flex items-start gap-3.5 border-b border-line py-3.5 last:border-b-0">
@@ -118,7 +139,7 @@ export function ArticleRow({ a, action = true, compactRow = false }: { a: Card; 
       </ArticleLink>
       <div className="min-w-0 flex-1">
         <ArticleLink a={a} className="block text-[15px] leading-[1.35] font-medium tracking-[-0.01em] hover:underline hover:decoration-line-strong hover:underline-offset-2">
-          {a.title}
+          <Highlight text={a.title} q={highlight} />
         </ArticleLink>
         {!compactRow && a.excerpt && <p className="clamp-1 mt-[3px] text-[13.5px] leading-[1.45] text-muted max-md:hidden">{a.excerpt}</p>}
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
@@ -129,7 +150,7 @@ export function ArticleRow({ a, action = true, compactRow = false }: { a: Card; 
             </>
           )}
           <PubLink slug={a.publication.slug} className="hover:text-fg">
-            {a.publication.name}
+            <Highlight text={a.publication.name} q={highlight} />
           </PubLink>
           <Dot />
           <span>{relativeDate(a.publishedAt)}</span>
@@ -174,13 +195,15 @@ export function PubMark({ p, className = "size-8 rounded-[var(--radius)]" }: { p
   return <Cover sizes="64px" src={p.image} seed={p.name} className={className} />;
 }
 
-export function PubRow({ p, action }: { p: PublicationSummary & { ratingCount?: number }; action?: React.ReactNode }) {
+export function PubRow({ p, action, highlight }: { p: PublicationSummary & { ratingCount?: number }; action?: React.ReactNode; highlight?: string }) {
   return (
     <div className="flex items-center gap-2.5 py-2">
       <PubLink slug={p.slug} className="flex min-w-0 flex-1 items-center gap-2.5">
         <PubMark p={p} />
         <span className="min-w-0 text-[14px] font-medium">
-          <span className="block truncate">{p.name}</span>
+          <span className="block truncate">
+            <Highlight text={p.name} q={highlight} />
+          </span>
           <small className="block text-[12px] font-normal text-muted">
             {p.category}
             {p.ratingCount != null && ` · ${compact(p.ratingCount)} ratings`}

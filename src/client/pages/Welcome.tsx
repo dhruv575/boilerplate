@@ -20,7 +20,7 @@ import { Cover } from "../ui/Cover";
 import { Spinner } from "../ui/feedback";
 import { Button, Icon, buttonClass, cx } from "../ui/primitives";
 import { StarPicker } from "../ui/stars";
-import { TextInput } from "../ui/text-input";
+import { PrefixInput } from "../ui/text-input";
 import { notify } from "../ui/Toaster";
 import { useHandleCheck } from "./Account";
 
@@ -131,21 +131,18 @@ function StepProfile({ onNext }: { onNext: () => void }) {
           <label htmlFor="ob-handle" className="mb-1.5 block text-[14px] font-medium">
             Handle
           </label>
-          <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[15px] text-muted">@</span>
-            <TextInput
+          <PrefixInput prefix="@"
               id="ob-handle"
               value={handle}
               maxLength={21}
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="pl-7"
+              
               aria-invalid={!!h.problem}
               aria-describedby="ob-handle-hint"
               onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
             />
-          </div>
           <p id="ob-handle-hint" aria-live="polite" className={cx("mt-1.5 text-[12.5px]", h.problem ? "text-danger" : "text-muted")}>
             {h.problem ?? (h.checking ? "Checking…" : `Your profile: /u/${h.value}`)}
           </p>

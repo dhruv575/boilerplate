@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react";
 import { Seo } from "../components/Seo";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
+import { openSearch } from "../components/Layout";
 import type { ArticleCard, DiscoverData } from "../../shared/types";
 import { CATEGORIES } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, ArticleTile, ArticleTileSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
@@ -105,6 +106,7 @@ export function Discover() {
   const { data, loading } = useQuery<DiscoverData>("/discover");
   const { openAddPublication, requireSignIn } = useUi();
   const { user, loading: sessionLoading } = useSession();
+  const navigate = useNavigate();
   const signedOut = !user && !sessionLoading;
   const resume = user?.onboarding && !user.onboarding.done;
   const [tab, setTab] = useState("for-you");
@@ -145,10 +147,17 @@ export function Discover() {
       {/* Mobile header */}
       <div className="md:hidden">
         {!signedOut && <h1 className="mt-2 mb-4 text-[30px] leading-[1.1] font-semibold tracking-[-0.04em]">Discover</h1>}
-        <Link to="/search" className="flex h-[42px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[14px] text-muted">
+        <a
+          href="/search"
+          onClick={(e) => {
+            e.preventDefault();
+            openSearch(navigate);
+          }}
+          className="flex h-[44px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[16px] text-muted"
+        >
           <Icon name="search" className="size-[18px]" />
           Search Stacks
-        </Link>
+        </a>
         <PillTabs label="Discover sections" value={tab} onChange={setTab} options={mobileTabs} className="-mx-[var(--gutter)] mt-4 mb-1 px-[var(--gutter)]" />
       </div>
 
