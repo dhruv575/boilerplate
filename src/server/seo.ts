@@ -311,7 +311,8 @@ export async function renderPage(meta: PageMeta, shell: Response, base: string):
   const headers = new Headers(res.headers);
   headers.set("content-type", "text/html; charset=utf-8");
   // Anonymous HTML only (no viewer data is injected), so a short shared cache is safe.
-  headers.set("cache-control", "public, max-age=300");
+  // The shell names hashed chunks that a deploy deletes: always revalidate it.
+  headers.set("cache-control", "public, max-age=0, must-revalidate");
   if (!meta.index) headers.set("x-robots-tag", "noindex, follow");
   headers.delete("content-length");
   return new Response(res.body, { status: meta.status, headers });

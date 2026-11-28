@@ -19,9 +19,30 @@ document.querySelectorAll("[data-ssr]").forEach((el) => el.remove());
  * Layout (header, tab bar) stays in the main bundle so chrome renders immediately.
  * Hovering a link preloads the destination chunk and data (components/articles.tsx).
  */
+/**
+ * After a deploy, an open tab's old chunks no longer exist. Reload once to pick up the
+ * new build instead of showing an error (guarded so a real outage can't loop).
+ */
+function reloadForNewBuild(err: unknown): never {
+  const KEY = "stacks-chunk-reload";
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(KEY) ?? 0) > 30_000) {
+      sessionStorage.setItem(KEY, String(Date.now()));
+      location.reload();
+    }
+  } catch {
+    /* storage unavailable: fall through to the error */
+  }
+  throw err;
+}
+window.addEventListener("vite:preloadError", (e) => {
+  e.preventDefault();
+  reloadForNewBuild((e as Event & { payload?: unknown }).payload);
+});
+
 const page =
   <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
-  async () => ({ Component: (await load())[name] });
+  async () => ({ Component: (await load().catch(reloadForNewBuild))[name] });
 
 /** Start the page's data request alongside its chunk download; never blocks navigation. */
 const warm = (key: (p: Record<string, string | undefined>) => string) => ({ params }: { params: Record<string, string | undefined> }) => {
