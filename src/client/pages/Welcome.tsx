@@ -68,7 +68,7 @@ function Flow({ saved }: { saved: Onboarding | null }) {
     <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col px-[var(--gutter)] pt-[max(18px,env(safe-area-inset-top))] pb-6 md:min-h-[calc(100dvh-var(--header-h))] md:pt-10">
       <Seo title="Welcome" index={false} />
       <div className="flex items-center justify-between">
-        <span className="text-[16px] font-medium tracking-[-0.03em]">Stacks</span>
+        <span className="text-[16px] font-medium tracking-[-0.03em]">Stxcks</span>
         <button type="button" onClick={later} className="min-h-[44px] px-1 text-[14px] text-muted hover:text-fg">
           I'll do this later
         </button>

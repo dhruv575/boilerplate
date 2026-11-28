@@ -6,7 +6,7 @@
  *   follow well-known real publications and rate their recent posts.
  * - Otherwise load the small offline fixture (10 fictional publications, 60 articles).
  *
- * Either way: sign in with demo@stacks.local / stacks-demo
+ * Either way: sign in with demo@stxcks.local / stxcks-demo
  * Force the fixture with: bun run seed:demo -- --fixture
  */
 import { demoSql, REAL_POPULAR, realDemoSql } from "./demo-data";
@@ -34,4 +34,4 @@ if (useReal) {
 const file = "seed/.generated/demo.sql";
 await Bun.write(file, sql); // creates the directory
 wrangler(["d1", "execute", "DB", "--local", "--file", file, "--yes"]);
-console.log("\nDemo data loaded. Sign in with demo@stacks.local / stacks-demo");
+console.log("\nDemo data loaded. Sign in with demo@stxcks.local / stxcks-demo");

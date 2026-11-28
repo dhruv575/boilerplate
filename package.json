@@ -1,5 +1,5 @@
 {
-  "name": "stacks",
+  "name": "stxcks",
   "description": "Goodreads for Substack articles: a full-stack Cloudflare Workers boilerplate (React, Hono, D1, R2, Better Auth). One click to deploy.",
   "private": true,
   "version": "0.1.0",
@@ -19,10 +19,10 @@
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "seed": "bun seed/seed.ts",
     "seed:demo": "bun seed/seed-demo.ts",
-    "deploy": "bun seed/deploy.ts",
+    "deploy": "bun run build && bun scripts/deploy.ts",
     "setup": "bun seed/setup.ts",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "ship": "bun run build && bun run deploy"
+    "seed:remote": "bun scripts/seed-remote.ts"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "2.6.2",
@@ -73,7 +73,7 @@
         "description": "R2 bucket that caches resized cover images and share cards. Created for you."
       },
       "APP_NAME": {
-        "description": "Display name used in emails and metadata. Leave as `Stacks` or rename."
+        "description": "Display name used in emails and metadata. Leave as `Stxcks` or rename."
       },
       "IMAGE_TRANSFORMS": {
         "description": "Leave at `0`. `1` resizes non-Substack covers with Cloudflare Images (Free plan: 5,000 transformations a month)."

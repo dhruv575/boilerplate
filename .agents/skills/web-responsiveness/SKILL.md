@@ -1,7 +1,7 @@
 ---
 
 name: web-responsiveness
-description: Perceived performance and responsiveness rules for the Stacks web client. Use when adding or changing a page, a loading state, data fetching, links, images, mutations (rate/shelf/follow), route code, or mobile layout; and when a screen "pops", jumps, shows a blank or spinner-only state, feels slow on Back, or the build warns about chunk size.
+description: Perceived performance and responsiveness rules for the Stxcks web client. Use when adding or changing a page, a loading state, data fetching, links, images, mutations (rate/shelf/follow), route code, or mobile layout; and when a screen "pops", jumps, shows a blank or spinner-only state, feels slow on Back, or the build warns about chunk size.
 ---
 
 # Web responsiveness

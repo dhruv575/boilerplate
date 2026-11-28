@@ -12,7 +12,7 @@
  */
 import { readJson } from "./wrangler";
 
-const UA = "StacksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
+const UA = "StxcksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
 const args = process.argv.slice(2);
 const opt = (k: string, d: string | number) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
 const out = String(opt("--out", "seed/.generated/discovered.json"));

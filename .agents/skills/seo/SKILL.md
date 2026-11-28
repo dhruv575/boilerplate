@@ -1,7 +1,7 @@
 ---
 
 name: seo
-description: Search, social and AI-crawler rules for Stacks (an SPA on Cloudflare Workers with Worker-injected head tags). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
+description: Search, social and AI-crawler rules for Stxcks (an SPA on Cloudflare Workers with Worker-injected head tags). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
 ---
 
 # SEO
@@ -15,12 +15,12 @@ tags right during SPA navigation. Both follow the same rules.
 ### Head tags (server first)
 
 - **Every public route has an entry in `metaFor()`.** The Worker injects title, description, robots, canonical, OG/Twitter and JSON-LD with HTMLRewriter, plus a small server body (one `h1`, real text, internal links) inside `#root`. Search Console once flagged Cosign for "no declared canonical" when tags arrived late.
-- **Unique title and description per page.** Titles take the form `<thing> · <context> · Stacks`. Descriptions run 50–160 chars, are built from real data, and have a fallback that's never empty.
+- **Unique title and description per page.** Titles take the form `<thing> · <context> · Stxcks`. Descriptions run 50–160 chars, are built from real data, and have a fallback that's never empty.
 - **One `h1` per page**, matching the title's subject.
 - **Mirror on the client.** Pages render `<Seo title description path index>` with the same title format and the same index rule. `main.tsx` deletes `[data-ssr]` tags at boot so each tag has one owner.
 - **Escape everything.** Use `esc()` for attributes and text and `jsonLd()` for scripts (escapes `<`). Never interpolate raw DB strings into HTML.
-- Do: `{ title: \`${a.title} · ${a.pub_name} · Stacks\`, description: clip(a.subtitle || a.excerpt || fallback, 160) }`
-- Don't: rely on `document.title` set in an effect, or ship a generic "Stacks" title for every route.
+- Do: `{ title: \`${a.title} · ${a.pub_name} · Stxcks\`, description: clip(a.subtitle || a.excerpt || fallback, 160) }`
+- Don't: rely on `document.title` set in an effect, or ship a generic "Stxcks" title for every route.
 
 ### Canonical URLs and slugs
 
@@ -33,7 +33,7 @@ tags right during SPA navigation. Both follow the same rules.
 ### Indexability and thin pages
 
 - **Missing → real 404** (status 404, noindex). Never serve a 200 SPA shell for a missing entity.
-- **Principle: index pages where Stacks adds original value.** Cosign's rule: noindex when absent or too thin, and never put a noindexed URL in the sitemap.
+- **Principle: index pages where Stxcks adds original value.** Cosign's rule: noindex when absent or too thin, and never put a noindexed URL in the sitemap.
 - **Thin → `noindex, follow`.** The current per-type rules are user decisions. They live as SQL fragments (`ARTICLE_INDEXABLE`, `PUB_INDEXABLE`, `USER_INDEXABLE`) shared by pages and sitemaps:
   - Articles: at least 1 reader rating or note
   - Publications: every publication with at least 1 post
@@ -54,7 +54,7 @@ tags right during SPA navigation. Both follow the same rules.
 ### robots.txt and AI crawlers
 
 - Allow everything public. Disallow `/api/` except `/api/img/` (OG images), plus the private routes. Give an absolute `Sitemap:`.
-- **AI crawler access is a per-project choice, stated in `BLOCKED_BOTS` (src/server/seo.ts). The default is allow.** Stacks allows everything: search, retrieval and training bots (GPTBot, ClaudeBot, Google-Extended, CCBot, …) get the same rules as `*`. To opt out, add user agents to `BLOCKED_BOTS` (each gets `Disallow: /`), record why, and update llms.txt and tests.
+- **AI crawler access is a per-project choice, stated in `BLOCKED_BOTS` (src/server/seo.ts). The default is allow.** Stxcks allows everything: search, retrieval and training bots (GPTBot, ClaudeBot, Google-Extended, CCBot, …) get the same rules as `*`. To opt out, add user agents to `BLOCKED_BOTS` (each gets `Disallow: /`), record why, and update llms.txt and tests.
 - `/llms.txt` is plain text: what the site is, the main sections, links to the sitemap and robots. It supplements crawlability and doesn't replace it.
 
 ### Structured data

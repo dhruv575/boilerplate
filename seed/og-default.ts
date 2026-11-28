@@ -42,7 +42,7 @@ p{margin-top:18px;font-size:25px;line-height:1.4;color:#6b6b6b;max-width:440px}
 .grid img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px;outline:1px solid rgba(0,0,0,.06)}
 .grid img:nth-child(3n+2){transform:translateY(46px)}
 </style></head><body>
-<div class="l"><div class="brand"><div class="mark"><b style="width:100%"></b><b style="width:75%"></b><b style="width:50%"></b></div>Stacks</div>
+<div class="l"><div class="brand"><div class="mark"><b style="width:100%"></b><b style="width:75%"></b><b style="width:50%"></b></div>Stxcks</div>
 <div><h1>What's worth reading on Substack</h1><p>Real ratings and notes from readers, across ${"1,000"}+ publications.</p></div></div>
 <div class="grid">${[...covers, ...covers]
   .slice(0, 12)

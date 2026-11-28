@@ -17,13 +17,13 @@ import { UiContext } from "./shelf";
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.03em]" aria-label="Stacks home">
+    <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.03em]" aria-label="Stxcks home">
       <span aria-hidden="true" className="grid size-[18px] grid-rows-3 gap-[2px]">
         <b className="rounded-[1.5px] bg-fg" />
         <b className="w-3/4 rounded-[1.5px] bg-fg" />
         <b className="w-1/2 rounded-[1.5px] bg-fg" />
       </span>
-      Stacks
+      Stxcks
     </Link>
   );
 }

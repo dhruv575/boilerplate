@@ -16,7 +16,7 @@ The iOS app is Expo / React Native. The shell is in `C:\dev\a16z\cosign\apps\cos
 | Optimism | `CompanySignal.tsx:38–39` | Not optimistic. A pending ref blocks double taps, and local `sent` / `added` flags flip the label right after success |
 | Color | `assets/design/tokens.css` | `success` is #047857 in light and #34d399 in dark. Buttons stay secondary (surface and foreground), not green |
 
-## How Stacks translates it to the web
+## How Stxcks translates it to the web
 
 | Surface | Behavior | Code |
 | --- | --- | --- |
@@ -30,8 +30,8 @@ The iOS app is Expo / React Native. The shell is in `C:\dev\a16z\cosign\apps\cos
 
 ## Deliberate departures
 
-- **Press scale:** Stacks keeps its 0.96 (CSS `.press`) instead of Cosign's 0.98, because our design rules set 0.96.
-- **Optimism:** Cosign waits for the server. Stacks updates optimistically with rollback, because rating and shelving are cheap, reversible and personal.
+- **Press scale:** Stxcks keeps its 0.96 (CSS `.press`) instead of Cosign's 0.98, because our design rules set 0.96.
+- **Optimism:** Cosign waits for the server. Stxcks updates optimistically with rollback, because rating and shelving are cheap, reversible and personal.
 - **Haptics:** the web has no reliable haptics on iOS, so the drawn check and the star pop are the "you did it" cue.
 
 ## Two-stage rating (November 2026 revision)

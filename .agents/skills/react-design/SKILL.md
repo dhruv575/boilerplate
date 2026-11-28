@@ -1,7 +1,7 @@
 ---
 
 name: react-design
-description: React component and UI design rules for the Stacks client (Vite SPA, React 19, react-router, TanStack Query, UI SDK, Tailwind tokens). Use when creating or editing anything under src/client: components, pages, hooks, styles, copy, or UI SDK usage; and when reviewing a client diff for state, effects, accessibility or visual consistency.
+description: React component and UI design rules for the Stxcks client (Vite SPA, React 19, react-router, TanStack Query, UI SDK, Tailwind tokens). Use when creating or editing anything under src/client: components, pages, hooks, styles, copy, or UI SDK usage; and when reviewing a client diff for state, effects, accessibility or visual consistency.
 ---
 
 # React design

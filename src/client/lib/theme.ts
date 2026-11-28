@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export type ThemePref = "system" | "light" | "dark";
-const KEY = "stacks-theme";
+const KEY = "stxcks-theme";
 const listeners = new Set<() => void>();
 
 function read(): ThemePref {

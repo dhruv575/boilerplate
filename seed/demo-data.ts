@@ -3,11 +3,11 @@
  * ratings, shelves and follows. Used by `bun run seed:demo` and by the tests.
  * Timestamps are relative to `now` so "New" and "this week" always have content.
  *
- * Demo login: demo@stacks.local / stacks-demo
+ * Demo login: demo@stxcks.local / stxcks-demo
  */
 
 export const DEMO_PASSWORD_HASH =
-  "e819573db67305f08722482cdae8bb2a:6d5c7c92282322d51fb9895cc65e51edfb81119dc3457c1d220d1a78d7480f80a091763d903a107603c67b23856a679d85682845a8d13e96653524598ebbc22e";
+  "11683790770214f3fdcf99fe078a546f:9d4f640207c3367fba9c0da5155a9e2e63acbc04094e889e746e9ee3c2a9e725e6b001498ba20939137bd19bd44679815851b4bc3e93f7078dcf024835a5cbde";
 
 const PUBS = [
   ["field-notes", "Field Notes", "Maya Okafor", "Culture", "Dispatches on attention, walking and the long way round."],
@@ -115,12 +115,12 @@ const TITLES = {
 };
 
 const USERS = [
-  ["u_demo", "Demo Reader", "demo@stacks.local", "demo"],
-  ["u_priya", "Priya", "priya@stacks.local", "priya"],
-  ["u_sam", "Sam", "sam@stacks.local", "sam"],
-  ["u_jo", "Jo Martin", "jo@stacks.local", "jo"],
-  ["u_lee", "Lee Park", "lee@stacks.local", "lee"],
-  ["u_noor", "Noor", "noor@stacks.local", "noor"],
+  ["u_demo", "Demo Reader", "demo@stxcks.local", "demo"],
+  ["u_priya", "Priya", "priya@stxcks.local", "priya"],
+  ["u_sam", "Sam", "sam@stxcks.local", "sam"],
+  ["u_jo", "Jo Martin", "jo@stxcks.local", "jo"],
+  ["u_lee", "Lee Park", "lee@stxcks.local", "lee"],
+  ["u_noor", "Noor", "noor@stxcks.local", "noor"],
 ];
 
 const NOTES = [

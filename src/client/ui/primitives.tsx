@@ -1,5 +1,5 @@
 /*
- * Stacks UI primitives. Behavior comes from Vercel's UI SDK (@ui-sdk/react, pinned
+ * Stxcks UI primitives. Behavior comes from Vercel's UI SDK (@ui-sdk/react, pinned
  * beta); the look comes from our tokens. Pages import from here, never from
  * @ui-sdk directly, so swapping a primitive touches one file.
  */

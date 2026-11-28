@@ -74,7 +74,7 @@ export function Account() {
               <button
                 type="button"
                 className={buttonClass("primary", "md")}
-                onClick={() => m?.user.handle && shareLink(`${m.user.name} on Stacks`, `/u/${m.user.handle}`)}
+                onClick={() => m?.user.handle && shareLink(`${m.user.name} on Stxcks`, `/u/${m.user.handle}`)}
               >
                 <ShareIcon /> Share profile
               </button>

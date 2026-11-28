@@ -3,8 +3,8 @@ import { ARTICLE_INDEXABLE, esc, jsonLd, metaFor, renderPage, robotsTxt, SITEMAP
 import { env } from "./harness";
 import { call, seedDemo } from "./helpers";
 
-const BASE = "https://stacks.example";
-const SHELL = `<!doctype html><html><head><meta name="description" content="old" data-ssr><title data-ssr>Stacks</title></head><body><div id="root"></div></body></html>`;
+const BASE = "https://stxcks.example";
+const SHELL = `<!doctype html><html><head><meta name="description" content="old" data-ssr><title data-ssr>Stxcks</title></head><body><div id="root"></div></body></html>`;
 const shell = () => new Response(SHELL, { headers: { "content-type": "text/html" } });
 
 let rated: number; // an article with at least one rating

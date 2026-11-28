@@ -11,7 +11,7 @@ export function RouteError() {
   const stale = isChunkError(error);
   if (stale && reloadOnce()) return null;
   const notFound = isRouteErrorResponse(error) && error.status === 404;
-  const title = stale ? "Stacks was updated" : notFound ? "Page not found" : "Something went wrong";
+  const title = stale ? "Stxcks was updated" : notFound ? "Page not found" : "Something went wrong";
   const body = stale
     ? "A newer version is available. Reload to keep reading."
     : notFound

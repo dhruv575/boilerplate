@@ -17,6 +17,7 @@
     "types": ["bun"]
   },
   "include": [
+    "scripts",
     "test",
     "e2e",
     "seed",

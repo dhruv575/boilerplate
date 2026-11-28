@@ -30,4 +30,4 @@ GITHUB_CLIENT_SECRET=
 wrangler(["d1", "migrations", "apply", "DB", "--local"]);
 const demo = Bun.spawnSync([process.execPath, "seed/seed-demo.ts", ...process.argv.slice(2)], { stdout: "inherit", stderr: "inherit" });
 if (demo.exitCode !== 0) process.exit(demo.exitCode ?? 1);
-console.log("\nReady. Run: bun run dev  (http://localhost:5173, demo login demo@stacks.local / stacks-demo)");
+console.log("\nReady. Run: bun run dev  (http://localhost:5173, demo login demo@stxcks.local / stxcks-demo)");

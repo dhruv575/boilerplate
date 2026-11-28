@@ -50,11 +50,11 @@ class MemoryBucket {
   }
 }
 
-const dir = mkdtempSync(join(tmpdir(), "stacks-test-"));
+const dir = mkdtempSync(join(tmpdir(), "stxcks-test-"));
 const proxy = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: { path: dir } });
 
 /** Static assets aren't built for unit tests: the HTML shell is a minimal stand-in. */
-const SHELL = `<!doctype html><html><head><meta name="description" content="Rate and shelve the Substack articles you read." data-ssr><title data-ssr>Stacks</title></head><body><div id="root"></div></body></html>`;
+const SHELL = `<!doctype html><html><head><meta name="description" content="Rate and shelve the Substack articles you read." data-ssr><title data-ssr>Stxcks</title></head><body><div id="root"></div></body></html>`;
 
 export const env = {
   ...proxy.env,

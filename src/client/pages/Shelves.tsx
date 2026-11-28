@@ -117,7 +117,7 @@ export function Profile() {
   }
   const d = data ?? SAMPLE_PROFILE;
   const list = data ? data[tab] : [];
-  const share = () => shareLink(`${d.user.name} on Stacks`, `/u/${d.user.handle}`);
+  const share = () => shareLink(`${d.user.name} on Stxcks`, `/u/${d.user.handle}`);
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 pb-10 max-md:pt-[max(16px,env(safe-area-inset-top))]">
       {data && (

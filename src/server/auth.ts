@@ -14,7 +14,7 @@ export function createAuth(env: Env, baseURL: string, secret: string) {
   // Add more providers later (Google, Apple, …): see https://www.better-auth.com/docs/authentication
 
   return betterAuth({
-    appName: "Stacks",
+    appName: "Stxcks",
     database: env.DB,
     // No config needed: the secret comes from bootstrap.authSecret(), the URL from the request.
     secret,

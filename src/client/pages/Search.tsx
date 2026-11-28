@@ -14,7 +14,7 @@ import { useQuery } from "../lib/api";
 import { cx, Icon } from "../ui/primitives";
 
 const MIN = 2;
-const RECENT_KEY = "stacks-recent-searches";
+const RECENT_KEY = "stxcks-recent-searches";
 
 function readRecent(): string[] {
   try {

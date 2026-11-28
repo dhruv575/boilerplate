@@ -9,7 +9,13 @@ export default {
   fetch(req, env, ctx) {
     // Fresh deploy: load the catalog and fetch feeds in the background (no-op once warm).
     // Skips image and card routes, which spend their own subrequest budget.
-    const path = new URL(req.url).pathname;
+    const url = new URL(req.url);
+    // www.example.com -> example.com (when both are custom domains; see AGENTS.md › Deploying).
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
+    const path = url.pathname;
     if (!path.startsWith("/og/") && !path.startsWith("/api/img/")) ctx.waitUntil(ensureLibrary(env));
     return path.startsWith("/api/") ? app.fetch(req, env, ctx) : seo.fetch(req, env, ctx);
   },

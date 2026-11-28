@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "stacks",
+  "name": "stxcks",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-11-20",
   "compatibility_flags": ["nodejs_compat"],
@@ -33,16 +33,16 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "stacks-db",
+      "database_name": "stxcks-db",
       // No database_id on purpose: the Deploy to Cloudflare button (and `wrangler deploy`)
       // creates the database for you; local dev needs no id. Commands find it by name.
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "stacks-covers" }],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "stxcks-covers" }],
   "triggers": { "crons": ["0 */6 * * *"] },
   "vars": {
-    "APP_NAME": "Stacks",
+    "APP_NAME": "Stxcks",
     // "1" = resize non-Substack covers with Cloudflare Images (cf.image). Free plan:
     // 5,000 unique transformations/month; see AGENTS.md "Images" before enabling.
     "IMAGE_TRANSFORMS": "0",

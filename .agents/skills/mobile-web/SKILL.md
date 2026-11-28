@@ -1,7 +1,7 @@
 ---
 
 name: mobile-web
-description: Make the Stacks web client feel like a native iPhone/Android app in mobile Safari and Chrome. Use when adding or changing anything a phone user touches: inputs and search, sheets and drawers, tab bar and navigation, sticky bars, gestures, horizontal shelves, viewport/safe-area layout, motion, icons and PWA metadata; and whenever someone reports "loses focus", "keyboard closes", "zooms in", "jumps", "laggy tap", "stuck hover", or "doesn't feel native".
+description: Make the Stxcks web client feel like a native iPhone/Android app in mobile Safari and Chrome. Use when adding or changing anything a phone user touches: inputs and search, sheets and drawers, tab bar and navigation, sticky bars, gestures, horizontal shelves, viewport/safe-area layout, motion, icons and PWA metadata; and whenever someone reports "loses focus", "keyboard closes", "zooms in", "jumps", "laggy tap", "stuck hover", or "doesn't feel native".
 ---
 
 # Mobile web (native feel)
@@ -69,7 +69,7 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 - Workers static assets serve only the current build, so an open tab's lazy chunks vanish on deploy. Phones keep tabs alive for days.
 - A missing `/assets/*` must be a **404**, never the HTML shell (`not_found_handling: "none"`; the Worker renders page routes itself). Otherwise Safari reports "'text/html' is not a valid JavaScript MIME type".
 - HTML shell is `max-age=0, must-revalidate`.
-- Every dynamic import goes through `recoverChunk` (route `lazy`, React.lazy) and `vite:preloadError` → `reloadOnce()` (one hard reload per build id). The root `ErrorBoundary` (`RouteError`) shows "Stacks was updated · Reload", never the raw router error.
+- Every dynamic import goes through `recoverChunk` (route `lazy`, React.lazy) and `vite:preloadError` → `reloadOnce()` (one hard reload per build id). The root `ErrorBoundary` (`RouteError`) shows "Stxcks was updated · Reload", never the raw router error.
 
 ## Checklist
 

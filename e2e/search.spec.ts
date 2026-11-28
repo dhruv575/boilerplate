@@ -3,7 +3,7 @@ import { isMobile } from "./helpers";
 
 test("search: focus stays on the same input while typing; URL follows; nothing lost", async ({ page }) => {
   await page.goto("/");
-  if (isMobile(page)) await page.getByRole("link", { name: "Search Stacks" }).tap();
+  if (isMobile(page)) await page.getByRole("link", { name: "Search Stxcks" }).tap();
   else await page.getByRole("searchbox", { name: "Search" }).first().click();
   await expect(page).toHaveURL(/\/search/);
 

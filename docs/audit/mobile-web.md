@@ -60,5 +60,5 @@ Fixes (M19):
 
 - `/assets/*` misses now return 404.
 - The shell is always revalidated.
-- `recoverChunk` covers route `lazy` and the lazy sheets; `vite:preloadError` is handled too. Both do one reload per build id, then show `RouteError` ("Stacks was updated · Reload").
+- `recoverChunk` covers route `lazy` and the lazy sheets; `vite:preloadError` is handled too. Both do one reload per build id, then show `RouteError` ("Stxcks was updated · Reload").
 - Tests: `test/version-skew.test.ts` (error detection). The Playwright check `pw/skew.mjs` checks the live 404, the one-time reload on a 404 chunk, and the update screen when the chunk stays missing.

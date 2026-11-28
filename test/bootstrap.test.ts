@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import catalog from "../seed/publications.json";
 import { authSecret, ensureLibrary } from "../src/server/bootstrap";
-import { env } from "./harness";
+import { dispatch, env } from "./harness";
 import { call, seedDemo, signUp } from "./helpers";
 
 describe("zero-config deploy", () => {
@@ -28,6 +28,12 @@ describe("zero-config deploy", () => {
     await ensureLibrary({ ...env, AUTO_SEED: "1" } as Env, { warm: false });
     expect((await env.DB.prepare(`SELECT count(*) AS n FROM publication`).first<{ n: number }>())?.n).toBe(n);
     await seedDemo();
+  });
+
+  it("www. redirects to the bare domain, keeping path and query", async () => {
+    const res = await dispatch(new Request("https://www.example.com/search?q=ai"));
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://example.com/search?q=ai");
   });
 
   it("AUTO_SEED=0 leaves an empty database empty", async () => {

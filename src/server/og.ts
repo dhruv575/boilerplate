@@ -15,7 +15,7 @@ import { resizedUrl } from "./routes/images";
 
 export const og = new Hono<AppEnv>();
 /** Bump when a card layout changes: every card gets a new R2 key. */
-const LAYOUT = 2;
+const LAYOUT = 3;
 const CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 
 function hash(s: string) {

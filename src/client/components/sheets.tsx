@@ -57,7 +57,7 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Stacks"}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Stxcks"}>
       {mode === "up" && (
         <p className="mt-1.5 text-center text-[14px] leading-[1.5] text-muted md:text-left">
           Rate what you read on Substack, keep a shelf, and see what other readers think. Free.
@@ -133,7 +133,7 @@ export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onO
       });
       invalidate("/");
       onOpenChange(false);
-      notify(res.existed ? "Already in Stacks" : "Publication added", res.existed ? undefined : `${res.added} posts imported`);
+      notify(res.existed ? "Already in Stxcks" : "Publication added", res.existed ? undefined : `${res.added} posts imported`);
       navigate(`/p/${res.slug}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong.");

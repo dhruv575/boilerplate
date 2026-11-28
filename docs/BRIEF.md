@@ -1,4 +1,4 @@
-# Boilerplate brief: "Stacks" (working name)
+# Boilerplate brief: "Stxcks" (working name)
 
 Goodreads for Substack articles. A small, real app that a reader deploys in an afternoon and then reshapes into their own idea.
 

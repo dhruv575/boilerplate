@@ -38,6 +38,6 @@ test("version skew: a chunk that stays missing shows the update screen", async (
   await page.route(/\/assets\/Article-[\w-]+\.js/, (route) => route.fulfill({ status: 404, body: "gone" }));
   await page.goto("/");
   await softNavigate(page, `/a/${id}`);
-  await expect(page.getByRole("heading", { name: "Stacks was updated" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Stxcks was updated" })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
 });

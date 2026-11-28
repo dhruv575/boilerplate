@@ -4,6 +4,6 @@
  * (Import this module first: ES imports evaluate in order.)
  */
 const g = globalThis as unknown as { location?: { href: string } };
-g.location ??= { href: "https://stacks.invalid/" };
+g.location ??= { href: "https://stxcks.invalid/" };
 
 export {};

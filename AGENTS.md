@@ -4,7 +4,7 @@ Guidance for coding agents (Codex, Claude Code, Cursor) working in this repo. Re
 
 ## What this is
 
-**Stacks** is Goodreads for Substack articles: people rate articles 1–5, put them on a Want, Read or Shelved shelf, follow publications, and read everything on Substack itself. It is a boilerplate. The whole app is **one Cloudflare Worker** that serves the React SPA as static assets and the Hono API under `/api/*`.
+**Stxcks** is Goodreads for Substack articles: people rate articles 1–5, put them on a Want, Read or Shelved shelf, follow publications, and read everything on Substack itself. It is a boilerplate. The whole app is **one Cloudflare Worker** that serves the React SPA as static assets and the Hono API under `/api/*`.
 
 We store **metadata only** (title, subtitle, link, date, an excerpt of up to 300 characters, cover URL, author). Never store article bodies and never scrape substack.com pages or internal APIs. The only way in is a publication's official RSS feed at `https://<publication>/feed`.
 
@@ -66,11 +66,39 @@ bun seed/validate.ts candidates.json   # check new candidate feeds, then merge t
 
 Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to Web/Workers APIs (no `Bun.*` in `src/`). Vite dev/preview and Wrangler run on Node via `bunx` (see README › Bun compatibility).
 
-Demo login after `seed:demo`: `demo@stacks.local` / `stacks-demo`.
+Demo login after `seed:demo`: `demo@stxcks.local` / `stxcks-demo`.
 
-Never run commands with `--remote`, `wrangler deploy` or `bun run deploy` unless the human asks.
+Never run commands with `--remote`, `wrangler deploy` or `bun run deploy` unless the human asks you to deploy. Then follow **Deploying** below exactly.
 
-**Zero-config rule.** A fresh deploy (the Deploy to Cloudflare button) must work with no variables, secrets or manual steps. Never add a required env var or secret: derive it (request origin), generate and store it (`src/server/bootstrap.ts`, `app_meta`), or make it optional. Keep `wrangler.jsonc` free of account-specific values (no `database_id`, no URLs). New tables go in a migration; `bun run deploy` applies migrations remotely.
+**Zero-config rule.** A fresh deploy (`bun run deploy` on a new copy, or the Deploy to Cloudflare button) must work with no variables, secrets or manual steps. Never add a required env var or secret: derive it (request origin), generate and store it (`src/server/bootstrap.ts`, `app_meta`), or make it optional. Keep `wrangler.jsonc` free of account-specific values (no `database_id`, no URLs). New tables go in a migration; `bun run deploy` applies migrations remotely.
+
+## Deploying
+
+For the agent, when the human asks to deploy. The human only ever does step 1, once.
+
+1. **Logged in?** Run `bunx wrangler whoami`. If it says you are not authenticated, stop and ask the human to run `bunx wrangler login` in their own terminal (it opens a browser to sign in to Cloudflare; a free account is enough). Don't ask for API tokens. If `whoami` lists several accounts, ask which one, then set `"account_id"` in `wrangler.jsonc` (or export `CLOUDFLARE_ACCOUNT_ID` for the commands).
+2. **Pick names (first deploy of a new copy).** In `wrangler.jsonc`, `name` becomes `https://<name>.<subdomain>.workers.dev`, and `database_name` / `bucket_name` are created with those names. Rename them to the project's name if they are still the template defaults (`stxcks`, `stxcks-db`, `stxcks-covers`) and the human's account might already use them. Never add a `database_id`: Wrangler finds the database by name.
+3. **Check:** `bun run verify` passes.
+4. **Deploy:** `bun run deploy`. It builds, applies migrations to the remote D1, then runs `wrangler deploy`. On the very first deploy Wrangler creates the D1 database and R2 bucket (you'll see "DB provisioned"); the script then migrates right after. Nothing else to configure: no secrets, no variables.
+5. **Verify** with the URL Wrangler printed:
+   - `curl -s <url>/api/health` returns ok
+   - `curl -s <url>/api/discover` returns JSON; on a brand-new database `stats.publications` is 1,000+ after the first request and `stats.articles` grows within a minute or two (the library loads itself)
+   - `curl -s <url>/a/1 | grep canonical` shows the deployed origin
+   - sign up with a throwaway email (`POST /api/auth/sign-up/email` with an `origin` header equal to the URL), then delete that user (`bunx wrangler d1 execute DB --remote --command "DELETE FROM user WHERE email = '…'"`)
+6. **Optional, full catalog now:** `bun run seed:remote` fetches every feed locally (a few minutes) and imports it. It refuses if the deployed database already has ratings.
+7. **Custom domain** (the domain must be a zone on the same Cloudflare account): add to `wrangler.jsonc`
+
+   ```jsonc
+   "routes": [
+     { "pattern": "example.com", "custom_domain": true },
+     { "pattern": "www.example.com", "custom_domain": true } // optional; the Worker 301s www. to the bare domain
+   ],
+   "workers_dev": true, // keep the workers.dev URL too (optional)
+   ```
+
+   then `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
+
+Report the live URL to the human, plus anything that failed. Redeploy after changes with `bun run deploy` again; migrations are applied each time.
 
 ## Auth
 
@@ -92,7 +120,7 @@ Repo skills live in `.agents/skills/` (SKILL.md format; Codex and Claude Code re
 
 - `web-responsiveness`: Skullet skeletons through `ui/skeleton.tsx`, TanStack Query cache and instant Back, intent prefetch, optimistic updates with rollback, no layout shift, route splitting, 44 px targets, reduced motion.
 - `react-design`: UI SDK only via `src/client/ui`, tokens only, Cosign visual rules, state and effect discipline, accessibility.
-- `mobile-web`: native feel on phones. Inputs never remount while typing, synchronous focus for the iOS keyboard, 16px inputs, touch-action, sheets, safe areas and dvh, theme-color and manifest, motion, tab re-tap, version skew (missing chunk → 404 → one reload → "Stacks was updated"). Checklist M1–M19.
+- `mobile-web`: native feel on phones. Inputs never remount while typing, synchronous focus for the iOS keyboard, 16px inputs, touch-action, sheets, safe areas and dvh, theme-color and manifest, motion, tab re-tap, version skew (missing chunk → 404 → one reload → "Stxcks was updated"). Checklist M1–M19.
 - `seo`: Worker-injected head tags, canonical and slug policy, thin-page noindex, sitemaps, robots and AI crawlers, JSON-LD, OG cards. A new public route needs a `metaFor()` case and a `<Seo>`.
 
 Latest audits: `docs/audit/responsiveness-and-react.md`, `docs/audit/mobile-web.md`, `docs/audit/seo.md`.

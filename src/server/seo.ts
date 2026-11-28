@@ -20,7 +20,7 @@ seo.route("/", og);
 
 /* ---------------- helpers ---------------- */
 
-const SITE = "Stacks";
+const SITE = "Stxcks";
 const DEFAULT_DESCRIPTION = "Ratings and notes from readers on the best Substack articles. See what's worth reading, then rate it yourself.";
 export const SITEMAP_PAGE = 5000; // well under the 50,000-URL / 50 MB protocol limits
 
@@ -85,7 +85,7 @@ const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)
 /* ---------------- indexability rules (shared with sitemap) ---------------- */
 
 /*
- * Principle: index pages where Stacks adds original value. Cosign's rule applies:
+ * Principle: index pages where Stxcks adds original value. Cosign's rule applies:
  * noindex when absent or too thin, and never put a noindexed URL in the sitemap.
  */
 /** Articles: at least 1 reader rating or note (notes live on the rating row). Otherwise the page is a copy of a feed excerpt. */
@@ -370,7 +370,7 @@ export async function renderPage(meta: PageMeta, shell: Response, base: string):
 /* ---------------- robots, llms.txt, sitemaps ---------------- */
 
 /**
- * AI crawler policy is a per-project choice. Stacks allows all crawlers, AI training
+ * AI crawler policy is a per-project choice. Stxcks allows all crawlers, AI training
  * and retrieval included (user decision, 2026-11-27). To opt out, list user agents here;
  * each gets `Disallow: /`.
  */
@@ -378,7 +378,7 @@ export const BLOCKED_BOTS: string[] = [];
 
 export function robotsTxt(base: string) {
   return [
-    "# Stacks: articles, publications, categories and active reader profiles are public.",
+    "# Stxcks: articles, publications, categories and active reader profiles are public.",
     "User-agent: *",
     "Allow: /",
     "Allow: /api/img/",

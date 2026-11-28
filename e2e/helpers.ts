@@ -6,7 +6,7 @@ export const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 7
 /** Sign in as the seeded demo reader (the cookie lands in the page's context). */
 export async function signInDemo(page: Page) {
   const res = await page.request.post("/api/auth/sign-in/email", {
-    data: { email: "demo@stacks.local", password: "stacks-demo" },
+    data: { email: "demo@stxcks.local", password: "stxcks-demo" },
     headers: { origin: ORIGIN },
   });
   expect(res.ok()).toBeTruthy();

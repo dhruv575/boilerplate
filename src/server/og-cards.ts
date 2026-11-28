@@ -20,7 +20,7 @@ function Mark(size = 26) {
   return h("div", { flexDirection: "column", justifyContent: "space-between", width: size, height: size }, [bar("100%"), bar("75%"), bar("50%")]);
 }
 function Brand() {
-  return h("div", { alignItems: "center", gap: 12, fontSize: 28, fontWeight: 600, letterSpacing: -0.8, color: C.fg }, [Mark(), "Stacks"]);
+  return h("div", { alignItems: "center", gap: 12, fontSize: 28, fontWeight: 600, letterSpacing: -0.8, color: C.fg }, [Mark(), "Stxcks"]);
 }
 function Img(src: string | null, style: Record<string, unknown>, fallbackSeed = "") {
   if (src) return { type: "img", props: { src, style: { objectFit: "cover", ...style } } };
@@ -75,7 +75,7 @@ export function articleCard(d: ArticleCardData): El {
           Stars(d.avg ?? 0),
           h("div", { fontSize: 24, color: C.muted }, `${d.count} ${d.count === 1 ? "rating" : "ratings"}`),
         ])
-      : h("div", { fontSize: 24, color: C.muted }, "Rate it on Stacks");
+      : h("div", { fontSize: 24, color: C.muted }, "Rate it on Stxcks");
   return h("div", { width: W, height: H, background: C.bg, color: C.fg, fontFamily: "Geist" }, [
     h("div", { flexDirection: "column", justifyContent: "space-between", width: 700, padding: "56px 56px 52px 64px" }, [
       Brand(),
@@ -106,7 +106,7 @@ export function pubCard(d: PubCardData): El {
       Img(d.logo, { width: 112, height: 112, borderRadius: 22 }, d.name),
       h("div", { flexDirection: "column", gap: 8 }, [
         h("div", { display: "block", fontSize: 60, fontWeight: 600, letterSpacing: -2, lineHeight: 1.05, maxWidth: 900, lineClamp: 2 }, d.name),
-        h("div", { fontSize: 26, color: C.muted }, `${d.category} · ${d.posts.toLocaleString("en-US")} posts on Stacks`),
+        h("div", { fontSize: 26, color: C.muted }, `${d.category} · ${d.posts.toLocaleString("en-US")} posts on Stxcks`),
       ]),
     ]),
     h(

@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 /**
- * bun run deploy: what Workers Builds (and the Deploy to Cloudflare button) runs after
- * `bun run build`. Applies D1 migrations to the remote database, then deploys.
+ * bun run deploy (after `bun run build`): applies D1 migrations to the remote database, then
+ * deploys. Needs only `bunx wrangler login` once. Wrangler creates the D1 database and R2
+ * bucket named in wrangler.jsonc on the first deploy, or reuses them by name.
  *
  * On the very first deploy the database may not exist yet (wrangler creates it during
  * `wrangler deploy`). Then the order flips: deploy, then migrate. The app tolerates the few

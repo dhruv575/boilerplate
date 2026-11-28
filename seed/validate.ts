@@ -16,7 +16,7 @@ import { readJson } from "./wrangler";
 
 type Candidate = { url: string; name: string; category: string; author?: string; discovered?: boolean };
 
-const UA = "StacksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
+const UA = "StxcksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
 const args = process.argv.slice(2);
 const outIdx = args.indexOf("--out");
 const out = outIdx >= 0 ? args.splice(outIdx, 2)[1] : "seed/publications.json";

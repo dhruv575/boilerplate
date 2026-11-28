@@ -28,7 +28,7 @@ const RESERVED = new Set([
   "search",
   "settings",
   "welcome",
-  "stacks",
+  "stxcks",
   "support",
   "help",
   "login",

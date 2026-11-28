@@ -5,7 +5,7 @@ interface __BaseEnv_Env {
 	BUCKET: R2Bucket;
 	DB: D1Database;
 	ASSETS: Fetcher;
-	APP_NAME: "Stacks";
+	APP_NAME: "Stxcks";
 	IMAGE_TRANSFORMS: "0";
 	DEV_MODE: string;
 	AUTO_SEED: string;

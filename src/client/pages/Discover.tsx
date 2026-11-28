@@ -209,7 +209,7 @@ function LibraryLoading({ publications, articles }: { publications: number; arti
         <span className="size-2 animate-pulse rounded-full bg-fg" aria-hidden="true" />
         Setting up
       </span>
-      <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.035em] text-balance">Stacks is loading the library…</h2>
+      <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.035em] text-balance">Stxcks is loading the library…</h2>
       <p className="max-w-[520px] text-[15.5px] leading-[1.5] text-muted">
         {publications
           ? `${publications.toLocaleString()} publications found. Fetching their latest posts${articles ? ` (${articles} so far)` : ""}. This page fills in by itself in a minute or so.`
@@ -283,7 +283,7 @@ export function Discover() {
 
   return (
     <div className="shell pt-9 pb-12 max-md:pt-[max(14px,env(safe-area-inset-top))]">
-      <Seo title="Stacks" path="/" />
+      <Seo title="Stxcks" path="/" />
 
       {/* Phone header: title + search entry (a real input takes focus in the tap, see openSearch). */}
       <div className="md:hidden">
@@ -296,7 +296,7 @@ export function Discover() {
                 <b className="w-3/4 rounded-[2px] bg-fg" />
                 <b className="w-1/2 rounded-[2px] bg-fg" />
               </span>
-              Stacks
+              Stxcks
             </h1>
           ) : (
             <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Discover</span>
@@ -316,16 +316,16 @@ export function Discover() {
           className="press mb-6 flex h-[44px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[16px] text-muted"
         >
           <Icon name="search" className="size-[18px]" />
-          Search Stacks
+          Search Stxcks
         </a>
       </div>
 
-      {signedOut && <h1 className="sr-only max-md:hidden">Stacks</h1>}
+      {signedOut && <h1 className="sr-only max-md:hidden">Stxcks</h1>}
 
       {resume && (
         <Link to="/welcome" className="press mb-8 flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">Finish setting up Stacks</span>
+            <span className="block text-[15px] font-semibold">Finish setting up Stxcks</span>
             <span className="block text-[13.5px] text-muted">Step {Math.min(user.onboarding!.step, 4)} of 4 · pick topics and follow a few publications</span>
           </span>
           <span className={buttonClass("primary", "sm")}>Continue</span>
@@ -357,7 +357,7 @@ export function Discover() {
             <aside aria-label="Trending" className="min-w-0">
               <div className="mb-1 flex items-baseline justify-between">
                 <h2 className="text-[19px] font-semibold tracking-[-0.03em]">
-                  {data.trendingRated ? "Trending on Stacks" : "Fresh from popular publications"}
+                  {data.trendingRated ? "Trending on Stxcks" : "Fresh from popular publications"}
                 </h2>
               </div>
               <Trending items={sideTrending} compactList />

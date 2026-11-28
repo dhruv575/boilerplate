@@ -4,7 +4,7 @@
  * main.tsx removes those `data-ssr` tags at boot so there's one owner. Keep the
  * title format and index rules in sync with the server.
  */
-const SITE = "Stacks";
+const SITE = "Stxcks";
 const DEFAULT_DESCRIPTION = "Ratings and notes from readers on the best Substack articles. See what's worth reading, then rate it yourself.";
 
 export function Seo({ title, description, path, index = true }: { title: string; description?: string; path?: string; index?: boolean }) {

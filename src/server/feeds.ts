@@ -1,10 +1,10 @@
 /**
- * RSS: the only way Stacks reads Substack. We fetch a publication's official
+ * RSS: the only way Stxcks reads Substack. We fetch a publication's official
  * `/feed`, keep metadata (title, subtitle, link, date, a short excerpt, cover URL,
  * author) and discard the body. Readers always click through to Substack.
  */
 
-export const USER_AGENT = "StacksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
+export const USER_AGENT = "StxcksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
 export const EXCERPT_MAX = 300;
 
 export interface FeedItem {
