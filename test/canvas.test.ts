@@ -66,8 +66,15 @@ describe("design canvas tokens", () => {
   it("contrast follows WCAG", () => {
     expect(contrast("#000000", "#ffffff")).toBe(21);
     expect(contrast("#777777", "#ffffff")).toBeCloseTo(4.48, 1);
-    const light = contrastChecks(PRESETS.default!.tokens).filter((c) => c.scheme === "light");
-    expect(light.every((c) => c.pass)).toBe(true);
+  });
+
+  it("every token pair passes AA (4.5:1) in light and dark, for tokens.css and every preset", () => {
+    const sets = { "tokens.css": parseTokensCss(css), ...Object.fromEntries(Object.entries(PRESETS).map(([id, p]) => [id, p.tokens])) };
+    for (const [id, t] of Object.entries(sets)) {
+      const checks = contrastChecks(t);
+      expect(new Set(checks.map((c) => c.scheme))).toEqual(new Set(["light", "dark"]));
+      for (const c of checks) expect(c.ratio, `${id} ${c.scheme}: ${c.label}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

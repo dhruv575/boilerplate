@@ -124,7 +124,10 @@
       "enforcedBy": ["lint:stxcks/icon-button-label", "lint:jsx-a11y/label-has-associated-control", "test:e2e/skills/react-design.spec.ts#D14"],
       "reason": "axe label/button-name on every route plus the lint rules."
     },
-    "D15": { "enforcedBy": ["test:e2e/skills/react-design.spec.ts#D15"], "reason": "axe color-contrast on every route in dark (phone) and light (desktop)." },
+    "D15": {
+      "enforcedBy": ["test:e2e/skills/react-design.spec.ts#D15", "test:test/canvas.test.ts"],
+      "reason": "axe color-contrast on every route in dark (phone) and light (desktop)."
+    },
     "D16": {
       "enforcedBy": ["test:e2e/skills/ui.spec.ts#D16", "test:e2e/skills/react-design.spec.ts#D16"],
       "reason": "One h1 per screen; axe landmark/list/aria rules."

@@ -5,9 +5,17 @@
  * (scripts/canvas-plugin.ts) and the tests.
  */
 
-export const COLOR_KEYS = ["bg", "fg", "muted", "surface", "line", "accent"] as const;
+export const COLOR_KEYS = ["bg", "fg", "muted", "surface", "line", "accent", "accent-fg"] as const;
 export type ColorKey = (typeof COLOR_KEYS)[number];
-export const COLOR_LABELS: Record<ColorKey, string> = { bg: "Background", fg: "Ink", muted: "Muted", surface: "Surface", line: "Hairline", accent: "Accent" };
+export const COLOR_LABELS: Record<ColorKey, string> = {
+  bg: "Background",
+  fg: "Ink",
+  muted: "Muted",
+  surface: "Surface",
+  line: "Hairline",
+  accent: "Accent",
+  "accent-fg": "Label on accent",
+};
 
 /** Font choices. `google` fonts are preview-only: saving one needs its stylesheet in index.html first. */
 export const FONTS = {

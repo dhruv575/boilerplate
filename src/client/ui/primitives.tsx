@@ -22,7 +22,7 @@ type Size = "sm" | "md" | "lg" | "sheet" | "form" | "hero" | "action" | "icon" |
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-fg text-bg hover:opacity-90",
-  accent: "bg-accent text-white hover:opacity-90",
+  accent: "bg-accent text-accent-fg hover:opacity-90",
   secondary: "border border-line-strong text-fg hover:bg-surface-subtle",
   ghost: "text-muted-strong hover:bg-surface hover:text-fg",
   danger: "border border-line-strong text-danger hover:bg-surface-subtle",

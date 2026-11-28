@@ -17,13 +17,13 @@ export function contrast(a: string, b: string): number {
   return Math.round(((x! + 0.05) / (y! + 0.05)) * 100) / 100;
 }
 
-/** Pairs checked per scheme: [text, background, label]. "white" is the label on accent buttons. */
-const PAIRS: [ColorKey | "white", ColorKey, string][] = [
+/** Pairs checked per scheme: [text, background, label]. */
+const PAIRS: [ColorKey, ColorKey, string][] = [
   ["fg", "bg", "Ink on background"],
   ["fg", "surface", "Ink on surface"],
   ["muted", "bg", "Muted on background"],
   ["accent", "bg", "Accent on background"],
-  ["white", "accent", "Label on accent button"],
+  ["accent-fg", "accent", "Label on accent button"],
 ];
 
 export interface ContrastCheck {
@@ -37,7 +37,7 @@ export interface ContrastCheck {
 export function contrastChecks(t: Tokens): ContrastCheck[] {
   return (["light", "dark"] as const).flatMap((scheme) =>
     PAIRS.map(([fg, bg, label]) => {
-      const ratio = contrast(fg === "white" ? "white" : t[scheme][fg], t[scheme][bg]);
+      const ratio = contrast(t[scheme][fg], t[scheme][bg]);
       return { scheme, label, ratio, pass: ratio >= 4.5 };
     }),
   );

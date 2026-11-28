@@ -59,6 +59,7 @@
   --surface-subtle: #fafafa;
   --raised: #ffffff; /* active segment, sheets */
   --accent: #2563eb; /* primary links/actions only */
+  --accent-fg: #ffffff; /* label on accent fills (AA 4.5:1 on --accent) */
   --accent-subtle: #eff6ff;
   --star: #171717;
   --new: #b45309;
@@ -96,6 +97,7 @@
   --surface-subtle: #1a1a1d;
   --raised: #30343a;
   --accent: #60a5fa;
+  --accent-fg: #0b1324;
   --accent-subtle: #172554;
   --star: #f2f2ef;
   --new: #e3bc80;
@@ -119,6 +121,8 @@
     --surface-subtle: #1a1a1d;
     --raised: #30343a;
     --accent: #60a5fa;
+    --accent-fg: #0b1324;
+    --accent-fg: #0b1324;
     --accent-subtle: #172554;
     --star: #f2f2ef;
     --new: #e3bc80;

@@ -53,3 +53,26 @@ test("D13 focus is visible on every element reached with Tab", async ({ page }) 
   }
   expect(missing).toEqual([]);
 });
+
+test("D15 accent fills: the accent button label passes axe color-contrast in light and dark", async ({ page }) => {
+  await page.goto("/");
+  await settle(page);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.evaluate(() => {
+      document.getElementById("accent-probe")?.remove();
+      const b = document.createElement("button");
+      b.id = "accent-probe";
+      b.className = "bg-accent text-accent-fg";
+      b.style.cssText = "position:fixed;top:8px;left:8px;z-index:99999;padding:8px 12px;font-size:14px;font-weight:500";
+      b.textContent = "Accent label";
+      document.body.append(b);
+    });
+    const res = await new AxeBuilder({ page }).include("#accent-probe").withRules(["color-contrast"]).analyze();
+    expect(
+      res.passes.map((p) => p.id),
+      `${colorScheme}: axe evaluated the probe`,
+    ).toContain("color-contrast");
+    expect(res.violations, `${colorScheme}: accent label contrast`).toEqual([]);
+  }
+});
