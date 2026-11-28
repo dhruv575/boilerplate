@@ -30,6 +30,9 @@ test("want to read: toggles and persists", async ({ page, request }) => {
   await signUpFresh(page, "Shelver");
   const id = await anyArticleId(request);
   await page.goto(`/a/${id}`);
+  // Wait for the session to load (signed-out UI would open the sign-in sheet instead of saving).
+  await expect(page.getByRole("button", { name: "Sign in" })).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
   const want = isMobile(page) ? page.getByRole("button", { name: "Want to read" }) : page.getByRole("radio", { name: "Want" });
   await want.click();
   await expect.poll(async () => (await (await page.request.get(`/api/articles/${id}`)).json()).myStatus).toBe("want");
