@@ -20,9 +20,9 @@ test("me page: actions row with settings gear; activity above the checklist; set
   // The separate Friends card is gone.
   await expect(page.getByText("Requests and friends")).toHaveCount(0);
   // Stats: read, ratings, following, friends on one line; no notes.
-  const stats = page.locator("header dl > *");
+  const stats = page.locator("header ul[aria-label=Stats] > li");
   await expect(stats).toHaveCount(4);
-  await expect(page.locator("header dl")).not.toContainText("notes");
+  await expect(page.locator("header ul[aria-label=Stats]")).not.toContainText("notes");
   const ys = await stats.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(ys).size).toBe(1);
   await page
@@ -57,7 +57,7 @@ test("public profile, signed out: the sign-up card comes after the sections; Add
   const cta = await page.getByRole("heading", { name: /Follow what .* reads/ }).boundingBox();
   const saved = await page.getByRole("heading", { name: "Saved for later" }).boundingBox();
   expect(cta?.y ?? 0).toBeGreaterThan(saved?.y ?? 0);
-  await expect(page.locator("header dl")).not.toContainText("notes");
+  await expect(page.locator("header ul[aria-label=Stats]")).not.toContainText("notes");
   await page.getByRole("button", { name: /Add friend/ }).click();
   await expect(page.getByRole("dialog")).toContainText(/Sign up to add .* as a friend/);
 });
@@ -82,7 +82,7 @@ test("owner and visitor see the same profile: same header stats, sections and ro
   const handle = (await (await page.request.get("/api/session")).json()).user.handle as string;
   await page.goto("/account");
   const mine = await profileStructure(page);
-  const myStats = await page.locator("header dl dt").allTextContents();
+  const myStats = await page.locator("header ul[aria-label=Stats] li span:last-child").allTextContents();
   // Owner extras present.
   await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
 
@@ -90,7 +90,7 @@ test("owner and visitor see the same profile: same header stats, sections and ro
   await visitor.goto(`/u/${handle}`);
   const theirs = await profileStructure(visitor);
   expect(theirs).toEqual(mine);
-  expect(await visitor.locator("header dl dt").allTextContents()).toEqual(myStats);
+  expect(await visitor.locator("header ul[aria-label=Stats] li span:last-child").allTextContents()).toEqual(myStats);
   expect(mine.map((s) => s.title)).toEqual(["Recent activity", "Saved for later"]);
   expect(mine[0]?.rows.length).toBeGreaterThan(0);
   // Visitor extras only for the visitor.
