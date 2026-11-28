@@ -64,6 +64,14 @@ describe("parseFeed", () => {
   });
 });
 
+it("ignores placeholder descriptions like '...'", () => {
+  const f = parseFeed(
+    `<rss><channel><title>x</title><item><title>T</title><link>https://x.substack.com/p/t</link><description><![CDATA[...]]></description><content:encoded><![CDATA[<p>Real opening paragraph here.</p>]]></content:encoded></item></channel></rss>`,
+  );
+  expect(f.items[0].subtitle).toBeNull();
+  expect(f.items[0].excerpt).toBe("Real opening paragraph here.");
+});
+
 describe("helpers", () => {
   it("strips html and clips on a word boundary", () => {
     expect(stripHtml("<p>Hello&nbsp;<b>world</b></p>")).toBe("Hello world");

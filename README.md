@@ -9,7 +9,7 @@ Goodreads for Substack articles, and a full-stack boilerplate you can deploy in 
 - Over 1,000 real Substack publications, read only through their official RSS feeds. A cron job re-polls them every 6 hours. Readers can add any publication by pasting its URL.
 - Stacks stores metadata only and links out to Substack for reading.
 
-**Stack:** one Cloudflare Worker serves both the React 19 + Vite 8 + React Router SPA (static assets) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for cached cover images, a Cron Trigger, Better Auth 1.7 (GitHub, Google, email), Tailwind v4 and Vercel's UI SDK primitives. Tests run on Vitest inside the Workers runtime against a real local D1.
+**Stack:** one Cloudflare Worker serves both the React 19 + Vite 8 + React Router SPA (static assets) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for cached cover images, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives. Tests run on Vitest inside the Workers runtime against a real local D1.
 
 There is one deploy, and there is no CORS or second host to manage.
 
@@ -26,7 +26,9 @@ npm run seed:demo                   # 10 demo publications, 60 articles, a few r
 npm run dev                         # http://localhost:5173
 ```
 
-Sign in with `demo@stacks.local` / `stacks-demo`, or create an account with email and password. GitHub and Google buttons appear once you add their keys to `.dev.vars`.
+Sign in with `demo@stacks.local` / `stacks-demo`, or create an account with email and password (no setup needed). A GitHub button appears once you add `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` to `.dev.vars`.
+
+Add more providers later (Google, Apple, …) in `src/server/auth.ts`. Password reset needs an email sender (Resend, SES, …); wire it into `emailAndPassword.sendResetPassword` when you have one.
 
 To load the real catalog (1,000+ publications, which takes a few minutes; it fetches each `/feed` politely, 4 at a time):
 
@@ -73,15 +75,13 @@ npx wrangler d1 migrations apply DB --remote
 
 npx wrangler secret put BETTER_AUTH_SECRET   # openssl rand -base64 32
 npx wrangler secret put BETTER_AUTH_URL      # https://stacks.<you>.workers.dev (or your domain)
-npx wrangler secret put GITHUB_CLIENT_ID     # optional, repeat for the other OAuth keys
+npx wrangler secret put GITHUB_CLIENT_ID     # optional
 npx wrangler secret put GITHUB_CLIENT_SECRET
-npx wrangler secret put GOOGLE_CLIENT_ID
-npx wrangler secret put GOOGLE_CLIENT_SECRET
 
 npm run deploy
 ```
 
-**OAuth apps.** Create a GitHub OAuth app and a Google OAuth client. Set their callback URLs to `<BETTER_AUTH_URL>/api/auth/callback/github` and `<BETTER_AUTH_URL>/api/auth/callback/google`. For local dev, add a second app pointing at `http://localhost:5173`.
+**GitHub sign-in (optional).** Create a GitHub OAuth app with callback `<BETTER_AUTH_URL>/api/auth/callback/github`; for local dev, a second app pointing at `http://localhost:5173`.
 
 **Production data.** `npm run seed` writes to the local database only. To seed production, generate the SQL locally (`npm run seed`), then run `npx wrangler d1 execute DB --remote --file seed/.generated/seed.sql`. After that, the cron keeps it fresh.
 

@@ -9,9 +9,7 @@ export function createAuth(env: Env, baseURL?: string) {
   if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
     socialProviders.github = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET };
   }
-  if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
-    socialProviders.google = { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET };
-  }
+  // Add more providers later (Google, Apple, …): see https://www.better-auth.com/docs/authentication
 
   return betterAuth({
     appName: "Stacks",
@@ -20,6 +18,8 @@ export function createAuth(env: Env, baseURL?: string) {
     baseURL: env.BETTER_AUTH_URL || baseURL,
     basePath: "/api/auth",
     trustedOrigins: env.BETTER_AUTH_URL ? [env.BETTER_AUTH_URL] : undefined,
+    // Zero-setup default. Password reset needs an email sender (Resend, SES, …): add
+    // `sendResetPassword` here when you have one.
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     socialProviders,
     user: {
@@ -44,7 +44,6 @@ export type Auth = ReturnType<typeof createAuth>;
 export function enabledProviders(env: Env) {
   return {
     github: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
-    google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     email: true,
   };
 }

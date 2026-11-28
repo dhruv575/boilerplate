@@ -24,6 +24,7 @@ app.use("*", async (c, next) => {
 });
 
 app.get("/health", (c) => c.json({ ok: true }));
+app.get("/config", (c) => c.json({ providers: enabledProviders(c.env) }));
 app.get("/session", (c) => c.json({ user: c.get("user"), providers: enabledProviders(c.env) }));
 
 app.route("/", discoverRoutes);

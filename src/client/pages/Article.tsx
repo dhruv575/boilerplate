@@ -192,7 +192,7 @@ export function Article() {
         </div>
         <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] max-md:text-[26px]">{a.title}</h1>
         {a.excerpt && <p className="mt-4 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
-        <div className="mt-6 flex flex-wrap gap-2.5">
+        <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">
           <a href={a.url} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md", "max-md:h-11")}>
             Read on Substack <span aria-hidden="true">↗</span>
           </a>

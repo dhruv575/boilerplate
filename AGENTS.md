@@ -27,7 +27,7 @@ Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 | Path | Purpose |
 | --- | --- |
 | `src/server/app.ts` | Hono app: session middleware, route mounting, error handling |
-| `src/server/auth.ts` | `createAuth(env)`: Better Auth with GitHub, Google and email/password, plus the `handle` field |
+| `src/server/auth.ts` | `createAuth(env)`: Better Auth with email/password (zero setup) and optional GitHub, plus the `handle` field |
 | `src/server/feeds.ts` | RSS parsing (no dependencies), URL normalization, `storeItems`, `refreshPublication` |
 | `src/server/cron.ts` | `refreshFeeds(env)`, called by `scheduled()` |
 | `src/server/db.ts` | `ARTICLE_SELECT` + `articles()` helper: every list of articles has the same shape |
@@ -59,6 +59,10 @@ node seed/validate.mjs candidates.json   # check new candidate feeds, then merge
 Demo login after `seed:demo`: `demo@stacks.local` / `stacks-demo`.
 
 Never run commands with `--remote`, `wrangler deploy` or `wrangler d1 create` unless the human asks.
+
+## Auth
+
+Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`.
 
 ## Conventions
 

@@ -97,7 +97,9 @@ export function parseFeed(xml: string): ParsedFeed {
     const enclosure = attr(block, "enclosure", "url");
     const enclosureType = attr(block, "enclosure", "type");
     const media = attr(block, "media:content", "url") ?? attr(block, "media:thumbnail", "url");
-    const subtitle = description ? clip(stripHtml(description), 280) : null;
+    const subtitleText = description ? stripHtml(description) : "";
+    // Some publications put "..." or a lone emoji in the description; that's not a subtitle.
+    const subtitle = (subtitleText.match(/[\p{L}\p{N}]/gu) ?? []).length >= 4 ? clip(subtitleText, 280) : null;
     // Excerpt: prefer the subtitle; otherwise the opening of the post, clipped. Never the body.
     const excerpt = subtitle || (content ? clip(stripHtml(content)) : null);
     items.push({

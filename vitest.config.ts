@@ -16,8 +16,6 @@ export default defineConfig(async () => {
             BETTER_AUTH_URL: "http://localhost",
             GITHUB_CLIENT_ID: "",
             GITHUB_CLIENT_SECRET: "",
-            GOOGLE_CLIENT_ID: "",
-            GOOGLE_CLIENT_SECRET: "",
             DEV_MODE: "",
           },
         },

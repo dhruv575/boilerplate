@@ -268,3 +268,78 @@ export function demoSql(now = Date.now()) {
   }
   return out.join("\n");
 }
+
+/* ------------------------------------------------------------------ */
+/* Real-data demo: used by `npm run seed:demo` after `npm run seed`.   */
+/* Keeps the real catalog, removes the fixture publications, and adds  */
+/* the same demo readers following well-known real publications.      */
+/* ------------------------------------------------------------------ */
+
+export const REAL_FOLLOWS = [
+  "noahpinion",
+  "astralcodexten",
+  "construction-physics",
+  "notboring",
+  "lennysnewsletter",
+  "experimental-history",
+  "oneusefulthing",
+  "understandingai",
+];
+/** Extra well-known publications whose recent posts other readers rate. */
+export const REAL_POPULAR = [...REAL_FOLLOWS, "thefp", "paulkrugman", "theovershoot", "adamtooze", "yourlocalepidemiologist", "sinocism"];
+
+/**
+ * @param {{id:number, slug:string}[]} recent recent articles (with covers) from REAL_POPULAR, newest first
+ */
+export function realDemoSql(recent, now = Date.now()) {
+  const rand = rng(7);
+  const ids = USERS.map(([id]) => q(id)).join(",");
+  const out = [
+    `DELETE FROM publication WHERE url LIKE '%.example.com';`,
+    `DELETE FROM rating WHERE user_id IN (${ids});`,
+    `DELETE FROM shelf WHERE user_id IN (${ids});`,
+    `DELETE FROM follow WHERE user_id IN (${ids});`,
+    `DELETE FROM session WHERE userId IN (${ids});`,
+    `DELETE FROM account WHERE userId IN (${ids});`,
+    `DELETE FROM "user" WHERE id IN (${ids});`,
+  ];
+  USERS.forEach(([id, name, email, handle], i) => {
+    const created = new Date(now - (60 - i) * 24 * HOUR).toISOString();
+    out.push(`INSERT INTO "user" (id, name, email, emailVerified, handle, createdAt, updatedAt) VALUES (${[id, name, email, 1, handle, created, created].map(q).join(", ")});`);
+  });
+  const created = new Date(now - 60 * 24 * HOUR).toISOString();
+  out.push(`INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES ('acct_demo', 'u_demo', 'credential', 'u_demo', ${q(DEMO_PASSWORD_HASH)}, ${q(created)}, ${q(created)});`);
+  out.push(
+    `INSERT INTO follow (user_id, publication_id, created_at) SELECT 'u_demo', id, ${now} FROM publication WHERE slug IN (${REAL_FOLLOWS.map(q).join(",")});`,
+  );
+
+  // Other readers rate up to ~2 recent posts per publication, so "Top this week" is real.
+  const perPub = new Map();
+  const picked = recent.filter((a) => {
+    const n = perPub.get(a.slug) ?? 0;
+    if (n >= 2) return false;
+    perPub.set(a.slug, n + 1);
+    return true;
+  });
+  picked.forEach((a, i) => {
+    for (const [uid] of USERS.slice(1)) {
+      if (rand() > 0.75) continue;
+      const base = i < 6 ? 4.4 : 3.6;
+      const stars = Math.min(5, Math.max(1, Math.round(base + rand() * 1.2 - 0.5)));
+      const note = NOTES[Math.floor(rand() * NOTES.length)];
+      const at = now - Math.floor(rand() * 5 * 24 + 1) * HOUR;
+      out.push(`INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${[uid, a.id, stars, note, at, at].map(q).join(", ")});`);
+      out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${[uid, a.id, "read", at].map(q).join(", ")});`);
+    }
+  });
+  // The demo reader: a few ratings, a want list.
+  picked.slice(0, 3).forEach((a, i) => {
+    const at = now - (20 + i) * HOUR;
+    out.push(`INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${["u_demo", a.id, [5, 4, 4][i], null, at, at].map(q).join(", ")});`);
+    out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${["u_demo", a.id, "read", at].map(q).join(", ")});`);
+  });
+  picked.slice(3, 7).forEach((a) => {
+    out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${["u_demo", a.id, "want", now].map(q).join(", ")});`);
+  });
+  return out.join("\n");
+}
