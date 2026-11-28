@@ -258,19 +258,13 @@ export function Discover() {
 
       {/* Phone header: title + search entry (a real input takes focus in the tap, see openSearch). */}
       <div className="md:hidden">
-        <div className="mt-1 mb-4 flex items-baseline justify-between">
-          <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]" aria-hidden={signedOut}>
-            {signedOut ? "Stacks" : "Discover"}
-          </span>
-          {!signedOut && data?.user && <span className="text-[13px] text-muted">{greeting()}, {firstName(data.user.name)}</span>}
-        </div>
         <a
           href="/search"
           onClick={(e) => {
             e.preventDefault();
             openSearch(navigate);
           }}
-          className="press mb-6 flex h-[44px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[16px] text-muted"
+          className="press mt-1 mb-6 flex h-[44px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[16px] text-muted"
         >
           <Icon name="search" className="size-[18px]" />
           Search Stacks
