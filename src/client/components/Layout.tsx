@@ -1,10 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from "react-router";
 import { signOut, useSession } from "../lib/auth";
+import { useIsMobile } from "../lib/media";
 import { useTheme } from "../lib/theme";
 import { recoverChunk } from "../lib/version-skew";
 import { Avatar, cx, Icon } from "../ui/primitives";
-import { useIsMobile } from "../ui/Sheet";
 import { SkeletonTheme } from "../ui/skeleton";
 import { Toaster } from "../ui/Toaster";
 

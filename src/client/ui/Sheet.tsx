@@ -1,20 +1,9 @@
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
 import { Drawer, DrawerBackdrop, DrawerContent, DrawerTitle } from "@ui-sdk/react/drawer";
-import { type ReactNode, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
+import { useIsMobile } from "../lib/media";
 
-const MOBILE = "(max-width: 720px)";
-
-export function useIsMobile() {
-  return useSyncExternalStore(
-    (l) => {
-      const mq = matchMedia(MOBILE);
-      mq.addEventListener("change", l);
-      return () => mq.removeEventListener("change", l);
-    },
-    () => matchMedia(MOBILE).matches,
-    () => false,
-  );
-}
+export { useIsMobile } from "../lib/media";
 
 /**
  * A bottom sheet on phones (UI SDK Drawer, draggable) and a centered dialog on
