@@ -1,6 +1,6 @@
-import { env } from "cloudflare:test";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "bun:test";
 import { ARTICLE_INDEXABLE, esc, jsonLd, metaFor, renderPage, robotsTxt, SITEMAP_PAGE } from "../src/server/seo";
+import { env } from "./harness";
 import { call, seedDemo } from "./helpers";
 
 const BASE = "https://stacks.example";
@@ -21,7 +21,8 @@ describe("robots.txt and llms.txt", () => {
     const res = await call("/robots.txt");
     expect(res.status).toBe(200);
     const txt = await res.text();
-    for (const rule of ["Disallow: /api/", "Allow: /api/img/", "Disallow: /search", "Disallow: /me", "Disallow: /account", "Sitemap: "]) expect(txt).toContain(rule);
+    for (const rule of ["Disallow: /api/", "Allow: /api/img/", "Disallow: /search", "Disallow: /me", "Disallow: /account", "Sitemap: "])
+      expect(txt).toContain(rule);
     expect(txt).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
     // AI crawlers are allowed: no bot-specific group blocks the site.
     expect(txt).not.toMatch(/User-agent: (GPTBot|ClaudeBot|Google-Extended|CCBot)/);
@@ -136,9 +137,50 @@ describe("indexing rules (option A)", () => {
   it("indexes every publication with posts, noindexes one with none", async () => {
     await env.DB.prepare(`INSERT INTO publication (slug, name, url, category) VALUES ('empty-pub', 'Empty', 'https://empty.substack.com', 'Culture')`).run();
     expect((await metaFor("/p/empty-pub", env.DB, BASE)).index).toBe(false);
-    const one = await env.DB.prepare(`SELECT p.slug FROM publication p WHERE (SELECT COUNT(*) FROM article x WHERE x.publication_id = p.id) BETWEEN 1 AND 2 LIMIT 1`).first<{ slug: string }>();
+    const one = await env.DB.prepare(
+      `SELECT p.slug FROM publication p WHERE (SELECT COUNT(*) FROM article x WHERE x.publication_id = p.id) BETWEEN 1 AND 2 LIMIT 1`,
+    ).first<{ slug: string }>();
     if (one) expect((await metaFor(`/p/${one.slug}`, env.DB, BASE)).index).toBe(true);
     const xml = await (await call("/sitemaps/publications-1.xml")).text();
     expect(xml).not.toContain("/p/empty-pub<");
+  });
+});
+
+describe("Open Graph cards", () => {
+  it("every public entity points og:image / twitter:image at its 1200x630 card", async () => {
+    const pub = (await env.DB.prepare(`SELECT slug FROM publication LIMIT 1`).first<{ slug: string }>())!.slug;
+    for (const [path, card] of [
+      [`/a/${rated}`, `/og/a/${rated}.png`],
+      [`/p/${pub}`, `/og/p/${pub}.png`],
+      ["/u/priya", "/og/u/priya.png"],
+    ] as const) {
+      const html = await (await call(path)).text();
+      expect(html).toContain(`<meta property="og:image" content="http://localhost${card}">`);
+      expect(html).toContain(`<meta name="twitter:image" content="http://localhost${card}">`);
+      expect(html).toContain(`<meta property="og:image:width" content="1200">`);
+      expect(html).toContain(`<meta property="og:image:height" content="630">`);
+      expect(html).toContain(`<meta property="og:image:type" content="image/png">`);
+      expect(html).toContain(`<meta name="twitter:card" content="summary_large_image">`);
+      expect(html).toMatch(/<meta property="og:image:alt" content="[^"]+">/);
+    }
+    // Home and other pages use the default card.
+    expect(await (await call("/")).text()).toContain(`<meta property="og:image" content="http://localhost/og.jpg">`);
+  });
+
+  it("card routes: unknown entities 404; known ones render a real 1200x630 PNG and cache it in R2", async () => {
+    expect((await call("/og/a/999999.png")).status).toBe(404);
+    expect((await call("/og/p/no-such-pub.png")).status).toBe(404);
+    expect((await call("/og/u/nobody-here.png")).status).toBe(404);
+    expect((await call(`/og/a/${rated}.jpg`)).status).toBe(404);
+    const handle = (await env.DB.prepare(`SELECT handle FROM "user" WHERE handle IS NOT NULL LIMIT 1`).first<{ handle: string }>())!.handle;
+    for (const path of [`/og/a/${rated}.png`, `/og/u/${handle}.png`]) {
+      const res = await call(path);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toBe("image/png");
+      const png = new Uint8Array(await res.arrayBuffer());
+      expect([...png.slice(1, 4)].map((b) => String.fromCharCode(b)).join("")).toBe("PNG");
+      const view = new DataView(png.buffer);
+      expect([view.getUint32(16), view.getUint32(20)]).toEqual([1200, 630]); // IHDR width/height
+    }
   });
 });

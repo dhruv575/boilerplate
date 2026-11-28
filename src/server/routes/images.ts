@@ -19,8 +19,8 @@ const snap = (w: number) => WIDTHS.find((x) => x >= w) ?? WIDTHS.at(-1)!;
  * request. Ask it for the size we display instead of the multi-megabyte original.
  * Non-Substack hosts are fetched as-is.
  */
-export function resizedUrl(url: string, width: number): string {
-  const t = `w_${width},c_limit,f_webp,q_auto:good,fl_progressive:steep`;
+export function resizedUrl(url: string, width: number, format: "webp" | "jpg" = "webp", height?: number): string {
+  const t = height ? `w_${width},h_${height},c_fill,f_${format},q_auto:good` : `w_${width},c_limit,f_${format},q_auto:good,fl_progressive:steep`;
   try {
     const u = new URL(url);
     if (u.hostname === "substackcdn.com" && u.pathname.startsWith("/image/fetch/")) {
@@ -53,7 +53,7 @@ imageRoutes.get("/:id", async (c) => {
   }
 
   const row = await c.env.DB.prepare(`SELECT cover_url FROM article WHERE id = ?`).bind(id).first<{ cover_url: string | null }>();
-  if (!row?.cover_url || !row.cover_url.startsWith("https://")) return c.notFound();
+  if (!row?.cover_url?.startsWith("https://")) return c.notFound();
 
   // 1) Substack's public image CDN resizes for free with no quota (covers ~all rows).
   // 2) Other hosts: Cloudflare Images `cf.image` when IMAGE_TRANSFORMS=1 (quota-limited;
@@ -68,7 +68,8 @@ imageRoutes.get("/:id", async (c) => {
   };
   let upstream = await fetch(sized, init).catch(() => null);
   // Transform failed (quota 9422, unsupported, local mock): fall back to the original.
-  if (useCf && !upstream?.ok) upstream = await fetch(row.cover_url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+  if (useCf && !upstream?.ok)
+    upstream = await fetch(row.cover_url, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(8000) }).catch(() => null);
   const type = upstream?.headers.get("content-type") ?? "";
   if (!upstream?.ok || !type.startsWith("image/")) return c.notFound();
   const bytes = await upstream.arrayBuffer();

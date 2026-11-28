@@ -12,8 +12,10 @@
 import { Hono } from "hono";
 import { CATEGORIES } from "../shared/types";
 import type { AppEnv } from "./env";
+import { og } from "./og";
 
 export const seo = new Hono<AppEnv>();
+seo.route("/", og);
 
 /* ---------------- helpers ---------------- */
 
@@ -61,7 +63,10 @@ export function headTags(m: PageMeta, base: string): string {
     `<meta property="og:image:alt" content="${esc(m.imageAlt ?? m.title)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
   );
-  if (!m.image) t.push(`<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`);
+  // The default card and every /og/ card are 1200x630.
+  if (!m.image || m.image.startsWith("/og/")) t.push(`<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`);
+  if (m.image?.startsWith("/og/")) t.push(`<meta property="og:image:type" content="image/png">`);
+  t.push(`<meta name="twitter:image" content="${esc(image)}">`, `<meta name="twitter:image:alt" content="${esc(m.imageAlt ?? m.title)}">`);
   if (canonical) t.push(`<meta property="og:url" content="${esc(canonical)}">`);
   if (m.publishedAt) t.push(`<meta property="article:published_time" content="${iso(m.publishedAt)}">`);
   for (const d of m.jsonLd ?? []) t.push(`<script type="application/ld+json">${jsonLd(d)}</script>`);
@@ -102,13 +107,16 @@ const notFound = (what: string): PageMeta => ({
 const privatePage = (title: string): PageMeta => ({ status: 200, title: `${title} · ${SITE}`, description: DEFAULT_DESCRIPTION, path: null, index: false });
 
 export async function metaFor(path: string, db: D1Database, base: string): Promise<PageMeta> {
-  const seg = path.split("/").filter(Boolean).map((s) => {
-    try {
-      return decodeURIComponent(s);
-    } catch {
-      return s;
-    }
-  });
+  const seg = path
+    .split("/")
+    .filter(Boolean)
+    .map((s) => {
+      try {
+        return decodeURIComponent(s);
+      } catch {
+        return s;
+      }
+    });
 
   if (seg.length === 0) {
     return {
@@ -143,14 +151,26 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       )
       .bind(Number(id))
       .first<{
-        id: number; title: string; subtitle: string | null; excerpt: string | null; author: string | null; url: string;
-        published_at: number; cover_url: string | null; slug: string; pub_name: string; pub_url: string; category: string; n: number; avg: number | null;
+        id: number;
+        title: string;
+        subtitle: string | null;
+        excerpt: string | null;
+        author: string | null;
+        url: string;
+        published_at: number;
+        cover_url: string | null;
+        slug: string;
+        pub_name: string;
+        pub_url: string;
+        category: string;
+        n: number;
+        avg: number | null;
       }>();
     if (!a) return notFound("Article");
     const rated = a.n > 0 ? ` Rated ${a.avg!.toFixed(1)}/5 by ${a.n} reader${a.n === 1 ? "" : "s"} on ${SITE}.` : "";
     const description = clip(`${a.subtitle || a.excerpt || `${a.title}, from ${a.pub_name}.`}${rated}`, 160);
     const path = `/a/${a.id}`;
-    const image = a.cover_url ? `/api/img/${a.id}?w=1456` : null;
+    const cover = a.cover_url ? `/api/img/${a.id}?w=1456` : null;
     return {
       status: 200,
       title: `${a.title} · ${a.pub_name} · ${SITE}`,
@@ -158,8 +178,8 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       path,
       index: a.n >= 1,
       type: "article",
-      image,
-      imageAlt: a.title,
+      image: `/og/a/${a.id}.png`,
+      imageAlt: `${a.title}, from ${a.pub_name}${a.n > 0 ? `, rated ${a.avg!.toFixed(1)}/5` : ""}`,
       publishedAt: a.published_at,
       jsonLd: [
         {
@@ -170,13 +190,20 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
           url: base + path,
           mainEntityOfPage: base + path,
           datePublished: iso(a.published_at),
-          ...(image ? { image: [base + image] } : {}),
+          ...(cover ? { image: [base + cover] } : {}),
           ...(a.author ? { author: { "@type": "Person", name: a.author } } : {}),
           publisher: { "@type": "Organization", name: a.pub_name, url: a.pub_url },
           isBasedOn: a.url,
-          ...(a.n > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(a.avg!.toFixed(2)), ratingCount: a.n, bestRating: 5, worstRating: 1 } } : {}),
+          ...(a.n > 0
+            ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(a.avg!.toFixed(2)), ratingCount: a.n, bestRating: 5, worstRating: 1 } }
+            : {}),
         },
-        crumbs(base, [[SITE, "/"], [a.category, `/c/${encodeURIComponent(a.category)}`], [a.pub_name, `/p/${a.slug}`], [a.title, path]]),
+        crumbs(base, [
+          [SITE, "/"],
+          [a.category, `/c/${encodeURIComponent(a.category)}`],
+          [a.pub_name, `/p/${a.slug}`],
+          [a.title, path],
+        ]),
       ],
       body: `<article><p>${link(`/p/${a.slug}`, a.pub_name)}${a.author ? ` · ${esc(a.author)}` : ""}</p><h1>${esc(a.title)}</h1>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ""}<p>${link(a.url, "Read on Substack")}</p></article>`,
     };
@@ -190,7 +217,17 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
          FROM publication p WHERE p.slug = ?`,
       )
       .bind(id)
-      .first<{ id: number; slug: string; name: string; author: string | null; description: string | null; url: string; category: string; image: string | null; n: number }>();
+      .first<{
+        id: number;
+        slug: string;
+        name: string;
+        author: string | null;
+        description: string | null;
+        url: string;
+        category: string;
+        image: string | null;
+        n: number;
+      }>();
     if (!p) return notFound("Publication");
     const recent = await db
       .prepare(`SELECT id, title FROM article WHERE publication_id = ? ORDER BY published_at DESC LIMIT 10`)
@@ -204,6 +241,8 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       description,
       path,
       index: p.n >= 1,
+      image: `/og/p/${p.slug}.png`,
+      imageAlt: `${p.name} on ${SITE}`,
       jsonLd: [
         {
           "@context": "https://schema.org",
@@ -224,7 +263,11 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
             itemListElement: recent.results.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/a/${r.id}`, name: r.title })),
           },
         },
-        crumbs(base, [[SITE, "/"], [p.category, `/c/${encodeURIComponent(p.category)}`], [p.name, path]]),
+        crumbs(base, [
+          [SITE, "/"],
+          [p.category, `/c/${encodeURIComponent(p.category)}`],
+          [p.name, path],
+        ]),
       ],
       body: `<h1>${esc(p.name)}</h1>${p.description ? `<p>${esc(p.description)}</p>` : ""}<ul>${recent.results.map((r) => `<li>${link(`/a/${r.id}`, r.title)}</li>`).join("")}</ul>`,
     };
@@ -258,7 +301,10 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
             itemListElement: top.results.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/p/${p.slug}`, name: p.name })),
           },
         },
-        crumbs(base, [[SITE, "/"], [name, path]]),
+        crumbs(base, [
+          [SITE, "/"],
+          [name, path],
+        ]),
       ],
       body: `<h1>${esc(name)}</h1><ul>${top.results.map((p) => `<li>${link(`/p/${p.slug}`, p.name)}</li>`).join("")}</ul>`,
     };
@@ -283,6 +329,8 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       path,
       index: !!u.ok,
       type: "profile",
+      image: `/og/u/${u.handle}.png`,
+      imageAlt: `${u.name} (@${u.handle}) on ${SITE}`,
       jsonLd: [
         {
           "@context": "https://schema.org",
@@ -433,7 +481,7 @@ seo.get("/sitemap.xml", async (c) => {
   }
 });
 
-seo.get("/sitemaps/:file{[a-z0-9-]+\.xml}", async (c) => {
+seo.get("/sitemaps/:file{[a-z0-9-]+.xml}", async (c) => {
   const base = origin(c);
   const file = c.req.param("file").replace(/\.xml$/, "");
   const db = c.env.DB;
@@ -448,7 +496,10 @@ seo.get("/sitemaps/:file{[a-z0-9-]+\.xml}", async (c) => {
     const fam = m && FAMILIES[m[1]];
     const page = m ? Number(m[2]) : 0;
     if (!fam || page < 1) return c.notFound();
-    const r = await db.prepare(fam.page).bind(SITEMAP_PAGE, (page - 1) * SITEMAP_PAGE).all<Record<string, unknown>>();
+    const r = await db
+      .prepare(fam.page)
+      .bind(SITEMAP_PAGE, (page - 1) * SITEMAP_PAGE)
+      .all<Record<string, unknown>>();
     if (!r.results.length) return c.notFound();
     return urlset(r.results.map((row) => ({ loc: fam.loc(row, base), lastmod: (row[fam.lastmod] as number | null) ?? undefined })));
   } catch (err) {
