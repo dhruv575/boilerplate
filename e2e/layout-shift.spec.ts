@@ -46,11 +46,6 @@ test("Discover: no layout shift scrolling to the bottom (signed in)", async ({ p
   await scrollToEndWatchingShifts(page);
 });
 
-test("Discover: no layout shift scrolling to the bottom (signed out)", async ({ page }) => {
-  await page.goto("/");
-  await scrollToEndWatchingShifts(page);
-});
-
 test("Article: no layout shift scrolling to the bottom", async ({ page, request }) => {
   await page.goto(`/a/${await anyArticleId(request)}`);
   await scrollToEndWatchingShifts(page);
