@@ -36,7 +36,8 @@ bun run ui:find --all              # the whole inventory, most-used first
 | Icon                                  | `Icon name=…` (add a path to the union)                                               | inline `<svg>` in a page               |
 | Inline metadata separator             | `Sep`                                                                                 | literal glyphs                         |
 | Stars                                 | `StarRow` (a given rating), `AvgStars` (average), `StarPicker` (input)                | custom star loops                      |
-| Avatar / cover image                  | `Avatar`, `Cover` (generated fallback built in)                                       | `<img>` with a grey box                |
+| Avatar / cover image                  | `Avatar`, `Cover` (generated fallback built in), `PubMark` (a publication's logo)     | `<img>` with a grey box                |
+| Change a profile photo                | `AvatarEditor` (`components/avatar-editor`)                                           | a second file picker                   |
 | Text input / prefix / multi-line      | `TextInput`, `PrefixInput`, `TextArea` (`ui/text-input`)                              | raw `<input>`/`<textarea>`             |
 | Tabs / segmented choice               | `PillTabs`, `Segmented` (`ui/tabs`)                                                   | a hand-rolled radiogroup               |
 | Sheet / dialog                        | `Sheet` (`ui/Sheet`); `card` for short tasks                                          | SDK Drawer/Dialog directly             |
@@ -55,6 +56,8 @@ bun run ui:find --all              # the whole inventory, most-used first
 | Pushed screen header                  | `BackHeader` (Back + h1 + optional trailing slot)                                     | per-page back buttons                  |
 | Follow / friend action                | `FollowButton`, `FriendButton`                                                        | inline API calls in pages              |
 | Signed-out invitation                 | `SignUpCard` (after content)                                                          | hero banners                           |
+| Count badge (pending requests)        | `Badge` (`components/friends`)                                                        | a red dot per page                     |
+| Page head tags on SPA navigation      | `Seo` (`components/Seo`)                                                              | `document.title` in an effect          |
 
 Keep this table current: a new shared component adds a row in the same change.
 

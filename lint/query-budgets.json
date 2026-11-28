@@ -1,0 +1,23 @@
+{
+  "$comment": "Rows-read budget per endpoint (optimizing-queries Q1): the 'after' numbers in docs/audit/queries.md with ~50% headroom (min 50). Raising one needs a reason in docs/audit/queries.md.",
+  "Discover (signed out)": 5250,
+  "Discover (signed in)": 12750,
+  "Article": 50,
+  "Publication": 100,
+  "Category": 250,
+  "Search": 2500,
+  "Shelves": 100,
+  "Following": 100,
+  "Profile": 150,
+  "Me profile": 100,
+  "Onboarding publications": 3200,
+  "Onboarding articles": 50,
+  "Session": 10,
+  "Friends inbox": 50,
+  "Friends badge": 10,
+  "Article page HTML (SEO)": 50,
+  "Publication page HTML (SEO)": 50,
+  "Sitemap index": 2700,
+  "Sitemap articles": 100,
+  "Sitemap publications": 1600
+}

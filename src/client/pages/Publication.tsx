@@ -102,7 +102,7 @@ export function Category() {
     <div className="shell pt-9 max-md:pt-safe-16">
       <Seo title={`${name} on Substack: top-rated articles`} path={`/c/${encodeURIComponent(name)}`} index={!!data?.publications.length} />
       <h1 className="text-30 font-semibold tracking-n040">{name}</h1>
-      <div className="mt-8 grid gap-12 md:grid-cols-aside-300">
+      <div className="mt-8 grid grid-cols-1 gap-12 md:grid-cols-aside-300">
         <section>
           <h2 className="mb-1 text-18 font-medium tracking-n020">Latest posts</h2>
           {loading ? <ArticleRowSkeleton count={6} /> : data?.articles.map((a) => <ArticleRow key={a.id} a={a} />)}

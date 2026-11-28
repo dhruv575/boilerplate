@@ -93,7 +93,7 @@ function Lead({ a }: { a: ArticleCard }) {
           <p className="clamp-2 mt-2.5 max-w-620px text-16 leading-155 text-muted-strong max-md:text-15">{a.subtitle || a.excerpt}</p>
         )}
       </ArticleLink>
-      <div className="mt-4 flex items-center justify-between gap-4 text-13_5">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-13_5">
         <div className="flex items-center">
           <StarPicker
             value={a.myStars}
@@ -115,7 +115,7 @@ function Lead({ a }: { a: ArticleCard }) {
 /** Ranked list. Numbers are part of the design: large, tabular, quiet. */
 function Trending({ items, compactList = false }: { items: ArticleCard[]; compactList?: boolean }) {
   return (
-    <ol className={cx("grid", compactList ? "" : "md:grid-cols-2 md:gap-x-10")}>
+    <ol className={cx("grid grid-cols-1", compactList ? "" : "md:grid-cols-2 md:gap-x-10")}>
       {items.map((a, i) => (
         <li key={a.id} className="border-b border-line last:border-b-0 md:[&:nth-last-child(2)]:border-b-0">
           <ArticleLink a={a} className="press group flex items-start gap-4 py-3.5">
@@ -158,7 +158,7 @@ function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
       ) : (
         <span className="mt-3 line-clamp-3 flex-1 text-15 leading-145 font-medium tracking-n010">{n.article.title}</span>
       )}
-      <span className="mt-3 truncate text-12_5 text-muted">
+      <span className="mt-3 truncate text-12_5 text-muted-strong">
         {n.note ? (
           <>
             on <span className="text-fg">{n.article.title}</span>

@@ -24,10 +24,13 @@ jobs:
       - name: Install
         run: bun install --frozen-lockfile
 
+      - name: Local setup (.dev.vars, migrations, offline demo fixture; check-queries needs the seeded D1)
+        run: bun run setup --fixture
+
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Format, lint and skill checks (oxfmt, oxlint, scripts)
+      - name: Check (oxfmt, oxlint + stxcks/shadcn rules, skill coverage, query plans and budgets)
         run: bun run check
 
       - name: Unit + API tests (bun test, Miniflare D1)
@@ -35,9 +38,6 @@ jobs:
 
       - name: Build
         run: bun run build
-
-      - name: Local setup (.dev.vars, migrations, offline demo fixture)
-        run: bun run setup --fixture
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4

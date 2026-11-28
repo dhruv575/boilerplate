@@ -13,7 +13,7 @@
     "e2e": "bunx playwright test",
     "lint": "oxlint",
     "format": "oxfmt",
-    "check": "bun run format:check && bun run lint",
+    "check": "bun run format:check && bun run lint && bun scripts/check-skills.ts && bun scripts/check-queries.ts",
     "verify": "bun run typecheck && bun run check && bun run test && bun run build && bun run e2e",
     "cf-typegen": "wrangler types --env-interface Env worker-configuration.d.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",
@@ -24,7 +24,9 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "seed:remote": "bun scripts/seed-remote.ts",
     "ui:find": "bun scripts/ui-find.ts",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "check:skills": "bun scripts/check-skills.ts",
+    "check:queries": "bun scripts/check-queries.ts"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "2.6.2",

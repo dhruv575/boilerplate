@@ -175,7 +175,9 @@
     "stxcks/no-query-in-loop": "error",
     "stxcks/no-unbounded-count": "error",
     "stxcks/no-offset-pagination": "error",
-    "stxcks/no-bun-in-src": "error"
+    "stxcks/no-bun-in-src": "error",
+    "stxcks/d1-via-helpers": "error",
+    "react/set-state-in-effect": "error"
   },
   "overrides": [
     {

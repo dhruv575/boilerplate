@@ -110,11 +110,13 @@ function Byline({ a }: { a: ArticleDetail }) {
  * the cover's height. Desktop: a short banner, then the title and the meta line.
  */
 function ArticleHead({ a }: { a: ArticleDetail }) {
+  // One LCP image per breakpoint: the hidden cover stays lazy, so it is never fetched (R11).
+  const mobile = useIsMobile();
   return (
     <>
-      <Cover priority sizes="760px" src={a.cover} seed={a.publication.name} className="mb-6 aspect-3/1 w-full rounded-lg max-md:hidden" />
+      <Cover priority={!mobile} sizes="760px" src={a.cover} seed={a.publication.name} className="mb-6 aspect-3/1 w-full rounded-lg max-md:hidden" />
       <div className="flex items-center gap-3.5" data-testid="article-head">
-        <Cover priority sizes="76px" src={a.cover} seed={a.publication.name} className="size-76px shrink-0 rounded-r14 md:hidden" />
+        <Cover priority={mobile} sizes="76px" src={a.cover} seed={a.publication.name} className="size-76px shrink-0 rounded-r14 md:hidden" />
         <div className="min-w-0 flex-1">
           <h1 className="text-32 leading-115 font-semibold tracking-n040 text-balance max-md:line-clamp-3 max-md:text-20 max-md:leading-122 max-md:tracking-n030">
             {a.title}
@@ -149,14 +151,14 @@ function ArticleSkeleton() {
   const a = SAMPLE_DETAIL;
   return (
     <MeasuredSkeleton label="Loading article">
-      <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 md:grid-cols-aside-340">
-        <article>
+      <div className="shell grid grid-cols-1 gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 md:grid-cols-aside-340">
+        <article className="min-w-0">
           <ArticleHead a={a} />
           <div className={ROW}>
-            <span className={buttonClass("primary", "md", "h-tap")}>Rate</span>
-            <span className={buttonClass("secondary", "md", "h-tap")}>Read</span>
-            <span className={buttonClass("secondary", "md", "h-tap")}>Save for later</span>
-            <span className={buttonClass("secondary", "md", "size-tap px-0")} />
+            <span className={buttonClass("primary", "action", "min-w-0")}>Rate</span>
+            <span className={buttonClass("secondary", "action", "min-w-0")}>Read</span>
+            <span className={buttonClass("secondary", "action", "min-w-0")}>Save for later</span>
+            <span className={buttonClass("secondary", "icon")} />
           </div>
         </article>
         <aside className="max-md:hidden">
@@ -232,7 +234,7 @@ export function Article() {
   );
 
   return (
-    <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 max-md:pb-72px md:grid-cols-aside-340">
+    <div className="shell grid grid-cols-1 gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 max-md:pb-72px md:grid-cols-aside-340">
       <Seo
         title={`${a.title} | ${a.publication.name}`}
         description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`}

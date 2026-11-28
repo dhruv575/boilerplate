@@ -328,6 +328,11 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       .first<{ id: string; name: string; handle: string; n: number; ok: number }>();
     if (!u) return notFound("Reader");
     const path = `/u/${u.handle}`;
+    // Internal links for crawlers (seo S18): the reader's latest public ratings.
+    const recent = await db
+      .prepare(`SELECT a.id, a.title FROM rating r JOIN article a ON a.id = r.article_id WHERE r.user_id = ? ORDER BY r.created_at DESC LIMIT 10`)
+      .bind(u.id)
+      .all<{ id: number; title: string }>();
     // Only public profile fields (name, handle, rating count). Never email or shelves marked private.
     return {
       status: 200,
@@ -346,7 +351,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
           mainEntity: { "@type": "Person", name: u.name, alternateName: `@${u.handle}`, url: base + path },
         },
       ],
-      body: `<h1>${esc(u.name)}</h1><p>@${esc(u.handle)} | ${u.n} ratings</p>`,
+      body: `<h1>${esc(u.name)}</h1><p>@${esc(u.handle)} | ${u.n} ratings</p><ul>${recent.results.map((r) => `<li>${link(`/a/${r.id}`, r.title)}</li>`).join("")}</ul>`,
     };
   }
 

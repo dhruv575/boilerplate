@@ -177,10 +177,10 @@
   width: min(420px, calc(100vw - 32px));
 }
 @utility grid-cols-aside-300 {
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: minmax(0, 1fr) 300px;
 }
 @utility grid-cols-aside-340 {
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 340px;
 }
 @utility grid-cols-aside-380 {
   grid-template-columns: minmax(0, 1fr) 380px;

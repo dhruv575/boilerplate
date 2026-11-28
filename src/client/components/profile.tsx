@@ -50,29 +50,27 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
       </div>
       {user.bio && <p className="mt-3.5 max-w-560px text-15 leading-155 text-muted-strong">{user.bio}</p>}
       {stats && (
-        <dl className="-ml-2 mt-4 flex flex-nowrap gap-x-0.5 overflow-hidden">
+        <ul aria-label="Stats" className="-ml-2 mt-4 flex flex-nowrap gap-x-0.5 overflow-hidden">
           {stats.map((s) => {
             const body = (
               <>
-                <dd className="num text-15 font-semibold text-fg">{compact(s.value)}</dd>
-                <dt className="text-14 text-muted">{s.label}</dt>
+                <span className="num text-15 font-semibold text-fg">{compact(s.value)}</span>
+                <span className="text-14 text-muted">{s.label}</span>
               </>
             );
             return s.to ? (
-              <Link
-                key={s.label}
-                to={s.to}
-                className="press flex min-h-tap shrink-0 items-center gap-1 rounded-sm px-2 whitespace-nowrap hover:bg-surface md:min-h-9"
-              >
-                {body}
-              </Link>
+              <li key={s.label} className="flex shrink-0">
+                <Link to={s.to} className="press flex min-h-tap shrink-0 items-center gap-1 rounded-sm px-2 whitespace-nowrap hover:bg-surface md:min-h-9">
+                  {body}
+                </Link>
+              </li>
             ) : (
-              <div key={s.label} className="flex min-h-tap shrink-0 items-center gap-1 px-2 whitespace-nowrap md:min-h-9">
+              <li key={s.label} className="flex min-h-tap shrink-0 items-center gap-1 px-2 whitespace-nowrap md:min-h-9">
                 {body}
-              </div>
+              </li>
             );
           })}
-        </dl>
+        </ul>
       )}
       {actions && <div className="mt-4 flex gap-2.5 max-md:[&>:not(.aspect-square)]:flex-1">{actions}</div>}
     </header>

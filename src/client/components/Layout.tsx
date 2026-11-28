@@ -89,7 +89,10 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
     // Semantic-element rule is off (jsx-a11y/prefer-tag-over-role): the <search> element needs Safari 17+; role="search" on the form is the widely supported landmark.
     <form
       role="search"
-      className={cx("flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:text-fg", className)}
+      className={cx(
+        "flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:text-fg focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent",
+        className,
+      )}
       onSubmit={(e) => {
         e.preventDefault();
         window.clearTimeout(timer.current);
