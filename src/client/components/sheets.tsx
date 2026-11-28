@@ -154,12 +154,12 @@ export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onO
           void submit(new FormData(e.currentTarget));
         }}
       >
-        <TextInput name="url" required placeholder="https://example.substack.com" aria-label="Substack URL" autoFocus />
+        <TextInput name="url" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" enterKeyHint="go" required placeholder="https://example.substack.com" aria-label="Substack URL" autoFocus />
         <select
           name="category"
           aria-label="Category"
           defaultValue="Culture"
-          className="h-10 rounded-[var(--radius-sm)] border border-line-strong bg-bg px-3 text-[14px] max-md:h-12 max-md:rounded-[18px]"
+          className="h-10 rounded-[var(--radius-sm)] border border-line-strong bg-bg px-3 text-[14px] max-md:h-12 max-md:rounded-[18px] max-md:text-[16px]"
         >
           {CATEGORIES.map((c) => (
             <option key={c}>{c}</option>

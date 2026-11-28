@@ -6,6 +6,9 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
 import { prefetch, queryClient } from "./lib/api";
 import { applyTheme } from "./lib/theme";
+// Search is in the main bundle: tapping search must mount its input in the same frame,
+// or keystrokes land in the focus proxy while a chunk downloads (see mobile-web M1).
+import { Search } from "./pages/Search";
 
 applyTheme();
 // The Worker injected per-route head tags for crawlers; <Seo> owns them from here on.
@@ -47,7 +50,7 @@ const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       { path: "/", loader: warm(() => "/discover"), lazy: page(() => import("./pages/Discover"), "Discover") },
-      { path: "/search", lazy: page(() => import("./pages/Search"), "Search") },
+      { path: "/search", Component: Search },
       { path: "/a/:id", loader: warm((p) => (preloadHero(p.id), `/articles/${p.id}`)), lazy: page(() => import("./pages/Article"), "Article") },
       { path: "/p/:slug", loader: warm((p) => `/publications/${p.slug}`), lazy: page(() => import("./pages/Publication"), "Publication") },
       { path: "/c/:name", lazy: page(() => import("./pages/Publication"), "Category") },

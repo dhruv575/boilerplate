@@ -29,10 +29,10 @@ export function PrefetchLink({ data, chunk, ...props }: LinkProps & { data: stri
   return <Link {...props} onMouseEnter={warm} onFocus={warm} onTouchStart={warm} />;
 }
 
-const ArticleLink = ({ a, ...props }: Omit<LinkProps, "to"> & { a: Card }) => (
+export const ArticleLink = ({ a, ...props }: Omit<LinkProps, "to"> & { a: Card }) => (
   <PrefetchLink to={`/a/${a.id}`} data={`/articles/${a.id}`} chunk={preloadRoute.article} {...props} />
 );
-const PubLink = ({ slug, ...props }: Omit<LinkProps, "to"> & { slug: string }) => (
+export const PubLink = ({ slug, ...props }: Omit<LinkProps, "to"> & { slug: string }) => (
   <PrefetchLink to={`/p/${slug}`} data={`/publications/${slug}`} chunk={preloadRoute.publication} {...props} />
 );
 

@@ -46,6 +46,31 @@
   button {
     cursor: pointer;
   }
+  /* No double-tap-zoom wait on controls; no text selection on long-press of a control. */
+  a,
+  button,
+  input,
+  label,
+  select,
+  textarea,
+  [role="button"],
+  [role="radio"],
+  [role="tab"] {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  [role="radio"],
+  [role="tab"],
+  nav a {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Inline sheets/scrollers never chain their overscroll into the page. */
+  [data-scroll-lock] {
+    overscroll-behavior: contain;
+  }
 }
 
 @layer components {

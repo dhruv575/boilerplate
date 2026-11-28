@@ -22,6 +22,20 @@ describe("public reads", () => {
     expect(d.followsMode).toBe("latest");
   });
 
+  it("discover front page: lead, ranked trending, shelves, tiles, activity — no duplicates", async () => {
+    const d = await json<DiscoverData>(call("/api/discover"));
+    expect(d.lead).not.toBeNull();
+    expect(d.trending.length).toBeGreaterThan(0);
+    expect(d.trending.some((a) => a.id === d.lead!.id)).toBe(false);
+    expect(new Set(d.trending.map((a) => a.id)).size).toBe(d.trending.length);
+    expect(d.shelves.length).toBeGreaterThan(0);
+    expect(d.shelves.every((s) => s.reason === "popular" && s.articles.length > 0)).toBe(true);
+    expect(d.categoryTiles.map((t) => t.name)).toEqual(d.categories.map((c) => c.name));
+    expect(d.activity.ratings).toBeGreaterThanOrEqual(0);
+    expect(d.because).toBeNull(); // signed out
+    for (const n of d.notes) expect(n.note.length).toBeGreaterThan(0);
+  });
+
   it("article detail includes distribution and notes", async () => {
     const d = await json<ArticleDetail>(call("/api/articles/1"));
     expect(d.title).toBe("The case for boring infrastructure");
@@ -139,6 +153,12 @@ describe("shelves and follows", () => {
     expect(session.user.handle).toMatch(/^shelfperson/);
     const profile = await json<{ read: { id: number; myStars: number }[] }>(call(`/api/users/${session.user.handle}`));
     expect(profile.read[0]).toMatchObject({ id: 8, myStars: 4 });
+
+    // Liked it (4+) -> "Because you liked" seeds from it, excludes it, and shelves follow your follows.
+    const d2 = await json<DiscoverData>(call("/api/discover", { cookie }));
+    expect(d2.because?.seed.id).toBe(8);
+    expect(d2.because?.articles.some((a) => a.id === 8)).toBe(false);
+    expect(d2.shelves[0].reason).toBe("follows");
   });
 });
 

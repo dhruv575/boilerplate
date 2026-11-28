@@ -147,3 +147,11 @@ Checked at 390x664 (Safari's toolbar takes about 180px of an 844px screen), mobi
 | Global | `h-11` measures 41px because the root font is 15px on phones | New tap targets use an explicit `h-[44px]`. |
 
 Known test limit: Playwright's mobile emulation (`isMobile`) ignores wheel events, so wheel zoom is asserted on desktop only. Pinch uses the same handler (two pointers) and needs a real device to check.
+
+## Round 7 (2026-11-27): editorial Discover
+
+- **Data:** `/api/discover` adds `frontPage()`: lead, trending (`trendingRated`), topic shelves (follows → onboarding topics → largest), "because you liked", recent notes, activity counts and category tiles. Everything is real. With no recent ratings, the section is honestly titled "Fresh from popular publications". Tested in `test/api.test.ts`.
+- **Layout:** stories are de-duplicated client-side in reading order. Sections with fewer than 3 items are hidden.
+- **Loading:** the lead and trending skeleton is `MeasuredSkeleton` over the real components. Shelves reuse `ArticleTileSkeleton`. Links prefetch on intent (`ArticleLink`).
+- **Cosign rules:** no gradients (the tile scrim is solid `black/45`), no eyebrows, sentence case. Hierarchy comes from Geist size and weight: hero 56/38, lead headline 34/27, rank numerals.
+- **Iterations:** iteration 1 had a duplicated lead story, two star rows under the lead, a 1-item "More worth reading" and grey tiles. Iteration 2 fixed all four (`*-v2.png`).

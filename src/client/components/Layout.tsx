@@ -44,20 +44,41 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
   const urlQ = onSearch ? (params.get("q") ?? "") : "";
   const [value, setValue] = useState(urlQ);
   const [lastUrlQ, setLastUrlQ] = useState(urlQ);
+  // Queries this box wrote to the URL. A late echo of one ("clim" arriving while the
+  // field already says "climate") must never overwrite newer typing.
+  const [sent, setSent] = useState<string[]>([]);
   // Follow external URL changes (Back/Forward, suggestion taps) without an effect.
   if (urlQ !== lastUrlQ) {
     setLastUrlQ(urlQ);
-    if (urlQ !== value.trim()) setValue(urlQ);
+    if (!sent.includes(urlQ) && urlQ !== value.trim()) setValue(urlQ);
   }
   const timer = useRef<number | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Take over focus from the tap-time proxy so the iOS keyboard stays open.
+  // Anything typed into the proxy before this mounted is moved over, caret at the end.
   useEffect(() => {
-    if (autoFocus) input.current?.focus({ preventScroll: true });
+    if (!autoFocus || !input.current) return;
+    const proxy = document.getElementById("search-focus-proxy") as HTMLInputElement | null;
+    const el = input.current;
+    if (proxy?.value) {
+      const carried = proxy.value;
+      proxy.value = "";
+      setValue(carried); // sync from an external DOM node
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => go(carried.trim(), true), 180);
+    }
+    if (document.activeElement === proxy || document.activeElement === document.body) {
+      el.focus({ preventScroll: true });
+      requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only handoff
   }, [autoFocus]);
 
-  const go = (q: string, replace: boolean) => navigate(`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`, { replace });
+  const go = (q: string, replace: boolean) => {
+    setSent((s) => [q, ...s].slice(0, 8));
+    navigate(`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`, { replace });
+  };
   return (
     <form
       role="search"
@@ -190,6 +211,13 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
 
 function TabBar() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // Native tab bars: tapping the tab you're on scrolls it back to the top.
+  const retap = (to: string) => (e: React.MouseEvent) => {
+    if (pathname !== to) return;
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
   const item = ({ isActive }: { isActive: boolean }) =>
     cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
   return (
@@ -197,7 +225,7 @@ function TabBar() {
       aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-bg pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] md:hidden"
     >
-      <NavLink to="/" end className={item}>
+      <NavLink to="/" end className={item} onClick={retap("/")}>
         <Icon name="home" />
         Discover
       </NavLink>
@@ -213,11 +241,11 @@ function TabBar() {
         <Icon name="search" />
         Search
       </NavLink>
-      <NavLink to="/me" className={item}>
+      <NavLink to="/me" className={item} onClick={retap("/me")}>
         <Icon name="shelf" />
         Shelves
       </NavLink>
-      <NavLink to="/account" className={item}>
+      <NavLink to="/account" className={item} onClick={retap("/account")}>
         <Icon name="me" />
         Me
       </NavLink>

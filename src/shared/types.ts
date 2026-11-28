@@ -72,6 +72,26 @@ export interface DiscoverData {
   followsMode: "follows" | "latest";
   categories: { name: string; count: number }[];
   suggestions: (PublicationSummary & { ratingCount: number })[];
+  /** Front page. All real data; sections are empty rather than faked. */
+  lead: ArticleCard | null;
+  /** Ranked: recent ratings first, then newest from the most-followed publications. */
+  trending: ArticleCard[];
+  /** "trending" is rating-based only when `trendingRated` is true. */
+  trendingRated: boolean;
+  shelves: { name: string; reason: "follows" | "topics" | "popular"; articles: ArticleCard[] }[];
+  because: { seed: { id: number; title: string }; articles: ArticleCard[] } | null;
+  notes: RecentNote[];
+  activity: { ratings: number; notes: number; readers: number; ratingsToday: number };
+  /** Category browser: latest covered article per category, for an image tile. */
+  categoryTiles: { name: string; count: number; cover: string | null }[];
+}
+
+export interface RecentNote {
+  stars: number;
+  note: string;
+  createdAt: number;
+  user: { name: string; handle: string | null; image: string | null };
+  article: { id: number; title: string; publication: string };
 }
 
 export interface SearchResults {

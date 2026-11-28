@@ -17,6 +17,13 @@ export function applyTheme(pref: ThemePref = read()) {
   const root = document.documentElement;
   if (pref === "system") root.removeAttribute("data-theme");
   else root.setAttribute("data-theme", pref);
+  // Status bar / Safari chrome follows a manual theme too, not only the OS scheme.
+  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    const scheme = m.dataset.scheme ?? (m.media.includes("dark") ? "dark" : "light");
+    m.dataset.scheme = scheme;
+    if (pref === "system") m.media = `(prefers-color-scheme: ${scheme})`;
+    else m.media = scheme === pref ? "all" : "not all";
+  }
 }
 
 export function setTheme(pref: ThemePref) {

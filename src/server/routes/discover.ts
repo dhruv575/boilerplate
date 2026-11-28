@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import type { DiscoverData, SearchResults } from "../../shared/types";
+import type { ArticleCard, DiscoverData, RecentNote, SearchResults } from "../../shared/types";
 import { articles, type PubRow, toPub } from "../db";
 import type { AppEnv } from "../env";
 
@@ -74,6 +74,8 @@ discoverRoutes.get("/discover", async (c) => {
     .bind(user?.id ?? "")
     .all<PubRow & { rating_count: number }>();
 
+  const front = await frontPage(db, user?.id, top, cats);
+
   const data: DiscoverData = {
     user,
     stats: {
@@ -87,6 +89,7 @@ discoverRoutes.get("/discover", async (c) => {
     followsMode: following ? "follows" : "latest",
     categories: cats,
     suggestions: sugg.map((r) => ({ ...toPub(r), ratingCount: r.rating_count })),
+    ...front,
   };
   return c.json(data);
 });
@@ -147,3 +150,154 @@ discoverRoutes.get("/search", async (c) => {
   };
   return c.json(data);
 });
+
+const DAY = 24 * 60 * 60 * 1000;
+/** Most-followed publications first, then most-rated: the "popular" fallback order. */
+const POPULAR_PUBS = `SELECT p.id FROM publication p
+  ORDER BY (SELECT count(*) FROM follow f WHERE f.publication_id = p.id) DESC,
+           (SELECT count(*) FROM rating r JOIN article x ON x.id = r.article_id WHERE x.publication_id = p.id) DESC,
+           p.id
+  LIMIT 40`;
+
+/**
+ * Front-page sections (lead, trending, topic shelves, because-you-read, notes, activity,
+ * category tiles). Real data only: with no ratings yet, trending and the lead fall back
+ * to the newest covered posts from the most popular publications, labelled as such.
+ */
+export async function frontPage(
+  db: D1Database,
+  userId: string | undefined,
+  top: ArticleCard[],
+  cats: { name: string; count: number }[],
+) {
+  const uid = userId ?? "";
+  const [rated, fresh, activity, notesRows, tileRows, seed, followCats, onboarding] = await Promise.all([
+    articles(
+      db,
+      userId,
+      `JOIN (SELECT article_id, count(*) AS n, avg(stars) AS w, max(created_at) AS last FROM rating
+             WHERE created_at >= ?2 GROUP BY article_id) t ON t.article_id = a.id
+       ORDER BY t.n DESC, t.w DESC, t.last DESC LIMIT 9`,
+      Date.now() - 30 * DAY,
+    ),
+    articles(
+      db,
+      userId,
+      `WHERE a.publication_id IN (${POPULAR_PUBS}) AND a.cover_url IS NOT NULL
+       ORDER BY a.published_at DESC LIMIT 12`,
+    ),
+    db
+      .prepare(
+        `SELECT count(*) AS ratings, sum(note IS NOT NULL AND note != '') AS notes,
+                count(DISTINCT user_id) AS readers, sum(created_at >= ?1) AS today FROM rating`,
+      )
+      .bind(Date.now() - DAY)
+      .first<{ ratings: number; notes: number | null; readers: number; today: number | null }>(),
+    db
+      .prepare(
+        `SELECT r.stars, r.note, r.created_at, u.name, u.handle, u.image, a.id AS aid, a.title, p.name AS pub
+         FROM rating r JOIN "user" u ON u.id = r.user_id JOIN article a ON a.id = r.article_id
+         JOIN publication p ON p.id = a.publication_id
+         WHERE r.note IS NOT NULL AND r.note != '' ORDER BY r.created_at DESC LIMIT 10`,
+      )
+      .all<{ stars: number; note: string; created_at: number; name: string; handle: string | null; image: string | null; aid: number; title: string; pub: string }>(),
+    db
+      .prepare(
+        `SELECT p.category AS name, max(a.id) AS aid FROM article a JOIN publication p ON p.id = a.publication_id
+         WHERE a.cover_url IS NOT NULL AND a.published_at >= ?1 GROUP BY p.category`,
+      )
+      .bind(Date.now() - 60 * DAY)
+      .all<{ name: string; aid: number }>(),
+    uid
+      ? db
+          .prepare(
+            `SELECT a.id, a.title, a.publication_id AS pid, p.category FROM rating r JOIN article a ON a.id = r.article_id
+             JOIN publication p ON p.id = a.publication_id
+             WHERE r.user_id = ?1 AND r.stars >= 4 ORDER BY r.created_at DESC LIMIT 1`,
+          )
+          .bind(uid)
+          .first<{ id: number; title: string; pid: number; category: string }>()
+      : null,
+    uid
+      ? db
+          .prepare(
+            `SELECT p.category AS name, count(*) AS n FROM follow f JOIN publication p ON p.id = f.publication_id
+             WHERE f.user_id = ?1 GROUP BY p.category ORDER BY n DESC LIMIT 3`,
+          )
+          .bind(uid)
+          .all<{ name: string }>()
+      : null,
+    uid ? db.prepare(`SELECT onboarding FROM "user" WHERE id = ?1`).bind(uid).first<{ onboarding: string | null }>() : null,
+  ]);
+
+  const trendingRated = rated.length >= 3;
+  const pool = trendingRated ? rated : [...top.filter((a) => a.ratingCount > 0), ...fresh];
+  const seen = new Set<number>();
+  const ranked = pool.filter((a) => !seen.has(a.id) && seen.add(a.id));
+  // Lead: the top story that has a real cover.
+  const lead = ranked.find((a) => a.cover) ?? ranked[0] ?? null;
+  const trending = ranked.filter((a) => a.id !== lead?.id).slice(0, 6);
+
+  // Topic shelves: categories of what you follow, else your onboarding topics, else the largest.
+  let reason: "follows" | "topics" | "popular" = "popular";
+  let topics = (followCats?.results ?? []).map((r) => r.name);
+  if (topics.length) reason = "follows";
+  else {
+    try {
+      const ob = onboarding?.onboarding ? (JSON.parse(onboarding.onboarding) as { categories?: string[] }) : null;
+      if (ob?.categories?.length) (topics = ob.categories.slice(0, 3)), (reason = "topics");
+    } catch {
+      /* malformed onboarding JSON: fall through */
+    }
+  }
+  if (!topics.length) topics = cats.slice(0, 3).map((c) => c.name);
+  const shelves = (
+    await Promise.all(
+      topics.slice(0, 3).map(async (name) => ({
+        name,
+        reason,
+        articles: await articles(db, userId, `WHERE p.category = ?2 ORDER BY a.published_at DESC LIMIT 10`, name),
+      })),
+    )
+  ).filter((s) => s.articles.length > 0);
+
+  const because = seed
+    ? {
+        seed: { id: seed.id, title: seed.title },
+        articles: await articles(
+          db,
+          userId,
+          `WHERE (a.publication_id = ?2 OR p.category = ?3) AND a.id != ?4 AND mr.stars IS NULL
+           ORDER BY rating_count > 0 DESC, avg DESC, a.published_at DESC LIMIT 6`,
+          seed.pid,
+          seed.category,
+          seed.id,
+        ),
+      }
+    : null;
+
+  const notes: RecentNote[] = notesRows.results.map((r) => ({
+    stars: r.stars,
+    note: r.note,
+    createdAt: r.created_at,
+    user: { name: r.name, handle: r.handle, image: r.image },
+    article: { id: r.aid, title: r.title, publication: r.pub },
+  }));
+  const tileCover = new Map(tileRows.results.map((r) => [r.name, `/api/img/${r.aid}`]));
+
+  return {
+    lead,
+    trending,
+    trendingRated,
+    shelves,
+    because: because && because.articles.length ? because : null,
+    notes,
+    activity: {
+      ratings: activity?.ratings ?? 0,
+      notes: activity?.notes ?? 0,
+      readers: activity?.readers ?? 0,
+      ratingsToday: activity?.today ?? 0,
+    },
+    categoryTiles: cats.map((c) => ({ ...c, cover: tileCover.get(c.name) ?? null })),
+  };
+}

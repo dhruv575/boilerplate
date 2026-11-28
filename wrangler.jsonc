@@ -10,7 +10,7 @@
     "not_found_handling": "single-page-application",
     // Worker first for the API and for HTML routes that get server-injected SEO tags.
     // Static assets (/assets/*, favicon, og.jpg) never touch the Worker; unknown paths get a real 404.
-    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/og.jpg",
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/og.jpg", "!/apple-touch-icon.png", "!/icon-192.png", "!/icon-512.png", "!/manifest.webmanifest",
       // Vite dev-server module paths (no such files exist in production builds).
       "!/src/*", "!/node_modules/*", "!/@vite/*", "!/@react-refresh", "!/@id/*", "!/@fs/*"]
   },
