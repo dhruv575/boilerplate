@@ -45,7 +45,7 @@ export function Shelves() {
         onChange={setStatus}
         className="mt-5"
         options={[
-          { value: "want", label: label("want", "Want") },
+          { value: "want", label: label("want", "Saved") },
           { value: "read", label: label("read", "Read") },
           { value: "shelved", label: label("shelved", "Shelved") },
         ]}
@@ -136,8 +136,7 @@ export function Profile() {
           user={d.user}
           stats={[
             { label: "read", value: d.counts.read },
-            { label: "ratings", value: d.counts.ratings },
-            { label: "notes", value: d.counts.notes },
+            { label: "ratings", value: d.counts.ratings, to: `/u/${d.user.handle}/ratings` },
             { label: "following", value: d.counts.following, to: owner ? "/following" : undefined },
             { label: d.counts.friends === 1 ? "friend" : "friends", value: d.counts.friends, to: owner ? "/friends" : `/u/${d.user.handle}/friends` },
           ]}
@@ -167,24 +166,14 @@ export function Profile() {
           <CompletenessCard c={me.completeness} counts={me.counts} />
         </div>
       )}
-      {!user && data && (
-        <div className="mt-6">
-          <SignUpCard
-            title={`Follow what ${firstName(data.user.name)} reads`}
-            body="Make your own shelf of Substack articles, rate what you read and see what other readers think."
-            onSignUp={() => requireSignIn("Create your account")}
-            compactCard
-          />
-        </div>
-      )}
       <PillTabs
         label="Shelf"
         value={tab}
         onChange={setTab}
         className="mt-8"
         options={[
-          { value: "read", label: `Read${data ? ` · ${data.counts.read}` : ""}` },
-          { value: "want", label: `Want to read${data ? ` · ${data.counts.want}` : ""}` },
+          { value: "read", label: `Read${data ? ` | ${data.counts.read}` : ""}` },
+          { value: "want", label: `Saved${data ? ` | ${data.counts.want}` : ""}` },
         ]}
       />
       <div className="mt-2">
@@ -204,7 +193,9 @@ export function Profile() {
         ) : owner ? (
           <EmptyAction
             title={tab === "read" ? "Rate your first article" : "Save something for later"}
-            body={tab === "read" ? "Rated articles land on your Read shelf, with your stars and notes." : "Tap Want to read on any article and it waits here."}
+            body={
+              tab === "read" ? "Rated articles land on your Read shelf, with your stars and notes." : "Tap Save for later on any article and it waits here."
+            }
             action={
               <Link to="/" className={buttonClass("primary", "md")}>
                 Find something to read
@@ -223,6 +214,17 @@ export function Profile() {
           />
         )}
       </div>
+      {/* Signed-out visitors: the invitation comes after the profile's content, not before it. */}
+      {!user && data && (
+        <div className="mt-10">
+          <SignUpCard
+            title={`Follow what ${firstName(data.user.name)} reads`}
+            body="Make your own shelf of Substack articles, rate what you read and see what other readers think."
+            onSignUp={() => requireSignIn("Create your account")}
+            compactCard
+          />
+        </div>
+      )}
     </div>
   );
 }

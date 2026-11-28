@@ -13,7 +13,7 @@
     "e2e": "bunx playwright test",
     "lint": "biome lint .",
     "format": "biome format --write .",
-    "check": "biome check .",
+    "check": "biome check . && bun scripts/check-separators.ts",
     "verify": "bun run typecheck && bun run check && bun run test && bun run build && bun run e2e",
     "cf-typegen": "wrangler types --env-interface Env worker-configuration.d.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",

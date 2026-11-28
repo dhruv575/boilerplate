@@ -21,7 +21,7 @@ describe("OG card layouts", () => {
     expect(t).not.toContain("0 ratings");
   });
   it("publication and user cards carry their stats", () => {
-    expect(text(pubCard({ name: "The Ledger", category: "Finance", logo: null, posts: 1234, covers: [] }))).toContain("Finance · 1,234 posts on Stxcks");
+    expect(text(pubCard({ name: "The Ledger", category: "Finance", logo: null, posts: 1234, covers: [] }))).toContain("Finance | 1,234 posts on Stxcks");
     const u = text(userCard({ name: "Maya Chen", handle: "maya", avatar: null, ratings: 12, notes: 3, following: 5 }));
     for (const s of ["Maya Chen", "@maya", "MC", "12", "ratings", "notes", "following"]) expect(u).toContain(s);
   });

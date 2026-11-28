@@ -8,7 +8,7 @@ const SITE = "Stxcks";
 const DEFAULT_DESCRIPTION = "Ratings and notes from readers on the best Substack articles. See what's worth reading, then rate it yourself.";
 
 export function Seo({ title, description, path, index = true }: { title: string; description?: string; path?: string; index?: boolean }) {
-  const full = title === SITE ? `${SITE} · What's worth reading on Substack` : `${title} · ${SITE}`;
+  const full = title === SITE ? `${SITE} | What's worth reading on Substack` : `${title} | ${SITE}`;
   return (
     <>
       <title>{full}</title>

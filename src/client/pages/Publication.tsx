@@ -6,7 +6,7 @@ import { Seo } from "../components/Seo";
 import { SAMPLE_PUB } from "../components/samples";
 import { useQuery } from "../lib/api";
 import { compact, plural } from "../lib/format";
-import { buttonClass } from "../ui/primitives";
+import { buttonClass, Sep } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 
 const SAMPLE_PUBLICATION: Pub = {
@@ -29,7 +29,16 @@ function PubHeader({ p }: { p: Pub }) {
           <Link to={`/c/${encodeURIComponent(p.category)}`} className="hover:text-fg">
             {p.category}
           </Link>
-          {p.author && ` · ${p.author}`} · {plural(p.articleCount, "post")} · {compact(p.ratingCount)} ratings
+          {p.author && (
+            <>
+              <Sep />
+              {p.author}
+            </>
+          )}
+          <Sep />
+          {plural(p.articleCount, "post")}
+          <Sep />
+          {compact(p.ratingCount)} ratings
         </p>
         {p.description && <p className="mt-3 max-w-[620px] text-[15px] leading-[1.6] text-muted-strong">{p.description}</p>}
       </div>

@@ -106,7 +106,7 @@ export function pubCard(d: PubCardData): El {
       Img(d.logo, { width: 112, height: 112, borderRadius: 22 }, d.name),
       h("div", { flexDirection: "column", gap: 8 }, [
         h("div", { display: "block", fontSize: 60, fontWeight: 600, letterSpacing: -2, lineHeight: 1.05, maxWidth: 900, lineClamp: 2 }, d.name),
-        h("div", { fontSize: 26, color: C.muted }, `${d.category} · ${d.posts.toLocaleString("en-US")} posts on Stxcks`),
+        h("div", { fontSize: 26, color: C.muted }, `${d.category} | ${d.posts.toLocaleString("en-US")} posts on Stxcks`),
       ]),
     ]),
     h(

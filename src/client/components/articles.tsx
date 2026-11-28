@@ -5,7 +5,7 @@ import { prefetch } from "../lib/api";
 import { compact, isNew, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { DrawnCheck, Spinner } from "../ui/feedback";
-import { AvgStars, buttonClass, cx, Icon } from "../ui/primitives";
+import { AvgStars, buttonClass, cx, Icon, Sep } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { notify } from "../ui/Toaster";
 import { SAMPLE_ARTICLE, SAMPLE_PUB, samples } from "./samples";
@@ -37,10 +37,10 @@ export const PubLink = ({ slug, ...props }: Omit<LinkProps, "to"> & { slug: stri
 );
 
 function Dot() {
-  return <span aria-hidden="true">·</span>;
+  return <Sep />;
 }
 
-/** Rail card: cover, title, publication · ★ avg */
+/** Rail card: cover, title, publication | ★ avg */
 export function ArticleTile({ a }: { a: Card }) {
   return (
     <ArticleLink a={a} className="group block min-w-0">
@@ -98,12 +98,12 @@ function ShelfAction({ a }: { a: Card }) {
       }}
     >
       {busy ? <Spinner /> : on ? justSaved ? <DrawnCheck /> : <Icon name="check" className="size-3.5" /> : null}
-      {read ? "Read" : "Want to read"}
+      {read ? "Read" : on ? "Saved" : "Save for later"}
     </button>
   );
 }
 
-/** List row: cover thumb, title, excerpt, New · publication · date · ★, and a shelf action. */
+/** List row: cover thumb, title, excerpt, New | publication | date | ★, and a shelf action. */
 /** Wrap each search term match in <mark>. Case-insensitive, whole query words. */
 export function Highlight({ text, q }: { text: string; q?: string }) {
   const terms = (q ?? "")
@@ -223,7 +223,12 @@ export function PubRow({ p, action, highlight }: { p: PublicationSummary & { rat
           </span>
           <small className="block text-[12px] font-normal text-muted">
             {p.category}
-            {p.ratingCount != null && ` · ${compact(p.ratingCount)} ratings`}
+            {p.ratingCount != null && (
+              <>
+                <Sep />
+                {compact(p.ratingCount)} ratings
+              </>
+            )}
           </small>
         </span>
       </PubLink>

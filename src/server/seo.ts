@@ -99,13 +99,13 @@ export const USER_INDEXABLE = `u.handle IS NOT NULL AND (SELECT COUNT(*) FROM ra
 
 const notFound = (what: string): PageMeta => ({
   status: 404,
-  title: `${what} not found · ${SITE}`,
+  title: `${what} not found | ${SITE}`,
   description: DEFAULT_DESCRIPTION,
   path: null,
   index: false,
 });
 
-const privatePage = (title: string): PageMeta => ({ status: 200, title: `${title} · ${SITE}`, description: DEFAULT_DESCRIPTION, path: null, index: false });
+const privatePage = (title: string): PageMeta => ({ status: 200, title: `${title} | ${SITE}`, description: DEFAULT_DESCRIPTION, path: null, index: false });
 
 export async function metaFor(path: string, db: D1Database, base: string): Promise<PageMeta> {
   const seg = path
@@ -122,7 +122,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
   if (seg.length === 0) {
     return {
       status: 200,
-      title: `${SITE} · What's worth reading on Substack`,
+      title: `${SITE} | What's worth reading on Substack`,
       description: DEFAULT_DESCRIPTION,
       path: "/",
       index: true,
@@ -141,6 +141,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     );
   }
   if (seg.length === 3 && head === "u" && seg[2] === "friends") return privatePage("Friends");
+  if (seg.length === 3 && head === "u" && seg[2] === "ratings") return privatePage("Ratings");
   if (seg.length === 2 && head === "account" && id === "settings") return privatePage("Settings");
   if (seg.length === 2 && head === "account" && id === "edit") return privatePage("Edit profile");
 
@@ -178,7 +179,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     const cover = a.cover_url ? `/api/img/${a.id}?w=1456` : null;
     return {
       status: 200,
-      title: `${a.title} · ${a.pub_name} · ${SITE}`,
+      title: `${a.title} | ${a.pub_name} | ${SITE}`,
       description,
       path,
       index: a.n >= 1,
@@ -210,7 +211,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
           [a.title, path],
         ]),
       ],
-      body: `<article><p>${link(`/p/${a.slug}`, a.pub_name)}${a.author ? ` · ${esc(a.author)}` : ""}</p><h1>${esc(a.title)}</h1>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ""}<p>${link(a.url, "Read on Substack")}</p></article>`,
+      body: `<article><p>${link(`/p/${a.slug}`, a.pub_name)}${a.author ? ` | ${esc(a.author)}` : ""}</p><h1>${esc(a.title)}</h1>${a.excerpt ? `<p>${esc(a.excerpt)}</p>` : ""}<p>${link(a.url, "Read on Substack")}</p></article>`,
     };
   }
 
@@ -242,7 +243,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     const description = clip(p.description || `${p.name}${p.author ? ` by ${p.author}` : ""}: recent posts and reader ratings on ${SITE}.`, 160);
     return {
       status: 200,
-      title: `${p.name} · ${SITE}`,
+      title: `${p.name} | ${SITE}`,
       description,
       path,
       index: p.n >= 1,
@@ -291,7 +292,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     const path = `/c/${encodeURIComponent(name)}`;
     return {
       status: 200,
-      title: `${name} on Substack: top-rated articles · ${SITE}`,
+      title: `${name} on Substack: top-rated articles | ${SITE}`,
       description: `The best ${name.toLowerCase()} writing on Substack, ranked by reader ratings on ${SITE}.`,
       path,
       index: top.results.length > 0,
@@ -329,7 +330,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     // Only public profile fields (name, handle, rating count). Never email or shelves marked private.
     return {
       status: 200,
-      title: `${u.name} (@${u.handle}) · ${SITE}`,
+      title: `${u.name} (@${u.handle}) | ${SITE}`,
       description: `${u.name} has rated ${u.n} Substack article${u.n === 1 ? "" : "s"} on ${SITE}.`,
       path,
       index: !!u.ok,
@@ -344,7 +345,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
           mainEntity: { "@type": "Person", name: u.name, alternateName: `@${u.handle}`, url: base + path },
         },
       ],
-      body: `<h1>${esc(u.name)}</h1><p>@${esc(u.handle)} · ${u.n} ratings</p>`,
+      body: `<h1>${esc(u.name)}</h1><p>@${esc(u.handle)} | ${u.n} ratings</p>`,
     };
   }
 

@@ -248,7 +248,7 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
         >
           <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" aria-label="Cropped photo preview" role="img" />
         </div>
-        <p className="text-center text-[13px] text-muted">Drag to move · pinch or scroll to zoom</p>
+        <p className="text-center text-[13px] text-muted">Drag to move | pinch or scroll to zoom</p>
         {error && (
           <p role="alert" className="text-center text-[13px] text-danger">
             {error}

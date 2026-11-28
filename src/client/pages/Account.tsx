@@ -12,13 +12,13 @@ import { relativeDate } from "../lib/format";
 import { shareLink } from "../lib/share";
 import { setTheme, type ThemePref, useTheme } from "../lib/theme";
 import { Spinner } from "../ui/feedback";
-import { Button, buttonClass, cx, Icon, StarRow } from "../ui/primitives";
+import { Button, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { PrefixInput, TextInput } from "../ui/text-input";
 
 const SAMPLE_ME: MeProfile = {
   user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
-  counts: { read: 12, want: 4, ratings: 8, notes: 3, following: 6 },
+  counts: { read: 12, want: 4, ratings: 8, notes: 3, following: 6, friends: 2 },
   completeness: { photo: false, bio: true, rated: true, following: true, done: 3, total: 4 },
   recent: [],
   onboarding: null,
@@ -28,9 +28,9 @@ function meStats(m: MeProfile) {
   const h = m.user.handle;
   return [
     { label: "read", value: m.counts.read, to: "/me" },
-    { label: "ratings", value: m.counts.ratings, to: h ? `/u/${h}` : undefined },
-    { label: "notes", value: m.counts.notes, to: h ? `/u/${h}` : undefined },
+    { label: "ratings", value: m.counts.ratings, to: h ? `/u/${h}/ratings` : undefined },
     { label: "following", value: m.counts.following, to: "/following" },
+    { label: m.counts.friends === 1 ? "friend" : "friends", value: m.counts.friends, to: "/friends" },
   ];
 }
 
@@ -78,10 +78,13 @@ export function Account() {
                 className={buttonClass("primary", "md")}
                 onClick={() => m?.user.handle && shareLink(`${m.user.name} on Stxcks`, `/u/${m.user.handle}`)}
               >
-                <ShareIcon /> Share profile
+                <ShareIcon /> Share
               </button>
               <Link to="/account/edit" className={buttonClass("secondary", "md")}>
-                Edit profile
+                Edit
+              </Link>
+              <Link to="/friends" aria-label={friendBadge ? `Requests, ${friendBadge} new` : "Requests"} className={buttonClass("secondary", "md", "gap-1.5")}>
+                Requests <Badge n={friendBadge} />
               </Link>
               <Link to="/account/settings" aria-label="Settings" className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}>
                 <Icon name="settings" className="size-5" />
@@ -91,19 +94,6 @@ export function Account() {
         />
       </MeasuredSkeleton>
 
-      {m && (
-        <Link
-          to="/friends"
-          className="press mt-4 flex min-h-[52px] items-center justify-between gap-3 rounded-[var(--radius-lg)] bg-surface px-4 hover:bg-surface-subtle"
-        >
-          <span className="flex items-center gap-2 text-[15px] font-medium">
-            Friends <Badge n={friendBadge} />
-          </span>
-          <span className="flex items-center gap-1 text-[13px] text-muted">
-            {friendBadge ? "New requests" : "Requests and friends"} <Icon name="chevron" className="size-4" />
-          </span>
-        </Link>
-      )}
       {m && (
         <div className="mt-8 flex flex-col gap-6">
           {resume && (
@@ -132,9 +122,9 @@ export function Account() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2 text-[12.5px] text-muted">
                           <StarRow value={r.stars} size="size-3" />
-                          <span aria-hidden="true">·</span>
+                          <Sep />
                           <span className="truncate">{r.pub}</span>
-                          <span aria-hidden="true">·</span>
+                          <Sep />
                           <span className="shrink-0">{relativeDate(r.at)}</span>
                         </span>
                         <span className="t mt-0.5 block text-[15px] leading-[1.35] font-medium">{r.title}</span>

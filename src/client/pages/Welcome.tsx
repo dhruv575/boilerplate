@@ -18,7 +18,7 @@ import { useSession } from "../lib/auth";
 import { compact } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { Spinner } from "../ui/feedback";
-import { Button, buttonClass, cx, Icon } from "../ui/primitives";
+import { Button, buttonClass, cx, Icon, Sep } from "../ui/primitives";
 import { StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
 import { PrefixInput } from "../ui/text-input";
@@ -51,7 +51,6 @@ function Flow({ saved }: { saved: Onboarding | null }) {
       await saveProgress({ ...patch, step: 5, done: true });
       invalidate("/");
       navigate("/", { replace: true });
-      notify("You're all set", "Discover now starts with what you follow.");
       return;
     }
     setStep(next);
@@ -270,7 +269,12 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
                       <span className="block truncate text-[15px] font-medium">{p.name}</span>
                       <span className="block text-[13px] text-muted">
                         {p.category}
-                        {p.ratingCount > 0 && ` · ${compact(p.ratingCount)} ratings`}
+                        {p.ratingCount > 0 && (
+                          <>
+                            <Sep />
+                            {compact(p.ratingCount)} ratings
+                          </>
+                        )}
                       </span>
                     </span>
                     <span
@@ -364,7 +368,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
                     )}
                   >
                     {want[a.id] && <Icon name="check" className="size-3.5" />}
-                    Want to read
+                    {want[a.id] ? "Saved" : "Save for later"}
                   </button>
                 </div>
               </li>

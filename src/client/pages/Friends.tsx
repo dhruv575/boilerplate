@@ -1,13 +1,14 @@
 import { useEffect } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
-import type { FriendPerson, FriendsData } from "../../shared/types";
+import type { FriendPerson, FriendsData, UserRatings as UserRatingsData } from "../../shared/types";
+import { ArticleRow, ArticleRowSkeleton } from "../components/articles";
 import { FriendButton, PersonRow } from "../components/friends";
 import { EmptyAction } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { api, invalidate, useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { relativeDate } from "../lib/format";
-import { buttonClass, Icon } from "../ui/primitives";
+import { buttonClass, Icon, StarRow } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 
 const SAMPLE_PERSON: FriendPerson = { name: "Sample Reader", handle: "reader", image: null, at: 0 };
@@ -48,14 +49,14 @@ export function Friends() {
       <MeasuredSkeleton label="Loading friends" loading={loading || !data}>
         <section aria-labelledby="req" className="mt-4">
           <h2 id="req" className="text-[13px] text-muted">
-            Requests{d.incoming.length ? ` · ${d.incoming.length}` : ""}
+            Requests{d.incoming.length ? ` | ${d.incoming.length}` : ""}
           </h2>
           {d.incoming.length ? (
             d.incoming.map((p) => (
               <PersonRow
                 key={p.handle}
                 p={p}
-                sub={`${p.handle ? `@${p.handle} · ` : ""}${relativeDate(p.at)}`}
+                sub={`${p.handle ? `@${p.handle} | ` : ""}${relativeDate(p.at)}`}
                 right={p.handle && <FriendButton handle={p.handle} name={p.name} state="incoming" compact />}
               />
             ))
@@ -65,7 +66,7 @@ export function Friends() {
         </section>
         <section aria-labelledby="fr" className="mt-6">
           <h2 id="fr" className="text-[13px] text-muted">
-            Your friends{d.friends.length ? ` · ${d.friends.length}` : ""}
+            Your friends{d.friends.length ? ` | ${d.friends.length}` : ""}
           </h2>
           {d.friends.length ? (
             d.friends.map((p, i) => (
@@ -114,6 +115,35 @@ export function UserFriends() {
           {data && !data.friends.length && <p className="py-3 text-[14px] text-muted">No friends yet.</p>}
         </div>
       </MeasuredSkeleton>
+    </div>
+  );
+}
+
+/** /u/:handle/ratings: everything a reader has rated, with their stars and note (public, noindex). */
+export function UserRatings() {
+  const { handle = "" } = useParams();
+  const { data, loading } = useQuery<UserRatingsData>(`/users/${handle}/ratings`);
+  return (
+    <div className="shell max-w-[calc(720px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
+      <Seo title="Ratings" index={false} />
+      <Header title={data ? `${data.name}'s ratings` : "Ratings"} />
+      <div className="mt-2">
+        {loading || !data ? (
+          <ArticleRowSkeleton count={5} label="Loading ratings" />
+        ) : data.items.length ? (
+          data.items.map((a) => (
+            <div key={a.id} className="border-b border-line last:border-b-0 [&>div]:border-b-0">
+              <ArticleRow a={a} action={false} />
+              <div className="-mt-2.5 flex flex-col gap-1 pb-3.5 pl-[98px] max-md:pl-[78px]">
+                <StarRow value={a.theirStars} size="size-3.5" />
+                {a.theirNote && <p className="text-[14px] leading-[1.5] text-muted-strong">“{a.theirNote}”</p>}
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="py-3 text-[14px] text-muted">No ratings yet.</p>
+        )}
+      </div>
     </div>
   );
 }

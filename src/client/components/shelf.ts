@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { ArticleCard, ShelfStatus, ShelvesData } from "../../shared/types";
 import { api, invalidate, patchCache, queryClient } from "../lib/api";
 
-export const SHELF_LABEL: Record<ShelfStatus, string> = { want: "Want", read: "Read", shelved: "Shelved" };
+export const SHELF_LABEL: Record<ShelfStatus, string> = { want: "Saved", read: "Read", shelved: "Shelved" };
 
 /** Sign-in and add-publication sheets are opened from anywhere through this context. */
 /**

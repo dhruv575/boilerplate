@@ -34,7 +34,7 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
       </div>
       {user.bio && <p className="mt-3.5 max-w-[560px] text-[15px] leading-[1.55] text-muted-strong">{user.bio}</p>}
       {stats && (
-        <dl className="mt-4 flex flex-wrap gap-x-1 gap-y-1">
+        <dl className="-ml-2 mt-4 flex flex-nowrap gap-x-0.5 overflow-hidden">
           {stats.map((s) => {
             const body = (
               <>
@@ -46,12 +46,12 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
               <Link
                 key={s.label}
                 to={s.to}
-                className="press -mx-0.5 flex min-h-[44px] items-baseline gap-1.5 rounded-[var(--radius-sm)] px-2.5 hover:bg-surface md:min-h-9"
+                className="press flex min-h-[44px] shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-2 whitespace-nowrap hover:bg-surface md:min-h-9"
               >
                 {body}
               </Link>
             ) : (
-              <div key={s.label} className="flex min-h-[44px] items-baseline gap-1.5 px-2.5 md:min-h-9">
+              <div key={s.label} className="flex min-h-[44px] shrink-0 items-center gap-1 px-2 whitespace-nowrap md:min-h-9">
                 {body}
               </div>
             );
@@ -99,9 +99,9 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
           const ok = c[s.key];
           const progress =
             s.key === "rated" && counts
-              ? ` · ${Math.min(counts.ratings, 3)}/3`
+              ? ` | ${Math.min(counts.ratings, 3)}/3`
               : s.key === "following" && counts
-                ? ` · ${Math.min(counts.following, 5)}/5`
+                ? ` | ${Math.min(counts.following, 5)}/5`
                 : "";
           return (
             <li key={s.key}>

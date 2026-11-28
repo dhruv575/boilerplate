@@ -53,6 +53,18 @@ export const buttonClass = (variant: Variant = "secondary", size: Size = "md", e
 
 export const STAR_PATH = "M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1.2-6L3.3 9.5l6.1-.7z";
 
+/**
+ * The one inline-metadata separator: a muted vertical bar with even spacing. Never a middle dot or bullet
+ * (design rule; `bun run check` fails on them).
+ */
+export function Sep({ className }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={cx("mx-1.5 text-line-strong", className)}>
+      |
+    </span>
+  );
+}
+
 export function StarIcon({ filled = true, className = "size-3.5" }: { filled?: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">

@@ -19,7 +19,7 @@ import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { firstName, greeting, plural, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
-import { Avatar, buttonClass, cx, Icon, StarRow } from "../ui/primitives";
+import { Avatar, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
@@ -60,7 +60,10 @@ function Rating({ a }: { a: ArticleCard }) {
   return (
     <span className="num inline-flex items-baseline gap-1.5">
       <b className="text-[22px] leading-none font-semibold tracking-[-0.04em] text-fg">{(a.avg ?? 0).toFixed(1)}</b>
-      <span className="text-muted">· {plural(a.ratingCount, "rating")}</span>
+      <span className="text-muted">
+        <Sep className="mx-0.5" />
+        {plural(a.ratingCount, "rating")}
+      </span>
     </span>
   );
 }
@@ -81,7 +84,7 @@ function Lead({ a }: { a: ArticleCard }) {
         <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
           <PubMark p={a.publication} className="size-5 rounded-[5px]" />
           <span className="truncate">{a.publication.name}</span>
-          <span aria-hidden="true">·</span>
+          <Sep />
           <span className="shrink-0">{relativeDate(a.publishedAt)}</span>
         </span>
         <h2 className="mt-2 text-[34px] leading-[1.08] font-semibold tracking-[-0.045em] text-balance group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4 max-md:text-[27px]">
@@ -100,10 +103,7 @@ function Lead({ a }: { a: ArticleCard }) {
             label={`Rate ${a.title}`}
             onChange={(v) => {
               if (!requireSignIn("Sign up to rate this")) return;
-              saveRating(a.id, v, null).then(
-                () => notify("Rated", "On your Read shelf."),
-                () => notify("Couldn't save your rating", "Your change was undone."),
-              );
+              saveRating(a.id, v, null).catch(() => notify("Couldn't save your rating", "Your change was undone."));
             }}
           />
         </div>
@@ -129,7 +129,7 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
                 <span className="truncate">{a.publication.name}</span>
                 {a.ratingCount > 0 && (
                   <>
-                    <span aria-hidden="true">·</span>
+                    <Sep />
                     <span className="num shrink-0 text-fg">★ {(a.avg ?? 0).toFixed(1)}</span>
                     <span className="num shrink-0">({a.ratingCount})</span>
                   </>
@@ -166,7 +166,9 @@ function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
           </>
         ) : (
           <>
-            {n.article.publication} · {relativeDate(n.createdAt)}
+            {n.article.publication}
+            <Sep />
+            {relativeDate(n.createdAt)}
           </>
         )}
       </span>
@@ -274,7 +276,7 @@ export function Discover() {
   const shelves = (data?.shelves ?? []).map((s) => ({ ...s, articles: fresh(s.articles) })).filter((s) => s.articles.length >= 3);
 
   return (
-    <div className="shell pt-9 pb-12 max-md:pt-[max(14px,env(safe-area-inset-top))]">
+    <div className="shell pt-9 max-md:pt-[max(14px,env(safe-area-inset-top))] md:pb-12">
       <Seo title="Stxcks" path="/" />
 
       {/* Phone header: title + search entry (a real input takes focus in the tap, see openSearch). */}
@@ -318,7 +320,7 @@ export function Discover() {
         <Link to="/welcome" className="press mb-8 flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4">
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">Finish setting up Stxcks</span>
-            <span className="block text-[13.5px] text-muted">Step {Math.min(user.onboarding!.step, 4)} of 4 · pick topics and follow a few publications</span>
+            <span className="block text-[13.5px] text-muted">Step {Math.min(user.onboarding!.step, 4)} of 4 | pick topics and follow a few publications</span>
           </span>
           <span className={buttonClass("primary", "sm")}>Continue</span>
         </Link>
