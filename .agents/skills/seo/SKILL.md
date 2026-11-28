@@ -43,8 +43,7 @@ tags right during SPA navigation. Both follow the same rules.
 
 ### robots.txt and AI crawlers
 - Allow everything public. Disallow `/api/` except `/api/img/` (OG images), plus the private routes. Give an absolute `Sitemap:`.
-- **Search and user-triggered retrieval bots are welcome** (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot).
-- **Model-training crawlers are disallowed** (`TRAINING_BOTS`: GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, meta-externalagent, Bytespider). Excerpts belong to Substack authors.
+- **AI crawler access is a per-project choice, stated in `BLOCKED_BOTS` (src/server/seo.ts). The default is allow.** Stacks allows everything: search, retrieval and training bots (GPTBot, ClaudeBot, Google-Extended, CCBot, …) get the same rules as `*`. To opt out, add user agents to `BLOCKED_BOTS` (each gets `Disallow: /`), record why, and update llms.txt and tests.
 - `/llms.txt` is plain text: what the site is, the main sections, links to the sitemap and robots. It supplements crawlability and doesn't replace it.
 
 ### Structured data
@@ -83,7 +82,7 @@ tags right during SPA navigation. Both follow the same rules.
 - [ ] S10 Private and search pages are noindex (meta + header + robots.txt)
 - [ ] S11 Sitemap index + paged files ≤ 5,000 URLs, containing only indexable URLs, with real `lastmod`
 - [ ] S12 Sitemap errors return 503 Retry-After, never an empty 200
-- [ ] S13 robots.txt allows public pages, blocks /api (except images) and private routes, blocks training bots, and has an absolute Sitemap
+- [ ] S13 robots.txt allows public pages, blocks /api (except images) and private routes, applies the stated AI-crawler policy (default allow), and has an absolute Sitemap
 - [ ] S14 llms.txt present
 - [ ] S15 JSON-LD types match pages (Article, CollectionPage/ItemList, ProfilePage/Person, BreadcrumbList, WebSite/Organization); ratings only when shown
 - [ ] S16 OG image: 1200×630 JPEG default; article cover otherwise; alt text; `summary_large_image`

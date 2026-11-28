@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
-import { ARTICLE_INDEXABLE, esc, jsonLd, metaFor, renderPage, robotsTxt, SITEMAP_PAGE, TRAINING_BOTS } from "../src/server/seo";
+import { ARTICLE_INDEXABLE, esc, jsonLd, metaFor, renderPage, robotsTxt, SITEMAP_PAGE } from "../src/server/seo";
 import { call, seedDemo } from "./helpers";
 
 const BASE = "https://stacks.example";
@@ -17,13 +17,15 @@ beforeAll(async () => {
 });
 
 describe("robots.txt and llms.txt", () => {
-  it("allows public pages, blocks private ones and training bots, and points at the sitemap", async () => {
+  it("allows public pages and AI crawlers, blocks private paths, and points at the sitemap", async () => {
     const res = await call("/robots.txt");
     expect(res.status).toBe(200);
     const txt = await res.text();
     for (const rule of ["Disallow: /api/", "Allow: /api/img/", "Disallow: /search", "Disallow: /me", "Disallow: /account", "Sitemap: "]) expect(txt).toContain(rule);
     expect(txt).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
-    for (const bot of TRAINING_BOTS) expect(txt).toContain(`User-agent: ${bot}`);
+    // AI crawlers are allowed: no bot-specific group blocks the site.
+    expect(txt).not.toMatch(/User-agent: (GPTBot|ClaudeBot|Google-Extended|CCBot)/);
+    expect(txt.match(/^Disallow: \/$/m)).toBeNull();
     expect(robotsTxt(BASE)).toContain(`Sitemap: ${BASE}/sitemap.xml`);
   });
 

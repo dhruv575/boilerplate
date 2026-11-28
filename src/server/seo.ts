@@ -314,8 +314,12 @@ export async function renderPage(meta: PageMeta, shell: Response, base: string):
 
 /* ---------------- robots, llms.txt, sitemaps ---------------- */
 
-/** Search and user-triggered retrieval bots get the site; model-training crawlers don't get third-party excerpts. */
-export const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot", "meta-externalagent", "Bytespider"];
+/**
+ * AI crawler policy is a per-project choice. Stacks allows all crawlers, AI training
+ * and retrieval included (user decision, 2026-11-27). To opt out, list user agents here;
+ * each gets `Disallow: /`.
+ */
+export const BLOCKED_BOTS: string[] = [];
 
 export function robotsTxt(base: string) {
   return [
@@ -329,9 +333,8 @@ export function robotsTxt(base: string) {
     "Disallow: /following",
     "Disallow: /account",
     "",
-    "# Excerpts belong to their Substack authors: no model-training crawls.",
-    ...TRAINING_BOTS.map((b) => `User-agent: ${b}`),
-    "Disallow: /",
+    "# All crawlers, including AI training and retrieval bots, follow the rules above.",
+    ...(BLOCKED_BOTS.length ? ["", ...BLOCKED_BOTS.map((b) => `User-agent: ${b}`), "Disallow: /"] : []),
     "",
     `Sitemap: ${base}/sitemap.xml`,
     "",
@@ -361,6 +364,7 @@ seo.get("/llms.txt", (c) => {
       `> ${DEFAULT_DESCRIPTION}`,
       "",
       "Article pages show reader ratings and short notes, and link to the original post on Substack. Excerpts are at most 300 characters.",
+      "AI crawlers (training and retrieval) are welcome on all public pages; private routes are disallowed in robots.txt.",
       "",
       "## Browse",
       `- [Discover](${base}/)`,

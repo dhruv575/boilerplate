@@ -19,8 +19,8 @@ Before this pass, every URL returned the same SPA shell: title "Stacks", one gen
 | S10 | Private and search pages noindex | **fixed** | meta + `X-Robots-Tag` + robots.txt Disallow for `/search`, `/me`, `/following`, `/account` |
 | S11 | Sitemap index + paged files | **fixed** | `/sitemap.xml` → `static`, `publications-N`, `articles-N`, `users-N`, with `SITEMAP_PAGE` = 5,000. The local data has 1,026 publications and 26 indexable articles of 19,890; the rest are thin until rated. |
 | S12 | 503 on failure | **fixed** | `unavailable()` |
-| S13 | robots.txt | **fixed** | `robotsTxt()`; training bots disallowed, retrieval bots allowed |
-| S14 | llms.txt | **fixed** | `/llms.txt` |
+| S13 | robots.txt | **fixed** | `robotsTxt()`. AI crawlers (training and retrieval) are allowed by user decision on 2026-11-27; `BLOCKED_BOTS` is empty. Private-path disallows are kept. |
+| S14 | llms.txt | **fixed** | `/llms.txt` (states that AI crawlers are welcome) |
 | S15 | JSON-LD types | **fixed** | Article (+AggregateRating only when rated) + BreadcrumbList; CollectionPage/ItemList + Organization; ProfilePage/Person; WebSite + Organization |
 | S16 | OG image | **fixed** | `public/og.jpg` 1200×630, 37 KB JPEG; article cover via `/api/img/:id?w=1456`; alt text; `summary_large_image`. Generated per-article cards were not built (cost vs benefit). |
 | S17 | Anonymous, cacheable HTML; no private data | **fixed** | `renderPage` injects only public fields, `cache-control: public, max-age=300`; profiles expose name, handle and rating count only |
