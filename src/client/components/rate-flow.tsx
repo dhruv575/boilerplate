@@ -109,25 +109,25 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
     <div>
       {!noting && (
         <div className={cx("pt-4 pb-2", stars === a.myStars && "rise-in")}>
-          <StarPicker value={stars} onChange={rate} size="size-11" className="justify-center gap-1" />
+          <StarPicker value={stars} onChange={rate} size="size-tap" className="justify-center gap-1" />
           <p className={cx("mt-2 text-center text-15", stars ? "text-fg" : "text-muted")} aria-live="polite">
             {stars ? STAR_WORDS[stars] : "Tap a star to rate"}
           </p>
           {a.myStars != null && (
             <div className="mt-2 flex justify-center gap-5 text-14">
-              <button
-                type="button"
-                className="min-h-tap text-muted hover:text-fg"
+              <Button
+                variant="quiet"
+                size="inline"
                 onClick={() => {
                   focusNote();
                   setStage("note");
                 }}
               >
                 {a.myNote ? "Edit note" : "Add a note"}
-              </button>
-              <button
-                type="button"
-                className="min-h-tap text-muted hover:text-danger"
+              </Button>
+              <Button
+                variant="quiet-danger"
+                size="inline"
                 onClick={async () => {
                   const prev = stars;
                   setStars(null);
@@ -141,7 +141,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
                 }}
               >
                 Remove rating
-              </button>
+              </Button>
             </div>
           )}
         </div>

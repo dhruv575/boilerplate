@@ -58,7 +58,7 @@ export function Sheet({
       type="button"
       aria-label="Close"
       onClick={() => onOpenChange(false)}
-      className="press -mr-2.5 grid size-11 shrink-0 place-items-center rounded-full text-fg hover:bg-surface"
+      className="press -mr-2.5 grid size-tap shrink-0 place-items-center rounded-full text-fg hover:bg-surface"
     >
       <Icon name="close" className="size-22px" />
     </button>

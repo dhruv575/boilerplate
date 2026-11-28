@@ -72,7 +72,7 @@ function Shape({ kind, fg }: { kind: number; fg: string }) {
       return (
         <>
           {Array.from({ length: 9 }, (_, i) => (
-            // oxlint-disable-next-line react/no-array-index-key -- fixed decorative grid.
+            // oxlint-disable-next-line stxcks/no-index-key -- fixed decorative grid.
             <circle key={i} cx={90 + (i % 3) * 60} cy={40 + Math.floor(i / 3) * 60} r="16" fill={fg} />
           ))}
         </>

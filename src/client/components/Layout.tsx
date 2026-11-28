@@ -98,6 +98,7 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
       }}
     >
       <Icon name="search" className="size-4 shrink-0" />
+      {/* oxlint-disable-next-line stxcks/no-raw-controls -- SearchBox owns the header search field; it must stay one DOM node across ?q= updates (mobile-web M1) */}
       <input
         ref={input}
         name="q"
@@ -121,10 +122,11 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
         className="h-full min-w-0 flex-1 bg-transparent text-14 text-fg outline-none placeholder:text-muted max-md:text-16 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
+        // oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear)
         <button
           type="button"
           aria-label="Clear search"
-          className="-mr-2 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:text-fg max-md:size-11"
+          className="-mr-2 grid size-8 shrink-0 place-items-center rounded-full text-muted hover:text-fg max-md:size-tap"
           onClick={() => {
             setValue("");
             window.clearTimeout(timer.current);
@@ -153,6 +155,7 @@ export function openSearch(navigate: (to: string) => void) {
 
 function SearchFocusProxy() {
   return (
+    // oxlint-disable-next-line stxcks/no-raw-controls -- SearchBox owns the header search field; it must stay one DOM node across ?q= updates (mobile-web M1)
     <input
       id="search-focus-proxy"
       type="search"
@@ -170,6 +173,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
   const friendBadge = useFriendBadge();
   return (
     <div className="relative flex items-center gap-1">
+      {/* oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
       <button
         type="button"
         onClick={theme.toggle}
@@ -180,6 +184,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
       </button>
       {user ? (
         <>
+          {/* oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
           <button type="button" className="press relative rounded-full" aria-label="Account" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Avatar name={user.name} src={user.image} />
             <Badge n={friendBadge} className="absolute -top-1.5 -right-2" />
@@ -204,6 +209,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
               <Link to="/me" className="block rounded-sm px-3 py-2 hover:bg-surface">
                 Shelves
               </Link>
+              {/* oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
               <button type="button" onClick={() => void signOut()} className="block w-full rounded-sm px-3 py-2 text-left hover:bg-surface">
                 Sign out
               </button>
@@ -211,6 +217,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
           )}
         </>
       ) : (
+        // oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear)
         <button
           type="button"
           onClick={onSignIn}

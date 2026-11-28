@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import type { ArticleDetail } from "../../shared/types";
-import { PubMark } from "../components/articles";
+import { PubLink, PubMark } from "../components/articles";
 import { RateFlow, SheetEntityTitle, type Stage } from "../components/rate-flow";
 import { SAMPLE_DETAIL } from "../components/samples";
 import { Seo } from "../components/Seo";
@@ -59,6 +59,7 @@ function Distribution({ a }: { a: ArticleDetail }) {
             <span>{s}</span>
             <i className="relative h-1.5 overflow-hidden rounded-r3 bg-surface">
               <b
+                // oxlint-disable-next-line stxcks/motion-rules -- histogram fill is a one-time data reveal, not UI feedback; reduced motion turns it off.
                 className="absolute inset-y-0 left-0 rounded-r3 bg-fg transition-width duration-400 ease-out motion-reduce:transition-none w-(--pct)"
                 style={{ "--pct": `${pct}%` } as CSSProperties}
               />
@@ -77,9 +78,9 @@ function Byline({ a }: { a: ArticleDetail }) {
     <div className="flex min-w-0 items-center gap-1.5 text-13 text-muted">
       <PubMark p={a.publication} className="size-18px shrink-0 rounded-r5" />
       <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
-        <Link to={`/p/${a.publication.slug}`} className="min-w-0 truncate hover:text-fg">
+        <PubLink slug={a.publication.slug} className="min-w-0 truncate hover:text-fg">
           {a.publication.name}
-        </Link>
+        </PubLink>
         {a.author && (
           <span className="min-w-0 truncate max-md:hidden">
             <Sep className="ml-0" />
@@ -152,10 +153,10 @@ function ArticleSkeleton() {
         <article>
           <ArticleHead a={a} />
           <div className={ROW}>
-            <span className={buttonClass("primary", "md", "h-11")}>Rate</span>
-            <span className={buttonClass("secondary", "md", "h-11")}>Read</span>
-            <span className={buttonClass("secondary", "md", "h-11")}>Save for later</span>
-            <span className={buttonClass("secondary", "md", "size-11 px-0")} />
+            <span className={buttonClass("primary", "md", "h-tap")}>Rate</span>
+            <span className={buttonClass("secondary", "md", "h-tap")}>Read</span>
+            <span className={buttonClass("secondary", "md", "h-tap")}>Save for later</span>
+            <span className={buttonClass("secondary", "md", "size-tap px-0")} />
           </div>
         </article>
         <aside className="max-md:hidden">

@@ -14,10 +14,11 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 /* ---------- Button ---------- */
 
 /** `danger`: the secondary outline in danger ink, for a confirm-to-remove state. */
-type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger";
+/** `quiet`: a muted text action (no box), e.g. "Edit note", "I'll do this later". `quiet-danger`: same, turning danger on hover ("Remove rating"). */
+type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger" | "quiet" | "quiet-danger";
 /** `sheet`: the equal-width footer pair of a card sheet (Cosign: 52px, 14px radius, not a pill). */
 /** `form`: full-width drawer submit (pill on phones). `hero`: onboarding step CTA. `action`: one button in the article action row (44px, tight padding). `icon`: square icon-only button in an action row. */
-type Size = "sm" | "md" | "lg" | "sheet" | "form" | "hero" | "action" | "icon";
+type Size = "sm" | "md" | "lg" | "sheet" | "form" | "hero" | "action" | "icon" | "inline";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-fg text-bg hover:opacity-90",
@@ -25,16 +26,20 @@ const VARIANTS: Record<Variant, string> = {
   secondary: "border border-line-strong text-fg hover:bg-surface-subtle",
   ghost: "text-muted-strong hover:bg-surface hover:text-fg",
   danger: "border border-line-strong text-danger hover:bg-surface-subtle",
+  quiet: "text-muted hover:text-fg",
+  "quiet-danger": "text-muted hover:text-danger",
 };
 const SIZES: Record<Size, string> = {
-  sm: "h-30px px-3 text-13 rounded-md max-md:min-h-tap max-md:h-auto",
-  md: "h-9 px-4 text-14 rounded-md max-md:h-tap",
-  lg: "h-50px px-5 text-16 rounded-r24",
-  sheet: "h-52px px-5 text-16 rounded-r14 disabled:opacity-35",
-  form: "h-11 px-4 text-14 rounded-md max-md:h-50px max-md:rounded-r24",
-  hero: "h-52px px-5 text-15 rounded-r26",
-  action: "h-tap px-2 text-14 rounded-md max-md:px-1.5 max-md:text-13_5",
-  icon: "size-tap p-0 rounded-md",
+  sm: "font-medium h-30px px-3 text-13 rounded-md max-md:min-h-tap max-md:h-auto",
+  md: "font-medium h-9 px-4 text-14 rounded-md max-md:h-tap",
+  lg: "font-medium h-50px px-5 text-16 rounded-r24",
+  sheet: "font-medium h-52px px-5 text-16 rounded-r14 disabled:opacity-35",
+  form: "font-medium h-tap px-4 text-14 rounded-md max-md:h-50px max-md:rounded-r24",
+  hero: "font-medium h-52px px-5 text-15 rounded-r26",
+  action: "font-medium h-tap px-2 text-14 rounded-md max-md:px-1.5 max-md:text-13_5",
+  icon: "font-medium size-tap p-0 rounded-md",
+  /** Text-sized action with a 44px touch lane on phones (pair with `quiet`). */
+  inline: "min-h-tap px-1 text-13 rounded-sm md:min-h-8",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }>(function Button(
@@ -46,7 +51,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
       ref={ref}
       type={type}
       className={cx(
-        "press inline-flex shrink-0 items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none disabled:opacity-50",
+        "press inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap select-none disabled:opacity-50",
         VARIANTS[variant],
         SIZES[size],
         className,
@@ -57,7 +62,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLBut
 });
 
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra = "") =>
-  cx("press inline-flex shrink-0 items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none", VARIANTS[variant], SIZES[size], extra);
+  cx("press inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap select-none", VARIANTS[variant], SIZES[size], extra);
 
 /* ---------- Icons ---------- */
 

@@ -95,7 +95,7 @@ export function Search() {
 function Suggestions({ short }: { short: boolean }) {
   const recent = readRecent();
   const { data } = useQuery<DiscoverData>("/discover");
-  const chip = "press inline-flex h-11 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-14 hover:bg-surface-subtle md:h-9";
+  const chip = "press inline-flex h-tap items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-14 hover:bg-surface-subtle md:h-9";
   return (
     <div className="mt-6 flex flex-col gap-7">
       {short && <p className="text-14 text-muted">Keep typing…</p>}

@@ -20,7 +20,8 @@ import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { firstName, greeting, plural, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
-import { Avatar, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
+import { Spinner } from "../ui/feedback";
+import { Avatar, buttonClass, cx, Icon, Sep, StarRow, Button } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
@@ -144,7 +145,7 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
 
 function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
   return (
-    <Link to={`/a/${n.article.id}`} className="press flex h-full w-272px shrink-0 snap-start flex-col rounded-lg bg-surface p-4 md:w-300px">
+    <ArticleLink a={n.article} className="press flex h-full w-272px shrink-0 snap-start flex-col rounded-lg bg-surface p-4 md:w-300px">
       <span className="flex items-center gap-2 text-13">
         <Avatar name={n.user.name} src={n.user.image} size={26} />
         <b className="truncate font-medium">{n.user.name}</b>
@@ -170,7 +171,7 @@ function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
           </>
         )}
       </span>
-    </Link>
+    </ArticleLink>
   );
 }
 
@@ -207,7 +208,7 @@ function LibraryLoading({ publications, articles }: { publications: number; arti
   return (
     <section aria-live="polite" className="flex flex-col items-start gap-3 rounded-lg border border-line px-6 py-10 max-md:px-5">
       <span className="flex items-center gap-2.5 text-13 text-muted">
-        <span className="size-2 animate-pulse rounded-full bg-fg" aria-hidden="true" />
+        <Spinner />
         Setting up
       </span>
       <h2 className="text-26 leading-tight font-semibold tracking-n035 text-balance">Stxcks is loading the library…</h2>
@@ -426,9 +427,9 @@ export function Discover() {
       <Section
         title="Publications to follow"
         action={
-          <button type="button" onClick={openAddPublication} className="press inline-flex min-h-tap items-center gap-1.5 hover:text-fg md:min-h-8">
+          <Button variant="quiet" size="inline" onClick={openAddPublication}>
             <Icon name="plus" className="size-3.5" /> Add by URL
-          </button>
+          </Button>
         }
       >
         <div className="grid gap-x-10 md:grid-cols-3">

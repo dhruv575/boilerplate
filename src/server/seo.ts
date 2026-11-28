@@ -450,18 +450,21 @@ seo.get("/llms.txt", (c) => {
 const FAMILIES: Record<string, { count: string; page: string; loc: (r: Record<string, unknown>, base: string) => string; lastmod: string }> = {
   publications: {
     count: `SELECT COUNT(*) AS n FROM publication p WHERE ${PUB_INDEXABLE}`,
+    // oxlint-disable-next-line stxcks/no-offset-pagination -- sitemap pages walk the small partial-indexed indexable set (optimizing-queries Q11 exception); the protocol needs page N.
     page: `SELECT p.slug AS k, p.last_published_at AS last FROM publication p WHERE ${PUB_INDEXABLE} ORDER BY p.id LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/p/${r.k}`,
     lastmod: "last",
   },
   articles: {
     count: `SELECT COUNT(*) AS n FROM article a WHERE ${ARTICLE_INDEXABLE}`,
+    // oxlint-disable-next-line stxcks/no-offset-pagination -- sitemap pages walk the small partial-indexed indexable set (optimizing-queries Q11 exception); the protocol needs page N.
     page: `SELECT a.id AS k, a.published_at AS last FROM article a WHERE ${ARTICLE_INDEXABLE} ORDER BY a.id LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/a/${r.k}`,
     lastmod: "last",
   },
   users: {
     count: `SELECT COUNT(*) AS n FROM "user" u WHERE ${USER_INDEXABLE}`,
+    // oxlint-disable-next-line stxcks/no-offset-pagination -- sitemap pages walk the small partial-indexed indexable set (optimizing-queries Q11 exception); the protocol needs page N.
     page: `SELECT u.handle AS k, (SELECT MAX(updated_at) FROM rating r WHERE r.user_id = u.id) AS last FROM "user" u WHERE ${USER_INDEXABLE} ORDER BY u.handle LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/u/${r.k}`,
     lastmod: "last",
@@ -472,10 +475,12 @@ seo.get("/sitemap.xml", async (c) => {
   const base = origin(c);
   try {
     const files = ["static"];
-    for (const [name, f] of Object.entries(FAMILIES)) {
-      const n = (await c.env.DB.prepare(f.count).first<{ n: number }>())?.n ?? 0;
+    const families = Object.entries(FAMILIES);
+    const counts = await Promise.all(families.map(([, f]) => c.env.DB.prepare(f.count).first<{ n: number }>()));
+    families.forEach(([name], j) => {
+      const n = counts[j]?.n ?? 0;
       for (let i = 1; i <= Math.ceil(n / SITEMAP_PAGE); i++) files.push(`${name}-${i}`);
-    }
+    });
     if (files.length > 50_000) throw new Error("sitemap index over 50,000 files");
     return xml(
       `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files

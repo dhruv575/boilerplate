@@ -63,6 +63,7 @@ discoverRoutes.get("/discover", async (c) => {
     : await articles(db, user?.id, `ORDER BY a.published_at DESC LIMIT 8`);
 
   const { results: cats } = await db
+    // oxlint-disable-next-line stxcks/no-unbounded-count -- publication is ~1k rows, grouped once per Discover; inside its 5k budget (docs/audit/queries.md).
     .prepare(`SELECT category AS name, count(*) AS count FROM publication GROUP BY category ORDER BY count DESC`)
     .all<{ name: string; count: number }>();
 
@@ -200,6 +201,7 @@ export async function frontPage(db: D1Database, userId: string | undefined, top:
     ),
     db
       .prepare(
+        // oxlint-disable-next-line stxcks/no-unbounded-count -- activity strip; rating is small today. Move to counter rows past ~50k ratings (docs/audit/queries.md follow-ups).
         `SELECT count(*) AS ratings, sum(note IS NOT NULL AND note != '') AS notes,
                 count(DISTINCT user_id) AS readers, sum(created_at >= ?1) AS today FROM rating`,
       )

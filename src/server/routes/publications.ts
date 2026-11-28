@@ -23,7 +23,7 @@ interface PubFull {
 async function loadPublication(db: D1Database, slug: string, userId?: string): Promise<Publication> {
   const p = await db
     .prepare(
-      `SELECT p.*,
+      `SELECT p.id, p.slug, p.name, p.author, p.description, p.url, p.category, p.image, p.last_polled_at, p.article_count, p.rating_count,
          EXISTS (SELECT 1 FROM follow f WHERE f.publication_id = p.id AND f.user_id = ?2) AS following
        FROM publication p WHERE p.slug = ?1`,
     )

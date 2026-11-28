@@ -24,6 +24,7 @@ export async function refreshFeeds(env: Env, limit = REFRESH_LIMIT) {
         } catch (err) {
           failed++;
           // Mark as polled anyway so one dead feed doesn't block the queue.
+          // oxlint-disable-next-line stxcks/no-query-in-loop -- failure path only, inside the bounded 45-feed run (optimizing-queries Q21).
           await env.DB.prepare(`UPDATE publication SET last_polled_at = ? WHERE id = ?`).bind(Date.now(), pub.id).run();
           console.warn(`refresh failed for ${pub.url}:`, err instanceof Error ? err.message : err);
         }

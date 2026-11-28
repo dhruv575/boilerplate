@@ -65,13 +65,13 @@ function Flow({ saved }: { saved: Onboarding | null }) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-520px flex-col px-gutter pt-safe-18 pb-6 md:min-h-below-header md:pt-10">
+    <div className="mx-auto flex min-h-svh w-full max-w-520px flex-col px-gutter pt-safe-18 pb-6 md:min-h-below-header md:pt-10">
       <Seo title="Welcome" index={false} />
       <div className="flex items-center justify-between">
         <span className="text-16 font-medium tracking-n030">Stxcks</span>
-        <button type="button" onClick={later} className="min-h-tap px-1 text-14 text-muted hover:text-fg">
+        <Button variant="quiet" size="inline" onClick={later}>
           I'll do this later
-        </button>
+        </Button>
       </div>
       <div
         className="flex justify-center gap-5px pt-3 pb-2"
@@ -83,7 +83,7 @@ function Flow({ saved }: { saved: Onboarding | null }) {
       >
         {Array.from({ length: TOTAL }, (_, i) => (
           <span
-            // oxlint-disable-next-line react/no-array-index-key -- fixed, positional progress dots.
+            // oxlint-disable-next-line stxcks/no-index-key -- fixed, positional progress dots.
             key={i}
             className={cx(
               "h-1 rounded-full transition-bar duration-200 ease-out",
@@ -122,6 +122,7 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
 
 function Footer({ children, onBack, note }: { children: React.ReactNode; onBack?: () => void; note?: string }) {
   return (
+    // oxlint-disable-next-line stxcks/viewport-units -- the onboarding footer is a sticky action bar (chrome) on a one-screen step, not end-of-page padding.
     <div className="sticky bottom-0 mt-auto pb-safe-12 flex flex-col gap-3 bg-bg pt-3.5 md:bottom-4">
       {note && <p className="text-center text-13 text-muted">{note}</p>}
       <div className="flex gap-3">
@@ -210,6 +211,7 @@ function StepTopics({ topics, setTopics, onNext, onBack }: { topics: string[]; s
         {CATEGORIES.map((c) => {
           const on = topics.includes(c);
           return (
+            // oxlint-disable-next-line stxcks/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step
             <button
               key={c}
               type="button"
@@ -252,13 +254,14 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
       <ul className="pt-4" aria-busy={loading}>
         {loading
           ? Array.from({ length: 6 }, (_, i) => (
-              // oxlint-disable-next-line react/no-array-index-key -- static loading placeholders.
+              // oxlint-disable-next-line stxcks/no-index-key -- static loading placeholders.
               <li key={i} className="my-2 h-60px rounded-lg bg-surface" />
             ))
           : pubs.map((p) => {
               const on = selected.includes(p.slug);
               return (
                 <li key={p.slug}>
+                  {/* oxlint-disable-next-line stxcks/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step */}
                   <button
                     type="button"
                     aria-pressed={on}
@@ -332,7 +335,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
       <ul className="pt-4">
         {loading || !data
           ? Array.from({ length: 4 }, (_, i) => (
-              // oxlint-disable-next-line react/no-array-index-key -- static loading placeholders.
+              // oxlint-disable-next-line stxcks/no-index-key -- static loading placeholders.
               <li key={i} className="my-3 h-112px rounded-lg bg-surface" />
             ))
           : data.articles.map((a) => (
@@ -354,6 +357,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
                       void saveRating(a.id, v, null).catch(() => notify("Couldn't save that rating"));
                     }}
                   />
+                  {/* oxlint-disable-next-line stxcks/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step */}
                   <button
                     type="button"
                     aria-pressed={!!want[a.id]}
@@ -364,7 +368,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
                       void setSaved(a.id, next).catch(() => notify("Couldn't update your shelf"));
                     }}
                     className={cx(
-                      "press inline-flex h-11 items-center gap-1.5 rounded-md border px-3 text-13 font-medium disabled:opacity-40",
+                      "press inline-flex h-tap items-center gap-1.5 rounded-md border px-3 text-13 font-medium disabled:opacity-40",
                       want[a.id] ? "border-transparent bg-surface" : "border-line-strong",
                     )}
                   >

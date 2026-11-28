@@ -13,7 +13,7 @@
     "e2e": "bunx playwright test",
     "lint": "oxlint",
     "format": "oxfmt",
-    "check": "bun run format:check && bun run lint && bun scripts/check-separators.ts",
+    "check": "bun run format:check && bun run lint",
     "verify": "bun run typecheck && bun run check && bun run test && bun run build && bun run e2e",
     "cf-typegen": "wrangler types --env-interface Env worker-configuration.d.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",

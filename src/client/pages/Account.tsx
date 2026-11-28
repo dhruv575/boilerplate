@@ -104,9 +104,11 @@ function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolea
             <Link to="/following" className={row}>
               Publications you follow <Icon name="chevron" className="size-4 text-muted" />
             </Link>
+            {/* oxlint-disable-next-line stxcks/no-raw-controls -- settings list row (full-width row control, ui U20), styled by the shared `row` class */}
             <button type="button" onClick={openAddPublication} className={row}>
               Add a publication by URL <Icon name="plus" className="size-4 text-muted" />
             </button>
+            {/* oxlint-disable-next-line stxcks/no-raw-controls -- settings list row (full-width row control, ui U20), styled by the shared `row` class */}
             <button type="button" onClick={() => void signOut()} className={cx(row, "text-danger")}>
               Sign out
             </button>

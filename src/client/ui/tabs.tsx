@@ -76,7 +76,7 @@ export function Segmented<T extends string>({
         <SegmentedControlItem
           key={o.value}
           value={o.value}
-          className="press flex h-8 cursor-pointer items-center justify-center gap-1 rounded-sm text-13 text-muted-strong data-checked:font-medium data-checked:text-fg max-md:h-11"
+          className="press flex h-8 cursor-pointer items-center justify-center gap-1 rounded-sm text-13 text-muted-strong data-checked:font-medium data-checked:text-fg max-md:h-tap"
         >
           {o.label}
         </SegmentedControlItem>

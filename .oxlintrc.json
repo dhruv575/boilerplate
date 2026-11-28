@@ -32,10 +32,10 @@
         "allowExpressions": true
       }
     ],
-    "react/no-array-index-key": "error",
+    "react/no-array-index-key": "off",
     "react/jsx-no-comment-textnodes": "error",
     "react/jsx-no-duplicate-props": "error",
-    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-target-blank": "off",
     "react/no-unstable-nested-components": "error",
     "react/self-closing-comp": "error",
     "react/react-in-jsx-scope": "off",
@@ -141,7 +141,41 @@
     "shadcn/no-arbitrary-values": "error",
     "shadcn/no-inline-styles": "error",
     "shadcn/no-unknown-classes": "error",
-    "shadcn/require-static-classes": "error"
+    "shadcn/require-static-classes": "error",
+    "stxcks/no-raw-controls": "error",
+    "stxcks/icon-button-label": "error",
+    "stxcks/no-dot-separator": "error",
+    "stxcks/no-dashed-empty": "error",
+    "stxcks/sentence-case-labels": "error",
+    "stxcks/no-eyebrow": "error",
+    "stxcks/sdk-only-in-ui": "error",
+    "stxcks/no-index-key": "error",
+    "stxcks/lazy-at-module-scope": "error",
+    "stxcks/no-numeric-and": "error",
+    "stxcks/specific-imports": "error",
+    "stxcks/no-hex-colors": "error",
+    "stxcks/no-decorative-effects": "error",
+    "stxcks/motion-rules": "error",
+    "stxcks/no-effect-fetch": "error",
+    "stxcks/no-document-title": "error",
+    "stxcks/no-visible-success-toast": "error",
+    "stxcks/img-reserve-size": "error",
+    "stxcks/prefetch-links": "error",
+    "stxcks/no-onclick-navigate": "error",
+    "stxcks/no-hand-rolled-loading": "error",
+    "stxcks/viewport-units": "error",
+    "stxcks/input-font-size": "error",
+    "stxcks/tap-target-size": "error",
+    "stxcks/no-input-key": "error",
+    "stxcks/no-deferred-focus": "error",
+    "stxcks/no-number-input": "error",
+    "stxcks/external-link-rel": "error",
+    "stxcks/no-select-star": "error",
+    "stxcks/no-sql-interpolation": "error",
+    "stxcks/no-query-in-loop": "error",
+    "stxcks/no-unbounded-count": "error",
+    "stxcks/no-offset-pagination": "error",
+    "stxcks/no-bun-in-src": "error"
   },
   "overrides": [
     {
@@ -149,9 +183,15 @@
       "env": {
         "node": true
       }
+    },
+    {
+      "files": ["lint/**"],
+      "rules": {
+        "unicorn/prefer-string-starts-ends-with": "off"
+      }
     }
   ],
-  "jsPlugins": ["@shadcn/lint"],
+  "jsPlugins": ["@shadcn/lint", "./lint/stxcks-plugin/index.js"],
   "settings": {
     "shadcn": {
       "componentImports": ["(^|/)ui/[A-Za-z-]+$"],

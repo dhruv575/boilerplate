@@ -19,7 +19,7 @@ export function RouteError() {
       ? "That page doesn't exist."
       : "This page hit an error. Reloading usually fixes it.";
   return (
-    <main className="grid min-h-dvh place-items-center bg-bg px-gutter pt-safe pb-safe text-fg">
+    <main className="grid min-h-svh place-items-center bg-bg px-gutter pt-safe pb-safe text-fg">
       <div className="w-full max-w-360px text-center">
         <h1 className="text-22 font-semibold tracking-n030">{title}</h1>
         <p className="mt-2 text-15 leading-150 text-muted">{body}</p>

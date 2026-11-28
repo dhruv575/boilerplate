@@ -30,7 +30,7 @@ export function PrefetchLink({ data, chunk, ...props }: LinkProps & { data: stri
   return <Link {...props} onMouseEnter={warm} onFocus={warm} onTouchStart={warm} />;
 }
 
-export const ArticleLink = ({ a, ...props }: Omit<LinkProps, "to"> & { a: Card }) => (
+export const ArticleLink = ({ a, ...props }: Omit<LinkProps, "to"> & { a: Pick<Card, "id"> }) => (
   <PrefetchLink to={`/a/${a.id}`} data={`/articles/${a.id}`} chunk={preloadRoute.article} {...props} />
 );
 export const PubLink = ({ slug, ...props }: Omit<LinkProps, "to"> & { slug: string }) => (
@@ -69,6 +69,7 @@ function ShelfAction({ a }: { a: Card }) {
   const [justSaved, setJustSaved] = useState(false);
   const on = a.saved;
   return (
+    // oxlint-disable-next-line stxcks/no-raw-controls -- SaveToggle: a documented row toggle (bookmark icon + aria-pressed) owned by this component
     <button
       type="button"
       aria-pressed={on}
@@ -113,7 +114,7 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
     <>
       {text.split(re).map((part, i) =>
         i % 2 ? (
-          // oxlint-disable-next-line react/no-array-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
+          // oxlint-disable-next-line stxcks/no-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
           <mark key={i} className="rounded-r2 bg-mark text-fg">
             {part}
           </mark>

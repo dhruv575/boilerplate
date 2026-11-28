@@ -76,6 +76,7 @@ export function AvatarEditor({
 
   return (
     <div className="flex items-center gap-4">
+      {/* oxlint-disable-next-line stxcks/no-raw-controls -- the avatar itself is the trigger (image button owned by AvatarEditor) */}
       <button type="button" onClick={() => input.current?.click()} className="press relative rounded-full" aria-label="Change profile photo">
         <Avatar name={name || "Reader"} src={image} size={size} />
         <span className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border border-line bg-bg text-muted-strong" aria-hidden="true">
@@ -100,9 +101,9 @@ export function AvatarEditor({
           {image ? "Change photo" : "Upload photo"}
         </Button>
         {image && (
-          <button
-            type="button"
-            className="min-h-tap px-1 text-13 text-muted hover:text-fg md:min-h-8"
+          <Button
+            variant="quiet"
+            size="inline"
             onClick={async () => {
               setBusy(true);
               try {
@@ -115,7 +116,7 @@ export function AvatarEditor({
             }}
           >
             Remove photo
-          </button>
+          </Button>
         )}
       </div>
       <input
@@ -257,6 +258,7 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
         )}
         <label className="flex items-center gap-3">
           <span className="text-13 text-muted">Zoom</span>
+          {/* oxlint-disable-next-line stxcks/no-raw-controls -- zoom slider; the UI SDK has no range primitive yet */}
           <input
             type="range"
             min={1}
