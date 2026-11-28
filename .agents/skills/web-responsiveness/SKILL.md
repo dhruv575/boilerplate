@@ -1,4 +1,5 @@
 ---
+
 name: web-responsiveness
 description: Perceived performance and responsiveness rules for the Stacks web client. Use when adding or changing a page, a loading state, data fetching, links, images, mutations (rate/shelf/follow), route code, or mobile layout; and when a screen "pops", jumps, shows a blank or spinner-only state, feels slow on Back, or the build warns about chunk size.
 ---
@@ -11,6 +12,7 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 ## Rules
 
 ### Loading states
+
 - **Skeletons are measured real presentations.** Use `MeasuredSkeleton` (src/client/ui/skeleton.tsx) around the real component rendered with inert samples (components/samples.ts). Use `SkeletonBlock` only for fixed image/control lanes. Never import `skullet` elsewhere; never hand-roll grey boxes.
 - **Static fill, no shimmer, zero reveal.** The theme is `var(--surface)` for base and highlight, `animation: none`, reveal `{duration:0, hold:0}`. Don't add pulses, fades or minimum durations.
 - **One destination-shaped layout.** The skeleton has the same columns, gutters, media ratios and control lanes as the loaded page (including mobile breakpoints). No generic spinner first and then a different skeleton.
@@ -20,6 +22,7 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - Don't: `<div className="h-4 w-64 animate-pulse bg-gray-200" />`, `if (loading) return <p>Loading…</p>`
 
 ### Data, cache, navigation
+
 - **All reads go through TanStack Query** via `useQuery(path)` in src/client/lib/api.ts. No `useEffect(() => fetch(...))`.
 - **Back is instant.** `staleTime` 30 s and `gcTime` 10 min mean a revisited page renders from cache and revalidates in place. `ScrollRestoration` restores scroll.
 - **Keep content while refreshing.** Only show a skeleton when `data` is undefined, never over cached data.
@@ -28,12 +31,14 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - **Real links for navigation.** Use `<Link>`, not `onClick={() => navigate()}`, so modified clicks and new tabs work.
 
 ### Mutations
+
 - **Optimistic with exact rollback.** `patchCache` returns a rollback that restores the snapshot. Call it on failure, toast once, then invalidate the affected prefixes.
 - **Pending keeps the label.** A busy button keeps its text and width, swaps the icon for `Spinner`, and sets `aria-busy`. Don't replace the label with "Saving…" or disable the layout.
 - Do: `const rollback = patchArticle(id, {myStatus}); try { await api(...) } catch { rollback(); notify(...) }`
 - Don't: `await api(...); refetch()` with nothing changing until the server answers.
 
 ### Layout stability (CLS)
+
 - **Reserve media boxes.** Every `Cover` has an explicit size or `aspect-[x/y]` class. Images fill an absolutely positioned box.
 - **LCP image is eager.** The page hero uses `<Cover priority>` (eager, `fetchPriority="high"`). Everything else is `loading="lazy"` and `decoding="async"`.
 - **Fonts don't reflow.** Geist is self-hosted (package `geist`) with `font-display: swap`, in three weights only. Don't add CDN webfonts or more weights; verify CLS after font changes.
@@ -41,12 +46,14 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - **One-line metadata.** Byline and meta rows use `min-w-0` + `truncate` on flexible parts and `shrink-0` on dates, so the date never drops to its own line on a phone.
 
 ### JavaScript cost
+
 - **Split by route.** Pages load through react-router `lazy` in main.tsx. Layout (chrome) stays eager.
 - **Defer what's closed or below the fold.** Sheets (Dialog/Drawer and Better Auth) load on first open, warmed on hover. Toasts load at idle. `motion` lives only in the Article chunk.
 - **Lazy types at module scope.** Never call `React.lazy` inside a component.
 - **Watch the build.** The main chunk must stay below Vite's 500 kB warning. Record gzip sizes when a change adds a dependency.
 
 ### Mobile and input
+
 - **44 px targets on touch** (`max-md:h-11`, `min-h-[44px]`). Desktop may use 32–36 px.
 - **Safe areas.** Top padding uses `max(Npx, env(safe-area-inset-top))`, and the tab bar adds `env(safe-area-inset-bottom)`.
 - **Breakpoint is `md` (768 px).** Check 390 px wide with long real titles. No horizontal document scroll.

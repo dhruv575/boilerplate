@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { CATEGORIES } from "../../shared/types";
-import { api, ApiError, invalidate } from "../lib/api";
+import { ApiError, api, invalidate } from "../lib/api";
 import { getAuthClient, useAuthConfig } from "../lib/auth";
+import { Button } from "../ui/primitives";
 import { Sheet } from "../ui/Sheet";
 import { notify } from "../ui/Toaster";
-import { Button } from "../ui/primitives";
 import { TextInput } from "../ui/text-input";
 
 function GitHubMark() {
@@ -43,10 +43,7 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
     const password = String(form.get("password") ?? "");
     const name = String(form.get("name") ?? "") || email.split("@")[0];
     const authClient = await getAuthClient();
-    const res =
-      mode === "up"
-        ? await authClient.signUp.email({ email, password, name })
-        : await authClient.signIn.email({ email, password });
+    const res = mode === "up" ? await authClient.signUp.email({ email, password, name }) : await authClient.signIn.email({ email, password });
     setPending(false);
     if (res.error) {
       setError(res.error.message ?? "That didn't work. Try again.");
@@ -154,7 +151,18 @@ export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onO
           void submit(new FormData(e.currentTarget));
         }}
       >
-        <TextInput name="url" type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" enterKeyHint="go" required placeholder="https://example.substack.com" aria-label="Substack URL" autoFocus />
+        <TextInput
+          name="url"
+          type="url"
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          enterKeyHint="go"
+          required
+          placeholder="https://example.substack.com"
+          aria-label="Substack URL"
+          autoFocus
+        />
         <select
           name="category"
           aria-label="Category"

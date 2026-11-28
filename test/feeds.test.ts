@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { clip, normalizePublicationUrl, parseFeed, slugFromUrl, stripHtml } from "../src/server/feeds";
 
 const longBody = `<p>${"Lorem ipsum dolor sit amet. ".repeat(60)}</p>`;

@@ -2,13 +2,14 @@
  * Profile photo: pick → crop to a square (zoom + position, like Cosign's
  * ProfilePhotoUpload "Adjust profile picture") → 512×512 WebP → PUT /api/me/avatar (R2).
  */
-import { type Crop, MAX_ZOOM, clampCrop } from "../lib/crop";
+
 import { useEffect, useRef, useState } from "react";
 import { ApiError, invalidate } from "../lib/api";
+import { type Crop, clampCrop, MAX_ZOOM } from "../lib/crop";
+import { Spinner } from "../ui/feedback";
+import { Avatar, Button } from "../ui/primitives";
 import { Sheet } from "../ui/Sheet";
 import { notify } from "../ui/Toaster";
-import { Avatar, Button } from "../ui/primitives";
-import { Spinner } from "../ui/feedback";
 
 const OUT = 512;
 const MAX_INPUT = 15 * 1024 * 1024; // what we accept from the picker; output is always small
@@ -50,7 +51,17 @@ export async function uploadAvatar(blob: Blob) {
 }
 
 /** Avatar with "Change photo"/"Remove" controls and the crop dialog. */
-export function AvatarEditor({ name, image, onChange, size = 88 }: { name: string; image: string | null; onChange?: (url: string | null) => void; size?: number }) {
+export function AvatarEditor({
+  name,
+  image,
+  onChange,
+  size = 88,
+}: {
+  name: string;
+  image: string | null;
+  onChange?: (url: string | null) => void;
+  size?: number;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [src, setSrc] = useState<string | null>(null); // object URL being cropped
   const [busy, setBusy] = useState(false);
@@ -67,7 +78,16 @@ export function AvatarEditor({ name, image, onChange, size = 88 }: { name: strin
       <button type="button" onClick={() => input.current?.click()} className="press relative rounded-full" aria-label="Change profile photo">
         <Avatar name={name || "Reader"} src={image} size={size} />
         <span className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border border-line bg-bg text-muted-strong" aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="size-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
             <circle cx="12" cy="13" r="3.5" />
           </svg>

@@ -15,4 +15,3 @@ export function clampCrop(img: { naturalWidth: number; naturalHeight: number }, 
   const hy = side / 2 / img.naturalHeight;
   return { zoom, cx: Math.min(1 - hx, Math.max(hx, c.cx)), cy: Math.min(1 - hy, Math.max(hy, c.cy)) };
 }
-

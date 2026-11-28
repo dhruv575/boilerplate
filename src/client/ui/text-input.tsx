@@ -18,7 +18,6 @@ export function TextInput({ className, ...rest }: TextInputProps): ReactNode {
   );
 }
 
-
 /**
  * Input with an inline prefix ("@"): the border lives on the wrapper and the prefix is a
  * flex item, so it never overlaps the text at any padding or font size. 16px on phones
@@ -35,7 +34,10 @@ export function PrefixInput({ prefix, className, ...rest }: TextInputProps & { p
       <span aria-hidden="true" className="shrink-0 pr-0.5 pl-3 text-muted select-none max-md:pl-4">
         {prefix}
       </span>
-      <SdkInput className="h-full min-w-0 flex-1 !rounded-none !border-0 !bg-transparent !py-0 !pl-0 pr-3 text-[14px] text-fg !shadow-none max-md:text-[16px] outline-none placeholder:text-muted max-md:pr-4" {...rest} />
+      <SdkInput
+        className="h-full min-w-0 flex-1 !rounded-none !border-0 !bg-transparent !py-0 !pl-0 pr-3 text-[14px] text-fg !shadow-none max-md:text-[16px] outline-none placeholder:text-muted max-md:pr-4"
+        {...rest}
+      />
     </div>
   );
 }

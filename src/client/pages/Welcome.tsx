@@ -9,8 +9,8 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { type ArticleCard, CATEGORIES, type Onboarding, type PublicationSummary } from "../../shared/types";
-import { AvatarEditor } from "../components/avatar-editor";
 import { PubMark } from "../components/articles";
+import { AvatarEditor } from "../components/avatar-editor";
 import { Seo } from "../components/Seo";
 import { saveRating, setShelf } from "../components/shelf";
 import { api, invalidate, useQuery } from "../lib/api";
@@ -18,10 +18,10 @@ import { useSession } from "../lib/auth";
 import { compact } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { Spinner } from "../ui/feedback";
-import { Button, Icon, buttonClass, cx } from "../ui/primitives";
+import { Button, buttonClass, cx, Icon } from "../ui/primitives";
 import { StarPicker } from "../ui/stars";
-import { PrefixInput } from "../ui/text-input";
 import { notify } from "../ui/Toaster";
+import { PrefixInput } from "../ui/text-input";
 import { useHandleCheck } from "./Account";
 
 const TOTAL = 4;
@@ -73,15 +73,38 @@ function Flow({ saved }: { saved: Onboarding | null }) {
           I'll do this later
         </button>
       </div>
-      <div className="flex justify-center gap-[5px] pt-3 pb-2" role="progressbar" aria-valuemin={1} aria-valuemax={TOTAL} aria-valuenow={step} aria-label={`Step ${step} of ${TOTAL}`}>
+      <div
+        className="flex justify-center gap-[5px] pt-3 pb-2"
+        role="progressbar"
+        aria-valuemin={1}
+        aria-valuemax={TOTAL}
+        aria-valuenow={step}
+        aria-label={`Step ${step} of ${TOTAL}`}
+      >
         {Array.from({ length: TOTAL }, (_, i) => (
-          <span key={i} className={cx("h-1 rounded-full transition-[width,background-color] duration-200 ease-out", i + 1 === step ? "w-6 bg-fg" : i + 1 < step ? "w-3 bg-fg" : "w-3 bg-line-strong")} />
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed, positional progress dots.
+            key={i}
+            className={cx(
+              "h-1 rounded-full transition-[width,background-color] duration-200 ease-out",
+              i + 1 === step ? "w-6 bg-fg" : i + 1 < step ? "w-3 bg-fg" : "w-3 bg-line-strong",
+            )}
+          />
         ))}
       </div>
       <div key={step} className="rise-in flex flex-1 flex-col">
         {step === 1 && <StepProfile onNext={() => go(2)} />}
         {step === 2 && <StepTopics topics={topics} setTopics={setTopics} onNext={() => go(3, { categories: topics })} onBack={() => go(1)} />}
-        {step === 3 && <StepFollow topics={topics} onNext={(slugs) => (setFollowed(slugs), go(4))} onBack={() => go(2)} />}
+        {step === 3 && (
+          <StepFollow
+            topics={topics}
+            onNext={(slugs) => {
+              setFollowed(slugs);
+              go(4);
+            }}
+            onBack={() => go(2)}
+          />
+        )}
         {step === 4 && <StepRate slugs={followed} topics={topics} onNext={() => go(5)} onBack={() => go(3)} />}
       </div>
     </div>
@@ -131,18 +154,18 @@ function StepProfile({ onNext }: { onNext: () => void }) {
           <label htmlFor="ob-handle" className="mb-1.5 block text-[14px] font-medium">
             Handle
           </label>
-          <PrefixInput prefix="@"
-              id="ob-handle"
-              value={handle}
-              maxLength={21}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              
-              aria-invalid={!!h.problem}
-              aria-describedby="ob-handle-hint"
-              onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
-            />
+          <PrefixInput
+            prefix="@"
+            id="ob-handle"
+            value={handle}
+            maxLength={21}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={!!h.problem}
+            aria-describedby="ob-handle-hint"
+            onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
+          />
           <p id="ob-handle-hint" aria-live="polite" className={cx("mt-1.5 text-[12.5px]", h.problem ? "text-danger" : "text-muted")}>
             {h.problem ?? (h.checking ? "Checking…" : `Your profile: /u/${h.value}`)}
           </p>
@@ -183,7 +206,7 @@ function StepTopics({ topics, setTopics, onNext, onBack }: { topics: string[]; s
   return (
     <>
       <Title sub="Pick at least three. We'll suggest publications from them.">What do you like to read?</Title>
-      <div className="grid grid-cols-2 gap-2.5 pt-6" role="group" aria-label="Topics">
+      <fieldset className="grid grid-cols-2 gap-2.5 pt-6" aria-label="Topics">
         {CATEGORIES.map((c) => {
           const on = topics.includes(c);
           return (
@@ -202,7 +225,7 @@ function StepTopics({ topics, setTopics, onNext, onBack }: { topics: string[]; s
             </button>
           );
         })}
-      </div>
+      </fieldset>
       <Footer onBack={onBack}>
         <button type="button" className={primary} disabled={need > 0} onClick={onNext}>
           {need > 0 ? `Pick ${need} more` : "Continue"}
@@ -228,7 +251,10 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
       <Title sub="New posts from these land at the top of Discover.">Follow a few publications</Title>
       <ul className="pt-4" aria-busy={loading}>
         {loading
-          ? Array.from({ length: 6 }, (_, i) => <li key={i} className="my-2 h-[60px] rounded-[var(--radius-lg)] bg-surface" />)
+          ? Array.from({ length: 6 }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders.
+              <li key={i} className="my-2 h-[60px] rounded-[var(--radius-lg)] bg-surface" />
+            ))
           : pubs.map((p) => {
               const on = selected.includes(p.slug);
               return (
@@ -249,7 +275,10 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
                     </span>
                     <span
                       aria-hidden="true"
-                      className={cx("grid size-7 shrink-0 place-items-center rounded-full border transition-colors duration-150", on ? "border-fg bg-fg text-bg" : "border-line-strong")}
+                      className={cx(
+                        "grid size-7 shrink-0 place-items-center rounded-full border transition-colors duration-150",
+                        on ? "border-fg bg-fg text-bg" : "border-line-strong",
+                      )}
                     >
                       {on && <Icon name="check" className="size-4" />}
                     </span>
@@ -284,7 +313,9 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
 /* 4 ─ rate or save a few */
 function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: string[]; onNext: () => void; onBack: () => void }) {
   // After a resume we may not know what was picked on step 3: fall back to the topic suggestions.
-  const fallback = useQuery<{ publications: PublicationSummary[] }>(slugs.length ? null : `/onboarding/publications?categories=${encodeURIComponent(topics.join(","))}`);
+  const fallback = useQuery<{ publications: PublicationSummary[] }>(
+    slugs.length ? null : `/onboarding/publications?categories=${encodeURIComponent(topics.join(","))}`,
+  );
   const pubs = slugs.length ? slugs : (fallback.data?.publications.slice(0, 6).map((p) => p.slug) ?? []);
   const { data, loading } = useQuery<{ articles: ArticleCard[] }>(pubs.length ? `/onboarding/articles?pubs=${pubs.join(",")}` : null);
   const [stars, setStars] = useState<Record<number, number>>({});
@@ -295,7 +326,10 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
       <Title sub="Rate anything you've read, or save it for later.">Start your shelf</Title>
       <ul className="pt-4">
         {loading || !data
-          ? Array.from({ length: 4 }, (_, i) => <li key={i} className="my-3 h-[112px] rounded-[var(--radius-lg)] bg-surface" />)
+          ? Array.from({ length: 4 }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders.
+              <li key={i} className="my-3 h-[112px] rounded-[var(--radius-lg)] bg-surface" />
+            ))
           : data.articles.map((a) => (
               <li key={a.id} className="border-b border-line py-3.5 last:border-b-0">
                 <div className="flex gap-3">

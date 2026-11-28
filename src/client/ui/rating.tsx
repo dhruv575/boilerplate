@@ -3,16 +3,11 @@
  * the motion library only loads with the article page chunk.
  */
 import { Rating, RatingItem } from "@ui-sdk/react/rating";
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
-import type { ReactNode } from "react";
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { motion, useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { StarIcon, cx } from "./primitives";
-
+import { cx, StarIcon } from "./primitives";
 
 export function RatingInput({
   value,
@@ -38,9 +33,7 @@ export function RatingInput({
       getValueLabel={(v) => `${v} star${v === 1 ? "" : "s"}`}
       className={cx("flex", gap, className)}
     >
-      <RatingItem
-        className="relative grid cursor-pointer place-items-center rounded-md text-[var(--star)] max-md:min-h-[44px]"
-      >
+      <RatingItem className="relative grid cursor-pointer place-items-center rounded-md text-[var(--star)] max-md:min-h-[44px]">
         {({ fill, index, highlighted }: { fill: number; index: number; highlighted: boolean }) => (
           <AnimatedStar filled={fill >= 1} index={index} highlighted={highlighted} size={size} />
         )}
@@ -68,17 +61,12 @@ function AnimatedStar({ filled, index, highlighted, size }: { filled: boolean; i
       initial={reduce || pop === 0 ? false : { scale: 0.6 }}
       animate={{ scale: highlighted && !filled ? 1.08 : 1 }}
       whileTap={reduce ? undefined : { scale: 0.92 }}
-      transition={
-        reduce
-          ? { duration: 0 }
-          : { type: "spring", stiffness: 520, damping: 18, mass: 0.6, delay: pop ? (index - 1) * 0.035 : 0 }
-      }
+      transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 18, mass: 0.6, delay: pop ? (index - 1) * 0.035 : 0 }}
     >
       <StarIcon filled={filled || highlighted} className={size} />
     </motion.span>
   );
 }
-
 
 /* ---------- Segmented control (UI SDK) ---------- */
 
@@ -133,4 +121,3 @@ export function Segmented<T extends string>({
     </SegmentedControl>
   );
 }
-

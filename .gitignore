@@ -7,3 +7,5 @@ dist
 .vite
 *.log
 seed/.generated
+playwright-report
+test-results

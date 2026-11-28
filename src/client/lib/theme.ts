@@ -45,18 +45,15 @@ export function resolvedTheme(): "light" | "dark" {
 }
 
 export function useTheme() {
-  const resolved = useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      const mq = matchMedia("(prefers-color-scheme: dark)");
-      mq.addEventListener("change", l);
-      return () => {
-        listeners.delete(l);
-        mq.removeEventListener("change", l);
-      };
-    },
-    resolvedTheme,
-  );
+  const resolved = useSyncExternalStore((l) => {
+    listeners.add(l);
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", l);
+    return () => {
+      listeners.delete(l);
+      mq.removeEventListener("change", l);
+    };
+  }, resolvedTheme);
   // `pref` is read on each render; the subscription above re-renders when it changes.
   return { resolved, pref: read(), toggle: () => setTheme(resolved === "dark" ? "light" : "dark"), reset: () => setTheme("system") };
 }

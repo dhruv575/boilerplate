@@ -42,4 +42,3 @@ export function PillTabs<T extends string>({
     </Tabs>
   );
 }
-

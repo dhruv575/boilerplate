@@ -72,6 +72,7 @@ function Shape({ kind, fg }: { kind: number; fg: string }) {
       return (
         <>
           {Array.from({ length: 9 }, (_, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed decorative grid.
             <circle key={i} cx={90 + (i % 3) * 60} cy={40 + Math.floor(i / 3) * 60} r="16" fill={fg} />
           ))}
         </>
@@ -121,9 +122,7 @@ export function Cover({
   const [failed, setFailed] = useState(false);
   const proxied = !!src?.startsWith("/api/img/");
   return (
-    <div
-      className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-[var(--image-outline)] ${className}`}
-    >
+    <div className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-[var(--image-outline)] ${className}`}>
       {src && !failed ? (
         <img
           src={proxied ? `${src}?w=${fallbackWidth(sizes, width)}` : src}

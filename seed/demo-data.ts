@@ -1,6 +1,6 @@
 /**
  * Tiny, deterministic fixture: 10 fictional publications, 60 articles, a few readers,
- * ratings, shelves and follows. Used by `npm run seed:demo` and by the tests.
+ * ratings, shelves and follows. Used by `bun run seed:demo` and by the tests.
  * Timestamps are relative to `now` so "New" and "this week" always have content.
  *
  * Demo login: demo@stacks.local / stacks-demo
@@ -24,7 +24,10 @@ const PUBS = [
 
 const TITLES = {
   "field-notes": [
-    ["The case for boring infrastructure", "The most important systems in your life were built to be ignored. Water mains, payment rails, the DNS server your phone asked a question a few seconds ago."],
+    [
+      "The case for boring infrastructure",
+      "The most important systems in your life were built to be ignored. Water mains, payment rails, the DNS server your phone asked a question a few seconds ago.",
+    ],
     ["Mountains, margins, and the long walk home", "A dispatch from three weeks on foot, and what it taught me about attention."],
     ["What a map leaves out", "Every map is an argument. Here is the one my county has been making since 1952."],
     ["On walking slowly", "Speed is a choice we keep making without noticing."],
@@ -64,7 +67,10 @@ const TITLES = {
     ["Rebalancing without drama", "A once-a-year ritual that takes ten minutes."],
   ],
   "main-street-weekly": [
-    ["The quiet economics of the corner store", "Margins are thin, but the real business is trust, credit, and knowing which regulars will pay you back on Friday."],
+    [
+      "The quiet economics of the corner store",
+      "Margins are thin, but the real business is trust, credit, and knowing which regulars will pay you back on Friday.",
+    ],
     ["Who runs your town council", "Spoiler: whoever shows up."],
     ["The diner index", "What the price of coffee says about a local economy."],
     ["When the factory closed", "Ten years later, a town takes stock."],
@@ -72,7 +78,10 @@ const TITLES = {
     ["The last hardware store", "Why it survived when the others did not."],
   ],
   "source-code": [
-    ["I tried to read only primary sources for a month", "It was slower, stranger, and much better than I expected. Here is what changed about how I read the news."],
+    [
+      "I tried to read only primary sources for a month",
+      "It was slower, stranger, and much better than I expected. Here is what changed about how I read the news.",
+    ],
     ["How to read a court filing", "A ten-minute guide to the documents journalists summarize."],
     ["The footnote that changed the story", "Always read the appendix."],
     ["Your phone's terms of service, annotated", "We read all 40,000 words."],
@@ -128,7 +137,7 @@ const NOTES = [
 const HOUR = 3_600_000;
 
 /** Small deterministic PRNG so the fixture is identical every run. */
-function rng(seed) {
+function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -148,11 +157,21 @@ export function buildDemo(now = Date.now()) {
     url: `https://${slug.replace(/-/g, "")}.example.com`,
   }));
 
-  const articles = [];
+  const articles: {
+    id: number;
+    publication_id: number;
+    guid: string;
+    title: string;
+    subtitle: string;
+    url: string;
+    author: string;
+    published_at: number;
+    excerpt: string;
+  }[] = [];
   // Spread posts from 2 hours ago to ~5 weeks ago; first two of the follows are fresh.
   const ages = [30, 50, 120, 200, 260, 330, 420, 520, 640, 800, 900, 1000];
   publications.forEach((p, pi) => {
-    TITLES[p.slug].forEach(([title, excerpt], ai) => {
+    TITLES[p.slug as keyof typeof TITLES].forEach(([title, excerpt], ai) => {
       const age = ages[(pi + ai * 3) % ages.length] + ai * 24 + pi;
       articles.push({
         id: articles.length + 1,
@@ -160,7 +179,10 @@ export function buildDemo(now = Date.now()) {
         guid: `demo-${p.slug}-${ai}`,
         title,
         subtitle: excerpt,
-        url: `${p.url}/p/${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+        url: `${p.url}/p/${title
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")}`,
         author: p.author,
         published_at: now - age * HOUR,
         excerpt,
@@ -168,7 +190,7 @@ export function buildDemo(now = Date.now()) {
     });
   });
   // Make the mockup's two "New" posts the freshest.
-  const fresh = (t, h) => {
+  const fresh = (t: string, h: number) => {
     const a = articles.find((x) => x.title === t);
     if (a) a.published_at = now - h * HOUR;
   };
@@ -187,7 +209,7 @@ export function buildDemo(now = Date.now()) {
 
   // Everyone except the demo user rates a spread of articles; favourites get higher stars.
   const favourites = new Set([1, 7, 13, 19, 25, 2, 8]);
-  const ratings = [];
+  const ratings: { user_id: string; article_id: number; stars: number; note: string | null; created_at: number }[] = [];
   for (const u of users.slice(1)) {
     for (const a of articles) {
       if (rand() > 0.45 && !favourites.has(a.id)) continue;
@@ -203,7 +225,11 @@ export function buildDemo(now = Date.now()) {
     }
   }
   // The demo reader: a few ratings and shelves.
-  const demoRated = [[13, 5], [25, 4], [3, 4]];
+  const demoRated = [
+    [13, 5],
+    [25, 4],
+    [3, 4],
+  ];
   for (const [article_id, stars] of demoRated) {
     ratings.push({ user_id: "u_demo", article_id, stars, note: null, created_at: now - 30 * HOUR });
   }
@@ -215,14 +241,15 @@ export function buildDemo(now = Date.now()) {
     { user_id: "u_demo", article_id: 44, status: "shelved" },
     ...ratings.filter((r) => r.user_id !== "u_demo").map((r) => ({ user_id: r.user_id, article_id: r.article_id, status: "read" })),
   ];
-  const follows = ["field-notes", "the-ledger", "main-street-weekly", "source-code", "concrete", "lab-notes"].map(
-    (slug) => ({ user_id: "u_demo", publication_id: publications.find((p) => p.slug === slug).id }),
-  );
+  const follows = ["field-notes", "the-ledger", "main-street-weekly", "source-code", "concrete", "lab-notes"].map((slug) => ({
+    user_id: "u_demo",
+    publication_id: publications.find((p) => p.slug === slug)!.id,
+  }));
 
   return { publications, articles, users, ratings, shelves, follows };
 }
 
-const q = (v) => (v == null ? "NULL" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
+const q = (v: unknown) => (v == null ? "NULL" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 
 /** SQL that wipes app data and inserts the fixture. */
 export function demoSql(now = Date.now()) {
@@ -270,7 +297,7 @@ export function demoSql(now = Date.now()) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Real-data demo: used by `npm run seed:demo` after `npm run seed`.   */
+/* Real-data demo: used by `bun run seed:demo` after `bun run seed`.   */
 /* Keeps the real catalog, removes the fixture publications, and adds  */
 /* the same demo readers following well-known real publications.      */
 /* ------------------------------------------------------------------ */
@@ -291,7 +318,7 @@ export const REAL_POPULAR = [...REAL_FOLLOWS, "thefp", "paulkrugman", "theoversh
 /**
  * @param {{id:number, slug:string}[]} recent recent articles (with covers) from REAL_POPULAR, newest first
  */
-export function realDemoSql(recent, now = Date.now()) {
+export function realDemoSql(recent: { id: number; slug: string }[], now = Date.now()) {
   const rand = rng(7);
   const ids = USERS.map(([id]) => q(id)).join(",");
   const out = [
@@ -305,16 +332,20 @@ export function realDemoSql(recent, now = Date.now()) {
   ];
   USERS.forEach(([id, name, email, handle], i) => {
     const created = new Date(now - (60 - i) * 24 * HOUR).toISOString();
-    out.push(`INSERT INTO "user" (id, name, email, emailVerified, handle, createdAt, updatedAt) VALUES (${[id, name, email, 1, handle, created, created].map(q).join(", ")});`);
+    out.push(
+      `INSERT INTO "user" (id, name, email, emailVerified, handle, createdAt, updatedAt) VALUES (${[id, name, email, 1, handle, created, created].map(q).join(", ")});`,
+    );
   });
   const created = new Date(now - 60 * 24 * HOUR).toISOString();
-  out.push(`INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES ('acct_demo', 'u_demo', 'credential', 'u_demo', ${q(DEMO_PASSWORD_HASH)}, ${q(created)}, ${q(created)});`);
+  out.push(
+    `INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES ('acct_demo', 'u_demo', 'credential', 'u_demo', ${q(DEMO_PASSWORD_HASH)}, ${q(created)}, ${q(created)});`,
+  );
   out.push(
     `INSERT INTO follow (user_id, publication_id, created_at) SELECT 'u_demo', id, ${now} FROM publication WHERE slug IN (${REAL_FOLLOWS.map(q).join(",")});`,
   );
 
   // Other readers rate up to ~2 recent posts per publication, so "Top this week" is real.
-  const perPub = new Map();
+  const perPub = new Map<string, number>();
   const picked = recent.filter((a) => {
     const n = perPub.get(a.slug) ?? 0;
     if (n >= 2) return false;
@@ -328,14 +359,18 @@ export function realDemoSql(recent, now = Date.now()) {
       const stars = Math.min(5, Math.max(1, Math.round(base + rand() * 1.2 - 0.5)));
       const note = NOTES[Math.floor(rand() * NOTES.length)];
       const at = now - Math.floor(rand() * 5 * 24 + 1) * HOUR;
-      out.push(`INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${[uid, a.id, stars, note, at, at].map(q).join(", ")});`);
+      out.push(
+        `INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${[uid, a.id, stars, note, at, at].map(q).join(", ")});`,
+      );
       out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${[uid, a.id, "read", at].map(q).join(", ")});`);
     }
   });
   // The demo reader: a few ratings, a want list.
   picked.slice(0, 3).forEach((a, i) => {
     const at = now - (20 + i) * HOUR;
-    out.push(`INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${["u_demo", a.id, [5, 4, 4][i], null, at, at].map(q).join(", ")});`);
+    out.push(
+      `INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${["u_demo", a.id, [5, 4, 4][i], null, at, at].map(q).join(", ")});`,
+    );
     out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${["u_demo", a.id, "read", at].map(q).join(", ")});`);
   });
   picked.slice(3, 7).forEach((a) => {

@@ -4,7 +4,7 @@
  * which is what made the old sheet look pre-rated on iPhone (focus moved to star 1).
  */
 import { useState } from "react";
-import { StarIcon, cx } from "./primitives";
+import { cx, StarIcon } from "./primitives";
 
 export const STAR_WORDS = ["", "Didn't like it", "It was OK", "Liked it", "Really liked it", "It was amazing"];
 
@@ -28,6 +28,7 @@ export function StarPicker({
   return (
     <div role="radiogroup" aria-label={label} className={cx("flex", className)} onPointerLeave={() => setHover(null)}>
       {[1, 2, 3, 4, 5].map((n) => (
+        // biome-ignore lint/a11y/useSemanticElements: star radiogroup with roving tabindex and arrow keys, styled as icons; native radios can't render these.
         <button
           key={n}
           type="button"
@@ -47,7 +48,11 @@ export function StarPicker({
           }}
           className="star-btn grid min-h-[44px] min-w-[44px] cursor-pointer place-items-center rounded-[var(--radius)] text-[var(--star)]"
         >
-          <span key={pop && value != null && n <= value ? `on-${value}` : "off"} className={cx(pop && value != null && n <= value && "star-pop")} style={{ animationDelay: `${(n - 1) * 35}ms` }}>
+          <span
+            key={pop && value != null && n <= value ? `on-${value}` : "off"}
+            className={cx(pop && value != null && n <= value && "star-pop")}
+            style={{ animationDelay: `${(n - 1) * 35}ms` }}
+          >
             <StarIcon filled={n <= shown} className={size} />
           </span>
         </button>

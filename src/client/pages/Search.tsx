@@ -11,7 +11,7 @@ import { SearchBox } from "../components/Layout";
 import { EmptyAction } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { useQuery } from "../lib/api";
-import { Icon, cx } from "../ui/primitives";
+import { cx, Icon } from "../ui/primitives";
 
 const MIN = 2;
 const RECENT_KEY = "stacks-recent-searches";
@@ -67,6 +67,7 @@ export function Search() {
             </section>
           ) : null}
           {shown?.articles.length ? (
+            // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegation only, to remember the query when a result link (keyboard-accessible itself) is opened.
             <section className="mt-5" onClick={() => remember(q)}>
               {shown.publications.length ? <h2 className="mb-1 text-[14px] font-medium">Articles</h2> : null}
               {shown.articles.map((a) => (
@@ -74,9 +75,7 @@ export function Search() {
               ))}
             </section>
           ) : null}
-          {!hasResults && !stale && (
-            <EmptyAction title={`Nothing matches “${q}”`} body="Try a writer's name, a publication, or fewer words." />
-          )}
+          {!hasResults && !stale && <EmptyAction title={`Nothing matches “${q}”`} body="Try a writer's name, a publication, or fewer words." />}
         </div>
       )}
     </div>

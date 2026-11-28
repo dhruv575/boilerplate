@@ -4,21 +4,22 @@
  * category browser. Real data only (server: routes/discover.ts frontPage); sections
  * with nothing to show are left out rather than faked.
  */
-import { Seo } from "../components/Seo";
+
 import { Link, useNavigate } from "react-router";
-import { openSearch } from "../components/Layout";
 import type { ArticleCard, DiscoverData, RecentNote } from "../../shared/types";
 import { ArticleLink, ArticleTile, ArticleTileSkeleton, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
-import { MeasuredSkeleton } from "../ui/skeleton";
-import { SAMPLE_ARTICLE, samples } from "../components/samples";
 import { FollowButton } from "../components/FollowButton";
+import { openSearch } from "../components/Layout";
+import { SignUpCard } from "../components/profile";
+import { Seo } from "../components/Seo";
+import { SAMPLE_ARTICLE, samples } from "../components/samples";
 import { saveRating, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
-import { firstName, greeting, plural, relativeDate } from "../lib/format";
-import { SignUpCard } from "../components/profile";
-import { Avatar, Icon, StarRow, buttonClass, cx } from "../ui/primitives";
 import { useSession } from "../lib/auth";
+import { firstName, greeting, plural, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
+import { Avatar, buttonClass, cx, Icon, StarRow } from "../ui/primitives";
+import { MeasuredSkeleton } from "../ui/skeleton";
 import { StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
 
@@ -40,7 +41,10 @@ function Section({ title, action, children, className }: { title: React.ReactNod
 function Shelf({ items, loading, wide = false }: { items?: ArticleCard[]; loading?: boolean; wide?: boolean }) {
   const list = loading ? samples(SAMPLE_ARTICLE, 6) : (items ?? []);
   return (
-    <div data-scroll-lock className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3.5 overflow-x-auto px-[var(--gutter)] pb-1 md:gap-[18px]">
+    <div
+      data-scroll-lock
+      className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3.5 overflow-x-auto px-[var(--gutter)] pb-1 md:gap-[18px]"
+    >
       {list.map((a) => (
         <div key={a.id} className={cx("shrink-0 snap-start", wide ? "w-[240px] md:w-[280px]" : "w-[156px] md:w-[210px]")}>
           {loading ? <ArticleTileSkeleton /> : <ArticleTile a={a} />}
@@ -66,7 +70,13 @@ function Lead({ a }: { a: ArticleCard }) {
   return (
     <article className="min-w-0">
       <ArticleLink a={a} className="group block">
-        <Cover priority sizes="(max-width: 767px) 100vw, 720px" src={a.cover} seed={a.publication.name} className="aspect-[16/10] w-full rounded-[var(--radius-lg)] max-md:-mx-[var(--gutter)] max-md:w-[calc(100%+var(--gutter)*2)] max-md:rounded-none" />
+        <Cover
+          priority
+          sizes="(max-width: 767px) 100vw, 720px"
+          src={a.cover}
+          seed={a.publication.name}
+          className="aspect-[16/10] w-full rounded-[var(--radius-lg)] max-md:-mx-[var(--gutter)] max-md:w-[calc(100%+var(--gutter)*2)] max-md:rounded-none"
+        />
         <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
           <PubMark p={a.publication} className="size-5 rounded-[5px]" />
           <span className="truncate">{a.publication.name}</span>
@@ -76,7 +86,9 @@ function Lead({ a }: { a: ArticleCard }) {
         <h2 className="mt-2 text-[34px] leading-[1.08] font-semibold tracking-[-0.045em] text-balance group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4 max-md:text-[27px]">
           {a.title}
         </h2>
-        {(a.subtitle || a.excerpt) && <p className="clamp-2 mt-2.5 max-w-[620px] text-[16px] leading-[1.55] text-muted-strong max-md:text-[15px]">{a.subtitle || a.excerpt}</p>}
+        {(a.subtitle || a.excerpt) && (
+          <p className="clamp-2 mt-2.5 max-w-[620px] text-[16px] leading-[1.55] text-muted-strong max-md:text-[15px]">{a.subtitle || a.excerpt}</p>
+        )}
       </ArticleLink>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13.5px]">
         <Rating a={a} />
@@ -110,7 +122,9 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
           <ArticleLink a={a} className="press group flex items-start gap-4 py-3.5">
             <span className="num w-7 shrink-0 text-[28px] leading-none font-semibold tracking-[-0.04em] text-muted">{i + 1}</span>
             <span className="min-w-0 flex-1">
-              <span className="clamp-2 text-[15.5px] leading-[1.3] font-medium tracking-[-0.015em] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">{a.title}</span>
+              <span className="clamp-2 text-[15.5px] leading-[1.3] font-medium tracking-[-0.015em] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
+                {a.title}
+              </span>
               <span className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
                 <span className="truncate">{a.publication.name}</span>
                 {a.ratingCount > 0 && (
@@ -150,7 +164,10 @@ function NoteCard({ n }: { n: RecentNote }) {
 
 function Notes({ notes }: { notes: RecentNote[] }) {
   return (
-    <div data-scroll-lock className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-3.5 overflow-x-auto px-[var(--gutter)] pb-1">
+    <div
+      data-scroll-lock
+      className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-3.5 overflow-x-auto px-[var(--gutter)] pb-1"
+    >
       {notes.map((n) => (
         <NoteCard key={`${n.article.id}-${n.createdAt}-${n.user.name}`} n={n} />
       ))}
@@ -164,7 +181,13 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {tiles.map((t) => (
         <Link key={t.name} to={`/c/${encodeURIComponent(t.name)}`} className="press group relative block overflow-hidden rounded-[var(--radius-lg)]">
-          <Cover src={t.cover} seed={t.name} sizes="(max-width: 767px) 45vw, 200px" priority={false} className="aspect-[4/3] w-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]" />
+          <Cover
+            src={t.cover}
+            seed={t.name}
+            sizes="(max-width: 767px) 45vw, 200px"
+            priority={false}
+            className="aspect-[4/3] w-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
+          />
           <span className="absolute inset-0 bg-black/45" aria-hidden="true" />
           <span className="absolute inset-x-3 bottom-2.5 text-white">
             <span className="block text-[16px] font-semibold tracking-[-0.02em]">{t.name}</span>
@@ -222,7 +245,12 @@ export function Discover() {
   const moreTrending = trending.slice(5);
   // Each story appears once on the page, in reading order.
   const seen = new Set<number>([...(data?.lead ? [data.lead.id] : []), ...trending.map((a) => a.id)]);
-  const fresh = (list: ArticleCard[] = []) => list.filter((a) => !seen.has(a.id) && (seen.add(a.id), true));
+  const fresh = (list: ArticleCard[] = []) =>
+    list.filter((a) => {
+      if (seen.has(a.id)) return false;
+      seen.add(a.id);
+      return true;
+    });
   const follows = fresh(data?.fromFollows);
   const because = data?.because ? { ...data.because, articles: fresh(data.because.articles) } : null;
   const shelves = (data?.shelves ?? []).map((s) => ({ ...s, articles: fresh(s.articles) })).filter((s) => s.articles.length >= 3);
@@ -247,7 +275,11 @@ export function Discover() {
           ) : (
             <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Discover</span>
           )}
-          {!signedOut && data?.user && <span className="text-[13px] text-muted">{greeting()}, {firstName(data.user.name)}</span>}
+          {!signedOut && data?.user && (
+            <span className="text-[13px] text-muted">
+              {greeting()}, {firstName(data.user.name)}
+            </span>
+          )}
         </div>
         <a
           href="/search"
@@ -296,7 +328,9 @@ export function Discover() {
             </div>
             <aside aria-label="Trending" className="min-w-0">
               <div className="mb-1 flex items-baseline justify-between">
-                <h2 className="text-[19px] font-semibold tracking-[-0.03em]">{data.trendingRated ? "Trending on Stacks" : "Fresh from popular publications"}</h2>
+                <h2 className="text-[19px] font-semibold tracking-[-0.03em]">
+                  {data.trendingRated ? "Trending on Stacks" : "Fresh from popular publications"}
+                </h2>
               </div>
               <Trending items={sideTrending} compactList />
             </aside>
@@ -318,7 +352,13 @@ export function Discover() {
       )}
 
       {because && because.articles.length >= 3 && (
-        <Section title={<>Because you liked <span className="text-muted">“{because.seed.title}”</span></>}>
+        <Section
+          title={
+            <>
+              Because you liked <span className="text-muted">“{because.seed.title}”</span>
+            </>
+          }
+        >
           <Shelf items={because.articles} />
         </Section>
       )}
@@ -331,7 +371,12 @@ export function Discover() {
 
       {signedOut && (
         <div className="mt-12 max-md:mt-9">
-          <SignUpCard compactCard title="Keep a shelf of what you read" body="Rate articles, save them for later and follow the writers you like." onSignUp={signUp} />
+          <SignUpCard
+            compactCard
+            title="Keep a shelf of what you read"
+            body="Rate articles, save them for later and follow the writers you like."
+            onSignUp={signUp}
+          />
         </div>
       )}
 
@@ -374,7 +419,11 @@ export function Discover() {
         }
       >
         <div className="grid gap-x-10 md:grid-cols-3">
-          {loading || !data ? <PubRowSkeleton /> : data.suggestions.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following={false} />} />)}
+          {loading || !data ? (
+            <PubRowSkeleton />
+          ) : (
+            data.suggestions.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following={false} />} />)
+          )}
         </div>
       </Section>
     </div>

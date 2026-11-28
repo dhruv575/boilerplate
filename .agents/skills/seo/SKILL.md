@@ -1,4 +1,5 @@
 ---
+
 name: seo
 description: Search, social and AI-crawler rules for Stacks (an SPA on Cloudflare Workers with Worker-injected head tags). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
 ---
@@ -12,6 +13,7 @@ tags right during SPA navigation. Both follow the same rules.
 ## Rules
 
 ### Head tags (server first)
+
 - **Every public route has an entry in `metaFor()`.** The Worker injects title, description, robots, canonical, OG/Twitter and JSON-LD with HTMLRewriter, plus a small server body (one `h1`, real text, internal links) inside `#root`. Search Console once flagged Cosign for "no declared canonical" when tags arrived late.
 - **Unique title and description per page.** Titles take the form `<thing> · <context> · Stacks`. Descriptions run 50–160 chars, are built from real data, and have a fallback that's never empty.
 - **One `h1` per page**, matching the title's subject.
@@ -21,13 +23,15 @@ tags right during SPA navigation. Both follow the same rules.
 - Don't: rely on `document.title` set in an effect, or ship a generic "Stacks" title for every route.
 
 ### Canonical URLs and slugs
+
 - **One canonical per entity:** `/a/:id`, `/p/:slug`, `/u/:handle`, `/c/:Category`. Make it absolute from `PUBLIC_URL`. `og:url` matches it.
-- **Slugs are stable.** A publication slug comes from its host and never changes once issued. Collisions get a numeric suffix (seed.mjs). If a slug must change, keep a 301 from the old one.
+- **Slugs are stable.** A publication slug comes from its host and never changes once issued. Collisions get a numeric suffix (seed.ts). If a slug must change, keep a 301 from the old one.
 - **Category names are matched case-insensitively** and canonicalized to the `CATEGORIES` spelling.
 - **No canonical on noindex pages** (search, shelves, account, 404s).
 - We link out to the Substack original (`isBasedOn`, "Read on Substack") but do **not** canonicalize to it. Our page is ratings and notes, not a copy.
 
 ### Indexability and thin pages
+
 - **Missing → real 404** (status 404, noindex). Never serve a 200 SPA shell for a missing entity.
 - **Principle: index pages where Stacks adds original value.** Cosign's rule: noindex when absent or too thin, and never put a noindexed URL in the sitemap.
 - **Thin → `noindex, follow`.** The current per-type rules are user decisions. They live as SQL fragments (`ARTICLE_INDEXABLE`, `PUB_INDEXABLE`, `USER_INDEXABLE`) shared by pages and sitemaps:
@@ -40,6 +44,7 @@ tags right during SPA navigation. Both follow the same rules.
 - Don't mass-produce thin variants (filters, sort orders, per-star pages). Add a new page type only with a thinness rule.
 
 ### Sitemaps
+
 - `/sitemap.xml` is an **index** of `static`, `publications-N`, `articles-N` and `users-N`, with at most 5,000 URLs per file (the protocol allows 50,000 / 50 MB).
 - **Never silently drop URLs:** the index lists every page. A file past the end is 404.
 - **Never publish an empty 200 on error.** Return 503 with `Retry-After` and `no-store`.
@@ -47,11 +52,13 @@ tags right during SPA navigation. Both follow the same rules.
 - Cache files for 1 hour. The inputs are public; no auth is involved.
 
 ### robots.txt and AI crawlers
+
 - Allow everything public. Disallow `/api/` except `/api/img/` (OG images), plus the private routes. Give an absolute `Sitemap:`.
 - **AI crawler access is a per-project choice, stated in `BLOCKED_BOTS` (src/server/seo.ts). The default is allow.** Stacks allows everything: search, retrieval and training bots (GPTBot, ClaudeBot, Google-Extended, CCBot, …) get the same rules as `*`. To opt out, add user agents to `BLOCKED_BOTS` (each gets `Disallow: /`), record why, and update llms.txt and tests.
 - `/llms.txt` is plain text: what the site is, the main sections, links to the sitemap and robots. It supplements crawlability and doesn't replace it.
 
 ### Structured data
+
 - **Use the type that matches the page:**
   - Article → `Article` with `headline`, `datePublished`, `author` Person, `publisher` Organization, `image`, `isBasedOn`, and `aggregateRating` only when there are ratings
   - Publication and category → `CollectionPage` with an `ItemList`; the publication is an `Organization` with `sameAs`
@@ -61,15 +68,18 @@ tags right during SPA navigation. Both follow the same rules.
 - **Only describe what's visible on the page.** No FAQ, review or rating markup that the page doesn't show.
 
 ### Social cards
+
 - 1200×630 JPEG (`public/og.jpg`, ~40 KB) as the default, with `og:image:width/height` and alt text. Article pages use their cover via the proxy at `?w=1456` with `summary_large_image`.
 - Never use an SVG or favicon as a preview image. Preview metadata reads only anonymous data.
 - Per-article generated cards: not built. If added, cache them by every visible input plus a renderer version, and keep them public-only.
 
 ### Privacy
+
 - Server HTML is **anonymous**: no viewer data, so `cache-control: public, max-age=300` is safe. Personal state loads client-side through the API.
 - Never put email, private shelves or anything gated into meta tags, JSON-LD, sitemaps or llms.txt.
 
 ### Internal linking and crawl budget
+
 - Server bodies link article → publication → category and publication → its 10 latest articles, and categories link to their top 30 publications. Use real `<a href>`.
 - The home page links every category. Avoid crawl traps: no infinite query-string URLs in links, and search is disallowed.
 

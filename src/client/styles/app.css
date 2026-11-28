@@ -136,8 +136,11 @@
     font-variant-numeric: tabular-nums;
   }
   .press {
-    transition: transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease),
-      color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+    transition:
+      transform var(--dur-fast) var(--ease),
+      background-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
   }
   .press:active:not(:disabled) {
     transform: scale(var(--press));
@@ -265,11 +268,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* A user's reduced-motion preference must beat every component's own transitions. */
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component rules */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component rules */
     animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component rules */
     transition-duration: 0.01ms !important;
   }
   .press:active:not(:disabled) {

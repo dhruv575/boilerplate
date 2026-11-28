@@ -3,7 +3,7 @@
  * beta); the look comes from our tokens. Pages import from here, never from
  * @ui-sdk directly, so swapping a primitive touches one file.
  */
-import { Avatar as SdkAvatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
+import { AvatarFallback, AvatarImage, Avatar as SdkAvatar } from "@ui-sdk/react/avatar";
 import type { ButtonHTMLAttributes } from "react";
 import { forwardRef } from "react";
 import { GeneratedCover } from "./Cover";
@@ -27,10 +27,10 @@ const SIZES: Record<Size, string> = {
   lg: "h-[50px] px-5 text-[16px] rounded-[24px]",
 };
 
-export const Button = forwardRef<
-  HTMLButtonElement,
-  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }
->(function Button({ variant = "secondary", size = "md", className, type = "button", ...rest }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }>(function Button(
+  { variant = "secondary", size = "md", className, type = "button", ...rest },
+  ref,
+) {
   return (
     <button
       ref={ref}
@@ -47,12 +47,7 @@ export const Button = forwardRef<
 });
 
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra = "") =>
-  cx(
-    "press inline-flex shrink-0 items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none",
-    VARIANTS[variant],
-    SIZES[size],
-    extra,
-  );
+  cx("press inline-flex shrink-0 items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none", VARIANTS[variant], SIZES[size], extra);
 
 /* ---------- Icons ---------- */
 
@@ -61,18 +56,18 @@ export const STAR_PATH = "M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1
 export function StarIcon({ filled = true, className = "size-3.5" }: { filled?: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <path
-        d={STAR_PATH}
-        fill={filled ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth={filled ? 0 : 1.5}
-        strokeLinejoin="round"
-      />
+      <path d={STAR_PATH} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={filled ? 0 : 1.5} strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function Icon({ name, className = "size-6" }: { name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back"; className?: string }) {
+export function Icon({
+  name,
+  className = "size-6",
+}: {
+  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back";
+  className?: string;
+}) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
@@ -139,10 +134,7 @@ export function Avatar({ name, src, size = 30 }: { name: string; src?: string | 
     .slice(0, 2)
     .toUpperCase();
   return (
-    <SdkAvatar
-      className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface"
-      style={{ width: size, height: size }}
-    >
+    <SdkAvatar className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface" style={{ width: size, height: size }}>
       {src && <AvatarImage src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <AvatarFallback className="absolute inset-0 grid place-items-center">
         <span className="absolute inset-0">

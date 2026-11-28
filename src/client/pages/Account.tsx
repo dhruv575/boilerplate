@@ -5,13 +5,13 @@ import { AvatarEditor } from "../components/avatar-editor";
 import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
-import { api, ApiError, invalidate, useQuery } from "../lib/api";
+import { ApiError, api, invalidate, useQuery } from "../lib/api";
 import { signOut, useSession } from "../lib/auth";
 import { relativeDate } from "../lib/format";
 import { shareLink } from "../lib/share";
-import { type ThemePref, setTheme, useTheme } from "../lib/theme";
+import { setTheme, type ThemePref, useTheme } from "../lib/theme";
 import { Spinner } from "../ui/feedback";
-import { Button, Icon, StarRow, buttonClass, cx } from "../ui/primitives";
+import { Button, buttonClass, cx, Icon, StarRow } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { PrefixInput, TextInput } from "../ui/text-input";
 
@@ -44,7 +44,9 @@ export function Account() {
       <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(20px,env(safe-area-inset-top))] pb-10 md:pt-12">
         <Seo title="Account" index={false} />
         <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.04em]">Your reading, in one place</h1>
-        <p className="mt-2 text-[15px] leading-[1.55] text-muted">Rate the Substack articles you read, keep a shelf, follow publications and see what other readers think.</p>
+        <p className="mt-2 text-[15px] leading-[1.55] text-muted">
+          Rate the Substack articles you read, keep a shelf, follow publications and see what other readers think.
+        </p>
         <div className="mt-6 grid grid-cols-2 gap-2.5 md:flex">
           <button type="button" className={buttonClass("primary", "md")} onClick={() => requireSignIn("Create your account")}>
             Create free account
@@ -158,6 +160,7 @@ function Settings({ signedIn = false }: { signedIn?: boolean }) {
         </h2>
         <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-[var(--radius)] bg-surface p-[3px]">
           {THEMES.map((t) => (
+            // biome-ignore lint/a11y/useSemanticElements: custom-styled segmented radiogroup (roving arrows handled), native radios can't take this styling.
             <button
               key={t.value}
               type="button"
@@ -289,18 +292,18 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
             hint={h.problem ?? (h.checking ? "Checking…" : h.value !== me.user.handle ? "Available" : `${location.host}/u/${h.value}`)}
             tone={h.problem ? "danger" : h.value !== me.user.handle && h.ok ? "success" : undefined}
           >
-            <PrefixInput prefix="@"
-                id="handle"
-                value={handle}
-                maxLength={21}
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-invalid={!!h.problem}
-                aria-describedby="handle-hint"
-                
-                onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
-              />
+            <PrefixInput
+              prefix="@"
+              id="handle"
+              value={handle}
+              maxLength={21}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-invalid={!!h.problem}
+              aria-describedby="handle-hint"
+              onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
+            />
           </Field>
           <Field label="Bio" htmlFor="bio" hint={`${bio.length}/160`}>
             <textarea
@@ -331,7 +334,13 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
         <aside aria-label="Preview">
           <p className="mb-3 text-[13px] text-muted">Preview</p>
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            <ProfileHeader as="h2" user={{ name: name.trim(), handle: h.value || null, bio: bio.trim() || null, image }} stats={meStats(me).slice(0, 2).map(({ to: _to, ...s }) => s)} />
+            <ProfileHeader
+              as="h2"
+              user={{ name: name.trim(), handle: h.value || null, bio: bio.trim() || null, image }}
+              stats={meStats(me)
+                .slice(0, 2)
+                .map(({ to: _to, ...s }) => s)}
+            />
           </div>
         </aside>
       </div>
@@ -339,7 +348,19 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
   );
 }
 
-function Field({ label, htmlFor, hint, tone, children }: { label: string; htmlFor: string; hint?: string; tone?: "danger" | "success"; children: React.ReactNode }) {
+function Field({
+  label,
+  htmlFor,
+  hint,
+  tone,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  tone?: "danger" | "success";
+  children: React.ReactNode;
+}) {
   return (
     <div>
       <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-medium">
@@ -347,7 +368,15 @@ function Field({ label, htmlFor, hint, tone, children }: { label: string; htmlFo
       </label>
       {children}
       {hint && (
-        <p id={`${htmlFor}-hint`} aria-live="polite" className={cx("mt-1.5 text-[12.5px]", tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-muted", htmlFor === "bio" && "num text-right")}>
+        <p
+          id={`${htmlFor}-hint`}
+          aria-live="polite"
+          className={cx(
+            "mt-1.5 text-[12.5px]",
+            tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-muted",
+            htmlFor === "bio" && "num text-right",
+          )}
+        >
           {hint}
         </p>
       )}

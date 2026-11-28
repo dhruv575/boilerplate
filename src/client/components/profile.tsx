@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { MeProfile } from "../../shared/types";
 import { compact } from "../lib/format";
-import { Avatar, Icon, buttonClass, cx } from "../ui/primitives";
+import { Avatar, buttonClass, cx, Icon } from "../ui/primitives";
 
 export interface HeaderUser {
   name: string;
@@ -43,7 +43,11 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
               </>
             );
             return s.to ? (
-              <Link key={s.label} to={s.to} className="press -mx-0.5 flex min-h-[44px] items-baseline gap-1.5 rounded-[var(--radius-sm)] px-2.5 hover:bg-surface md:min-h-9">
+              <Link
+                key={s.label}
+                to={s.to}
+                className="press -mx-0.5 flex min-h-[44px] items-baseline gap-1.5 rounded-[var(--radius-sm)] px-2.5 hover:bg-surface md:min-h-9"
+              >
                 {body}
               </Link>
             ) : (
@@ -93,13 +97,21 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
       <ul className="mt-2">
         {STEPS.map((s) => {
           const ok = c[s.key];
-          const progress = s.key === "rated" && counts ? ` · ${Math.min(counts.ratings, 3)}/3` : s.key === "following" && counts ? ` · ${Math.min(counts.following, 5)}/5` : "";
+          const progress =
+            s.key === "rated" && counts
+              ? ` · ${Math.min(counts.ratings, 3)}/3`
+              : s.key === "following" && counts
+                ? ` · ${Math.min(counts.following, 5)}/5`
+                : "";
           return (
             <li key={s.key}>
               <Link
                 to={s.to}
                 aria-disabled={ok || undefined}
-                className={cx("press -mx-2 flex min-h-[52px] items-center gap-3 rounded-[var(--radius)] px-2", ok ? "pointer-events-none text-muted" : "hover:bg-surface-subtle")}
+                className={cx(
+                  "press -mx-2 flex min-h-[52px] items-center gap-3 rounded-[var(--radius)] px-2",
+                  ok ? "pointer-events-none text-muted" : "hover:bg-surface-subtle",
+                )}
               >
                 <span
                   aria-hidden="true"
@@ -130,7 +142,9 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
 /** Signed-out call to action used on profiles and in feeds. */
 export function SignUpCard({ title, body, onSignUp, compactCard = false }: { title: string; body: string; onSignUp: () => void; compactCard?: boolean }) {
   return (
-    <section className={cx("rounded-[var(--radius-lg)] bg-surface", compactCard ? "flex items-center gap-4 p-4 max-md:flex-col max-md:items-start" : "p-5 md:p-6")}>
+    <section
+      className={cx("rounded-[var(--radius-lg)] bg-surface", compactCard ? "flex items-center gap-4 p-4 max-md:flex-col max-md:items-start" : "p-5 md:p-6")}
+    >
       <div className="min-w-0 flex-1">
         <h2 className="text-[16px] font-semibold tracking-[-0.02em]">{title}</h2>
         <p className="mt-1 text-[14px] leading-[1.5] text-muted">{body}</p>
@@ -158,7 +172,16 @@ export function EmptyAction({ title, body, action }: { title: string; body?: str
 
 export function ShareIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      viewBox="0 0 24 24"
+      className="size-4"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
     </svg>
   );

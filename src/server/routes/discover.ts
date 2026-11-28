@@ -164,12 +164,7 @@ const POPULAR_PUBS = `SELECT p.id FROM publication p
  * category tiles). Real data only: with no ratings yet, trending and the lead fall back
  * to the newest covered posts from the most popular publications, labelled as such.
  */
-export async function frontPage(
-  db: D1Database,
-  userId: string | undefined,
-  top: ArticleCard[],
-  cats: { name: string; count: number }[],
-) {
+export async function frontPage(db: D1Database, userId: string | undefined, top: ArticleCard[], cats: { name: string; count: number }[]) {
   const uid = userId ?? "";
   const [rated, fresh, activity, notesRows, tileRows, seed, followCats, onboarding] = await Promise.all([
     articles(
@@ -200,7 +195,17 @@ export async function frontPage(
          JOIN publication p ON p.id = a.publication_id
          WHERE r.note IS NOT NULL AND r.note != '' ORDER BY r.created_at DESC LIMIT 10`,
       )
-      .all<{ stars: number; note: string; created_at: number; name: string; handle: string | null; image: string | null; aid: number; title: string; pub: string }>(),
+      .all<{
+        stars: number;
+        note: string;
+        created_at: number;
+        name: string;
+        handle: string | null;
+        image: string | null;
+        aid: number;
+        title: string;
+        pub: string;
+      }>(),
     db
       .prepare(
         `SELECT p.category AS name, max(a.id) AS aid FROM article a JOIN publication p ON p.id = a.publication_id
@@ -245,7 +250,10 @@ export async function frontPage(
   else {
     try {
       const ob = onboarding?.onboarding ? (JSON.parse(onboarding.onboarding) as { categories?: string[] }) : null;
-      if (ob?.categories?.length) (topics = ob.categories.slice(0, 3)), (reason = "topics");
+      if (ob?.categories?.length) {
+        topics = ob.categories.slice(0, 3);
+        reason = "topics";
+      }
     } catch {
       /* malformed onboarding JSON: fall through */
     }
@@ -290,7 +298,7 @@ export async function frontPage(
     trending,
     trendingRated,
     shelves,
-    because: because && because.articles.length ? because : null,
+    because: because?.articles.length ? because : null,
     notes,
     activity: {
       ratings: activity?.ratings ?? 0,

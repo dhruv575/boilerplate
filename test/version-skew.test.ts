@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { isChunkError } from "../src/client/lib/chunk-error";
 
 describe("isChunkError", () => {

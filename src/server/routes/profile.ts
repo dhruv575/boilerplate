@@ -13,14 +13,27 @@
  */
 import { Hono } from "hono";
 import { CATEGORIES, type MeProfile, type Onboarding, type ProfileActivity } from "../../shared/types";
-import { articles, toPub, type PubRow } from "../db";
+import { articles, type PubRow, toPub } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
 
 export const profileRoutes = new Hono<AppEnv>();
 
 export const HANDLE_RE = /^[a-z0-9_]{3,20}$/;
 const RESERVED = new Set([
-  "admin", "api", "account", "me", "following", "search", "settings", "welcome", "stacks", "support", "help", "login", "signup", "about",
+  "admin",
+  "api",
+  "account",
+  "me",
+  "following",
+  "search",
+  "settings",
+  "welcome",
+  "stacks",
+  "support",
+  "help",
+  "login",
+  "signup",
+  "about",
 ]);
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ["image/webp", "image/jpeg", "image/png"];
@@ -51,7 +64,12 @@ profileRoutes.get("/me/profile", async (c) => {
   const db = c.env.DB;
   const [row, stats, recent] = await Promise.all([
     db.prepare(`SELECT name, handle, image, bio, onboarding, createdAt FROM "user" WHERE id = ?`).bind(user.id).first<{
-      name: string; handle: string | null; image: string | null; bio: string | null; onboarding: string | null; createdAt: string | number;
+      name: string;
+      handle: string | null;
+      image: string | null;
+      bio: string | null;
+      onboarding: string | null;
+      createdAt: string | number;
     }>(),
     db
       .prepare(
@@ -129,7 +147,9 @@ profileRoutes.patch("/me/profile", async (c) => {
   sets.push(`"updatedAt" = ?`);
   vals.push(new Date().toISOString());
   try {
-    await c.env.DB.prepare(`UPDATE "user" SET ${sets.join(", ")} WHERE id = ?`).bind(...vals, user.id).run();
+    await c.env.DB.prepare(`UPDATE "user" SET ${sets.join(", ")} WHERE id = ?`)
+      .bind(...vals, user.id)
+      .run();
   } catch (err) {
     if (String(err).includes("UNIQUE")) throw new HttpError(409, "That handle is taken.");
     throw err;

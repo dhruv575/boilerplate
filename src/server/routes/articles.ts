@@ -20,10 +20,7 @@ articleRoutes.get("/:id", async (c) => {
   if (!card) throw new HttpError(404, "Article not found.");
 
   const [dist, notes, mine] = await Promise.all([
-    db
-      .prepare(`SELECT stars, count(*) AS n FROM rating WHERE article_id = ? GROUP BY stars`)
-      .bind(id)
-      .all<{ stars: number; n: number }>(),
+    db.prepare(`SELECT stars, count(*) AS n FROM rating WHERE article_id = ? GROUP BY stars`).bind(id).all<{ stars: number; n: number }>(),
     db
       .prepare(
         `SELECT r.stars, r.note, r.created_at, u.name, u.handle, u.image
@@ -33,12 +30,7 @@ articleRoutes.get("/:id", async (c) => {
       )
       .bind(id)
       .all<{ stars: number; note: string; created_at: number; name: string; handle: string | null; image: string | null }>(),
-    user
-      ? db
-          .prepare(`SELECT note FROM rating WHERE article_id = ? AND user_id = ?`)
-          .bind(id, user.id)
-          .first<{ note: string | null }>()
-      : null,
+    user ? db.prepare(`SELECT note FROM rating WHERE article_id = ? AND user_id = ?`).bind(id, user.id).first<{ note: string | null }>() : null,
   ]);
 
   const distribution: ArticleDetail["distribution"] = [0, 0, 0, 0, 0];

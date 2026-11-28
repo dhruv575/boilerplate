@@ -3,8 +3,18 @@
 export type ShelfStatus = "want" | "read" | "shelved";
 export const SHELF_STATUSES: ShelfStatus[] = ["want", "read", "shelved"];
 export const CATEGORIES = [
-  "Technology", "Finance", "Politics", "Culture", "Science", "History",
-  "Food", "Sports", "Health", "Writing", "Design", "Climate",
+  "Technology",
+  "Finance",
+  "Politics",
+  "Culture",
+  "Science",
+  "History",
+  "Food",
+  "Sports",
+  "Health",
+  "Writing",
+  "Design",
+  "Climate",
 ] as const;
 
 export interface SessionUser {

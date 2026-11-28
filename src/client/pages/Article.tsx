@@ -1,24 +1,24 @@
-import { Seo } from "../components/Seo";
 import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail, ShelfStatus } from "../../shared/types";
 import { Empty, PubMark } from "../components/articles";
+import { ShareIcon } from "../components/profile";
+import { RateFlow, type Stage } from "../components/rate-flow";
+import { Seo } from "../components/Seo";
+import { SAMPLE_DETAIL } from "../components/samples";
 import { saveRating, setShelf, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { longDate, relativeDate } from "../lib/format";
-import { Cover } from "../ui/Cover";
-import { Sheet, useIsMobile } from "../ui/Sheet";
-import { Ticker } from "../ui/motion";
-import { notify } from "../ui/Toaster";
-import { Avatar, Button, Icon, StarRow, buttonClass, cx } from "../ui/primitives";
-import { Segmented } from "../ui/rating";
-import { STAR_WORDS, StarPicker } from "../ui/stars";
-import { RateFlow, type Stage } from "../components/rate-flow";
-import { ShareIcon } from "../components/profile";
 import { shareLink } from "../lib/share";
+import { Cover } from "../ui/Cover";
+import { Ticker } from "../ui/motion";
+import { Avatar, Button, buttonClass, cx, Icon, StarRow } from "../ui/primitives";
+import { Segmented } from "../ui/rating";
+import { Sheet, useIsMobile } from "../ui/Sheet";
 import { MeasuredSkeleton } from "../ui/skeleton";
-import { SAMPLE_DETAIL } from "../components/samples";
+import { STAR_WORDS, StarPicker } from "../ui/stars";
+import { notify } from "../ui/Toaster";
 
 const SHELF_OPTIONS: { value: ShelfStatus; label: React.ReactNode }[] = [
   { value: "want", label: "Want" },
@@ -138,7 +138,9 @@ function ArticleHead({ a }: { a: ArticleDetail }) {
       <Byline a={a} />
       <div className="mt-3 flex items-start gap-3.5">
         <Cover priority sizes="76px" src={a.cover} seed={a.publication.name} className="size-[76px] shrink-0 rounded-[14px] md:hidden" />
-        <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:text-[22px] max-md:leading-[1.2] max-md:tracking-[-0.03em]">{a.title}</h1>
+        <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:text-[22px] max-md:leading-[1.2] max-md:tracking-[-0.03em]">
+          {a.title}
+        </h1>
       </div>
     </>
   );
@@ -254,7 +256,12 @@ export function Article() {
 
   return (
     <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] max-md:pb-[72px] md:grid-cols-[1fr_340px]">
-      <Seo title={`${a.title} · ${a.publication.name}`} description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`} path={`/a/${a.id}`} index={a.ratingCount > 0} />
+      <Seo
+        title={`${a.title} · ${a.publication.name}`}
+        description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`}
+        path={`/a/${a.id}`}
+        index={a.ratingCount > 0}
+      />
       <article className="min-w-0">
         <ArticleHead a={a} />
         {mobile && <RatingBlock a={a} onRate={rateInline} blockRef={blockRef} />}
@@ -333,8 +340,21 @@ export function Article() {
       )}
 
       {mobile && (
-        <Sheet open={!!sheet} onOpenChange={(o) => !o && setSheet(null)} title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}>
-          {sheet && <RateFlow key={`${a.id}-${sheet.initial ?? 0}`} a={a} variant="sheet" initialStars={sheet.initial} onStage={setStage} onClose={() => setSheet(null)} />}
+        <Sheet
+          open={!!sheet}
+          onOpenChange={(o) => !o && setSheet(null)}
+          title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}
+        >
+          {sheet && (
+            <RateFlow
+              key={`${a.id}-${sheet.initial ?? 0}`}
+              a={a}
+              variant="sheet"
+              initialStars={sheet.initial}
+              onStage={setStage}
+              onClose={() => setSheet(null)}
+            />
+          )}
         </Sheet>
       )}
     </div>

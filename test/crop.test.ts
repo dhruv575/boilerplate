@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { clampCrop } from "../src/client/lib/crop";
 
 const img = { naturalWidth: 2000, naturalHeight: 1000 };

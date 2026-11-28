@@ -1,4 +1,5 @@
 ---
+
 name: react-design
 description: React component and UI design rules for the Stacks client (Vite SPA, React 19, react-router, TanStack Query, UI SDK, Tailwind tokens). Use when creating or editing anything under src/client: components, pages, hooks, styles, copy, or UI SDK usage; and when reviewing a client diff for state, effects, accessibility or visual consistency.
 ---
@@ -75,7 +76,7 @@ Vercel React rules that hold in the browser and skip the server-only ones.
 
 ## References
 
-- C:\dev\hobbies\development_blogs\vercel\REACT-RULES.md: rerender-*, rendering-conditional-render, bundle-barrel-imports, bundle-dynamic-imports, rerender-no-inline-components, rerender-derived-state-no-effect, rerender-move-effect-to-event, rerender-functional-setstate, rerender-lazy-state-init, rerender-memo, rerender-simple-expression-in-memo (async-*/server-* skipped as Next/RSC-only)
+- C:\dev\hobbies\development_blogs\vercel\REACT-RULES.md: rerender-_, rendering-conditional-render, bundle-barrel-imports, bundle-dynamic-imports, rerender-no-inline-components, rerender-derived-state-no-effect, rerender-move-effect-to-event, rerender-functional-setstate, rerender-lazy-state-init, rerender-memo, rerender-simple-expression-in-memo (async-_/server-* skipped as Next/RSC-only)
 - C:\dev\hobbies\development_blogs\vercel\ASSESSMENT.md: adopt/skip decisions for Vercel guidance
 - C:\dev\a16z\cosign\design.md: headings and copy, typography, surfaces and color, controls and feedback, motion
 - C:\dev\a16z\cosign\.agents\skills\cosign-web-responsiveness\SKILL.md: interaction continuity (keys, lazy identity, real links)

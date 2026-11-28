@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api, invalidate } from "../lib/api";
-import { notify } from "../ui/Toaster";
 import { Button } from "../ui/primitives";
+import { notify } from "../ui/Toaster";
 import { useUi } from "./shelf";
 
 export function FollowButton({ slug, following, size = "sm" }: { slug: string; following: boolean; size?: "sm" | "md" }) {

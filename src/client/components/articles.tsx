@@ -5,7 +5,7 @@ import { prefetch } from "../lib/api";
 import { compact, isNew, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { DrawnCheck, Spinner } from "../ui/feedback";
-import { AvgStars, Icon, buttonClass, cx } from "../ui/primitives";
+import { AvgStars, buttonClass, cx, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { notify } from "../ui/Toaster";
 import { SAMPLE_ARTICLE, SAMPLE_PUB, samples } from "./samples";
@@ -106,7 +106,10 @@ function ShelfAction({ a }: { a: Card }) {
 /** List row: cover thumb, title, excerpt, New · publication · date · ★, and a shelf action. */
 /** Wrap each search term match in <mark>. Case-insensitive, whole query words. */
 export function Highlight({ text, q }: { text: string; q?: string }) {
-  const terms = (q ?? "").toLowerCase().split(/\s+/).filter((t) => t.length >= 2);
+  const terms = (q ?? "")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length >= 2);
   if (!terms.length) return <>{text}</>;
   const escaped = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const re = new RegExp(`(${escaped.join("|")})`, "gi");
@@ -114,6 +117,7 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
     <>
       {text.split(re).map((part, i) =>
         i % 2 ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: split() parts are positional and the list is rebuilt per render, never reordered.
           <mark key={i} className="rounded-[2px] bg-[var(--mark)] text-fg">
             {part}
           </mark>
@@ -138,7 +142,10 @@ export function ArticleRow({ a, action = true, compactRow = false, highlight }: 
         />
       </ArticleLink>
       <div className="min-w-0 flex-1">
-        <ArticleLink a={a} className="block text-[15px] leading-[1.35] font-medium tracking-[-0.01em] hover:underline hover:decoration-line-strong hover:underline-offset-2">
+        <ArticleLink
+          a={a}
+          className="block text-[15px] leading-[1.35] font-medium tracking-[-0.01em] hover:underline hover:decoration-line-strong hover:underline-offset-2"
+        >
           <Highlight text={a.title} q={highlight} />
         </ArticleLink>
         {!compactRow && a.excerpt && <p className="clamp-1 mt-[3px] text-[13.5px] leading-[1.45] text-muted max-md:hidden">{a.excerpt}</p>}
@@ -173,7 +180,17 @@ export function ArticleRow({ a, action = true, compactRow = false, highlight }: 
 }
 
 /** Loading rows: the real ArticleRow, measured by Skullet over inert samples. */
-export function ArticleRowSkeleton({ count = 4, compactRow, label = "Loading articles", announce }: { count?: number; compactRow?: boolean; label?: string; announce?: boolean }) {
+export function ArticleRowSkeleton({
+  count = 4,
+  compactRow,
+  label = "Loading articles",
+  announce,
+}: {
+  count?: number;
+  compactRow?: boolean;
+  label?: string;
+  announce?: boolean;
+}) {
   return (
     <MeasuredSkeleton label={label} announce={announce}>
       {samples(SAMPLE_ARTICLE, count).map((a) => (

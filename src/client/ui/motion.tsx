@@ -9,31 +9,35 @@ import { useEffect, useRef, useState } from "react";
 export const EASE = [0.2, 0, 0, 1] as const;
 
 export { DrawnCheck, Spinner } from "./feedback";
+
 import { DrawnCheck, Spinner } from "./feedback";
+
+const format = (n: number, decimals: number) => n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
 /** A number that ticks from its previous value to the new one (tabular, so nothing jumps). */
 export function Ticker({ value, decimals = 0, className = "" }: { value: number | null; decimals?: number; className?: string }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const prev = useRef(value);
-  const fmt = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const fmt = (n: number) => format(n, decimals);
   useEffect(() => {
     const from = prev.current;
     prev.current = value;
     const el = ref.current;
     if (!el || value == null) return;
     if (reduce || from == null || from === value) {
-      el.textContent = fmt(value);
+      el.textContent = format(value, decimals);
       return;
     }
     const controls = animate(from, value, {
       duration: 0.45,
       ease: EASE,
-      onUpdate: (n) => (el.textContent = fmt(n)),
+      onUpdate: (n) => {
+        el.textContent = format(n, decimals);
+      },
     });
     return () => controls.stop();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, reduce]);
+  }, [value, reduce, decimals]);
   return (
     <span ref={ref} className={`num ${className}`}>
       {value == null ? "–" : fmt(value)}
@@ -61,7 +65,13 @@ export function SaveStatus({ state }: { state: SaveState }) {
         </motion.span>
       )}
       {visible === "saved" && (
-        <motion.span key="saved" className="inline-flex items-center gap-1 text-success" initial={{ opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}>
+        <motion.span
+          key="saved"
+          className="inline-flex items-center gap-1 text-success"
+          initial={{ opacity: 0, y: 2 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: EASE }}
+        >
           <DrawnCheck className="size-3.5" /> Saved
         </motion.span>
       )}

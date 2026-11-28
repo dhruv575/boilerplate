@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ArticleDetail } from "../../shared/types";
 import { Cover } from "../ui/Cover";
 import { DrawnCheck, Spinner } from "../ui/feedback";
-import { Button, Icon, StarRow, cx } from "../ui/primitives";
+import { Button, cx, Icon, StarRow } from "../ui/primitives";
 import { STAR_WORDS, StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
 import { saveRating, useUi } from "./shelf";
@@ -109,7 +109,12 @@ export function RateFlow({
     return (
       <div className="rise-in">
         <div className={cx("relative flex items-center justify-center", sheet ? "-mt-[38px] h-[30px]" : "min-h-[44px]")}>
-          <button type="button" onClick={() => setStage("stars")} aria-label="Back to stars" className="press absolute left-0 -ml-2 grid size-11 place-items-center rounded-full text-muted-strong hover:bg-surface">
+          <button
+            type="button"
+            onClick={() => setStage("stars")}
+            aria-label="Back to stars"
+            className="press absolute left-0 -ml-2 grid size-11 place-items-center rounded-full text-muted-strong hover:bg-surface"
+          >
             <Icon name="back" className="size-[18px]" />
           </button>
           {!sheet && <h3 className="text-[15px] font-semibold tracking-[-0.02em]">{a.myNote ? "Edit note" : "Add a note"}</h3>}
@@ -136,6 +141,7 @@ export function RateFlow({
           </label>
           <textarea
             id={`note-${a.id}`}
+            // biome-ignore lint/a11y/noAutofocus: the note stage opens only after the user taps a star; landing in the field is the expected next step.
             autoFocus
             value={note}
             maxLength={NOTE_MAX}
@@ -166,7 +172,14 @@ export function RateFlow({
             <Button size={sheet ? "lg" : "md"} className="w-full" onClick={finish} disabled={savingNote}>
               Skip
             </Button>
-            <Button type="submit" variant="primary" size={sheet ? "lg" : "md"} className="w-full" disabled={savingNote || note.trim() === (a.myNote ?? "")} aria-busy={savingNote}>
+            <Button
+              type="submit"
+              variant="primary"
+              size={sheet ? "lg" : "md"}
+              className="w-full"
+              disabled={savingNote || note.trim() === (a.myNote ?? "")}
+              aria-busy={savingNote}
+            >
               {savingNote && <Spinner className="size-4" />}
               Save
             </Button>

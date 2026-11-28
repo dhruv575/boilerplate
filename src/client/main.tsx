@@ -4,17 +4,17 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { Layout } from "./components/Layout";
+import { RouteError } from "./components/RouteError";
 import { prefetch, queryClient } from "./lib/api";
 import { applyTheme } from "./lib/theme";
 import { recoverChunk, reloadOnce } from "./lib/version-skew";
-import { RouteError } from "./components/RouteError";
 // Search is in the main bundle: tapping search must mount its input in the same frame,
 // or keystrokes land in the focus proxy while a chunk downloads (see mobile-web M1).
 import { Search } from "./pages/Search";
 
 applyTheme();
 // The Worker injected per-route head tags for crawlers; <Seo> owns them from here on.
-document.querySelectorAll("[data-ssr]").forEach((el) => el.remove());
+for (const el of document.querySelectorAll("[data-ssr]")) el.remove();
 
 /*
  * Route-level code splitting: each page is its own chunk (react-router `lazy`).
@@ -31,10 +31,12 @@ const page =
   async () => ({ Component: (await load().catch(recoverChunk<Record<K, React.ComponentType>>))[name] });
 
 /** Start the page's data request alongside its chunk download; never blocks navigation. */
-const warm = (key: (p: Record<string, string | undefined>) => string) => ({ params }: { params: Record<string, string | undefined> }) => {
-  prefetch(key(params));
-  return null;
-};
+const warm =
+  (key: (p: Record<string, string | undefined>) => string) =>
+  ({ params }: { params: Record<string, string | undefined> }) => {
+    prefetch(key(params));
+    return null;
+  };
 
 /** The article hero (LCP) URL is known from the route, so fetch it in parallel with data. */
 function preloadHero(id: string | undefined) {
@@ -60,7 +62,14 @@ const router = createBrowserRouter([
     children: [
       { path: "/", loader: warm(() => "/discover"), lazy: page(() => import("./pages/Discover"), "Discover") },
       { path: "/search", Component: Search },
-      { path: "/a/:id", loader: warm((p) => (preloadHero(p.id), `/articles/${p.id}`)), lazy: page(() => import("./pages/Article"), "Article") },
+      {
+        path: "/a/:id",
+        loader: warm((p) => {
+          preloadHero(p.id);
+          return `/articles/${p.id}`;
+        }),
+        lazy: page(() => import("./pages/Article"), "Article"),
+      },
       { path: "/p/:slug", loader: warm((p) => `/publications/${p.slug}`), lazy: page(() => import("./pages/Publication"), "Publication") },
       { path: "/c/:name", lazy: page(() => import("./pages/Publication"), "Category") },
       { path: "/me", lazy: page(() => import("./pages/Shelves"), "Shelves") },

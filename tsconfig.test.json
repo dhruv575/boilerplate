@@ -7,21 +7,20 @@
     "skipLibCheck": true,
     "noEmit": true,
     "isolatedModules": true,
-    "verbatimModuleSyntax": false,
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
     "noUnusedLocals": true,
     "noFallthroughCasesInSwitch": true,
     "composite": true,
     "tsBuildInfoFile": "node_modules/.tmp/test.tsbuildinfo",
-    "lib": [
-      "ES2023"
-    ],
-    "types": [
-      "@cloudflare/vitest-plugin/types"
-    ]
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["bun"]
   },
   "include": [
     "test",
+    "e2e",
+    "seed",
+    "playwright.config.ts",
     "src/server",
     "src/shared",
     "src/client/lib/crop.ts",

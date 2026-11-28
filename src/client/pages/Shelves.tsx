@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { Seo } from "../components/Seo";
 import { Link, useParams } from "react-router";
 import type { MeProfile, ProfileData, PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
-import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon, SignUpCard } from "../components/profile";
-import { shareLink } from "../lib/share";
 import { ArticleRow, ArticleRowSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
-import { MeasuredSkeleton } from "../ui/skeleton";
 import { FollowButton } from "../components/FollowButton";
+import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon, SignUpCard } from "../components/profile";
+import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
-import { Button, Icon, StarRow, buttonClass } from "../ui/primitives";
+import { shareLink } from "../lib/share";
+import { Button, buttonClass, Icon, StarRow } from "../ui/primitives";
+import { MeasuredSkeleton } from "../ui/skeleton";
 import { PillTabs } from "../ui/tabs";
 
 function SignedOut({ what }: { what: string }) {
@@ -120,7 +120,14 @@ export function Profile() {
   const share = () => shareLink(`${d.user.name} on Stacks`, `/u/${d.user.handle}`);
   return (
     <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 pb-10 max-md:pt-[max(16px,env(safe-area-inset-top))]">
-      {data && <Seo title={`${data.user.name} (@${data.user.handle})`} description={data.user.bio ?? undefined} path={`/u/${data.user.handle}`} index={data.counts.ratings >= 3} />}
+      {data && (
+        <Seo
+          title={`${data.user.name} (@${data.user.handle})`}
+          description={data.user.bio ?? undefined}
+          path={`/u/${data.user.handle}`}
+          index={data.counts.ratings >= 3}
+        />
+      )}
       <MeasuredSkeleton label="Loading profile" loading={loading || !data}>
         <ProfileHeader
           user={d.user}

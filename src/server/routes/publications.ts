@@ -66,9 +66,7 @@ publicationRoutes.get("/:slug", async (c) => {
 publicationRoutes.put("/:slug/follow", async (c) => {
   const user = requireUser(c);
   const pub = await loadPublication(c.env.DB, c.req.param("slug"));
-  await c.env.DB.prepare(`INSERT OR IGNORE INTO follow (user_id, publication_id, created_at) VALUES (?, ?, ?)`)
-    .bind(user.id, pub.id, Date.now())
-    .run();
+  await c.env.DB.prepare(`INSERT OR IGNORE INTO follow (user_id, publication_id, created_at) VALUES (?, ?, ?)`).bind(user.id, pub.id, Date.now()).run();
   return c.json({ following: true });
 });
 
@@ -85,13 +83,12 @@ publicationRoutes.post("/", async (c) => {
   const body = (await c.req.json().catch(() => null)) as { url?: unknown; category?: unknown } | null;
   const url = typeof body?.url === "string" ? normalizePublicationUrl(body.url) : null;
   if (!url) throw new HttpError(422, "Paste a Substack URL, like https://example.substack.com.");
-  const category =
-    typeof body?.category === "string" && (CATEGORIES as readonly string[]).includes(body.category) ? body.category : "Culture";
+  const category = typeof body?.category === "string" && (CATEGORIES as readonly string[]).includes(body.category) ? body.category : "Culture";
 
   const existing = await c.env.DB.prepare(`SELECT slug FROM publication WHERE url = ?`).bind(url).first<{ slug: string }>();
   if (existing) return c.json({ slug: existing.slug, added: 0, existed: true });
 
-  let feed;
+  let feed: Awaited<ReturnType<typeof fetchFeed>>;
   try {
     feed = await fetchFeed(url);
   } catch {
@@ -108,8 +105,6 @@ publicationRoutes.post("/", async (c) => {
     .bind(slug, feed.title ?? slug, feed.author, feed.description, url, category, feed.image, Date.now())
     .first<{ id: number }>();
   const added = await storeItems(c.env.DB, row!.id, feed.items);
-  await c.env.DB.prepare(`INSERT OR IGNORE INTO follow (user_id, publication_id, created_at) VALUES (?, ?, ?)`)
-    .bind(user.id, row!.id, Date.now())
-    .run();
+  await c.env.DB.prepare(`INSERT OR IGNORE INTO follow (user_id, publication_id, created_at) VALUES (?, ?, ?)`).bind(user.id, row!.id, Date.now()).run();
   return c.json({ slug, added, existed: false }, 201);
 });

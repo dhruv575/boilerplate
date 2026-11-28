@@ -1,37 +1,31 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
- * Prune seed/publications.json using what the last `npm run seed` stored in local D1:
+ * Prune seed/publications.json using what the last `bun run seed` stored in local D1:
  *  - inactive: newest post older than ACTIVE_SINCE (or no posts)
  *  - mis-identified: feed title/author doesn't match the name we intended
  *    (intended names come from candidate files passed with --candidates)
  *
- *   node seed/prune.mjs --candidates path/to/cand-*.json [--dry]
+ *   bun seed/prune.ts --candidates path/to/cand-*.json [--dry]
  */
-import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
-import { ACTIVE_SINCE, nameMatches } from "./match.mjs";
+import { ACTIVE_SINCE, nameMatches } from "./match";
+import { query, readJson } from "./wrangler";
 
 const args = process.argv.slice(2);
 const dry = args.includes("--dry");
 const ci = args.indexOf("--candidates");
 const candFiles = ci >= 0 ? args.slice(ci + 1).filter((a) => !a.startsWith("--")) : [];
 
-const host = (u) => new URL(u).hostname.replace(/^www\./, "").toLowerCase();
-const intended = new Map();
-for (const f of candFiles) for (const c of JSON.parse(readFileSync(f, "utf8"))) intended.set(host(c.url), c.name);
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, "").toLowerCase();
+const intended = new Map<string, string>();
+for (const f of candFiles) for (const c of await readJson<{ url: string; name: string }[]>(f)) intended.set(host(c.url), c.name);
 
-const win = process.platform === "win32";
 const sql = `SELECT p.url, p.name, p.author, max(a.published_at) AS last, count(a.id) AS n FROM publication p LEFT JOIN article a ON a.publication_id = p.id GROUP BY p.id`;
-const out = execFileSync("npx", ["wrangler", "d1", "execute", "DB", "--local", "--json", "--command", win ? `"${sql}"` : sql], {
-  encoding: "utf8",
-  shell: win,
-  stdio: ["ignore", "pipe", "ignore"],
-});
-const stats = new Map(JSON.parse(out)[0].results.map((r) => [r.url, r]));
+type Stat = { url: string; name: string; author: string | null; last: number | null; n: number };
+const stats = new Map(query<Stat>(sql).map((r) => [r.url, r]));
 
-const pubs = JSON.parse(readFileSync("seed/publications.json", "utf8"));
-const keep = [];
-const dropped = { inactive: [], mismatch: [], unseeded: [] };
+const pubs = await readJson<{ url: string; name: string; category: string }[]>("seed/publications.json");
+const keep: typeof pubs = [];
+const dropped = { inactive: [] as string[], mismatch: [] as string[], unseeded: [] as string[] };
 for (const p of pubs) {
   const s = stats.get(p.url);
   if (!s) {
@@ -51,4 +45,4 @@ for (const p of pubs) {
 }
 console.log(`keep ${keep.length}; inactive ${dropped.inactive.length}; mismatch ${dropped.mismatch.length}; unseeded ${dropped.unseeded.length}`);
 if (args.includes("--verbose")) console.log(JSON.stringify(dropped, null, 1));
-if (!dry) writeFileSync("seed/publications.json", JSON.stringify(keep, null, 1) + "\n");
+if (!dry) await Bun.write("seed/publications.json", `${JSON.stringify(keep, null, 1)}\n`);

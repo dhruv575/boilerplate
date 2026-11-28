@@ -12,4 +12,3 @@ export function isChunkError(err: unknown): boolean {
   const msg = (err instanceof Error ? `${err.name} ${err.message}` : String(err ?? "")).toLowerCase();
   return MESSAGES.some((m) => msg.includes(m));
 }
-

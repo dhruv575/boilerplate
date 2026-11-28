@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "bun:test";
 import type { MeProfile, ProfileData } from "../src/shared/types";
 import { call, seedDemo, signUp } from "./helpers";
 
@@ -98,8 +98,7 @@ describe("avatar upload", () => {
 
   it("rejects wrong types, fake images, files over 2 MB, and anonymous uploads", async () => {
     const { cookie } = await signUp();
-    const put = (body: BodyInit, type: string) =>
-      call("/api/me/avatar", { method: "PUT", cookie, headers: { "content-type": type }, body });
+    const put = (body: BodyInit, type: string) => call("/api/me/avatar", { method: "PUT", cookie, headers: { "content-type": type }, body });
     expect((await put("<svg/>", "image/svg+xml")).status).toBe(422);
     expect((await put(new Uint8Array(64), "image/png")).status).toBe(422);
     const big = new Uint8Array(2 * 1024 * 1024 + 1);

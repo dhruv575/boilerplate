@@ -1,8 +1,8 @@
-import { env } from "cloudflare:test";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "bun:test";
 import { toFtsQuery } from "../src/server/routes/discover";
 import { resizedUrl } from "../src/server/routes/images";
 import type { ArticleDetail, DiscoverData, SearchResults, ShelvesData } from "../src/shared/types";
+import { env } from "./harness";
 import { call, seedDemo, signUp } from "./helpers";
 
 beforeAll(async () => {

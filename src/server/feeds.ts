@@ -27,8 +27,19 @@ export interface ParsedFeed {
 }
 
 const ENTITIES: Record<string, string> = {
-  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", hellip: "…",
-  mdash: "—", ndash: "–", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“",
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  hellip: "…",
+  mdash: "—",
+  ndash: "–",
+  rsquo: "’",
+  lsquo: "‘",
+  rdquo: "”",
+  ldquo: "“",
 };
 
 export function decodeEntities(s: string): string {
@@ -110,10 +121,7 @@ export function parseFeed(xml: string): ParsedFeed {
       author: tag(block, "dc:creator") ?? tag(block, "author"),
       publishedAt: Number.isFinite(date) ? date : Date.now(),
       excerpt: excerpt ? clip(excerpt) : null,
-      coverUrl:
-        (enclosure && (!enclosureType || enclosureType.startsWith("image")) ? enclosure : null) ??
-        media ??
-        firstImage(content),
+      coverUrl: (enclosure && (!enclosureType || enclosureType.startsWith("image")) ? enclosure : null) ?? media ?? firstImage(content),
     });
   }
   const imageBlock = channelHead.match(/<image>([\s\S]*?)<\/image>/i)?.[1];
@@ -148,7 +156,10 @@ export function normalizePublicationUrl(input: string): string | null {
 export function slugFromUrl(url: string): string {
   const host = new URL(url).hostname.replace(/^www\./, "");
   const base = host.endsWith(".substack.com") ? host.replace(/\.substack\.com$/, "") : host.replace(/\.[a-z]+$/i, "");
-  return base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return base
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 export async function fetchFeed(url: string, timeoutMs = 10_000): Promise<ParsedFeed> {
@@ -171,9 +182,7 @@ export async function storeItems(db: D1Database, publicationId: number, items: F
      ON CONFLICT (guid) DO NOTHING`,
   );
   const results = await db.batch(
-    items.map((i) =>
-      stmt.bind(publicationId, i.guid, i.title, i.subtitle, i.url, i.author, i.publishedAt, i.excerpt, i.coverUrl),
-    ),
+    items.map((i) => stmt.bind(publicationId, i.guid, i.title, i.subtitle, i.url, i.author, i.publishedAt, i.excerpt, i.coverUrl)),
   );
   return results.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 }
@@ -181,9 +190,6 @@ export async function storeItems(db: D1Database, publicationId: number, items: F
 export async function refreshPublication(db: D1Database, pub: { id: number; url: string }) {
   const feed = await fetchFeed(pub.url);
   const added = await storeItems(db, pub.id, feed.items);
-  await db
-    .prepare(`UPDATE publication SET last_polled_at = ?, image = coalesce(image, ?) WHERE id = ?`)
-    .bind(Date.now(), feed.image, pub.id)
-    .run();
+  await db.prepare(`UPDATE publication SET last_polled_at = ?, image = coalesce(image, ?) WHERE id = ?`).bind(Date.now(), feed.image, pub.id).run();
   return added;
 }

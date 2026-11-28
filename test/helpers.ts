@@ -1,6 +1,5 @@
-import { env } from "cloudflare:test";
-import { exports } from "cloudflare:workers";
-import { demoSql } from "../seed/demo-data.mjs";
+import { demoSql } from "../seed/demo-data";
+import { dispatch, env } from "./harness";
 
 export const BASE = "http://localhost";
 
@@ -9,7 +8,7 @@ export function call(path: string, init: RequestInit & { json?: unknown; cookie?
   if (init.json !== undefined) headers.set("content-type", "application/json");
   if (init.cookie) headers.set("cookie", init.cookie);
   headers.set("origin", BASE);
-  return exports.default.fetch(
+  return dispatch(
     new Request(`${BASE}${path}`, {
       ...init,
       headers,

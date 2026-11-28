@@ -1,16 +1,18 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { recoverChunk } from "../lib/version-skew";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from "react-router";
 import { signOut, useSession } from "../lib/auth";
 import { useTheme } from "../lib/theme";
-import { Toaster } from "../ui/Toaster";
-import { Avatar, Icon, cx } from "../ui/primitives";
+import { recoverChunk } from "../lib/version-skew";
+import { Avatar, cx, Icon } from "../ui/primitives";
+import { useIsMobile } from "../ui/Sheet";
 import { SkeletonTheme } from "../ui/skeleton";
+import { Toaster } from "../ui/Toaster";
 
 // Sheets (UI SDK Dialog/Drawer + Better Auth) load on first use, warmed on intent.
 const loadSheets = () => import("./sheets").catch(recoverChunk<typeof import("./sheets")>);
 const SignInSheet = lazy(() => loadSheets().then((m) => ({ default: m.SignInSheet })));
 const AddPublicationSheet = lazy(() => loadSheets().then((m) => ({ default: m.AddPublicationSheet })));
+
 import { UiContext } from "./shelf";
 
 export function Logo() {
@@ -58,6 +60,7 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Take over focus from the tap-time proxy so the iOS keyboard stays open.
   // Anything typed into the proxy before this mounted is moved over, caret at the end.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only handoff; re-running on `go` identity would steal focus mid-typing (mobile-web M1).
   useEffect(() => {
     if (!autoFocus || !input.current) return;
     const proxy = document.getElementById("search-focus-proxy") as HTMLInputElement | null;
@@ -73,7 +76,6 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
       el.focus({ preventScroll: true });
       requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only handoff
   }, [autoFocus]);
 
   const go = (q: string, replace: boolean) => {
@@ -81,6 +83,7 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
     navigate(`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`, { replace });
   };
   return (
+    // biome-ignore lint/a11y/useSemanticElements: the <search> element needs Safari 17+; role="search" on the form is the widely supported landmark.
     <form
       role="search"
       className={cx("flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:text-fg", className)}
@@ -177,6 +180,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
             <Avatar name={user.name} src={user.image} />
           </button>
           {open && (
+            // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegation only, to close the menu after an item (a real link/button with its own keyboard handling) is chosen.
             <div
               className="absolute top-11 right-0 z-30 w-48 rounded-[var(--radius-lg)] border border-line bg-bg p-1 text-[14px] [box-shadow:var(--shadow-dialog)]"
               onClick={() => setOpen(false)}
@@ -202,7 +206,13 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
           )}
         </>
       ) : (
-        <button type="button" onClick={onSignIn} onMouseEnter={() => void loadSheets()} onFocus={() => void loadSheets()} className="press h-8 rounded-full bg-fg px-3.5 text-[13.5px] font-medium text-bg">
+        <button
+          type="button"
+          onClick={onSignIn}
+          onMouseEnter={() => void loadSheets()}
+          onFocus={() => void loadSheets()}
+          className="press h-8 rounded-full bg-fg px-3.5 text-[13.5px] font-medium text-bg"
+        >
           Sign in
         </button>
       )}
@@ -219,8 +229,7 @@ function TabBar() {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
-  const item = ({ isActive }: { isActive: boolean }) =>
-    cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
+  const item = ({ isActive }: { isActive: boolean }) => cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
   return (
     <nav
       aria-label="Primary"
@@ -256,6 +265,9 @@ function TabBar() {
 
 export function Layout() {
   const { user } = useSession();
+  const { pathname: layoutPath } = useLocation();
+  const onSearchPage = layoutPath === "/search";
+  const mobile = useIsMobile();
   const [signIn, setSignInState] = useState(false);
   const [addPub, setAddPubState] = useState(false);
   // Keep a sheet mounted after first open so its exit animation can run.
@@ -272,12 +284,15 @@ export function Layout() {
 
   const focused = useLocation().pathname.startsWith("/welcome");
   const [signInReason, setSignInReason] = useState<string | undefined>();
-  const requireSignIn = useCallback((reason?: string) => {
-    if (user) return true;
-    setSignInReason(reason);
-    setSignIn(true);
-    return false;
-  }, [user, setSignIn]);
+  const requireSignIn = useCallback(
+    (reason?: string) => {
+      if (user) return true;
+      setSignInReason(reason);
+      setSignIn(true);
+      return false;
+    },
+    [user, setSignIn],
+  );
   const ui = useMemo(
     () => ({ requireSignIn, openAddPublication: () => (requireSignIn("Sign up to add a publication") ? setAddPub(true) : undefined) }),
     [requireSignIn, setAddPub],
@@ -286,41 +301,42 @@ export function Layout() {
   return (
     <UiContext.Provider value={ui}>
       <SkeletonTheme>
-      <header className="sticky top-0 z-20 border-b border-line bg-bg max-md:hidden">
-        <div className="shell flex h-[var(--header-h)] items-center gap-5">
-          <Logo />
-          <nav aria-label="Primary" className="flex gap-1">
-            <NavLink to="/" end className={pill}>
-              Discover
-            </NavLink>
-            <NavLink to="/me" className={pill}>
-              Shelves
-            </NavLink>
-            <NavLink to="/following" className={pill}>
-              Following
-            </NavLink>
-          </nav>
-          <SearchBox className="ml-auto w-full max-w-[420px]" />
-          <AccountMenu
-            onSignIn={() => {
-              setSignInReason(undefined);
-              setSignIn(true);
-            }}
-          />
-        </div>
-      </header>
-      <main className={focused ? "" : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10"}>
-        <Outlet />
-      </main>
-      {/* Onboarding is a focused, full-screen flow on phones. */}
-      {!focused && <TabBar />}
-      <SearchFocusProxy />
-      <Toaster />
-      <Suspense fallback={null}>
-        {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}
-        {(addPub || addPubMounted) && <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />}
-      </Suspense>
-      <ScrollRestoration />
+        <header className="sticky top-0 z-20 border-b border-line bg-bg max-md:hidden">
+          <div className="shell flex h-[var(--header-h)] items-center gap-5">
+            <Logo />
+            <nav aria-label="Primary" className="flex gap-1">
+              <NavLink to="/" end className={pill}>
+                Discover
+              </NavLink>
+              <NavLink to="/me" className={pill}>
+                Shelves
+              </NavLink>
+              <NavLink to="/following" className={pill}>
+                Following
+              </NavLink>
+            </nav>
+            {/* Desktop: landing on /search (typed URL, Back) puts the caret in the header box. */}
+            <SearchBox autoFocus={onSearchPage && !mobile} className="ml-auto w-full max-w-[420px]" />
+            <AccountMenu
+              onSignIn={() => {
+                setSignInReason(undefined);
+                setSignIn(true);
+              }}
+            />
+          </div>
+        </header>
+        <main className={focused ? "" : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10"}>
+          <Outlet />
+        </main>
+        {/* Onboarding is a focused, full-screen flow on phones. */}
+        {!focused && <TabBar />}
+        <SearchFocusProxy />
+        <Toaster />
+        <Suspense fallback={null}>
+          {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}
+          {(addPub || addPubMounted) && <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />}
+        </Suspense>
+        <ScrollRestoration />
       </SkeletonTheme>
     </UiContext.Provider>
   );

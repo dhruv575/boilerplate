@@ -1,29 +1,29 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * Find more publications from the feeds we already follow: writers link to each other,
  * so the official RSS of publications in seed/publications.json mentions other
  * `*.substack.com` publications. This only ever requests `/feed` URLs; it never touches
  * substack.com pages, leaderboards or internal APIs.
  *
- *   node seed/discover.mjs --out candidates.json [--sample 400] [--min 2]
+ *   bun seed/discover.ts --out candidates.json [--sample 400] [--min 2]
  *
  * Output candidates carry `discovered: true` (no intended name to check); run them
- * through seed/validate.mjs, which still requires Substack RSS and recent activity.
+ * through seed/validate.ts, which still requires Substack RSS and recent activity.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readJson } from "./wrangler";
 
 const UA = "StacksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
 const args = process.argv.slice(2);
-const opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
-const out = opt("--out", "seed/.generated/discovered.json");
+const opt = (k: string, d: string | number) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
+const out = String(opt("--out", "seed/.generated/discovered.json"));
 const sample = Number(opt("--sample", 400));
 const min = Number(opt("--min", 2));
 
-const pubs = JSON.parse(readFileSync("seed/publications.json", "utf8"));
+const pubs = await readJson<{ url: string; category: string }[]>("seed/publications.json");
 const known = new Set(pubs.map((p) => new URL(p.url).hostname.replace(/^www\./, "")));
 const IGNORE = new Set(["www", "open", "on", "cdn", "support", "read", "email", "api", "help", "blog"]);
 
-const counts = new Map(); // host -> { n, cats: Map }
+const counts = new Map<string, { n: number; cats: Map<string, number> }>();
 const queue = pubs.slice(0, sample);
 let done = 0;
 await Promise.all(
@@ -59,5 +59,5 @@ const candidates = [...counts]
     discovered: true,
     mentions: e.n,
   }));
-writeFileSync(out, JSON.stringify(candidates, null, 1));
+await Bun.write(out, JSON.stringify(candidates, null, 1));
 console.log(`${candidates.length} candidates mentioned by >= ${min} feeds -> ${out}`);
