@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Link, type LinkProps } from "react-router";
-import type { ArticleCard as Card, PublicationSummary } from "../../shared/types";
+import type { ArticleCard as Card, PublicationSummary, RatedCard } from "../../shared/types";
 import { prefetch } from "../lib/api";
 import { compact, isNew, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { DrawnCheck, Spinner } from "../ui/feedback";
-import { AvgStars, buttonClass, cx, Icon, Sep } from "../ui/primitives";
+import { AvgStars, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { notify } from "../ui/Toaster";
-import { SAMPLE_ARTICLE, SAMPLE_PUB, samples } from "./samples";
+import { SAMPLE_ARTICLE, SAMPLE_PUB, SAMPLE_RATED, samples } from "./samples";
 import { setShelf, useUi } from "./shelf";
 
 /** Route chunks, preloaded alongside data on intent. */
@@ -36,10 +36,6 @@ export const PubLink = ({ slug, ...props }: Omit<LinkProps, "to"> & { slug: stri
   <PrefetchLink to={`/p/${slug}`} data={`/publications/${slug}`} chunk={preloadRoute.publication} {...props} />
 );
 
-function Dot() {
-  return <Sep />;
-}
-
 /** Rail card: cover, title, publication | ★ avg */
 export function ArticleTile({ a }: { a: Card }) {
   return (
@@ -52,7 +48,7 @@ export function ArticleTile({ a }: { a: Card }) {
         <span className="truncate">{a.publication.name}</span>
         {a.avg != null && (
           <>
-            <Dot />
+            <Sep />
             <AvgStars avg={a.avg} />
           </>
         )}
@@ -153,17 +149,17 @@ export function ArticleRow({ a, action = true, compactRow = false, highlight }: 
           {fresh && (
             <>
               <span className="font-medium text-new">New</span>
-              <Dot />
+              <Sep />
             </>
           )}
           <PubLink slug={a.publication.slug} className="hover:text-fg">
             <Highlight text={a.publication.name} q={highlight} />
           </PubLink>
-          <Dot />
+          <Sep />
           <span>{relativeDate(a.publishedAt)}</span>
           {a.avg != null && (
             <>
-              <Dot />
+              <Sep />
               <AvgStars avg={a.avg} />
             </>
           )}
@@ -176,6 +172,29 @@ export function ArticleRow({ a, action = true, compactRow = false, highlight }: 
         </div>
       )}
     </div>
+  );
+}
+
+/** One reader's rating of an article: the ArticleRow, then their stars and note. Profiles and /u/:handle/ratings. */
+export function RatedRow({ a }: { a: RatedCard }) {
+  return (
+    <div className="border-b border-line last:border-b-0 [&>div]:border-b-0">
+      <ArticleRow a={a} action={false} />
+      <div className="-mt-2.5 flex flex-col gap-1 pb-3.5 pl-[98px] max-md:pl-[78px]">
+        <StarRow value={a.theirStars} size="size-3.5" />
+        {a.theirNote && <p className="text-[14px] leading-[1.5] text-muted-strong">“{a.theirNote}”</p>}
+      </div>
+    </div>
+  );
+}
+
+export function RatedRowSkeleton({ count = 3, label = "Loading ratings", announce }: { count?: number; label?: string; announce?: boolean }) {
+  return (
+    <MeasuredSkeleton label={label} announce={announce}>
+      {samples(SAMPLE_RATED, count).map((a) => (
+        <RatedRow key={a.id} a={a} />
+      ))}
+    </MeasuredSkeleton>
   );
 }
 

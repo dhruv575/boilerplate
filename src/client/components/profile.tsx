@@ -1,10 +1,11 @@
 /*
- * Profile building blocks shared by the account home (/account), the public profile
- * (/u/:handle), edit profile (live preview) and onboarding.
+ * Profile building blocks: the header (also edit profile's live preview), stats, the
+ * completeness checklist, empty state and sign-up card. The screen itself is
+ * ProfileScreen.tsx (one component for the owner and visitors).
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import type { MeProfile } from "../../shared/types";
+import type { MeProfile, ProfileData } from "../../shared/types";
 import { compact } from "../lib/format";
 import { Avatar, buttonClass, cx, Icon } from "../ui/primitives";
 
@@ -19,6 +20,20 @@ export interface Stat {
   label: string;
   value: number;
   to?: string;
+}
+
+/** Stats row: read | ratings | following | friends, each linking to its view. */
+export function profileStats(
+  d: { counts: Pick<ProfileData["counts"], "read" | "ratings" | "following" | "friends">; user: { handle: string | null } },
+  owner: boolean,
+): Stat[] {
+  const h = d.user.handle;
+  return [
+    { label: "read", value: d.counts.read, to: owner ? "/me" : h ? `/u/${h}/ratings` : undefined },
+    { label: "ratings", value: d.counts.ratings, to: h ? `/u/${h}/ratings` : undefined },
+    { label: "following", value: d.counts.following, to: owner ? "/following" : undefined },
+    { label: d.counts.friends === 1 ? "friend" : "friends", value: d.counts.friends, to: owner ? "/friends" : h ? `/u/${h}/friends` : undefined },
+  ];
 }
 
 /** Avatar, name, @handle, bio and a row of tappable stats. Actions sit below. */

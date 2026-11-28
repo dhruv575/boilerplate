@@ -2,17 +2,15 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import type { MeProfile } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
-import { Badge, useFriendBadge } from "../components/friends";
-import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon } from "../components/profile";
+import { ProfileScreen } from "../components/ProfileScreen";
+import { ProfileHeader, profileStats } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
 import { ApiError, api, invalidate, useQuery } from "../lib/api";
 import { signOut, useSession } from "../lib/auth";
-import { relativeDate } from "../lib/format";
-import { shareLink } from "../lib/share";
 import { setTheme, type ThemePref, useTheme } from "../lib/theme";
 import { Spinner } from "../ui/feedback";
-import { Button, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
+import { Button, buttonClass, cx, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { PrefixInput, TextInput } from "../ui/text-input";
 
@@ -20,26 +18,14 @@ const SAMPLE_ME: MeProfile = {
   user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
   counts: { read: 12, want: 4, ratings: 8, notes: 3, following: 6, friends: 2 },
   completeness: { photo: false, bio: true, rated: true, following: true, done: 3, total: 4 },
-  recent: [],
   onboarding: null,
 };
 
-function meStats(m: MeProfile) {
-  const h = m.user.handle;
-  return [
-    { label: "read", value: m.counts.read, to: "/me" },
-    { label: "ratings", value: m.counts.ratings, to: h ? `/u/${h}/ratings` : undefined },
-    { label: "following", value: m.counts.following, to: "/following" },
-    { label: m.counts.friends === 1 ? "friend" : "friends", value: m.counts.friends, to: "/friends" },
-  ];
-}
-
-/** Account home: who you are, what to do next, what you did lately, then quiet settings. */
+/** The Me tab: signed out, an invitation; signed in, your profile (the same screen visitors see at /u/:handle). */
 export function Account() {
   const { user, loading: sessionLoading } = useSession();
   const { requireSignIn } = useUi();
   const { data, loading } = useQuery<MeProfile>(user ? "/me/profile" : null);
-  const friendBadge = useFriendBadge();
 
   if (!user && !sessionLoading) {
     return (
@@ -62,94 +48,14 @@ export function Account() {
     );
   }
 
-  const m = data;
-  const resume = m?.onboarding && !m.onboarding.done;
+  const handle = user?.handle ?? data?.user.handle;
+  if (handle) return <ProfileScreen handle={handle} />;
   return (
     <div className="shell max-w-[calc(720px+var(--gutter)*2)] pt-[max(20px,env(safe-area-inset-top))] pb-10 md:pt-10">
       <Seo title="Your account" index={false} />
-      <MeasuredSkeleton label="Loading your account" loading={loading || sessionLoading || !m}>
-        <ProfileHeader
-          user={(m ?? SAMPLE_ME).user}
-          stats={meStats(m ?? SAMPLE_ME)}
-          actions={
-            <>
-              <button
-                type="button"
-                className={buttonClass("primary", "md")}
-                onClick={() => m?.user.handle && shareLink(`${m.user.name} on Stxcks`, `/u/${m.user.handle}`)}
-              >
-                <ShareIcon /> Share
-              </button>
-              <Link to="/account/edit" className={buttonClass("secondary", "md")}>
-                Edit
-              </Link>
-              <Link to="/friends" aria-label={friendBadge ? `Requests, ${friendBadge} new` : "Requests"} className={buttonClass("secondary", "md", "gap-1.5")}>
-                Requests <Badge n={friendBadge} />
-              </Link>
-              <Link to="/account/settings" aria-label="Settings" className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}>
-                <Icon name="settings" className="size-5" />
-              </Link>
-            </>
-          }
-        />
+      <MeasuredSkeleton label="Loading your account" loading={loading || sessionLoading || !data}>
+        <ProfileHeader user={SAMPLE_ME.user} stats={profileStats(SAMPLE_ME, true)} />
       </MeasuredSkeleton>
-
-      {m && (
-        <div className="mt-8 flex flex-col gap-6">
-          {resume && (
-            <section className="flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4">
-              <div className="min-w-0 flex-1">
-                <h2 className="text-[15px] font-semibold">Finish setting up</h2>
-                <p className="text-[13.5px] text-muted">Step {Math.min(m.onboarding!.step, 4)} of 4: pick topics and follow a few publications.</p>
-              </div>
-              <Link to="/welcome" className={buttonClass("primary", "sm")}>
-                Continue
-              </Link>
-            </section>
-          )}
-          <section aria-labelledby="recent-title">
-            <h2 id="recent-title" className="text-[16px] font-semibold tracking-[-0.02em]">
-              Recent activity
-            </h2>
-            {m.recent.length ? (
-              <ul className="mt-1">
-                {m.recent.map((r) => (
-                  <li key={r.id} className="border-b border-line last:border-b-0">
-                    <Link
-                      to={`/a/${r.id}`}
-                      className="press -mx-3 flex min-h-[56px] items-center gap-3 rounded-[var(--radius)] px-3 py-3 hover:bg-surface-subtle active:bg-surface-subtle"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-2 text-[12.5px] text-muted">
-                          <StarRow value={r.stars} size="size-3" />
-                          <Sep />
-                          <span className="truncate">{r.pub}</span>
-                          <Sep />
-                          <span className="shrink-0">{relativeDate(r.at)}</span>
-                        </span>
-                        <span className="t mt-0.5 block text-[15px] leading-[1.35] font-medium">{r.title}</span>
-                        {r.note && <span className="clamp-2 mt-1 block text-[14px] leading-[1.5] text-muted-strong">“{r.note}”</span>}
-                      </span>
-                      <Icon name="chevron" className="size-4 shrink-0 text-muted" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <EmptyAction
-                title="Nothing rated yet"
-                body="Your ratings and notes show up here and on your public profile."
-                action={
-                  <Link to="/" className={buttonClass("primary", "md")}>
-                    Rate your first article
-                  </Link>
-                }
-              />
-            )}
-          </section>
-          <CompletenessCard c={m.completeness} counts={m.counts} />
-        </div>
-      )}
     </div>
   );
 }
@@ -374,7 +280,7 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
             <ProfileHeader
               as="h2"
               user={{ name: name.trim(), handle: h.value || null, bio: bio.trim() || null, image }}
-              stats={meStats(me)
+              stats={profileStats(me, true)
                 .slice(0, 2)
                 .map(({ to: _to, ...s }) => s)}
             />

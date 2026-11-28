@@ -154,15 +154,20 @@ export interface ProfileData {
   isOwner: boolean;
   /** The viewer's relation to this reader. */
   friend: FriendState;
-  read: ArticleCard[];
+  /** Latest ratings (their stars and note), newest first. Same rows for the owner and visitors. */
+  recent: RatedCard[];
+  /** Saved for later, newest first. */
   want: ArticleCard[];
 }
+
+/** An article card plus one reader's rating of it. */
+export type RatedCard = ArticleCard & { theirStars: number; theirNote: string | null; ratedAt: number };
 
 /** GET /api/users/:handle/ratings: a reader's ratings, newest first (their stars and note on each card). */
 export interface UserRatings {
   name: string;
   handle: string;
-  items: (ArticleCard & { theirStars: number; theirNote: string | null; ratedAt: number })[];
+  items: RatedCard[];
 }
 
 export interface Onboarding {
@@ -172,19 +177,9 @@ export interface Onboarding {
   done: boolean;
 }
 
-export interface ProfileActivity {
-  id: number;
-  title: string;
-  pub: string;
-  stars: number;
-  note: string | null;
-  at: number;
-}
-
 export interface MeProfile {
   user: { name: string; handle: string | null; image: string | null; bio: string | null; joinedAt: number };
   counts: { read: number; want: number; ratings: number; notes: number; following: number; friends: number };
   completeness: { photo: boolean; bio: boolean; rated: boolean; following: boolean; done: number; total: number };
-  recent: ProfileActivity[];
   onboarding: Onboarding | null;
 }

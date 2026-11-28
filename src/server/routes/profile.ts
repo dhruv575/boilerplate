@@ -1,7 +1,7 @@
 /*
  * Account home, profile editing, avatars and onboarding progress.
  *
- *   GET    /api/me/profile             header, stats, completeness, recent activity, onboarding
+ *   GET    /api/me/profile             header, stats, completeness, onboarding
  *   PATCH  /api/me/profile             { name?, handle?, bio? }  (validated, handle unique)
  *   GET    /api/handles/:handle        { available, reason? }
  *   PUT    /api/me/avatar              raw image body (webp/jpeg/png, <= 2 MB) → R2
@@ -12,7 +12,7 @@
  *   GET    /api/onboarding/articles?pubs=slug1,slug2
  */
 import { Hono } from "hono";
-import { CATEGORIES, type MeProfile, type Onboarding, type ProfileActivity } from "../../shared/types";
+import { CATEGORIES, type MeProfile, type Onboarding } from "../../shared/types";
 import { articles, type PubRow, toPub } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
 import { friendCount } from "./friends";
@@ -63,7 +63,7 @@ export function parseOnboarding(raw: string | null): Onboarding | null {
 profileRoutes.get("/me/profile", async (c) => {
   const user = requireUser(c);
   const db = c.env.DB;
-  const [row, stats, recent, friends] = await Promise.all([
+  const [row, stats, friends] = await Promise.all([
     db.prepare(`SELECT name, handle, image, bio, onboarding, createdAt FROM "user" WHERE id = ?`).bind(user.id).first<{
       name: string;
       handle: string | null;
@@ -82,14 +82,6 @@ profileRoutes.get("/me/profile", async (c) => {
       )
       .bind(user.id)
       .first<Omit<MeProfile["counts"], "friends">>(),
-    db
-      .prepare(
-        `SELECT a.id, a.title, p.name AS pub, r.stars, r.note, r.updated_at AS at FROM rating r
-         JOIN article a ON a.id = r.article_id JOIN publication p ON p.id = a.publication_id
-         WHERE r.user_id = ? ORDER BY r.updated_at DESC LIMIT 6`,
-      )
-      .bind(user.id)
-      .all<ProfileActivity>(),
     friendCount(db, user.id),
   ]);
   if (!row) throw new HttpError(404, "Account not found.");
@@ -104,7 +96,6 @@ profileRoutes.get("/me/profile", async (c) => {
     user: { name: row.name, handle: row.handle, image: row.image, bio: row.bio, joinedAt: new Date(row.createdAt).getTime() },
     counts,
     completeness: { ...steps, done: Object.values(steps).filter(Boolean).length, total: 4 },
-    recent: recent.results,
     onboarding: parseOnboarding(row.onboarding),
   } satisfies MeProfile);
 });

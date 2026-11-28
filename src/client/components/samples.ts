@@ -2,7 +2,7 @@
  * Inert, anonymous sample data for MeasuredSkeleton. Shapes match real responses so the
  * skeleton is the real presentation laid out with typical lengths.
  */
-import type { ArticleCard, ArticleDetail, PublicationSummary } from "../../shared/types";
+import type { ArticleCard, ArticleDetail, ProfileData, PublicationSummary, RatedCard } from "../../shared/types";
 
 export const SAMPLE_PUB: PublicationSummary & { ratingCount: number } = {
   id: 0,
@@ -27,6 +27,17 @@ export const SAMPLE_ARTICLE: ArticleCard = {
   ratingCount: 12,
   myStatus: null,
   myStars: null,
+};
+
+export const SAMPLE_RATED: RatedCard = { ...SAMPLE_ARTICLE, theirStars: 4, theirNote: "A short note about why it was worth reading.", ratedAt: 0 };
+
+export const SAMPLE_PROFILE: ProfileData = {
+  user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
+  counts: { want: 4, read: 12, shelved: 0, ratings: 8, notes: 3, following: 6, friends: 5 },
+  isOwner: false,
+  friend: "none",
+  recent: [],
+  want: [],
 };
 
 export const SAMPLE_DETAIL: ArticleDetail = {

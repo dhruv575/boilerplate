@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import type { FriendPerson, FriendsData, UserRatings as UserRatingsData } from "../../shared/types";
-import { ArticleRow, ArticleRowSkeleton } from "../components/articles";
+import { RatedRow, RatedRowSkeleton } from "../components/articles";
 import { FriendButton, PersonRow } from "../components/friends";
 import { EmptyAction } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { api, invalidate, useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { relativeDate } from "../lib/format";
-import { buttonClass, Icon, StarRow } from "../ui/primitives";
+import { buttonClass, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 
 const SAMPLE_PERSON: FriendPerson = { name: "Sample Reader", handle: "reader", image: null, at: 0 };
@@ -129,17 +129,9 @@ export function UserRatings() {
       <Header title={data ? `${data.name}'s ratings` : "Ratings"} />
       <div className="mt-2">
         {loading || !data ? (
-          <ArticleRowSkeleton count={5} label="Loading ratings" />
+          <RatedRowSkeleton count={5} />
         ) : data.items.length ? (
-          data.items.map((a) => (
-            <div key={a.id} className="border-b border-line last:border-b-0 [&>div]:border-b-0">
-              <ArticleRow a={a} action={false} />
-              <div className="-mt-2.5 flex flex-col gap-1 pb-3.5 pl-[98px] max-md:pl-[78px]">
-                <StarRow value={a.theirStars} size="size-3.5" />
-                {a.theirNote && <p className="text-[14px] leading-[1.5] text-muted-strong">“{a.theirNote}”</p>}
-              </div>
-            </div>
-          ))
+          data.items.map((a) => <RatedRow key={a.id} a={a} />)
         ) : (
           <p className="py-3 text-[14px] text-muted">No ratings yet.</p>
         )}

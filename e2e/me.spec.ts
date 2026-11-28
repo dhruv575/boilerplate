@@ -50,13 +50,50 @@ test("me page: actions row with settings gear; activity above the checklist; set
   await expect(page).toHaveURL(/\/account$/);
 });
 
-test("public profile, signed out: the sign-up card comes after the shelves; Add friend asks to sign up", async ({ page }) => {
+test("public profile, signed out: the sign-up card comes after the sections; Add friend asks to sign up", async ({ page }) => {
   await page.goto("/u/demo");
   await expect(page.getByRole("heading", { name: /Follow what .* reads/ })).toBeVisible();
   const cta = await page.getByRole("heading", { name: /Follow what .* reads/ }).boundingBox();
-  const tabs = await page.getByRole("tablist", { name: "Shelf" }).boundingBox();
-  expect(cta?.y ?? 0).toBeGreaterThan(tabs?.y ?? 0);
+  const saved = await page.getByRole("heading", { name: "Saved for later" }).boundingBox();
+  expect(cta?.y ?? 0).toBeGreaterThan(saved?.y ?? 0);
   await expect(page.locator("header dl")).not.toContainText("notes");
   await page.getByRole("button", { name: /Add friend/ }).click();
   await expect(page.getByRole("dialog")).toContainText(/Sign up to add .* as a friend/);
+});
+
+/** Section headings and the article links of each row, in order. */
+async function profileStructure(page: import("@playwright/test").Page) {
+  await expect(page.locator("[data-profile-section] h2").first()).toBeVisible();
+  await expect(page.getByRole("status", { name: /Loading/ })).toHaveCount(0);
+  return page.locator("[data-profile-section]").evaluateAll((els) =>
+    els.map((el) => ({
+      title: el.querySelector("h2")?.textContent,
+      rows: [...el.querySelectorAll('a[href^="/a/"]:not([aria-hidden])')].map((a) => a.getAttribute("href")),
+      stars: el.querySelectorAll("[data-stars], [aria-label*='star']").length,
+    })),
+  );
+}
+
+test("owner and visitor see the same profile: same header stats, sections and rows in the same order", async ({ page, browser }) => {
+  await page.goto("/");
+  await signInDemo(page);
+  const handle = (await (await page.request.get("/api/session")).json()).user.handle as string;
+  await page.goto("/account");
+  const mine = await profileStructure(page);
+  const myStats = await page.locator("header dl dt").allTextContents();
+  // Owner extras present.
+  await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
+
+  const visitor = await (await browser.newContext()).newPage();
+  await visitor.goto(`/u/${handle}`);
+  const theirs = await profileStructure(visitor);
+  expect(theirs).toEqual(mine);
+  expect(await visitor.locator("header dl dt").allTextContents()).toEqual(myStats);
+  expect(mine.map((s) => s.title)).toEqual(["Recent activity", "Saved for later"]);
+  expect(mine[0]?.rows.length).toBeGreaterThan(0);
+  // Visitor extras only for the visitor.
+  await expect(visitor.getByRole("button", { name: /Add friend/ })).toBeVisible();
+  await expect(visitor.getByRole("link", { name: "Edit", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Add friend/ })).toHaveCount(0);
+  await visitor.context().close();
 });

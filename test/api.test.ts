@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 import { toFtsQuery } from "../src/server/routes/discover";
 import { resizedUrl } from "../src/server/routes/images";
-import type { ArticleDetail, DiscoverData, SearchResults, ShelvesData } from "../src/shared/types";
+import type { ArticleDetail, DiscoverData, ProfileData, SearchResults, ShelvesData } from "../src/shared/types";
 import { env } from "./harness";
 import { call, seedDemo, signUp } from "./helpers";
 
@@ -141,7 +141,7 @@ describe("shelves and follows", () => {
     expect(s.items).toEqual([]);
   });
 
-  it("follows feed discover, and the public profile shows the read shelf", async () => {
+  it("follows feed discover, and the public profile shows recent ratings", async () => {
     const { cookie } = await signUp(undefined, "Shelf Person");
     await call("/api/publications/the-ledger/follow", { method: "PUT", cookie });
     const d = await json<DiscoverData>(call("/api/discover", { cookie }));
@@ -151,8 +151,8 @@ describe("shelves and follows", () => {
     await call("/api/articles/8/rating", { method: "PUT", cookie, json: { stars: 4 } });
     const session = await json<{ user: { handle: string } }>(call("/api/session", { cookie }));
     expect(session.user.handle).toMatch(/^shelfperson/);
-    const profile = await json<{ read: { id: number; myStars: number }[] }>(call(`/api/users/${session.user.handle}`));
-    expect(profile.read[0]).toMatchObject({ id: 8, myStars: 4 });
+    const profile = await json<ProfileData>(call(`/api/users/${session.user.handle}`));
+    expect(profile.recent[0]).toMatchObject({ id: 8, theirStars: 4 });
 
     // Liked it (4+) -> "Because you liked" seeds from it, excludes it, and shelves follow your follows.
     const d2 = await json<DiscoverData>(call("/api/discover", { cookie }));
