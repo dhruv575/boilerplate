@@ -23,9 +23,32 @@
   font-weight: 600;
   font-display: swap;
 }
+/* Geist Mono: only downloaded if --font-family names it (design canvas "Mono" preset). */
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../../../node_modules/geist/dist/fonts/geist-mono/GeistMono-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
 
 :root {
   color-scheme: light;
+  /* Edited live in the design canvas (/canvas, dev only), which can save back to this file. */
+  --font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --density: 1; /* multiplies the Tailwind spacing step */
+  --type-scale: 1; /* multiplies every text-N size */
   --bg: #ffffff;
   --fg: #171717;
   --muted: #737373;

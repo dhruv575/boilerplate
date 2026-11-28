@@ -6,7 +6,9 @@
 
 /* Expose tokens to Tailwind utilities: bg-bg, text-muted, border-line, … */
 @theme inline {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-family);
+  /* Spacing step (p-4 = 4 steps); --density (tokens.css) scales it. */
+  --spacing: calc(0.25rem * var(--density));
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
@@ -28,29 +30,29 @@
   --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Type scale in px (root is 15px, so rem steps would drift): text-13, text-13_5 … */
-  --text-11: 11px;
-  --text-12: 12px;
-  --text-12_5: 12.5px;
-  --text-13: 13px;
-  --text-13_5: 13.5px;
-  --text-14: 14px;
-  --text-14_5: 14.5px;
-  --text-15: 15px;
-  --text-15_5: 15.5px;
-  --text-16: 16px;
-  --text-17: 17px;
-  --text-18: 18px;
-  --text-19: 19px;
-  --text-20: 20px;
-  --text-22: 22px;
-  --text-24: 24px;
-  --text-26: 26px;
-  --text-27: 27px;
-  --text-28: 28px;
-  --text-30: 30px;
-  --text-31: 31px;
-  --text-32: 32px;
-  --text-34: 34px;
+  --text-11: calc(11px * var(--type-scale));
+  --text-12: calc(12px * var(--type-scale));
+  --text-12_5: calc(12.5px * var(--type-scale));
+  --text-13: calc(13px * var(--type-scale));
+  --text-13_5: calc(13.5px * var(--type-scale));
+  --text-14: calc(14px * var(--type-scale));
+  --text-14_5: calc(14.5px * var(--type-scale));
+  --text-15: calc(15px * var(--type-scale));
+  --text-15_5: calc(15.5px * var(--type-scale));
+  --text-16: calc(16px * var(--type-scale));
+  --text-17: calc(17px * var(--type-scale));
+  --text-18: calc(18px * var(--type-scale));
+  --text-19: calc(19px * var(--type-scale));
+  --text-20: calc(20px * var(--type-scale));
+  --text-22: calc(22px * var(--type-scale));
+  --text-24: calc(24px * var(--type-scale));
+  --text-26: calc(26px * var(--type-scale));
+  --text-27: calc(27px * var(--type-scale));
+  --text-28: calc(28px * var(--type-scale));
+  --text-30: calc(30px * var(--type-scale));
+  --text-31: calc(31px * var(--type-scale));
+  --text-32: calc(32px * var(--type-scale));
+  --text-34: calc(34px * var(--type-scale));
   /* Negative tracking for headings, in thousandths of an em: tracking-n020 = -0.02em. */
   --tracking-n010: -0.01em;
   --tracking-n015: -0.015em;

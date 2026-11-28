@@ -45,7 +45,9 @@ describe("web-responsiveness", () => {
 
   it("R12 fonts are self-hosted with font-display: swap in three weights, no font CDNs", () => {
     const faces = [...tokens.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => m[1]!);
-    expect(faces.length).toBe(3);
+    // Geist in three weights; Geist Mono (same weights) is only downloaded when a theme selects it.
+    expect(faces.filter((f) => /font-family:\s*"Geist";/.test(f)).length).toBe(3);
+    expect(faces.length).toBe(6);
     for (const f of faces) {
       expect(f).toMatch(/font-display:\s*swap/);
       expect(f).toMatch(/url\("\.\.\/\.\.\/\.\.\/node_modules\/geist\//);
