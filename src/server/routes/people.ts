@@ -30,16 +30,21 @@ peopleRoutes.get("/me/following", async (c) => {
 
 peopleRoutes.get("/users/:handle", async (c) => {
   const viewer = c.get("user");
-  const u = await c.env.DB.prepare(`SELECT id, name, handle, image, createdAt FROM "user" WHERE handle = ?`)
+  const u = await c.env.DB.prepare(`SELECT id, name, handle, image, bio, createdAt FROM "user" WHERE handle = ?`)
     .bind(c.req.param("handle").toLowerCase())
-    .first<{ id: string; name: string; handle: string; image: string | null; createdAt: string | number }>();
+    .first<{ id: string; name: string; handle: string; image: string | null; bio: string | null; createdAt: string | number }>();
   if (!u) throw new HttpError(404, "Reader not found.");
   const tail = (status: ShelfStatus) =>
     `JOIN shelf us ON us.article_id = a.id AND us.user_id = ?2 AND us.status = '${status}'
      ORDER BY us.updated_at DESC LIMIT 60`;
   const [counts, ratings, read, want] = await Promise.all([
     shelfCounts(c.env.DB, u.id),
-    c.env.DB.prepare(`SELECT count(*) AS n FROM rating WHERE user_id = ?`).bind(u.id).first<{ n: number }>(),
+    c.env.DB.prepare(
+      `SELECT count(*) AS n, sum(note IS NOT NULL AND note != '') AS notes, (SELECT count(*) FROM follow WHERE user_id = ?1) AS following
+       FROM rating WHERE user_id = ?1`,
+    )
+      .bind(u.id)
+      .first<{ n: number; notes: number | null; following: number }>(),
     articles(c.env.DB, viewer?.id, tail("read"), u.id),
     articles(c.env.DB, viewer?.id, tail("want"), u.id),
   ]);
@@ -49,8 +54,9 @@ peopleRoutes.get("/users/:handle", async (c) => {
     .all<{ article_id: number; stars: number }>();
   const starMap = new Map(theirStars.map((r) => [r.article_id, r.stars]));
   const data: ProfileData = {
-    user: { name: u.name, handle: u.handle, image: u.image, joinedAt: new Date(u.createdAt).getTime() },
-    counts: { ...counts, ratings: ratings?.n ?? 0 },
+    user: { name: u.name, handle: u.handle, image: u.image, bio: u.bio, joinedAt: new Date(u.createdAt).getTime() },
+    counts: { ...counts, ratings: ratings?.n ?? 0, notes: ratings?.notes ?? 0, following: ratings?.following ?? 0 },
+    isOwner: viewer?.id === u.id,
     read: read.map((a) => ({ ...a, myStars: starMap.get(a.id) ?? null })),
     want,
   };

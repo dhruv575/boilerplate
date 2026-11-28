@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { handleProblem } from "./routes/profile";
 
 /**
  * Better Auth, configured per request because bindings live on `env`.
@@ -25,13 +26,20 @@ export function createAuth(env: Env, baseURL?: string) {
     user: {
       additionalFields: {
         handle: { type: "string", required: false, input: false },
+        bio: { type: "string", required: false, input: false },
+        onboarding: { type: "string", required: false, input: false },
       },
     },
     databaseHooks: {
       user: {
         create: {
           before: async (user) => ({
-            data: { ...user, handle: await uniqueHandle(env.DB, user.name || user.email) },
+            data: {
+              ...user,
+              handle: await uniqueHandle(env.DB, user.name || user.email),
+              // New accounts start the onboarding flow (/welcome); it can be skipped.
+              onboarding: JSON.stringify({ step: 1, categories: [], done: false }),
+            },
           }),
         },
       },
@@ -55,12 +63,14 @@ export async function uniqueHandle(db: D1Database, source: string) {
       .toLowerCase()
       .normalize("NFKD")
       .replace(/[^a-z0-9]+/g, "")
-      .slice(0, 20) || "reader";
-  let handle = base;
+      .slice(0, 16) || "reader";
+  // Same rules as profile edits (3–20 chars, not reserved), so generated handles are valid as-is.
+  const safe = base.length < 3 || handleProblem(base) ? `${base}reader`.slice(0, 16) : base;
+  let handle = safe;
   for (let i = 2; i < 50; i++) {
     const hit = await db.prepare(`SELECT 1 FROM "user" WHERE handle = ?`).bind(handle).first();
     if (!hit) return handle;
-    handle = `${base}${i}`;
+    handle = `${safe}${i}`;
   }
-  return `${base}${crypto.randomUUID().slice(0, 6)}`;
+  return `${safe}${crypto.randomUUID().slice(0, 4)}`;
 }

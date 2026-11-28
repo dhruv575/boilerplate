@@ -84,8 +84,33 @@ export interface ShelvesData {
 }
 
 export interface ProfileData {
-  user: { name: string; handle: string; image: string | null; joinedAt: number };
-  counts: Record<ShelfStatus, number> & { ratings: number };
+  user: { name: string; handle: string; image: string | null; bio: string | null; joinedAt: number };
+  counts: Record<ShelfStatus, number> & { ratings: number; notes: number; following: number };
+  isOwner: boolean;
   read: ArticleCard[];
   want: ArticleCard[];
+}
+
+export interface Onboarding {
+  /** 1 handle+photo, 2 categories, 3 follow, 4 rate, 5 finished */
+  step: number;
+  categories: string[];
+  done: boolean;
+}
+
+export interface ProfileActivity {
+  id: number;
+  title: string;
+  pub: string;
+  stars: number;
+  note: string | null;
+  at: number;
+}
+
+export interface MeProfile {
+  user: { name: string; handle: string | null; image: string | null; bio: string | null; joinedAt: number };
+  counts: { read: number; want: number; ratings: number; notes: number; following: number };
+  completeness: { photo: boolean; bio: boolean; rated: boolean; following: boolean; done: number; total: number };
+  recent: ProfileActivity[];
+  onboarding: Onboarding | null;
 }

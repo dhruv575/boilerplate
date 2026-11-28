@@ -6,6 +6,7 @@ import { articleRoutes } from "./routes/articles";
 import { discoverRoutes } from "./routes/discover";
 import { imageRoutes } from "./routes/images";
 import { peopleRoutes } from "./routes/people";
+import { profileRoutes } from "./routes/profile";
 import { publicationRoutes } from "./routes/publications";
 
 export const app = new Hono<AppEnv>().basePath("/api");
@@ -29,6 +30,7 @@ app.get("/session", (c) => c.json({ user: c.get("user"), providers: enabledProvi
 
 app.route("/", discoverRoutes);
 app.route("/", peopleRoutes);
+app.route("/", profileRoutes);
 app.route("/articles", articleRoutes);
 app.route("/publications", publicationRoutes);
 app.route("/img", imageRoutes);
