@@ -19,7 +19,8 @@ browser ──> Worker (wrangler.jsonc)
                  ├─ /api/articles/:id (+ /rating, /shelf)
                  ├─ /api/publications (+ /:slug, /:slug/follow, POST add-by-URL)
                  ├─ /api/me/shelves, /api/me/following, /api/users/:handle
-                 └─ /api/img/:articleId   cover image cached in R2
+                 └─ /api/img/:articleId?w=   display-sized cover, cached in R2 per width
+  everything else → src/server/seo.ts: HTML shell + injected meta/JSON-LD, robots.txt, sitemaps, llms.txt
             scheduled() every 6h → src/server/cron.ts → re-poll the stalest feeds
 Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 ```
@@ -80,8 +81,20 @@ Two repo skills live in `.agents/skills/` (SKILL.md format; Codex and Claude Cod
 
 - `web-responsiveness`: Skullet skeletons through `ui/skeleton.tsx`, TanStack Query cache and instant Back, intent prefetch, optimistic updates with rollback, no layout shift, route splitting, 44 px targets, reduced motion.
 - `react-design`: UI SDK only via `src/client/ui`, tokens only, Cosign visual rules, state and effect discipline, accessibility.
+- `seo`: Worker-injected head tags, canonical and slug policy, thin-page noindex, sitemaps, robots and AI crawlers, JSON-LD, OG cards. A new public route needs a `metaFor()` case and a `<Seo>`.
 
-Latest audit: `docs/audit/responsiveness-and-react.md`.
+Latest audits: `docs/audit/responsiveness-and-react.md`, `docs/audit/seo.md`.
+
+## Images
+
+`<Cover sizes=…>` renders `srcset` over `/api/img/:id?w=160|320|640|960|1456`. The proxy asks Substack's public image CDN for that width as WebP (free, no quota) and stores each size in R2. Pass `priority` only on the page's LCP image.
+
+We keep R2 because:
+- Substack's CDN is hit once per id and width, not per view, so we don't hotlink.
+- Covers survive upstream deletions.
+- Responses come from our own origin with an immutable cache.
+
+Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Free plan has 5,000 unique transformations a month, so it's used only for non-Substack hosts when enabled. Details are in README.
 
 ## Design rules (condensed from Cosign `design.md` and tokens)
 

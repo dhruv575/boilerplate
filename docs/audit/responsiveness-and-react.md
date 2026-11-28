@@ -40,6 +40,19 @@ Caveats:
 - TBT moved within Lighthouse's run-to-run noise (all values are under the 200 ms budget).
 - The biggest LCP win is the cover proxy. It used to pass Substack originals through, about 900 KB for one hero. It now requests display-sized WebP from Substack's public image CDN (`w_160`/`320`/`960`): 4 KB, 15 KB and 129 KB.
 
+### Images pass (2026-11-27, later)
+
+Covers now use `srcset`/`sizes` over 160/320/640/960/1456 widths. Cloudflare Images was evaluated and left off (Free plan quota of 5,000 unique transformations a month); see AGENTS.md "Images".
+
+Median page weight, Lighthouse mobile:
+
+| Page | Images | Total |
+|---|---|---|
+| Discover | 211 KiB | 1040 KiB |
+| Article | 143 KiB | 1199 KiB |
+
+Before resizing, the totals were 6.9 MB (Discover) and 1.9 MB (Article). Fixed-width sizing (previous pass) and `srcset` give the same result on Lighthouse's mobile profile (412 px at DPR 1.75), so the browser still picks 960 for the hero. `srcset` pays off at other DPRs and on desktop, where it can pick 640 or 1456 instead of a single fixed width. Lighthouse SEO is 1.00 on all public page types (see `docs/audit/seo.md`).
+
 ## web-responsiveness checklist
 
 | # | Item | Status | Where |

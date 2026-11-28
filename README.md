@@ -85,6 +85,16 @@ npm run deploy
 
 **Production data.** `npm run seed` writes to the local database only. To seed production, generate the SQL locally (`npm run seed`), then run `npx wrangler d1 execute DB --remote --file seed/.generated/seed.sql`. After that, the cron keeps it fresh.
 
+**Cover images.** `/api/img/:id?w=160|320|640|960|1456` returns display-sized WebP, and the client serves it through `srcset`/`sizes`. Substack-hosted covers (nearly all of them) are resized by Substack's public image CDN, which is free with no quota. Each size is stored once in R2.
+Cloudflare Images (`cf.image`) was evaluated and is **off by default** (`IMAGE_TRANSFORMS="0"`):
+- The Free plan allows 5,000 unique transformations a month. After that, new transformations fail with error 9422.
+- Roughly 20k covers × 5 widths would exhaust that within days.
+- The URL form (`/cdn-cgi/image/`) also needs a dashboard toggle (Images → Transformations) and an allowed-origins list for remote hosts.
+
+If you set `IMAGE_TRANSFORMS="1"`, `cf.image` resizes only non-Substack covers and falls back to the original on error. `wrangler dev` applies a low-fidelity local mock. Check your plan's quota first.
+
+**SEO.** Set `PUBLIC_URL` in `wrangler.jsonc` to your production origin. It drives canonical URLs, OG tags, robots.txt and the sitemap. The Worker serves `/robots.txt`, `/sitemap.xml`, `/sitemaps/*.xml` and `/llms.txt`, and injects per-route meta and JSON-LD into the HTML (see `.agents/skills/seo/SKILL.md`).
+
 **Cron budget.** Each run polls 45 feeds, which fits the Free plan's subrequest limit. On the Paid plan, raise `REFRESH_LIMIT` in `src/server/cron.ts` so every publication is polled every 6 hours.
 
 ## Agent skills
@@ -99,6 +109,8 @@ npx skills add anthropics/skills --skill webapp-testing
 npx skills add vercel-labs/ui --skill ui-sdk
 npx skills add vercel-labs/agent-skills --skill react-best-practices
 ```
+
+Repo skills in `.agents/skills/` (read by Codex and Claude Code): `web-responsiveness`, `react-design`, `seo`. Audits against them are in `docs/audit/`.
 
 ## About the seed list
 
