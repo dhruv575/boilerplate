@@ -1,0 +1,99 @@
+# Responsiveness and React audit
+
+Date: 2026-11-27. Audited the whole client (`src/client/**`) against the checklists in
+`.agents/skills/web-responsiveness/SKILL.md` (R1–R20) and `.agents/skills/react-design/SKILL.md` (D1–D16).
+Status: **pass** (already compliant), **fixed** (changed in this pass), **n/a**.
+
+## Numbers
+
+### JS bundle (vite build, client)
+
+| | Before | After |
+|---|---|---|
+| Main entry `index-*.js` | 767.4 kB (251.1 kB gz) | 452.9 kB (147.3 kB gz), **−41% gz** |
+| All client JS | 769.2 kB (252.1 kB gz) | 870.3 kB (298.0 kB gz) across 21 chunks |
+| >500 kB chunk warning | yes | **gone** |
+| Article route chunk (incl. `motion`) | n/a (in main) | 182.3 kB (61.0 kB gz) |
+| Discover route chunk | n/a | 5.3 kB (2.0 kB gz) |
+
+Total JS grows by about 46 kB gz because TanStack Query (~12 kB gz) and skullet (~6 kB gz) were added, and shared code is duplicated across chunk boundaries. First load on Discover now fetches about 165 kB gz instead of 252 kB.
+
+### Lighthouse 13.6.0, mobile, simulated throttling, median of 3, `vite preview` with local seeded data
+
+| Page | Metric | Before | After |
+|---|---|---|---|
+| Discover `/` | Score | 0.67 | 0.76 |
+| | FCP | 1443 ms | 1587 ms |
+| | LCP | 7003 ms | **4192 ms** |
+| | TBT | 30 ms | 65 ms |
+| | CLS | 0.016 | **0** |
+| | Page weight | 6.9 MB | **1.0 MB** |
+| Article `/a/13493` | Score | 0.74 | 0.75 |
+| | FCP | 1385 ms | 1382 ms |
+| | LCP | 11435 ms | **7948 ms** |
+| | TBT | 4 ms | 44 ms |
+| | CLS | 0 | 0 |
+| | Page weight | 1.9 MB | 1.2 MB |
+
+Caveats:
+- `vite preview` serves JS **uncompressed**: 453 KB transferred for a 147 KB gz file. Lighthouse's simulation charges the raw bytes, which inflates LCP on both runs. Cloudflare serves these files with compression, so treat the deltas, not the absolutes, as the signal. Unthrottled observed LCP is about 330–440 ms on both pages.
+- TBT moved within Lighthouse's run-to-run noise (all values are under the 200 ms budget).
+- The biggest LCP win is the cover proxy. It used to pass Substack originals through, about 900 KB for one hero. It now requests display-sized WebP from Substack's public image CDN (`w_160`/`320`/`960`): 4 KB, 15 KB and 129 KB.
+
+## web-responsiveness checklist
+
+| # | Item | Status | Where |
+|---|---|---|---|
+| R1 | Measured skeletons over real components, no hand-rolled placeholders | **fixed** | `ui/skeleton.tsx` (MeasuredSkeleton/SkeletonBlock, skullet 0.0.3, mirrors Cosign); `components/samples.ts`; `components/articles.tsx` (ArticleRowSkeleton, ArticleTileSkeleton, PubRowSkeleton); `pages/Article.tsx` ArticleSkeleton renders `ArticleHead`; `pages/Publication.tsx` `PubHeader`; `pages/Discover.tsx` greeting and chips; `pages/Shelves.tsx` profile header. The `.skeleton` pulse CSS was removed. |
+| R2 | Static theme, zero reveal, one provider | **fixed** | `SkeletonTheme` in `components/Layout.tsx`; theme `animation:none`, surface/surface, reveal `{0,0}` |
+| R3 | Skeleton geometry matches desktop and mobile | **fixed** | Same components and classes; see `docs/design/skeleton-*-loading.png` vs `-loaded.png` |
+| R4 | One status per region; inert samples | **fixed** | `announce={false}` on secondary regions; samples wrapped in `inert` |
+| R5 | No useEffect fetching | **fixed** | `lib/api.ts` now TanStack Query (the custom SWR-like cache was replaced) |
+| R6 | Instant Back; scroll restored | **fixed** | `staleTime` 30 s / `gcTime` 10 min; `<ScrollRestoration/>` in Layout |
+| R7 | Cached content kept during refetch | pass | Skeleton only when `isPending` (no data) |
+| R8 | Intent prefetch, bounded | **fixed** | `PrefetchLink` in `components/articles.tsx` (hover/focus/touchstart → one data key plus the route chunk; skipped with Save-Data). Route loaders in `main.tsx` start data in parallel with the chunk. The article hero image is preloaded from the route. |
+| R9 | Optimistic with exact rollback | **fixed** | `patchCache` returns a snapshot rollback; `components/shelf.ts` uses it instead of refetch-all; Article `YourRating` keeps its local commit/rollback |
+| R10 | Pending keeps label | pass | `ShelfAction` (spinner replaces icon, label stays, `aria-busy`); `SaveStatus` |
+| R11 | Media reserved; lazy except LCP | **fixed** | `ui/Cover.tsx` `priority` (eager, `fetchPriority=high`) on the article hero; `width` → `?w=` sizes; `server/routes/images.ts` resizes |
+| R12 | Fonts self-hosted with swap | pass | `styles/tokens.css` (Geist from the `geist` package, three weights) |
+| R13 | Byline stays one line on mobile | **fixed** | `ArticleHead` in `pages/Article.tsx`: name truncates, author hidden below md, date `shrink-0` (see `skeleton-article-mobile-loaded.png`) |
+| R14 | Route splitting; module-scope lazy | **fixed** | `main.tsx` react-router `lazy`; `Layout.tsx` sheet `lazy()` at module scope |
+| R15 | Defer closed or non-critical UI | **fixed** | Sheets and Better Auth client load on first open (warmed on hover); toasts at idle (`ui/Toaster.tsx` → `toast-region.tsx`); `motion` only in the Article chunk (`ui/rating.tsx`, `ui/motion.tsx`); PillTabs split to `ui/tabs.tsx` |
+| R16 | No chunk warning | **fixed** | See the bundle table |
+| R17 | 44 px touch targets | **fixed** | `buttonClass` md now `max-md:h-11` (sm already `min-h-[44px]`); chips `max-md:h-11`; tab bar `min-h-[44px]` |
+| R18 | Safe areas | pass | Page tops use `max(…, env(safe-area-inset-top))`; tab bar uses the bottom inset |
+| R19 | Reduced motion | pass | `app.css` reduced-motion block; `useReducedMotion` in Ticker/RatingInput; Spinner `motion-reduce:animate-none` |
+| R20 | CLS < 0.1, TBT < 200 ms | pass | CLS 0 / 0; TBT 65 / 44 ms |
+
+## react-design checklist
+
+| # | Item | Status | Where |
+|---|---|---|---|
+| D1 | `@ui-sdk/*` only in `src/client/ui` | pass | grep: no imports outside `ui/` |
+| D2 | No inline components; module-scope lazy | pass | Layout sheets and routes are lazy at module scope |
+| D3 | Stable keys | **fixed** | Reader notes keyed `handle-createdAt` instead of the index (`pages/Article.tsx`); rail skeletons use sample ids |
+| D4 | Effects only for external systems | **fixed** | Removed the props→state sync effect in `YourRating`; it is now keyed by `a.id`. The remaining effects are timers (SaveStatus), motion animation (Ticker, AnimatedStar) and idle scheduling (Toaster). |
+| D5 | Server data in cache; colocated state; URL state | pass | Search query and tab in the URL; sheet state in Layout |
+| D6 | Memo only where useful | pass | Only the Layout context value and its callbacks are memoized |
+| D7 | No numeric `&&` | pass | Counts use `!= null` or `.length ?` |
+| D8 | Specific entries; heavy libraries out of chrome | **fixed** | `motion` and the rating/segmented SDK moved out of `primitives.tsx` (`ui/rating.tsx`, `ui/text-input.tsx`, `ui/tabs.tsx`) |
+| D9 | Tokens only | **fixed** | `ui/Sheet.tsx` drawer handle `#555860` → `bg-line-strong`. Generated cover palettes are the documented exception. |
+| D10 | Geist, sentence case, no eyebrows | pass | No `uppercase` or tracking-widest in the client |
+| D11 | No decorative shadows or gradients | pass | Only `--shadow-dialog` on dialogs and toasts |
+| D12 | One easing; 150–250 ms; no `transition: all` | pass | `--ease`/`EASE`; check draw is 220 ms; no `transition-all` |
+| D13 | Focus visible | pass | `app.css` global `:focus-visible` ring |
+| D14 | Labels | pass | Inputs labelled; icon buttons have `aria-label` (17 sites) |
+| D15 | AA contrast | pass | `--muted` #737373 on white is 4.7:1; dark #a4a4a0 on near-black is above 7:1 |
+| D16 | Semantics; not color-only | pass | One h1 per page; `aria-pressed`/`aria-busy`; ratings have text |
+
+## Screens
+
+`docs/design/skeleton-discover-desktop-{loading,loaded}.png`, `skeleton-article-desktop-{loading,loaded}.png`,
+`skeleton-article-mobile-{loading,loaded}.png` (API reads held in Playwright to capture the loading state), plus the refreshed
+`build-discover-desktop.png`, `build-article-desktop.png`, `build-mobile-dark.png`.
+
+## Not done / limits
+
+- The Lighthouse runs are local `vite preview` (no compression), not a deployed Worker.
+- An article with no cover still triggers the hero preload, which returns a cheap 404.
+- Avatar (UI SDK, about 20 kB gz of core) is still in the main chunk because the header uses it.
