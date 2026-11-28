@@ -28,7 +28,7 @@ export function StarPicker({
   return (
     <div role="radiogroup" aria-label={label} className={cx("flex", className)} onPointerLeave={() => setHover(null)}>
       {[1, 2, 3, 4, 5].map((n) => (
-        // biome-ignore lint/a11y/useSemanticElements: star radiogroup with roving tabindex and arrow keys, styled as icons; native radios can't render these.
+        // Semantic-element rule is off (jsx-a11y/prefer-tag-over-role): star radiogroup with roving tabindex and arrow keys, styled as icons; native radios can't render these.
         <button
           key={n}
           type="button"

@@ -309,11 +309,11 @@
   *,
   *::before,
   *::after {
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component rules */
+    /* !important: reduced motion overrides component rules */
     animation-duration: 0.01ms !important;
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component rules */
+    /* !important: reduced motion overrides component rules */
     animation-iteration-count: 1 !important;
-    /* biome-ignore lint/complexity/noImportantStyles: reduced motion overrides component rules */
+    /* !important: reduced motion overrides component rules */
     transition-duration: 0.01ms !important;
   }
   .press:active:not(:disabled) {

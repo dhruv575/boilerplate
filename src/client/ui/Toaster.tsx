@@ -60,7 +60,7 @@ function ToastView({ t }: { t: Item }) {
     window.clearTimeout(timer.current);
     remaining.current = Math.max(800, remaining.current - (Date.now() - startedAt.current));
   };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: start the timer once per toast.
+  /* oxlint-disable react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- start the timer once per toast (run() closes over refs only). */
   useEffect(() => {
     const id = requestAnimationFrame(() => setEntered(true));
     run();
@@ -69,6 +69,7 @@ function ToastView({ t }: { t: Item }) {
       window.clearTimeout(timer.current);
     };
   }, []);
+  /* oxlint-enable react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies */
 
   const shown = entered && !t.leaving;
   return (

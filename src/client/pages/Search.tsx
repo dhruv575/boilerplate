@@ -76,7 +76,7 @@ export function Search() {
             </section>
           ) : null}
           {shown?.articles.length ? (
-            // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegation only, to remember the query when a result link (keyboard-accessible itself) is opened.
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- delegation only, to remember the query when a result link (keyboard-accessible itself) is opened.
             <section className="mt-5" onClick={() => remember(q)}>
               {shown.publications.length ? <h2 className="mb-1 text-[14px] font-medium">Articles</h2> : null}
               {shown.articles.map((a) => (

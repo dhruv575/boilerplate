@@ -112,7 +112,7 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
     <>
       {text.split(re).map((part, i) =>
         i % 2 ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: split() parts are positional and the list is rebuilt per render, never reordered.
+          // oxlint-disable-next-line react/no-array-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
           <mark key={i} className="rounded-[2px] bg-[var(--mark)] text-fg">
             {part}
           </mark>

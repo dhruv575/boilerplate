@@ -178,7 +178,7 @@ describe("Open Graph cards", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("content-type")).toBe("image/png");
       const png = new Uint8Array(await res.arrayBuffer());
-      expect([...png.slice(1, 4)].map((b) => String.fromCharCode(b)).join("")).toBe("PNG");
+      expect(Array.from(png.slice(1, 4), (b) => String.fromCharCode(b)).join("")).toBe("PNG");
       const view = new DataView(png.buffer);
       expect([view.getUint32(16), view.getUint32(20)]).toEqual([1200, 630]); // IHDR width/height
     }

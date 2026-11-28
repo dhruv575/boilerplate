@@ -82,7 +82,7 @@ function Flow({ saved }: { saved: Onboarding | null }) {
       >
         {Array.from({ length: TOTAL }, (_, i) => (
           <span
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed, positional progress dots.
+            // oxlint-disable-next-line react/no-array-index-key -- fixed, positional progress dots.
             key={i}
             className={cx(
               "h-1 rounded-full transition-[width,background-color] duration-200 ease-out",
@@ -251,7 +251,7 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
       <ul className="pt-4" aria-busy={loading}>
         {loading
           ? Array.from({ length: 6 }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders.
+              // oxlint-disable-next-line react/no-array-index-key -- static loading placeholders.
               <li key={i} className="my-2 h-[60px] rounded-[var(--radius-lg)] bg-surface" />
             ))
           : pubs.map((p) => {
@@ -331,7 +331,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
       <ul className="pt-4">
         {loading || !data
           ? Array.from({ length: 4 }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static loading placeholders.
+              // oxlint-disable-next-line react/no-array-index-key -- static loading placeholders.
               <li key={i} className="my-3 h-[112px] rounded-[var(--radius-lg)] bg-surface" />
             ))
           : data.articles.map((a) => (

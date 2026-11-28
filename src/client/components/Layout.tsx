@@ -61,7 +61,11 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
   useEffect(() => () => window.clearTimeout(timer.current), []);
   // Take over focus from the tap-time proxy so the iOS keyboard stays open.
   // Anything typed into the proxy before this mounted is moved over, caret at the end.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only handoff; re-running on `go` identity would steal focus mid-typing (mobile-web M1).
+  const go = (q: string, replace: boolean) => {
+    setSent((s) => [q, ...s].slice(0, 8));
+    navigate(`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`, { replace });
+  };
+  /* oxlint-disable react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies, react/set-state-in-effect -- mount-only handoff from an external DOM node (the focus proxy); re-running on `go` identity would steal focus mid-typing (mobile-web M1). */
   useEffect(() => {
     if (!autoFocus || !input.current) return;
     const proxy = document.getElementById("search-focus-proxy") as HTMLInputElement | null;
@@ -78,13 +82,10 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
       requestAnimationFrame(() => el.setSelectionRange(el.value.length, el.value.length));
     }
   }, [autoFocus]);
+  /* oxlint-enable react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies, react/set-state-in-effect */
 
-  const go = (q: string, replace: boolean) => {
-    setSent((s) => [q, ...s].slice(0, 8));
-    navigate(`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`, { replace });
-  };
   return (
-    // biome-ignore lint/a11y/useSemanticElements: the <search> element needs Safari 17+; role="search" on the form is the widely supported landmark.
+    // Semantic-element rule is off (jsx-a11y/prefer-tag-over-role): the <search> element needs Safari 17+; role="search" on the form is the widely supported landmark.
     <form
       role="search"
       className={cx("flex h-9 items-center gap-2 rounded-full bg-surface px-3.5 text-muted focus-within:text-fg", className)}
@@ -183,7 +184,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
             <Badge n={friendBadge} className="absolute -top-1.5 -right-2" />
           </button>
           {open && (
-            // biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: delegation only, to close the menu after an item (a real link/button with its own keyboard handling) is chosen.
+            // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- delegation only, to close the menu after an item (a real link/button with its own keyboard handling) is chosen.
             <div
               className="absolute top-11 right-0 z-30 w-48 rounded-[var(--radius-lg)] border border-line bg-bg p-1 text-[14px] [box-shadow:var(--shadow-dialog)]"
               onClick={() => setOpen(false)}

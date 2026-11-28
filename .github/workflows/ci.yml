@@ -27,8 +27,8 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Lint + format (Biome)
-        run: bunx biome ci .
+      - name: Format, lint and skill checks (oxfmt, oxlint, scripts)
+        run: bun run check
 
       - name: Unit + API tests (bun test, Miniflare D1)
         run: bun run test
