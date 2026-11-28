@@ -196,15 +196,22 @@ function Hero({ data, onSignUp, onSignIn }: { data?: DiscoverData; onSignUp: () 
           </button>
         </div>
       </div>
-      <dl className="num grid grid-cols-3 gap-4 md:grid-cols-1 md:gap-3 md:border-l md:border-line md:pl-8">
-        {[
-          [data ? compact(data.stats.publications) : "1k", "publications"],
-          [data ? compact(data.stats.articles) : "19k", "articles"],
-          [act ? (act.ratings ? compact(act.ratings) : "0") : "0", act && act.ratingsToday ? `ratings · ${act.ratingsToday} today` : "reader ratings"],
-        ].map(([n, l]) => (
+      <dl className="num grid grid-cols-[repeat(auto-fit,minmax(0,1fr))] gap-4 md:grid-cols-1 md:gap-3 md:border-l md:border-line md:pl-8">
+        {(
+          [
+            [data?.stats.publications ?? 1000, "publications"],
+            [data?.stats.articles ?? 1000, "articles"],
+            [act?.ratings ?? 0, act && act.ratingsToday >= 10 ? `ratings · ${act.ratingsToday} today` : "reader ratings"],
+            [act?.notes ?? 0, "reader notes"],
+          ] as [number, string][]
+        )
+          // Only numbers worth showing: a "0 ratings" stat undersells a new site.
+          .filter(([n]) => n >= 10)
+          .slice(0, 3)
+          .map(([n, l]) => (
           <div key={l} className="md:flex md:items-baseline md:gap-3">
             <dt className="sr-only">{l}</dt>
-            <dd className="text-[30px] leading-none font-semibold tracking-[-0.04em] max-md:text-[24px]">{n}</dd>
+            <dd className="text-[30px] leading-none font-semibold tracking-[-0.04em] max-md:text-[24px]">{data ? compact(n) : "–"}</dd>
             <dd className="mt-1 text-[13px] text-muted md:mt-0">{l}</dd>
           </div>
         ))}

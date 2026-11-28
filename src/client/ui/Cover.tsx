@@ -134,6 +134,11 @@ export function Cover({
           fetchPriority={priority ? "high" : "auto"}
           decoding={priority ? "sync" : "async"}
           onError={() => setFailed(true)}
+          // Some feeds ship slivers/spacers (e.g. 160x7) as the cover: treat as missing.
+          onLoad={(e) => {
+            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+            if (w < 24 || h < 24 || w / h > 6 || h / w > 6) setFailed(true);
+          }}
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
