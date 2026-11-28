@@ -33,7 +33,7 @@ Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 | `src/server/db.ts` | `ARTICLE_SELECT` + `articles()` helper: every list of articles has the same shape |
 | `src/server/routes/*` | One file per area. Throw `HttpError`, call `requireUser(c)` for anything that needs auth |
 | `src/shared/types.ts` | API response types, shared by the server and the client. Change these first |
-| `src/client/lib/api.ts` | `api()` fetch wrapper, `useQuery(key)` (a small SWR cache), `invalidate(prefix)`, `patchCache` |
+| `src/client/lib/api.ts` | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback) |
 | `src/client/ui/` | Our primitives. Pages import from here, never from `@ui-sdk/*` directly |
 | `src/client/components/` | App components: Layout (header, tab bar, sheets), article rows and tiles, follow button |
 | `src/client/pages/` | One file per route; routes are registered in `src/client/main.tsx` |
@@ -71,8 +71,17 @@ Email + password works with no setup. GitHub is the one optional provider, enabl
 - New tables or columns go in a **new** migration file (`migrations/000N_name.sql`). Never edit an applied migration.
 - API errors: `throw new HttpError(status, "Sentence-case message.")`. Validate input by hand at the top of the handler and return 422 for bad input.
 - Auth: `c.get("user")` is `SessionUser | null`; `requireUser(c)` throws 401.
-- Client data: `useQuery<T>("/path")` to read, `api()` to write, then `invalidate("/prefix")`. Update optimistically with `patchCache` when the UI should react instantly (see `components/shelf.ts`).
+- Client data: `useQuery<T>("/path")` to read, `api()` to write, then `invalidate("/prefix")`. Update optimistically with `patchCache` and call its returned rollback on failure (see `components/shelf.ts`).
 - Every page has a loading skeleton shaped like its loaded layout, plus an empty state.
+
+## Skills
+
+Two repo skills live in `.agents/skills/` (SKILL.md format; Codex and Claude Code read them). Load them before client work and audit against their checklists:
+
+- `web-responsiveness`: Skullet skeletons through `ui/skeleton.tsx`, TanStack Query cache and instant Back, intent prefetch, optimistic updates with rollback, no layout shift, route splitting, 44 px targets, reduced motion.
+- `react-design`: UI SDK only via `src/client/ui`, tokens only, Cosign visual rules, state and effect discipline, accessibility.
+
+Latest audit: `docs/audit/responsiveness-and-react.md`.
 
 ## Design rules (condensed from Cosign `design.md` and tokens)
 
@@ -101,7 +110,7 @@ Example: "reading lists" that readers can name and share.
 2. **Types**: add the response shapes to `src/shared/types.ts`.
 3. **API**: create `src/server/routes/lists.ts` with a `new Hono<AppEnv>()`, use `requireUser`, `HttpError` and `articles(db, userId, tail, ...params)` for article lists. Mount it in `src/server/app.ts` (`app.route("/lists", listRoutes)`).
 4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `npm test`.
-5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a skeleton and an empty state. Register the route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
+5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a `MeasuredSkeleton` over the real rows with samples, and an empty state. Register it as a `lazy` route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
 6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
 7. **Verify**: run `npm run typecheck && npm test && npm run build`, then check it in `npm run dev` at desktop width and at 390px in dark mode.
 
