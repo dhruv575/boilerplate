@@ -167,6 +167,6 @@ function Loaded({ data, saved }: { data: SchemaPayload; saved: Record<string, Po
 /** Scale and centre the whole diagram in a w x h viewport (below the toolbar, above the timeline). */
 function fitView(data: SchemaPayload, positions: Record<string, Pos>, w: number, h: number): View {
   const b = bounds(data.current, positions);
-  const s = Math.min(1, (w - 80) / (b.x1 - b.x0), (h - 160) / (b.y1 - b.y0));
-  return { s, tx: (w - (b.x1 - b.x0) * s) / 2 - b.x0 * s, ty: 72 + (h - 160 - (b.y1 - b.y0) * s) / 2 - b.y0 * s };
+  const s = Math.min(1, (w - 80) / (b.x1 - b.x0), (h - 200) / (b.y1 - b.y0));
+  return { s, tx: (w - (b.x1 - b.x0) * s) / 2 - b.x0 * s, ty: 84 + (h - 200 - (b.y1 - b.y0) * s) / 2 - b.y0 * s };
 }

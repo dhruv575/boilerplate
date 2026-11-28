@@ -1,7 +1,8 @@
 /**
  * Card geometry and a small layered auto-layout (no dependency): referenced tables sit left of
  * the tables that point at them (rank = longest foreign-key path to a root), cards in a rank are
- * grouped by domain, and tables with no edges at all go in a last column.
+ * grouped by domain, and tables with no edges at all go in a last column. A rank taller than the
+ * column budget wraps into extra columns, so a long chain never becomes one tall narrow stack.
  */
 import type { Domain, Snapshot, Table } from "./model";
 
@@ -13,8 +14,10 @@ export const HEADER = 40 * REM;
 export const ROW = 24 * REM;
 export const IX_ROW = 20 * REM;
 export const FOOTER = 28 * REM;
-const GAP_X = 140;
-const GAP_Y = 40;
+const GAP_X = 240;
+const GAP_Y = 72;
+/** A column wraps once it is this tall (or the tallest card, if that is taller). */
+const MAX_COL_H = 1500;
 
 export type Pos = { x: number; y: number };
 
@@ -56,15 +59,28 @@ export function autoLayout(s: Snapshot, heights: Record<string, number> = {}): R
   }
   if (isolated.length) columns.push(isolated);
 
+  const h = (t: Table) => heights[t.name] ?? cardHeight(t);
+  const maxH = Math.max(MAX_COL_H, ...s.tables.map(h));
   const out: Record<string, Pos> = {};
-  columns.forEach((col, c) => {
+  let c = 0;
+  for (const col of columns) {
+    if (!col?.length) continue;
     col.sort((a, b) => ORDER.indexOf(a.domain) - ORDER.indexOf(b.domain) || a.name.localeCompare(b.name));
+    // Balanced wrap: as many sub-columns as the height needs, each filled to about the same height.
+    const total = col.reduce((n, t) => n + h(t) + GAP_Y, 0);
+    const parts = Math.max(1, Math.ceil(total / (maxH + GAP_Y)));
+    const target = total / parts;
     let y = 0;
     for (const t of col) {
+      if (y > 0 && y + h(t) / 2 > target) {
+        c++;
+        y = 0;
+      }
       out[t.name] = { x: c * (CARD_W + GAP_X), y };
-      y += (heights[t.name] ?? cardHeight(t)) + GAP_Y;
+      y += h(t) + GAP_Y;
     }
-  });
+    c++;
+  }
   return out;
 }
 

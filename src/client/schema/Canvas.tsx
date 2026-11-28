@@ -105,6 +105,14 @@ export function Canvas({ snapshot, positions, view, onView, onMove, onMoveEnd, s
   const byName = new Map(snapshot.tables.map((t) => [t.name, t]));
   const sel = selection?.table ?? null;
   const fks = fkEdges(snapshot).filter((e) => positions[e.from] && positions[e.to]);
+  // Edges that land on the same target port fan out (spread ends and bends) instead of overlapping.
+  const portCount = new Map<string, number>();
+  const lane = fks.map((e) => {
+    const k = `${e.to}.${e.toCol}`;
+    const i = portCount.get(k) ?? 0;
+    portCount.set(k, i + 1);
+    return { k, i };
+  });
 
   return (
     /* oxlint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex -- the canvas is a pan/zoom widget with its own keyboard map (arrows, +/-, Escape) */
@@ -126,7 +134,7 @@ export function Canvas({ snapshot, positions, view, onView, onMove, onMoveEnd, s
         style={{ "--tx": `${view.tx}px`, "--ty": `${view.ty}px`, "--s": String(view.s) } as CSSProperties}
       >
         <svg className="absolute top-0 left-0 size-px overflow-visible" aria-hidden="true">
-          {fks.map((e) => {
+          {fks.map((e, n) => {
             const from = byName.get(e.from)!;
             const to = byName.get(e.to)!;
             const a = positions[e.from]!;
@@ -139,13 +147,23 @@ export function Canvas({ snapshot, positions, view, onView, onMove, onMoveEnd, s
               0,
               to.columns.findIndex((c) => c.name === e.toCol),
             );
-            const leftward = a.x + CARD_W / 2 > b.x + CARD_W / 2;
+            // Nearest sides: facing sides when the cards are apart, both right sides when they share a column.
+            const ac = a.x + CARD_W / 2;
+            const bc = b.x + CARD_W / 2;
+            const stacked = Math.abs(ac - bc) < CARD_W;
+            const leftward = !stacked && ac > bc;
             const x0 = leftward ? a.x : a.x + CARD_W;
-            const x1 = leftward ? b.x + CARD_W : b.x;
+            const x1 = stacked || leftward ? b.x + CARD_W : b.x;
+            const total = portCount.get(lane[n]!.k)!;
+            const off = lane[n]!.i - (total - 1) / 2;
             const y0 = a.y + columnY(ci);
-            const y1 = b.y + columnY(pi);
+            const y1 = b.y + columnY(pi) + off * 3;
             const dir = leftward ? -1 : 1;
-            const dx = Math.max(50, Math.abs(x1 - x0) / 2);
+            const dir1 = stacked ? -1 : dir; // direction the edge travels when it reaches the target
+            const dx = Math.max(60, Math.abs(x1 - x0) / 2) + Math.abs(off) * 18;
+            const d = stacked
+              ? `M${x0} ${y0} C${x0 + dx + 40} ${y0} ${x1 + dx + 40} ${y1} ${x1} ${y1}`
+              : `M${x0} ${y0} C${x0 + dir * dx} ${y0} ${x1 - dir * dx} ${y1} ${x1} ${y1}`;
             const hot = sel === e.from || sel === e.to;
             const isNew = added != null && from.columns[ci]?.addedIn === added;
             return (
@@ -156,10 +174,10 @@ export function Canvas({ snapshot, positions, view, onView, onMove, onMoveEnd, s
                 strokeWidth={hot ? 2 : 1.4}
               >
                 <title>{`${e.from}.${e.fromCol} -> ${e.to}.${e.toCol} (many to one, on delete ${e.onDelete.toLowerCase()})`}</title>
-                <path d={`M${x0} ${y0} C${x0 + dir * dx} ${y0} ${x1 - dir * dx} ${y1} ${x1} ${y1}`} />
+                <path d={d} />
                 {/* Many (crow's foot) at the child column, one (two bars) at the referenced key. */}
                 <path d={`M${x0 + dir * 12} ${y0} L${x0} ${y0 - 6} M${x0 + dir * 12} ${y0} L${x0} ${y0} M${x0 + dir * 12} ${y0} L${x0} ${y0 + 6}`} />
-                <path d={`M${x1 - dir * 8} ${y1 - 6} V${y1 + 6} M${x1 - dir * 13} ${y1 - 6} V${y1 + 6}`} />
+                <path d={`M${x1 - dir1 * 8} ${y1 - 6} V${y1 + 6} M${x1 - dir1 * 13} ${y1 - 6} V${y1 + 6}`} />
               </g>
             );
           })}
