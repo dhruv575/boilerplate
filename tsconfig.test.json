@@ -27,6 +27,12 @@
     "src/client/lib/crop.ts",
     "src/client/schema/model.ts",
     "src/client/lib/chunk-error.ts",
+    "src/client/canvas/tokens-model.ts",
+    "src/client/canvas/contrast.ts",
+    "src/client/canvas/scenarios.ts",
+    "src/client/canvas/fixtures.ts",
+    "src/client/canvas/presets.json",
+    "playwright.canvas.config.ts",
     "worker-configuration.d.ts"
   ]
 }

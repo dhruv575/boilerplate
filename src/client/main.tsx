@@ -14,6 +14,9 @@ import { recoverChunk, reloadOnce } from "./lib/version-skew";
 import { Search } from "./pages/Search";
 
 applyTheme();
+// Dev only: the design canvas (/canvas) and its fixture mode. The branch and the import are
+// removed from production builds (e2e/canvas-prod.spec.ts checks the bundle).
+const canvasRoutes = import.meta.env.DEV ? (await import("./canvas/boot")).bootCanvas() : [];
 // The Worker injected per-route head tags for crawlers; <Seo> owns them from here on.
 for (const el of document.querySelectorAll("[data-ssr]")) el.remove();
 
@@ -55,6 +58,7 @@ function preloadHero(id: string | undefined) {
 }
 
 const router = createBrowserRouter([
+  ...canvasRoutes,
   {
     element: <Layout />,
     HydrateFallback: () => null,
