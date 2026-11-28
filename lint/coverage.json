@@ -325,6 +325,10 @@
     "Q21": {
       "enforcedBy": ["check:check-queries", "lint:stxcks/no-query-in-loop"],
       "reason": "The cron's selection query is planned and index-ordered; per-feed writes outside the bounded failure path are linted."
+    },
+    "Q22": {
+      "enforcedBy": ["check:schema-docs", "test:e2e/schema-canvas.spec.ts#one edge per foreign key"],
+      "reason": "schema-docs --check (in bun run check) fails when docs/schema.md is stale vs migrations/; the e2e keeps /schema in step with pragma introspection."
     }
   }
 }

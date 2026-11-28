@@ -52,6 +52,7 @@ bun run seed                # or: bun run seed --limit 50
 | `bun run verify`      | typecheck, check, test, build and e2e. Run it before calling work done             |
 | `bun run setup`       | First run: `.dev.vars`, local migrations, demo data (`--fixture` for offline)      |
 | `bun run db:migrate`  | Apply migrations locally                                                           |
+| `bun run schema:docs` | Regenerate `docs/schema.md` (Mermaid ERD); explore live at `/schema` in dev        |
 | `bun run seed:demo`   | Demo readers on the real catalog, or the offline fixture (`--fixture`)             |
 | `bun run seed`        | Fetch every feed in `seed/publications.json` into local D1                         |
 | `bun run deploy`      | Build, apply migrations remotely, `wrangler deploy` (creates D1 + R2 on first run) |

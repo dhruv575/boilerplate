@@ -25,6 +25,7 @@
     "src/server",
     "src/shared",
     "src/client/lib/crop.ts",
+    "src/client/schema/model.ts",
     "src/client/lib/chunk-error.ts",
     "worker-configuration.d.ts"
   ]

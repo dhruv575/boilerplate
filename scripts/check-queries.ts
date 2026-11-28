@@ -1,4 +1,7 @@
 #!/usr/bin/env bun
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
 import allowlist from "../lint/query-allowlist.json";
 /**
  * bun scripts/check-queries.ts — part of `bun run check` (optimizing-queries Q1, Q3).
@@ -11,12 +14,14 @@ import allowlist from "../lint/query-allowlist.json";
  * Statements are collected at runtime, so SQL fragments (ARTICLE_SELECT, FRIEND_IDS) are resolved.
  */
 import budgets from "../lint/query-budgets.json";
+import type { Plan } from "../src/client/schema/model";
 import { DB, call, cookie, dispose, endpoints, probe, rawDb } from "./lib/probe";
+import { type AllowEntry, explain, norm, REPORT, type QueryReport, scansIn } from "./lib/schema";
 
-const LARGE = new Set(["article", "rating", "shelf", "follow", "friendship", "user", "session", "account", "publication", "article_fts"]);
-const norm = (sql: string) => sql.replace(/\s+/g, " ").trim();
 const problems: string[] = [];
 const seen = new Map<string, { sql: string; where: string }>(); // normalized sql -> original + first endpoint
+// Per-statement rows read for the schema canvas (/schema) inspect panel.
+const report: QueryReport = { at: new Date().toISOString(), endpoints: [], statements: [] };
 
 const count = await rawDb.prepare("SELECT count(*) AS n FROM article").first<{ n: number }>();
 if (!count?.n) {
@@ -35,6 +40,8 @@ for (const [name, path, auth] of endpoints) {
   const rows = probe.log.reduce((n, s) => n + s.rowsRead, 0);
   for (const s of probe.log) if (s.sql !== "(batch)" && !seen.has(norm(s.sql))) seen.set(norm(s.sql), { sql: s.sql, where: name });
   const budget = (budgets as unknown as Record<string, number>)[name];
+  report.endpoints.push({ name, path, rows, budget: budget ?? null });
+  for (const s of probe.log) if (s.sql !== "(batch)") report.statements.push({ sql: s.sql, endpoint: name, rowsRead: s.rowsRead });
   if (budget == null) problems.push(`${name}: no rows-read budget in lint/query-budgets.json (measured ${rows}). Add one (optimizing-queries Q1).`);
   else if (rows > budget)
     problems.push(
@@ -48,44 +55,17 @@ probe.log = [];
 await DB.prepare(`SELECT id, url FROM publication ORDER BY last_polled_at ASC LIMIT ?`).bind(45).all();
 for (const s of probe.log) seen.set(norm(s.sql), { sql: s.sql, where: "Cron" });
 
-/** alias -> table, from FROM/JOIN clauses. */
-function aliases(sql: string) {
-  const map = new Map<string, string>();
-  for (const m of sql.matchAll(/\b(?:FROM|JOIN)\s+"?(\w+)"?(?:\s+(?:AS\s+)?(?!ON\b|WHERE\b|JOIN\b|LEFT\b|INNER\b|GROUP\b|ORDER\b|LIMIT\b|USING\b)(\w+))?/gi)) {
-    map.set(m[1], m[1]);
-    if (m[2]) map.set(m[2], m[1]);
-  }
-  return map;
-}
-
 let scans = 0;
 for (const [flat, { sql, where }] of seen) {
   if (!/^\s*(SELECT|WITH)/i.test(flat)) continue;
-  // Numbered (?1) and positional (?) parameters; positional ones take the next indexes.
-  const params = Math.max(0, ...[...sql.matchAll(/\?(\d+)/g)].map((m) => Number(m[1]))) + (sql.match(/\?(?!\d)/g) ?? []).length;
-  let plan: { detail: string }[];
+  let plan: Plan;
   try {
-    plan = (
-      await rawDb
-        .prepare(`EXPLAIN QUERY PLAN ${sql}`)
-        .bind(...Array.from({ length: params }, () => null))
-        .all<{ detail: string }>()
-    ).results;
+    plan = await explain(rawDb, sql);
   } catch (err) {
     problems.push(`${where}: could not EXPLAIN a statement (${(err as Error).message}): ${flat.slice(0, 160)}`);
     continue;
   }
-  const map = aliases(sql);
-  for (const { detail } of plan) {
-    const m = detail.match(/^SCAN (\w+)/);
-    if (!m) continue;
-    // An index-ordered walk that stops at LIMIT reads only the rows it returns.
-    if (/USING (COVERING )?INDEX/.test(detail) && /\bLIMIT\b/i.test(flat)) continue;
-    if (/VIRTUAL TABLE/.test(detail)) continue; // FTS5 MATCH, not a table walk (Q17)
-    const table = map.get(m[1]) ?? m[1];
-    if (!LARGE.has(table)) continue;
-    const allowed = (allowlist as { match: string; table: string; reason: string }[]).find((a) => a.table === table && flat.includes(a.match));
-    if (allowed) continue;
+  for (const { table, detail } of scansIn(sql, plan, allowlist as AllowEntry[])) {
     scans++;
     problems.push(
       `${where}: full SCAN of ${table} ("${detail}") in: ${flat.slice(0, 220)}${flat.length > 220 ? "..." : ""}\n  Fix: add or use an index whose prefix matches the WHERE/ORDER BY (optimizing-queries Q3, Q6), or list it in lint/query-allowlist.json with { match, table, reason }.`,
@@ -94,6 +74,8 @@ for (const [flat, { sql, where }] of seen) {
 }
 
 await dispose();
+mkdirSync(dirname(REPORT), { recursive: true });
+writeFileSync(REPORT, JSON.stringify(report));
 console.log(`\n${seen.size} distinct statements explained, ${scans} unexpected scans.`);
 if (problems.length) {
   console.error(`\ncheck-queries failed:\n- ${problems.join("\n- ")}`);

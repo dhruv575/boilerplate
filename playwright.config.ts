@@ -7,6 +7,7 @@ import { defineConfig, devices } from "@playwright/test";
  * a light desktop.
  */
 const PORT = 5173;
+const SCHEMA_PORT = 5183;
 const localWindows = process.platform === "win32" && !process.env.CI;
 
 export default defineConfig({
@@ -26,9 +27,10 @@ export default defineConfig({
   projects: [
     {
       name: "mobile",
+      testIgnore: /schema-(canvas|prod)\.spec\.ts/,
       use: { ...devices["iPhone 13"], defaultBrowserType: "chromium", viewport: { width: 390, height: 664 }, colorScheme: "dark" },
     },
-    { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 860 }, colorScheme: "light" } },
+    { name: "desktop", testIgnore: /schema-canvas\.spec\.ts/, use: { browserName: "chromium", viewport: { width: 1280, height: 860 }, colorScheme: "light" } },
     // Real WebKit (iOS engine) for the scroll-stability checks only. layout-shift entries are Chromium-only;
     // here the document-height assertion does the work.
     {
@@ -36,11 +38,25 @@ export default defineConfig({
       testMatch: /layout-shift\.spec\.ts/,
       use: { ...devices["iPhone 13"], viewport: { width: 390, height: 664 }, colorScheme: "dark", launchOptions: {} },
     },
+    // Dev-only schema canvas (/schema) needs the Vite dev server and its plugin.
+    {
+      name: "schema",
+      testMatch: /schema-canvas\.spec\.ts/,
+      use: { browserName: "chromium", baseURL: `http://localhost:${SCHEMA_PORT}`, viewport: { width: 1600, height: 1000 }, colorScheme: "light" },
+    },
   ],
-  webServer: {
-    command: `bunx vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/api/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `bunx vite preview --port ${PORT} --strictPort`,
+      url: `http://localhost:${PORT}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    {
+      command: `bunx vite dev --port ${SCHEMA_PORT} --strictPort --bypass-lock`,
+      url: `http://localhost:${SCHEMA_PORT}/__schema/layout`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

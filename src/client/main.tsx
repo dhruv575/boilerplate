@@ -86,6 +86,9 @@ const router = createBrowserRouter([
       { path: "*", lazy: page(() => import("./pages/Shelves"), "NotFound") },
     ],
   },
+  // Dev-only schema canvas (scripts/vite-schema-plugin.ts). The constant-false branch is dropped
+  // from production builds, so no schema code ships (e2e/schema-prod.spec.ts checks dist/).
+  ...(import.meta.env.DEV ? [{ path: "/schema", lazy: page(() => import("./schema/SchemaPage"), "SchemaPage") }] : []),
 ]);
 
 createRoot(document.getElementById("root")!).render(

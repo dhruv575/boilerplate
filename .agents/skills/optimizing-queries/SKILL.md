@@ -60,6 +60,10 @@ Ported from Cosign's data-access and hot-path audits (Convex) and translated to 
 
 - **Q21 Cron and warm-up work in bounded batches** that fit the Free plan's per-invocation subrequest budget (45 feeds a run), picking work by an indexed column (`publication_polled_idx`), and writing with `batch`.
 
+### Seeing the schema
+
+- **Q22 Look at the schema before and after a change.** `/schema` in `bun run dev` (dev only) draws the real local D1 (tables, FKs, indexes, triggers, FTS5, row counts) and, per table or column, the server queries touching it with their `EXPLAIN QUERY PLAN` (scans flagged) and rows read from the last `bun run check:queries`. Workflow: write the migration, `bun run db:migrate`, check `/schema` (timeline shows what the migration added), then `bun run schema:docs` (`bun run check` fails while `docs/schema.md` is stale).
+
 ## Checklist
 
 - [ ] Q1 Endpoint rows-read within budget; numbers in `docs/audit/queries.md`
@@ -81,6 +85,7 @@ Ported from Cosign's data-access and hot-path audits (Convex) and translated to 
 - [ ] Q18 Tabs/filters don't refetch; mutations invalidate narrowly
 - [ ] Q19 Cache ownership, key, lifetime and invalidation written down
 - [ ] Q21 Cron batches bounded and index-driven
+- [ ] Q22 Schema change: migration applied locally, checked on `/schema`, `docs/schema.md` regenerated
 
 ## Enforcement
 

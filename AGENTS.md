@@ -59,6 +59,7 @@ bun run setup        # first run: .dev.vars + local migrations + demo data
 bun run db:migrate   # apply migrations to the LOCAL D1
 bun run seed:demo    # demo readers (real catalog) or the offline fixture (--fixture)
 bun run seed         # fetch every feed in seed/publications.json into local D1 (takes several minutes)
+bun run schema:docs  # regenerate docs/schema.md (Mermaid ERD + table reference) after a migration
 bun run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 bun seed/validate.ts candidates.json   # check new candidate feeds, then merge them into publications.json
 ```
@@ -200,6 +201,12 @@ Example: "reading lists" that readers can name and share.
 5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a `MeasuredSkeleton` over the real rows with samples, and an empty state. Register it as a `lazy` route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
 6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
 7. **Verify**: run `bun run verify` (typecheck, check, tests, build, E2E), then check it in `bun run dev` at desktop width and at 390px in dark mode.
+
+## Schema canvas
+
+Dev only: `/schema` in `bun run dev` (never in the production bundle; the Worker 404s it). A pannable ERD of the **real local D1**: tables grouped by domain, FK edges with cardinality, triggers and FTS5 links as dashed edges, row counts and sizes. Click a table or column for indexes, triggers, 20 sample rows and the server queries touching it (`file:line`, `EXPLAIN QUERY PLAN`, scans flagged, rows read from the last `bun run check:queries`). The timeline steps through `migrations/`, highlighting what each added. Drag cards to arrange; positions save to `src/client/schema/layout.json` (commit it). Code: `src/client/schema/`, `scripts/vite-schema-plugin.ts`, `scripts/lib/schema.ts`.
+
+Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; `bun run check` fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.
 
 ## Freshness and limits
 

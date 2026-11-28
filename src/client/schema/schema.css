@@ -1,0 +1,29 @@
+/* Schema canvas (dev only): one hue per domain. Imported by SchemaPage.tsx only, so never in the production CSS. */
+:root {
+  --domain-auth: #2563eb;
+  --domain-catalog: #7c3aed;
+  --domain-social: #0f766e;
+  --domain-system: #737373;
+  --canvas-dot: rgb(0 0 0 / 0.08);
+}
+:root[data-theme="dark"] {
+  --domain-auth: #7aa2f7;
+  --domain-catalog: #b4a0f5;
+  --domain-social: #5fc4b5;
+  --domain-system: #a4a4a0;
+  --canvas-dot: rgb(255 255 255 / 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --domain-auth: #7aa2f7;
+    --domain-catalog: #b4a0f5;
+    --domain-social: #5fc4b5;
+    --domain-system: #a4a4a0;
+    --canvas-dot: rgb(255 255 255 / 0.07);
+  }
+}
+[data-schema-canvas] {
+  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+}
