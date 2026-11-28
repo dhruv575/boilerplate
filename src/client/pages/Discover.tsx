@@ -60,7 +60,7 @@ function Rating({ a }: { a: ArticleCard }) {
   return (
     <span className="num inline-flex items-baseline gap-1.5">
       <b className="text-[22px] leading-none font-semibold tracking-[-0.04em] text-fg">{(a.avg ?? 0).toFixed(1)}</b>
-      <span className="text-muted">avg · {plural(a.ratingCount, "rating")}</span>
+      <span className="text-muted">· {plural(a.ratingCount, "rating")}</span>
     </span>
   );
 }
@@ -91,14 +91,12 @@ function Lead({ a }: { a: ArticleCard }) {
           <p className="clamp-2 mt-2.5 max-w-[620px] text-[16px] leading-[1.55] text-muted-strong max-md:text-[15px]">{a.subtitle || a.excerpt}</p>
         )}
       </ArticleLink>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13.5px]">
-        <Rating a={a} />
-        <div className="flex items-center gap-2">
-          <span className="text-muted">{a.myStars ? "Yours" : "Rate it"}</span>
+      <div className="mt-4 flex items-center justify-between gap-4 text-[13.5px]">
+        <div className="flex items-center">
           <StarPicker
             value={a.myStars}
             size="size-7"
-            className="-mr-2 gap-0"
+            className="-ml-1.5 gap-0"
             label={`Rate ${a.title}`}
             onChange={(v) => {
               if (!requireSignIn("Sign up to rate this")) return;
@@ -109,6 +107,7 @@ function Lead({ a }: { a: ArticleCard }) {
             }}
           />
         </div>
+        <Rating a={a} />
       </div>
     </article>
   );

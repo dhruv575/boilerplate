@@ -223,8 +223,7 @@ profileRoutes.get("/onboarding/publications", async (c) => {
   const list = cats.length ? cats : [...CATEGORIES];
   const { results } = await c.env.DB.prepare(
     `SELECT p.id, p.slug, p.name, p.category, p.image,
-            (SELECT COUNT(*) FROM rating r JOIN article x ON x.id = r.article_id WHERE x.publication_id = p.id) AS ratingCount,
-            (SELECT COUNT(*) FROM article x WHERE x.publication_id = p.id) AS n,
+            p.rating_count AS ratingCount, p.article_count AS n,
             EXISTS (SELECT 1 FROM follow f WHERE f.user_id = ?1 AND f.publication_id = p.id) AS following
      FROM publication p WHERE p.category IN (${list.map(() => "?").join(",")})
      ORDER BY ratingCount DESC, n DESC, p.name LIMIT 18`,

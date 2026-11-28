@@ -29,7 +29,9 @@ function SignedOut({ what }: { what: string }) {
 export function Shelves() {
   const { user, loading: sessionLoading } = useSession();
   const [status, setStatus] = useState<ShelfStatus>("want");
-  const { data, loading } = useQuery<ShelvesData>(user ? `/me/shelves?status=${status}` : null);
+  // One query for all shelves: tabs filter locally, counts never refetch on a tab switch.
+  const { data, loading } = useQuery<ShelvesData>(user ? "/me/shelves" : null);
+  const items = data?.items.filter((a) => a.myStatus === status) ?? [];
   if (!sessionLoading && !user) return <SignedOut what="shelves" />;
   const label = (s: ShelfStatus, name: string) => `${name}${data ? ` ${data.counts[s]}` : ""}`;
   return (
@@ -50,8 +52,8 @@ export function Shelves() {
       <div className="mt-4">
         {loading || sessionLoading ? (
           <ArticleRowSkeleton count={5} />
-        ) : data?.items.length ? (
-          data.items.map((a) => <ArticleRow key={a.id} a={a} />)
+        ) : items.length ? (
+          items.map((a) => <ArticleRow key={a.id} a={a} />)
         ) : (
           <Empty title="Nothing here yet">
             <Link to="/" className="text-accent">

@@ -28,6 +28,7 @@ export function RateFlow({
   onClose,
   onStage,
   initialStars,
+  trailing,
 }: {
   a: ArticleDetail;
   variant: "sheet" | "panel";
@@ -36,6 +37,8 @@ export function RateFlow({
   onStage?: (s: Stage) => void;
   /** Already rated from the page's inline stars: open straight on the note stage. */
   initialStars?: number;
+  /** Panel only: shown at the right end of the star row (the community average). */
+  trailing?: React.ReactNode;
 }) {
   const { requireSignIn } = useUi();
   const [stage, setStageState] = useState<Stage>(initialStars ? "note" : "stars");
@@ -201,7 +204,14 @@ export function RateFlow({
         </div>
       )}
       {!sheet && <div className="text-[14px] font-medium">Your rating</div>}
-      <StarPicker value={stars} onChange={rate} size={sheet ? "size-10" : "size-7"} className={sheet ? "mt-6 justify-center gap-1" : "mt-2 -ml-2.5 gap-0"} />
+      {sheet ? (
+        <StarPicker value={stars} onChange={rate} size="size-10" className="mt-6 justify-center gap-1" />
+      ) : (
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <StarPicker value={stars} onChange={rate} size="size-7" className="-ml-2.5 gap-0" />
+          {trailing}
+        </div>
+      )}
       <p className={cx("text-[14px]", sheet ? "mt-2 text-center" : "mt-1", stars ? "text-fg" : "text-muted")} aria-live="polite">
         {stars ? STAR_WORDS[stars] : "Tap a star to rate"}
       </p>

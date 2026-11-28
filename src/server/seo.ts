@@ -89,9 +89,9 @@ const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)
  * noindex when absent or too thin, and never put a noindexed URL in the sitemap.
  */
 /** Articles: at least 1 reader rating or note (notes live on the rating row). Otherwise the page is a copy of a feed excerpt. */
-export const ARTICLE_INDEXABLE = `EXISTS (SELECT 1 FROM rating r WHERE r.article_id = a.id AND (r.stars IS NOT NULL OR r.note IS NOT NULL))`;
+export const ARTICLE_INDEXABLE = `a.rating_count > 0`; // every rating has stars; notes live on ratings (partial index article_rated_idx)
 /** Publications: every publication with at least one post (its post list and ratings are ours). */
-export const PUB_INDEXABLE = `EXISTS (SELECT 1 FROM article x WHERE x.publication_id = p.id)`;
+export const PUB_INDEXABLE = `p.article_count > 0`;
 /** Reader profiles need at least 3 public ratings. */
 export const USER_INDEXABLE = `u.handle IS NOT NULL AND (SELECT COUNT(*) FROM rating r WHERE r.user_id = u.id) >= 3`;
 
@@ -146,8 +146,8 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       .prepare(
         `SELECT a.id, a.title, a.subtitle, a.excerpt, a.author, a.url, a.published_at, a.cover_url,
                 p.slug, p.name AS pub_name, p.url AS pub_url, p.category,
-                (SELECT COUNT(*) FROM rating r WHERE r.article_id = a.id) AS n,
-                (SELECT AVG(stars) FROM rating r WHERE r.article_id = a.id) AS avg
+                a.rating_count AS n,
+                CASE WHEN a.rating_count > 0 THEN a.rating_sum * 1.0 / a.rating_count END AS avg
          FROM article a JOIN publication p ON p.id = a.publication_id WHERE a.id = ?`,
       )
       .bind(Number(id))
@@ -214,7 +214,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     const p = await db
       .prepare(
         `SELECT p.id, p.slug, p.name, p.author, p.description, p.url, p.category, p.image,
-                (SELECT COUNT(*) FROM article x WHERE x.publication_id = p.id) AS n
+                p.article_count AS n
          FROM publication p WHERE p.slug = ?`,
       )
       .bind(id)
@@ -280,7 +280,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     const top = await db
       .prepare(
         `SELECT p.slug, p.name FROM publication p WHERE p.category = ? AND ${PUB_INDEXABLE}
-         ORDER BY (SELECT COUNT(*) FROM rating r JOIN article x ON x.id = r.article_id WHERE x.publication_id = p.id) DESC, p.name LIMIT 30`,
+         ORDER BY p.rating_count DESC, p.name LIMIT 30`,
       )
       .bind(name)
       .all<{ slug: string; name: string }>();
@@ -444,7 +444,7 @@ seo.get("/llms.txt", (c) => {
 const FAMILIES: Record<string, { count: string; page: string; loc: (r: Record<string, unknown>, base: string) => string; lastmod: string }> = {
   publications: {
     count: `SELECT COUNT(*) AS n FROM publication p WHERE ${PUB_INDEXABLE}`,
-    page: `SELECT p.slug AS k, (SELECT MAX(published_at) FROM article x WHERE x.publication_id = p.id) AS last FROM publication p WHERE ${PUB_INDEXABLE} ORDER BY p.id LIMIT ? OFFSET ?`,
+    page: `SELECT p.slug AS k, p.last_published_at AS last FROM publication p WHERE ${PUB_INDEXABLE} ORDER BY p.id LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/p/${r.k}`,
     lastmod: "last",
   },

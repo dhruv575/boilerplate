@@ -8,8 +8,9 @@ export const ARTICLE_SELECT = `
   SELECT a.id, a.title, a.subtitle, a.excerpt, a.url, a.author, a.published_at,
          a.cover_url, a.cover_key,
          p.id AS pub_id, p.slug AS pub_slug, p.name AS pub_name, p.category AS pub_category, p.image AS pub_image,
-         (SELECT avg(stars) FROM rating r WHERE r.article_id = a.id) AS avg,
-         (SELECT count(*) FROM rating r WHERE r.article_id = a.id) AS rating_count,
+         -- Denormalized by triggers (migrations/0005_counters.sql): no per-row rating scans.
+         CASE WHEN a.rating_count > 0 THEN a.rating_sum * 1.0 / a.rating_count END AS avg,
+         a.rating_count AS rating_count,
          s.status AS my_status,
          mr.stars AS my_stars
   FROM article a
@@ -56,7 +57,7 @@ export function toCard(r: ArticleRow): ArticleCard {
       category: r.pub_category,
       image: r.pub_image,
     },
-    avg: r.avg == null ? null : Math.round(r.avg * 10) / 10,
+    avg: r.avg, // full precision: views round for display; optimistic updates stay exact
     ratingCount: r.rating_count ?? 0,
     myStatus: r.my_status ?? null,
     myStars: r.my_stars ?? null,

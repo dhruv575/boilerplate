@@ -23,8 +23,6 @@ async function loadPublication(db: D1Database, slug: string, userId?: string): P
   const p = await db
     .prepare(
       `SELECT p.*,
-         (SELECT count(*) FROM article a WHERE a.publication_id = p.id) AS article_count,
-         (SELECT count(*) FROM rating r JOIN article a ON a.id = r.article_id WHERE a.publication_id = p.id) AS rating_count,
          EXISTS (SELECT 1 FROM follow f WHERE f.publication_id = p.id AND f.user_id = ?2) AS following
        FROM publication p WHERE p.slug = ?1`,
     )

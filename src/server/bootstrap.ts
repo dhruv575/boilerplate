@@ -45,7 +45,9 @@ let warmDone = false;
 export async function ensureLibrary(env: Env, { warm = true } = {}): Promise<void> {
   if (warmDone || opt(env, "AUTO_SEED") === "0") return;
   try {
-    const counts = await env.DB.prepare(`SELECT (SELECT count(*) FROM publication) AS pubs, (SELECT count(*) FROM article) AS arts`).first<{
+    const counts = await env.DB.prepare(
+      `SELECT (SELECT n FROM counter WHERE name = 'publications') AS pubs, (SELECT n FROM counter WHERE name = 'articles') AS arts`,
+    ).first<{
       pubs: number;
       arts: number;
     }>();

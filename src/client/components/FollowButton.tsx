@@ -18,7 +18,9 @@ export function FollowButton({ slug, following, size = "sm" }: { slug: string; f
         setOn(next);
         try {
           await api(`/publications/${slug}/follow`, { method: next ? "PUT" : "DELETE" });
-          invalidate("/");
+          // Lists elsewhere (Discover follows, Following) refresh on their next visit; the page
+          // the reader is on doesn't reshuffle under their finger.
+          invalidate("/", { refetch: false });
         } catch {
           setOn(!next);
           notify("Couldn't update follow");

@@ -9,7 +9,7 @@ export const REFRESH_LIMIT = 45;
 const CONCURRENCY = 6;
 
 export async function refreshFeeds(env: Env, limit = REFRESH_LIMIT) {
-  const { results } = await env.DB.prepare(`SELECT id, url FROM publication ORDER BY coalesce(last_polled_at, 0) ASC LIMIT ?`)
+  const { results } = await env.DB.prepare(`SELECT id, url FROM publication ORDER BY last_polled_at ASC LIMIT ?`)
     .bind(limit)
     .all<{ id: number; url: string }>();
 

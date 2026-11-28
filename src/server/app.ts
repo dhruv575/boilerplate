@@ -17,9 +17,13 @@ app.on(["GET", "POST"], "/auth/*", async (c) => createAuth(c.env, new URL(c.req.
 
 // Resolve the session once per request; routes call requireUser() when they need it.
 app.use("*", async (c, next) => {
-  const session = await createAuth(c.env, new URL(c.req.url).origin, await authSecret(c.env))
-    .api.getSession({ headers: c.req.raw.headers })
-    .catch(() => null);
+  // No session cookie, no lookup: signed-out requests skip Better Auth's D1 round trips.
+  const hasSession = /(^|;\s*)(__Secure-)?better-auth\.session_token=/.test(c.req.header("cookie") ?? "");
+  const session = hasSession
+    ? await createAuth(c.env, new URL(c.req.url).origin, await authSecret(c.env))
+        .api.getSession({ headers: c.req.raw.headers })
+        .catch(() => null)
+    : null;
   const u = session?.user as
     | (Omit<SessionUser, "image" | "handle" | "onboarding"> & { image?: string | null; handle?: string | null; onboarding?: string | null })
     | undefined;

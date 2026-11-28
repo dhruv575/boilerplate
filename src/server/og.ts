@@ -56,8 +56,8 @@ async function plan(env: Env, kind: string, id: string): Promise<Plan> {
     const a = await db
       .prepare(
         `SELECT a.id, a.title, a.cover_url, p.name AS pub, p.image AS logo,
-                (SELECT avg(stars) FROM rating r WHERE r.article_id = a.id) AS avg,
-                (SELECT count(*) FROM rating r WHERE r.article_id = a.id) AS n
+                CASE WHEN a.rating_count > 0 THEN a.rating_sum * 1.0 / a.rating_count END AS avg,
+                a.rating_count AS n
          FROM article a JOIN publication p ON p.id = a.publication_id WHERE a.id = ?`,
       )
       .bind(Number(id))
@@ -75,8 +75,7 @@ async function plan(env: Env, kind: string, id: string): Promise<Plan> {
   if (kind === "p") {
     const p = await db
       .prepare(
-        `SELECT p.id, p.name, p.category, p.image, (SELECT count(*) FROM article a WHERE a.publication_id = p.id) AS n,
-                (SELECT max(id) FROM article a WHERE a.publication_id = p.id) AS latest
+        `SELECT p.id, p.name, p.category, p.image, p.article_count AS n, p.last_published_at AS latest
          FROM publication p WHERE p.slug = ?`,
       )
       .bind(id)

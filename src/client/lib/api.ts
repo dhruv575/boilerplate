@@ -75,8 +75,13 @@ const byPrefix = (prefix: string) => ({
   predicate: (q: { queryKey: readonly unknown[] }) => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith(prefix),
 });
 
-export function invalidate(prefix = "/") {
-  void queryClient.invalidateQueries(byPrefix(prefix));
+/**
+ * Mark cached responses stale. By default the ones on screen refetch now (silently: the old
+ * data stays until the new arrives). `{ refetch: false }` only marks them, so they refresh on
+ * the next visit; use it when a refetch would reshuffle the page the user is acting on.
+ */
+export function invalidate(prefix = "/", { refetch = true } = {}) {
+  void queryClient.invalidateQueries({ ...byPrefix(prefix), refetchType: refetch ? "active" : "none" });
 }
 
 /**

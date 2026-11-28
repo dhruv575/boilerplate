@@ -130,12 +130,13 @@ Email + password works with no setup. GitHub is the one optional provider, enabl
 
 Repo skills live in `.agents/skills/` (SKILL.md format; Codex and Claude Code read them). Load them before client work and audit against their checklists:
 
-- `web-responsiveness`: Skullet skeletons through `ui/skeleton.tsx`, TanStack Query cache and instant Back, intent prefetch, optimistic updates with rollback, no layout shift, route splitting, 44 px targets, reduced motion.
+- `web-responsiveness`: actions feel instant (same-frame optimistic updates, tabs never refetch), Skullet skeletons through `ui/skeleton.tsx`, TanStack Query cache and instant Back, intent prefetch, optimistic updates with rollback, no layout shift, route splitting, 44 px targets, reduced motion.
 - `react-design`: UI SDK only via `src/client/ui`, tokens only, Cosign visual rules, state and effect discipline, accessibility.
 - `mobile-web`: native feel on phones. Inputs never remount while typing, synchronous focus for the iOS keyboard, 16px inputs, touch-action, sheets, safe areas and dvh, theme-color and manifest, motion, tab re-tap, version skew (missing chunk → 404 → one reload → "Stxcks was updated"). Checklist M1–M19.
 - `seo`: Worker-injected head tags, canonical and slug policy, thin-page noindex, sitemaps, robots and AI crawlers, JSON-LD, OG cards. A new public route needs a `metaFor()` case and a `<Seo>`.
+- `optimizing-queries`: every SQL change. D1 bills rows read (Free: 5M/day): bounded reads, EXPLAIN QUERY PLAN, no per-row subqueries, trigger-maintained counters, keyset pagination, batching, FTS5. Measure with `bun scripts/measure-queries.ts`. Checklist Q1–Q21.
 
-Latest audits: `docs/audit/responsiveness-and-react.md`, `docs/audit/mobile-web.md`, `docs/audit/seo.md`.
+Latest audits: `docs/audit/responsiveness-and-react.md`, `docs/audit/mobile-web.md`, `docs/audit/seo.md`, `docs/audit/queries.md`.
 
 ## Images
 

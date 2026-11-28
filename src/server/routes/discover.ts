@@ -8,8 +8,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 export const discoverRoutes = new Hono<AppEnv>();
 
 const PUB_WITH_RATINGS = `
-  SELECT p.id, p.slug, p.name, p.category, p.image,
-         (SELECT count(*) FROM rating r JOIN article a ON a.id = r.article_id WHERE a.publication_id = p.id) AS rating_count
+  SELECT p.id, p.slug, p.name, p.category, p.image, p.rating_count
   FROM publication p`;
 
 discoverRoutes.get("/discover", async (c) => {
@@ -19,7 +18,7 @@ discoverRoutes.get("/discover", async (c) => {
 
   const counts = await db
     .prepare(
-      `SELECT (SELECT count(*) FROM publication) AS pubs, (SELECT count(*) FROM article) AS arts,
+      `SELECT (SELECT n FROM counter WHERE name = 'publications') AS pubs, (SELECT n FROM counter WHERE name = 'articles') AS arts,
               (SELECT count(*) FROM follow WHERE user_id = ?1) AS following,
               (SELECT count(*) FROM article a JOIN follow f ON f.publication_id = a.publication_id
                  WHERE f.user_id = ?1 AND a.published_at >= ?2) AS fresh`,
@@ -69,7 +68,7 @@ discoverRoutes.get("/discover", async (c) => {
     .prepare(
       `${PUB_WITH_RATINGS}
        WHERE p.id NOT IN (SELECT publication_id FROM follow WHERE user_id = ?1)
-       ORDER BY rating_count DESC, p.name LIMIT 3`,
+       ORDER BY p.rating_count DESC, p.name LIMIT 3`,
     )
     .bind(user?.id ?? "")
     .all<PubRow & { rating_count: number }>();
@@ -98,8 +97,8 @@ discoverRoutes.get("/categories/:name", async (c) => {
   const name = c.req.param("name");
   const user = c.get("user");
   const [posts, pubs] = await Promise.all([
-    articles(c.env.DB, user?.id, `WHERE p.category = ?2 ORDER BY a.published_at DESC LIMIT 40`, name),
-    c.env.DB.prepare(`${PUB_WITH_RATINGS} WHERE p.category = ?1 ORDER BY rating_count DESC, p.name LIMIT 60`)
+    articles(c.env.DB, user?.id, `WHERE a.category = ?2 ORDER BY a.published_at DESC LIMIT 40`, name),
+    c.env.DB.prepare(`${PUB_WITH_RATINGS} WHERE p.category = ?1 ORDER BY p.rating_count DESC, p.name LIMIT 60`)
       .bind(name)
       .all<PubRow & { rating_count: number }>(),
   ]);
@@ -154,9 +153,7 @@ discoverRoutes.get("/search", async (c) => {
 const DAY = 24 * 60 * 60 * 1000;
 /** Most-followed publications first, then most-rated: the "popular" fallback order. */
 const POPULAR_PUBS = `SELECT p.id FROM publication p
-  ORDER BY (SELECT count(*) FROM follow f WHERE f.publication_id = p.id) DESC,
-           (SELECT count(*) FROM rating r JOIN article x ON x.id = r.article_id WHERE x.publication_id = p.id) DESC,
-           p.id
+  ORDER BY p.follower_count DESC, p.rating_count DESC, p.id
   LIMIT 40`;
 
 /**
@@ -208,10 +205,12 @@ export async function frontPage(db: D1Database, userId: string | undefined, top:
       }>(),
     db
       .prepare(
-        `SELECT p.category AS name, max(a.id) AS aid FROM article a JOIN publication p ON p.id = a.publication_id
-         WHERE a.cover_url IS NOT NULL AND a.published_at >= ?1 GROUP BY p.category`,
+        // Newest covered post per category: one short index walk each (article_category_date_idx).
+        `SELECT c.value AS name, (SELECT a.id FROM article a WHERE a.category = c.value AND a.cover_url IS NOT NULL
+                                  ORDER BY a.published_at DESC LIMIT 1) AS aid
+         FROM json_each(?1) c`,
       )
-      .bind(Date.now() - 60 * DAY)
+      .bind(JSON.stringify(cats.map((c) => c.name)))
       .all<{ name: string; aid: number }>(),
     uid
       ? db
@@ -264,7 +263,7 @@ export async function frontPage(db: D1Database, userId: string | undefined, top:
       topics.slice(0, 3).map(async (name) => ({
         name,
         reason,
-        articles: await articles(db, userId, `WHERE p.category = ?2 ORDER BY a.published_at DESC LIMIT 10`, name),
+        articles: await articles(db, userId, `WHERE a.category = ?2 ORDER BY a.published_at DESC LIMIT 10`, name),
       })),
     )
   ).filter((s) => s.articles.length > 0);
@@ -275,11 +274,12 @@ export async function frontPage(db: D1Database, userId: string | undefined, top:
         articles: await articles(
           db,
           userId,
-          `WHERE (a.publication_id = ?2 OR p.category = ?3) AND a.id != ?4 AND mr.stars IS NULL
-           ORDER BY rating_count > 0 DESC, avg DESC, a.published_at DESC LIMIT 6`,
+          `WHERE a.category = ?3 AND a.published_at >= ?5 AND a.id != ?4 AND mr.stars IS NULL
+           ORDER BY a.publication_id = ?2 DESC, a.rating_count > 0 DESC, avg DESC, a.published_at DESC LIMIT 6`,
           seed.pid,
           seed.category,
           seed.id,
+          Date.now() - 60 * DAY,
         ),
       }
     : null;

@@ -8,11 +8,15 @@ export const peopleRoutes = new Hono<AppEnv>();
 
 peopleRoutes.get("/me/shelves", async (c) => {
   const user = requireUser(c);
-  const raw = c.req.query("status") ?? "want";
-  if (!SHELF_STATUSES.includes(raw as ShelfStatus)) throw new HttpError(422, "Unknown shelf.");
+  // No ?status: every shelf in one response, so switching tabs in the UI is a local filter
+  // (no request, no count flicker). ?status=want|read|shelved returns one shelf.
+  const raw = c.req.query("status");
+  if (raw && !SHELF_STATUSES.includes(raw as ShelfStatus)) throw new HttpError(422, "Unknown shelf.");
   const [counts, items] = await Promise.all([
     shelfCounts(c.env.DB, user.id),
-    articles(c.env.DB, user.id, `WHERE s.status = ?2 ORDER BY s.updated_at DESC LIMIT 200`, raw),
+    raw
+      ? articles(c.env.DB, user.id, `WHERE s.status = ?2 ORDER BY s.updated_at DESC LIMIT 200`, raw)
+      : articles(c.env.DB, user.id, `WHERE s.status IS NOT NULL ORDER BY s.updated_at DESC LIMIT 600`),
   ]);
   return c.json({ counts, items } satisfies ShelvesData);
 });

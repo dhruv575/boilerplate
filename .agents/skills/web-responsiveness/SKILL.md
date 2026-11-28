@@ -37,6 +37,18 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - Do: `const rollback = patchArticle(id, {myStatus}); try { await api(...) } catch { rollback(); notify(...) }`
 - Don't: `await api(...); refetch()` with nothing changing until the server answers.
 
+### Actions feel instant
+
+The reader acts; the screen answers in the same frame. Never make them watch data they already have reload.
+
+- **Same-frame feedback.** Every action (rate, shelve, follow, toggle, tab, filter) updates the UI before the request resolves: optimistic cache patch with exact rollback (`setShelf`, `saveRating`), including any counts derived from it (shelf tab counts move with the item).
+- **Tabs and filters never refetch known data.** Load the whole small set once and filter locally (Shelves loads every shelf + counts in one `/me/shelves`; profile Read/Want come from one `/users/:handle`). When a set is too big for that, key each tab separately, prefetch adjacent tabs on mount/hover, and keep the counts in their own query that does not depend on the tab.
+- **Cached first, revalidate silently.** `staleTime` + `keepPreviousData`/`placeholderData`: show what's cached immediately; a background refetch replaces it without a skeleton, spinner or count change unless the data actually changed.
+- **Don't reshuffle the page under the finger.** After a mutation, refetch only what must change now. Lists elsewhere get `invalidate(prefix, { refetch: false })` and refresh on their next visit (Follow does this).
+- **No layout jumps or count flicker.** Counts render from one source; never show "0" or blank while a count reloads. Reserve space for numbers (tabular figures).
+- **Per-tab scroll.** Switching back to a tab returns to where the reader was (local filtering keeps the list mounted; separate lists keep their own scroll).
+- **Pending indicators only after ~150 ms.** Fast actions show no spinner at all; slow ones get `aria-busy` and a delayed indicator, never a flash.
+
 ### Layout stability (CLS)
 
 - **Reserve media boxes.** Every `Cover` has an explicit size or `aspect-[x/y]` class. Images fill an absolutely positioned box.
@@ -82,6 +94,12 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - [ ] R18 Safe-area insets are respected at top and bottom
 - [ ] R19 Reduced motion is honored everywhere
 - [ ] R20 Lighthouse mobile CLS < 0.1 and TBT < 200 ms on Discover and Article
+- [ ] R21 Every action changes the UI in the same frame (optimistic), counts included, with exact rollback
+- [ ] R22 Switching tabs/filters fires no data request and never changes or blanks counts (e2e: `e2e/shelves.spec.ts`)
+- [ ] R23 Cached data renders immediately; revalidation is silent (no skeleton, no flicker) unless data changed
+- [ ] R24 Mutations don't refetch-and-reshuffle the page being acted on (`invalidate(…, { refetch: false })` for off-screen lists)
+- [ ] R25 Adjacent tabs are loaded or prefetched; scroll is kept per tab
+- [ ] R26 Pending indicators appear only after ~150 ms
 
 ## References
 

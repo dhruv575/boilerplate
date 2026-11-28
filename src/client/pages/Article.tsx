@@ -73,7 +73,7 @@ function WantButton({ a }: { a: ArticleDetail }) {
   const status = a.myStatus;
   return (
     <Button
-      className="h-11"
+      className="h-11 flex-1"
       aria-pressed={status === "want"}
       onClick={async () => {
         if (!requireSignIn("Sign up to save articles for later")) return;
@@ -146,22 +146,16 @@ function ArticleHead({ a }: { a: ArticleDetail }) {
   );
 }
 
-function Average({ a, big = false }: { a: ArticleDetail; big?: boolean }) {
+/** Community average on the same row as the stars: "3.0 · 1 rating" or "No ratings yet". */
+export function AvgInline({ a }: { a: { avg: number | null; ratingCount: number } }) {
+  if (!a.ratingCount) return <span className="shrink-0 text-[13px] text-muted">No ratings yet</span>;
   return (
-    <div className={cx("flex flex-col", big ? "" : "items-end text-right")}>
-      <span className={cx("num leading-none font-semibold tracking-[-0.04em]", big ? "text-[34px]" : "text-[26px]")}>
-        {a.ratingCount ? <Ticker value={a.avg} decimals={1} /> : "–"}
-      </span>
-      <span className="num mt-1 text-[12.5px] text-muted">
-        {a.ratingCount ? (
-          <>
-            <Ticker value={a.ratingCount} /> {a.ratingCount === 1 ? "rating" : "ratings"}
-          </>
-        ) : (
-          "No ratings yet"
-        )}
-      </span>
-    </div>
+    <span className="num inline-flex shrink-0 items-baseline gap-1.5 text-[13px] text-muted">
+      <b className="text-[20px] leading-none font-semibold tracking-[-0.04em] text-fg">
+        <Ticker value={a.avg ?? 0} decimals={1} />
+      </b>
+      · <Ticker value={a.ratingCount} /> {a.ratingCount === 1 ? "rating" : "ratings"}
+    </span>
   );
 }
 
@@ -171,14 +165,11 @@ function Average({ a, big = false }: { a: ArticleDetail; big?: boolean }) {
  */
 function RatingBlock({ a, onRate, blockRef }: { a: ArticleDetail; onRate: (v: number) => void; blockRef: React.Ref<HTMLElement> }) {
   return (
-    <section ref={blockRef} aria-label="Rating" className="mt-5 rounded-[18px] bg-surface px-4 pt-3.5 pb-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-[14px] font-medium">{a.myStars ? "Your rating" : "Rate this article"}</h2>
-          <StarPicker value={a.myStars} onChange={onRate} size="size-9" className="mt-1 -ml-1.5 gap-0" label="Your rating" />
-          <p className={cx("text-[13px]", a.myStars ? "text-fg" : "text-muted")}>{a.myStars ? STAR_WORDS[a.myStars] : "Tap a star"}</p>
-        </div>
-        <Average a={a} />
+    <section ref={blockRef} aria-label="Rating" className="mt-5 rounded-[18px] bg-surface px-4 pt-3 pb-2">
+      <h2 className="text-[13px] text-muted">{a.myStars ? `Your rating · ${STAR_WORDS[a.myStars]}` : "Rate this article"}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <StarPicker value={a.myStars} onChange={onRate} size="size-9" className="-ml-1.5 gap-0" label="Your rating" />
+        <AvgInline a={a} />
       </div>
     </section>
   );
@@ -192,9 +183,10 @@ function ArticleSkeleton() {
         <article>
           <ArticleHead a={a} />
           <div className="mt-5 h-[118px] rounded-[18px] bg-surface md:hidden" />
-          <div className="mt-4 grid grid-cols-2 gap-2.5 md:flex">
-            <span className={buttonClass("secondary", "md", "max-md:h-11")}>Read on Substack ↗</span>
-            <span className={buttonClass("secondary", "md", "max-md:h-11")}>Want to read</span>
+          <div className="mt-4 flex gap-2.5">
+            <span className={buttonClass("secondary", "md", "max-md:h-11 max-md:flex-1")}>Read on Substack ↗</span>
+            <span className={buttonClass("secondary", "md", "max-md:h-11 max-md:flex-1 md:hidden")}>Want to read</span>
+            <span className={buttonClass("secondary", "md", "aspect-square px-0 max-md:h-11")} />
           </div>
         </article>
         <aside className="max-md:hidden">
@@ -266,11 +258,11 @@ export function Article() {
         <ArticleHead a={a} />
         {mobile && <RatingBlock a={a} onRate={rateInline} blockRef={blockRef} />}
 
-        <div className="mt-4 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2">
-          {readLink(buttonClass("secondary", "md", "max-md:h-11"))}
+        <div className="mt-4 flex gap-2.5">
+          {readLink(buttonClass("secondary", "md", "max-md:h-11 max-md:flex-1"))}
           {mobile && <WantButton a={a} />}
-          <Button className="max-md:col-span-2 max-md:h-11" variant="ghost" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
-            <ShareIcon /> Share
+          <Button variant="secondary" className="aspect-square shrink-0 px-0 max-md:h-11" aria-label="Share" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
+            <ShareIcon />
           </Button>
         </div>
 
@@ -310,11 +302,12 @@ export function Article() {
       {!mobile && (
         <aside className="self-start md:sticky md:top-[84px]">
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            <RateFlow key={`${a.id}-${user?.id ?? "anon"}`} a={a} variant="panel" />
-            <div className="mt-5 border-t border-line pt-4">
-              <Average a={a} big />
-              {a.ratingCount > 0 && <Distribution a={a} />}
-            </div>
+            <RateFlow key={`${a.id}-${user?.id ?? "anon"}`} a={a} variant="panel" trailing={<AvgInline a={a} />} />
+            {a.ratingCount > 0 && (
+              <div className="mt-5 border-t border-line pt-4">
+                <Distribution a={a} />
+              </div>
+            )}
             <div className="mt-5 border-t border-line pt-4">
               <ShelfControl a={a} />
             </div>
