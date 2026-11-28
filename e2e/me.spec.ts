@@ -65,6 +65,7 @@ test("public profile, signed out: the sign-up card comes after the sections; Add
 async function profileStructure(page: import("@playwright/test").Page) {
   await expect(page.locator("[data-profile-section] h2").first()).toBeVisible();
   await expect(page.getByRole("status", { name: /Loading/ })).toHaveCount(0);
+  await expect(page.locator('[data-profile-section] a[href^="/a/-"]')).toHaveCount(0); // skeleton sample rows gone
   return page.locator("[data-profile-section]").evaluateAll((els) =>
     els.map((el) => ({
       title: el.querySelector("h2")?.textContent,

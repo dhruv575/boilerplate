@@ -136,7 +136,8 @@ export function Cover({
           // Some feeds ship slivers/spacers (e.g. 160x7) as the cover: treat as missing.
           onLoad={(e) => {
             const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-            if (w < 24 || h < 24 || w / h > 6 || h / w > 6) setFailed(true);
+            // With srcset the natural size is density-corrected (a cached 1456w candidate in a 28px slot reads as 28px wide), so only the shape counts there.
+            if ((!proxied && (w < 24 || h < 24)) || w / h > 6 || h / w > 6) setFailed(true);
           }}
           className="absolute inset-0 h-full w-full object-cover"
         />
