@@ -65,7 +65,7 @@ export function Icon({
   name,
   className = "size-6",
 }: {
-  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back";
+  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back" | "settings";
   className?: string;
 }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -97,6 +97,16 @@ export function Icon({
       {name === "chevron" && <path d="M9.5 6l6 6-6 6" {...p} />}
       {name === "back" && <path d="M14.5 6l-6 6 6 6" {...p} />}
       {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
+      {name === "settings" && (
+        <>
+          <circle cx="12" cy="12" r="3" {...p} />
+          <path
+            d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4z"
+            {...p}
+            strokeWidth={1.4}
+          />
+        </>
+      )}
     </svg>
   );
 }

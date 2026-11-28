@@ -8,7 +8,7 @@ test("signed-out home: lead story inside the content gutters, no sign-up block u
   if (isMobile(page)) await expect(page.getByRole("heading", { level: 1, name: "Stxcks" })).toBeVisible();
   await expect(page.getByText("Rate what you read, keep a shelf")).toHaveCount(0);
   // The lead cover stays inside the shell (same gutters as everything else), never edge to edge.
-  const cover = await lead.locator("img, [data-cover]").first().boundingBox();
+  const cover = await lead.locator("[data-cover]").first().boundingBox();
   const width = page.viewportSize()?.width ?? 0;
   expect(cover?.x ?? 0).toBeGreaterThanOrEqual(16);
   expect((cover?.x ?? 0) + (cover?.width ?? 0)).toBeLessThanOrEqual(width - 16);

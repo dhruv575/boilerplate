@@ -122,7 +122,7 @@ export function Cover({
   const [failed, setFailed] = useState(false);
   const proxied = !!src?.startsWith("/api/img/");
   return (
-    <div className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-[var(--image-outline)] ${className}`}>
+    <div data-cover className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-[var(--image-outline)] ${className}`}>
       {src && !failed ? (
         <img
           src={proxied ? `${src}?w=${fallbackWidth(sizes, width)}` : src}

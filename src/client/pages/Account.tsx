@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import type { MeProfile } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
 import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon } from "../components/profile";
@@ -81,6 +81,9 @@ export function Account() {
               <Link to="/account/edit" className={buttonClass("secondary", "md")}>
                 Edit profile
               </Link>
+              <Link to="/account/settings" aria-label="Settings" className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}>
+                <Icon name="settings" className="size-5" />
+              </Link>
             </>
           }
         />
@@ -99,7 +102,6 @@ export function Account() {
               </Link>
             </section>
           )}
-          <CompletenessCard c={m.completeness} counts={m.counts} />
           <section aria-labelledby="recent-title">
             <h2 id="recent-title" className="text-[16px] font-semibold tracking-[-0.02em]">
               Recent activity
@@ -108,16 +110,22 @@ export function Account() {
               <ul className="mt-1">
                 {m.recent.map((r) => (
                   <li key={r.id} className="border-b border-line last:border-b-0">
-                    <Link to={`/a/${r.id}`} className="block py-3 hover:[&_.t]:underline">
-                      <span className="flex items-center gap-2 text-[12.5px] text-muted">
-                        <StarRow value={r.stars} size="size-3" />
-                        <span aria-hidden="true">·</span>
-                        <span className="truncate">{r.pub}</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="shrink-0">{relativeDate(r.at)}</span>
+                    <Link
+                      to={`/a/${r.id}`}
+                      className="press -mx-3 flex min-h-[56px] items-center gap-3 rounded-[var(--radius)] px-3 py-3 hover:bg-surface-subtle active:bg-surface-subtle"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2 text-[12.5px] text-muted">
+                          <StarRow value={r.stars} size="size-3" />
+                          <span aria-hidden="true">·</span>
+                          <span className="truncate">{r.pub}</span>
+                          <span aria-hidden="true">·</span>
+                          <span className="shrink-0">{relativeDate(r.at)}</span>
+                        </span>
+                        <span className="t mt-0.5 block text-[15px] leading-[1.35] font-medium">{r.title}</span>
+                        {r.note && <span className="clamp-2 mt-1 block text-[14px] leading-[1.5] text-muted-strong">“{r.note}”</span>}
                       </span>
-                      <span className="t mt-0.5 block text-[15px] leading-[1.35] font-medium">{r.title}</span>
-                      {r.note && <span className="clamp-2 mt-1 block text-[14px] leading-[1.5] text-muted-strong">“{r.note}”</span>}
+                      <Icon name="chevron" className="size-4 shrink-0 text-muted" />
                     </Link>
                   </li>
                 ))}
@@ -134,9 +142,33 @@ export function Account() {
               />
             )}
           </section>
+          <CompletenessCard c={m.completeness} counts={m.counts} />
         </div>
       )}
-      <Settings signedIn />
+    </div>
+  );
+}
+
+/** /account/settings: appearance and account actions, opened from the gear on the Me page. */
+export function AccountSettings() {
+  const { user, loading } = useSession();
+  const navigate = useNavigate();
+  if (!user && !loading) return <Navigate to="/account" replace />;
+  return (
+    <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
+      <Seo title="Settings" index={false} />
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Back"
+          onClick={() => (history.length > 1 ? navigate(-1) : navigate("/account"))}
+          className={buttonClass("ghost", "md", "-ml-3 aspect-square px-0")}
+        >
+          <Icon name="back" className="size-6" />
+        </button>
+        <h1 className="text-[24px] font-semibold tracking-[-0.03em]">Settings</h1>
+      </div>
+      <Settings signedIn className="mt-4" />
     </div>
   );
 }
@@ -148,12 +180,12 @@ const THEMES: { value: ThemePref; label: string }[] = [
 ];
 
 /** Settings, grouped and quiet (Cosign's account sections). */
-function Settings({ signedIn = false }: { signedIn?: boolean }) {
+function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolean; className?: string }) {
   const { openAddPublication } = useUi();
   const theme = useTheme();
   const row = "flex min-h-[52px] w-full items-center justify-between gap-3 px-4 text-left text-[15px] hover:bg-surface-subtle";
   return (
-    <div className="mt-10 flex flex-col gap-6">
+    <div className={cx("flex flex-col gap-6", className)}>
       <section aria-labelledby="appearance">
         <h2 id="appearance" className="mb-2 px-1 text-[13px] text-muted">
           Appearance

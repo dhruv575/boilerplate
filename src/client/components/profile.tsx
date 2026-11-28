@@ -58,7 +58,7 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
           })}
         </dl>
       )}
-      {actions && <div className="mt-4 flex gap-2.5 max-md:grid max-md:grid-cols-2">{actions}</div>}
+      {actions && <div className="mt-4 flex gap-2.5 max-md:[&>:not(.aspect-square)]:flex-1">{actions}</div>}
     </header>
   );
 }
