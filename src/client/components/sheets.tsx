@@ -5,7 +5,6 @@ import { ApiError, api, invalidate } from "../lib/api";
 import { getAuthClient, useAuthConfig } from "../lib/auth";
 import { Button } from "../ui/primitives";
 import { Sheet } from "../ui/Sheet";
-import { notify } from "../ui/Toaster";
 import { TextInput } from "../ui/text-input";
 
 function GitHubMark() {
@@ -53,7 +52,6 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
     onOpenChange(false);
     // New accounts go through onboarding (skippable, resumable) instead of a toast.
     if (mode === "up") navigate("/welcome");
-    else notify("Signed in");
   }
 
   return (
@@ -133,7 +131,6 @@ export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onO
       });
       invalidate("/");
       onOpenChange(false);
-      notify(res.existed ? "Already in Stxcks" : "Publication added", res.existed ? undefined : `${res.added} posts imported`);
       navigate(`/p/${res.slug}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Something went wrong.");

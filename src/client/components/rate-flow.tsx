@@ -228,7 +228,6 @@ export function RateFlow({
               setStars(null);
               try {
                 await saveRating(a.id, null, null);
-                notify("Rating removed");
                 onClose?.();
               } catch {
                 setStars(prev);

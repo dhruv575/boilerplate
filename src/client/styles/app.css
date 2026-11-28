@@ -34,7 +34,8 @@
   }
   body {
     background: var(--bg);
-    min-height: 100dvh;
+    /* svh, not dvh: the small viewport never changes as mobile toolbars collapse/expand. */
+    min-height: 100svh;
   }
   ::selection {
     background: var(--accent-subtle);
@@ -264,6 +265,21 @@
 @keyframes draw-check {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+.toast {
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toast[data-state="closed"] {
+  opacity: 0;
+  translate: 0 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-state="closed"] {
+    translate: none;
   }
 }
 
