@@ -179,7 +179,7 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
 /** Signed-out intro (phones only): one quiet line and the two ways in. */
 function Hero({ onSignUp, onSignIn }: { onSignUp: () => void; onSignIn: () => void }) {
   return (
-    <section className="mb-8 md:hidden">
+    <section className="mt-7 md:hidden">
       <p className="max-w-[520px] text-[15.5px] leading-[1.5] text-muted">
         Rate what you read, keep a shelf, and find the posts other readers think are worth your time.
       </p>
@@ -235,7 +235,15 @@ export function Discover() {
       <div className="md:hidden">
         <div className="mt-1 mb-4 flex items-baseline justify-between">
           {signedOut ? (
-            <h1 className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Stacks</h1>
+            <h1 className="flex items-center gap-2.5 text-[28px] leading-none font-semibold tracking-[-0.045em]">
+              {/* Same 3-bar mark as the desktop header Logo. */}
+              <span aria-hidden="true" className="grid size-[24px] grid-rows-3 gap-[3px]">
+                <b className="rounded-[2px] bg-fg" />
+                <b className="w-3/4 rounded-[2px] bg-fg" />
+                <b className="w-1/2 rounded-[2px] bg-fg" />
+              </span>
+              Stacks
+            </h1>
           ) : (
             <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Discover</span>
           )}
@@ -254,7 +262,6 @@ export function Discover() {
         </a>
       </div>
 
-      {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
       {signedOut && <h1 className="sr-only max-md:hidden">Stacks</h1>}
 
       {resume && (
@@ -276,10 +283,17 @@ export function Discover() {
       {/* Lead + Trending side column */}
       <div>
         {loading || !data ? (
-          <LeadSkeleton />
+          <>
+            <LeadSkeleton />
+            {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
+          </>
         ) : (
           <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_380px]">
-            {data.lead ? <Lead a={data.lead} /> : <div />}
+            <div className="min-w-0">
+              {data.lead && <Lead a={data.lead} />}
+              {/* Phones: the sign-up pitch follows the first story. */}
+              {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
+            </div>
             <aside aria-label="Trending" className="min-w-0">
               <div className="mb-1 flex items-baseline justify-between">
                 <h2 className="text-[19px] font-semibold tracking-[-0.03em]">{data.trendingRated ? "Trending on Stacks" : "Fresh from popular publications"}</h2>
