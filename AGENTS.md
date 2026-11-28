@@ -25,37 +25,45 @@ browser ──> Worker (wrangler.jsonc)
 Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 ```
 
-| Path | Purpose |
-| --- | --- |
-| `src/server/app.ts` | Hono app: session middleware, route mounting, error handling |
-| `src/server/auth.ts` | `createAuth(env)`: Better Auth with email/password (zero setup) and optional GitHub, plus the `handle` field |
-| `src/server/feeds.ts` | RSS parsing (no dependencies), URL normalization, `storeItems`, `refreshPublication` |
-| `src/server/cron.ts` | `refreshFeeds(env)`, called by `scheduled()` |
-| `src/server/db.ts` | `ARTICLE_SELECT` + `articles()` helper: every list of articles has the same shape |
-| `src/server/routes/*` | One file per area. Throw `HttpError`, call `requireUser(c)` for anything that needs auth |
-| `src/shared/types.ts` | API response types, shared by the server and the client. Change these first |
-| `src/client/lib/api.ts` | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback) |
-| `src/client/ui/` | Our primitives. Pages import from here, never from `@ui-sdk/*` directly |
-| `src/client/components/` | App components: Layout (header, tab bar, sheets), article rows and tiles, follow button |
-| `src/client/pages/` | One file per route; routes are registered in `src/client/main.tsx` |
-| `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables |
-| `migrations/` | D1 SQL. `0001_auth.sql` is the Better Auth schema; `0002_app.sql` holds the app tables, FTS5 and triggers |
-| `seed/` | `publications.json` (validated, active feeds), `seed.mjs`, `validate.mjs` + `match.mjs`, `discover.mjs`, `prune.mjs`, `demo-data.mjs` (fixture + real-data demo) |
-| `test/` | Vitest in the Workers runtime with a real local D1 (`@cloudflare/vitest-plugin`) |
+| Path                           | Purpose                                                                                                                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/server/app.ts`            | Hono app: session middleware, route mounting, error handling                                                                                                                                             |
+| `src/server/auth.ts`           | `createAuth(env)`: Better Auth with email/password (zero setup) and optional GitHub, plus the `handle` field                                                                                             |
+| `src/server/feeds.ts`          | RSS parsing (no dependencies), URL normalization, `storeItems`, `refreshPublication`                                                                                                                     |
+| `src/server/cron.ts`           | `refreshFeeds(env)`, called by `scheduled()`                                                                                                                                                             |
+| `src/server/db.ts`             | `ARTICLE_SELECT` + `articles()` helper: every list of articles has the same shape                                                                                                                        |
+| `src/server/routes/*`          | One file per area. Throw `HttpError`, call `requireUser(c)` for anything that needs auth                                                                                                                 |
+| `src/shared/types.ts`          | API response types, shared by the server and the client. Change these first                                                                                                                              |
+| `src/client/lib/api.ts`        | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback)                                                    |
+| `src/client/ui/`               | Our primitives. Pages import from here, never from `@ui-sdk/*` directly                                                                                                                                  |
+| `src/client/components/`       | App components: Layout (header, tab bar, sheets), article rows and tiles, follow button                                                                                                                  |
+| `src/client/pages/`            | One file per route; routes are registered in `src/client/main.tsx`                                                                                                                                       |
+| `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables                                                                                                                     |
+| `migrations/`                  | D1 SQL. `0001_auth.sql` is the Better Auth schema; `0002_app.sql` holds the app tables, FTS5 and triggers                                                                                                |
+| `seed/`                        | `publications.json` (validated, active feeds), `seed.ts`, `validate.ts` + `match.ts`, `discover.ts`, `prune.ts`, `demo-data.ts` (fixture + real-data demo), `og-default.ts`, `wrangler.ts` (Bun scripts) |
+| `test/`                        | `bun test`. `harness.ts` provides a real Miniflare D1 (getPlatformProxy), applies migrations, stands in for R2 and exposes `dispatch()` into the Worker                                                  |
+| `e2e/`                         | Playwright specs; projects `mobile` (390x664 dark) and `desktop` (light) against `vite preview`                                                                                                          |
 
 ## Commands
 
 ```bash
-npm run dev          # Vite + Worker with local D1/R2 (http://localhost:5173)
-npm run build        # production build (client + worker)
-npm run typecheck    # tsc -b across app, worker and tests
-npm test             # vitest run (Workers runtime, migrations applied per file)
-npm run db:migrate   # apply migrations to the LOCAL D1
-npm run seed:demo    # wipe app tables and load the fixture (10 publications, 60 articles, readers)
-npm run seed         # fetch every feed in seed/publications.json into local D1 (takes several minutes)
-npm run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars
-node seed/validate.mjs candidates.json   # check new candidate feeds, then merge them into publications.json
+bun run dev          # Vite + Worker with local D1/R2 (http://localhost:5173)
+bun run build        # production build (client + worker)
+bun run typecheck    # tsc -b across app, worker, tests, e2e and seed scripts
+bun run test         # bun test (Miniflare D1, Worker called in-process)
+bun run check        # Biome lint + format + imports (bun run format to fix)
+bun run e2e          # Playwright, mobile + desktop (needs seed:demo data)
+bun run verify       # all of the above. REQUIRED before claiming a task is done
+bun run db:migrate   # apply migrations to the LOCAL D1
+bun run seed:demo    # demo readers (real catalog) or the offline fixture (--fixture)
+bun run seed         # fetch every feed in seed/publications.json into local D1 (takes several minutes)
+bun run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars
+bun seed/validate.ts candidates.json   # check new candidate feeds, then merge them into publications.json
 ```
+
+**Rule: run `bun run verify` and see it pass before you say a task is done.** If a step can't run (no browser, no network), say exactly which step you skipped and why.
+
+Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to Web/Workers APIs (no `Bun.*` in `src/`). Vite dev/preview and Wrangler run on Node via `bunx` (see README › Bun compatibility).
 
 Demo login after `seed:demo`: `demo@stacks.local` / `stacks-demo`.
 
@@ -91,6 +99,7 @@ Latest audits: `docs/audit/responsiveness-and-react.md`, `docs/audit/mobile-web.
 `<Cover sizes=…>` renders `srcset` over `/api/img/:id?w=160|320|640|960|1456`. The proxy asks Substack's public image CDN for that width as WebP (free, no quota) and stores each size in R2. Pass `priority` only on the page's LCP image.
 
 We keep R2 because:
+
 - Substack's CDN is hit once per id and width, not per view, so we don't hotlink.
 - Covers survive upstream deletions.
 - Responses come from our own origin with an immutable cache.
@@ -120,13 +129,13 @@ Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Fre
 
 Example: "reading lists" that readers can name and share.
 
-1. **Schema**: add `migrations/0003_lists.sql` (`CREATE TABLE list (...)`, indexes). Run `npm run db:migrate`.
+1. **Schema**: add `migrations/0003_lists.sql` (`CREATE TABLE list (...)`, indexes). Run `bun run db:migrate`.
 2. **Types**: add the response shapes to `src/shared/types.ts`.
 3. **API**: create `src/server/routes/lists.ts` with a `new Hono<AppEnv>()`, use `requireUser`, `HttpError` and `articles(db, userId, tail, ...params)` for article lists. Mount it in `src/server/app.ts` (`app.route("/lists", listRoutes)`).
-4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `npm test`.
+4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `bun run test`.
 5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a `MeasuredSkeleton` over the real rows with samples, and an empty state. Register it as a `lazy` route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
 6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
-7. **Verify**: run `npm run typecheck && npm test && npm run build`, then check it in `npm run dev` at desktop width and at 390px in dark mode.
+7. **Verify**: run `bun run verify` (typecheck, Biome, tests, build, E2E), then check it in `bun run dev` at desktop width and at 390px in dark mode.
 
 ## Freshness and limits
 

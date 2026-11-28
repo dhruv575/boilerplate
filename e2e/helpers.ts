@@ -1,0 +1,37 @@
+import { type APIRequestContext, expect, type Page } from "@playwright/test";
+
+export const ORIGIN = "http://localhost:5173";
+export const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 720;
+
+/** Sign in as the seeded demo reader (the cookie lands in the page's context). */
+export async function signInDemo(page: Page) {
+  const res = await page.request.post("/api/auth/sign-in/email", {
+    data: { email: "demo@stacks.local", password: "stacks-demo" },
+    headers: { origin: ORIGIN },
+  });
+  expect(res.ok()).toBeTruthy();
+}
+
+/** A fresh account (the cookie lands in the page's context). */
+export async function signUpFresh(page: Page, name = "E2E Reader") {
+  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`;
+  const res = await page.request.post("/api/auth/sign-up/email", {
+    data: { email, password: "password123", name },
+    headers: { origin: ORIGIN },
+  });
+  expect(res.ok()).toBeTruthy();
+  return email;
+}
+
+export async function anyArticleId(request: APIRequestContext): Promise<number> {
+  const d = await (await request.get("/api/discover")).json();
+  return (d.lead ?? d.top[0]).id;
+}
+
+/** Client-side navigation (so lazy route chunks load the way they do in a live tab). */
+export async function softNavigate(page: Page, path: string) {
+  await page.evaluate((h) => {
+    history.pushState(null, "", h);
+    dispatchEvent(new PopStateEvent("popstate"));
+  }, path);
+}
