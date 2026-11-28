@@ -17,6 +17,7 @@ import { DrawnCheck, Spinner } from "../ui/feedback";
 import { Button, cx, Icon, StarRow } from "../ui/primitives";
 import { STAR_WORDS, StarPicker } from "../ui/stars";
 import { notify } from "../ui/Toaster";
+import { TextArea } from "../ui/text-input";
 import { saveRating, useUi } from "./shelf";
 
 const NOTE_MAX = 280;
@@ -142,9 +143,9 @@ export function RateFlow({
           <label htmlFor={`note-${a.id}`} className="sr-only">
             Public note on {a.title}
           </label>
-          <textarea
+          <TextArea
             id={`note-${a.id}`}
-            // biome-ignore lint/a11y/noAutofocus: the note stage opens only after the user taps a star; landing in the field is the expected next step.
+            // autoFocus: the note stage opens only after the user taps a star; landing in the field is the expected next step.
             autoFocus
             value={note}
             maxLength={NOTE_MAX}

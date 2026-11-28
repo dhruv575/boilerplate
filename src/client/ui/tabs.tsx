@@ -1,3 +1,4 @@
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 import type { ReactNode } from "react";
 import { cx } from "./primitives";
@@ -40,5 +41,59 @@ export function PillTabs<T extends string>({
         ))}
       </TabsList>
     </Tabs>
+  );
+}
+
+/* ---------- Segmented control (UI SDK) ---------- */
+
+export function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+  className,
+  activeClass = "bg-[var(--raised)] text-fg",
+}: {
+  value: T | null;
+  onChange: (v: T | null) => void;
+  options: { value: T; label: ReactNode }[];
+  label: string;
+  className?: string;
+  activeClass?: string;
+}) {
+  return (
+    <SegmentedControl
+      aria-label={label}
+      value={value}
+      onValueChange={(v) => onChange(v as T | null)}
+      className={cx("relative isolate grid rounded-[var(--radius)] bg-surface p-[3px]", className)}
+      style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+    >
+      <SegmentedControlIndicator
+        className={cx(
+          "absolute -z-10 rounded-[var(--radius-sm)] transition-[left,width] duration-200 ease-out not-data-visible:hidden",
+          "[box-shadow:0_1px_2px_rgb(0_0_0/0.06)]",
+          // No value → no indicator. The SDK can leave it parked on the last item, which
+          // read as "Shelved" pre-selected on an untouched article.
+          value == null && "hidden",
+          activeClass,
+        )}
+        style={{
+          left: "var(--segmented-control-indicator-left)",
+          width: "var(--segmented-control-indicator-width)",
+          top: "var(--segmented-control-indicator-top)",
+          height: "var(--segmented-control-indicator-height)",
+        }}
+      />
+      {options.map((o) => (
+        <SegmentedControlItem
+          key={o.value}
+          value={o.value}
+          className="press flex h-8 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[13px] text-muted-strong data-checked:font-medium data-checked:text-fg max-md:h-11"
+        >
+          {o.label}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
   );
 }

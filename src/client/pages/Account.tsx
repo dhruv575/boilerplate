@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import type { MeProfile } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
+import { BackHeader } from "../components/BackHeader";
 import { ProfileScreen } from "../components/ProfileScreen";
 import { ProfileHeader, profileStats } from "../components/profile";
 import { Seo } from "../components/Seo";
@@ -12,7 +13,8 @@ import { setTheme, type ThemePref, useTheme } from "../lib/theme";
 import { Spinner } from "../ui/feedback";
 import { Button, buttonClass, cx, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
-import { PrefixInput, TextInput } from "../ui/text-input";
+import { Segmented } from "../ui/tabs";
+import { PrefixInput, TextArea, TextInput } from "../ui/text-input";
 
 const SAMPLE_ME: MeProfile = {
   user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
@@ -63,22 +65,11 @@ export function Account() {
 /** /account/settings: appearance and account actions, opened from the gear on the Me page. */
 export function AccountSettings() {
   const { user, loading } = useSession();
-  const navigate = useNavigate();
   if (!user && !loading) return <Navigate to="/account" replace />;
   return (
     <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
       <Seo title="Settings" index={false} />
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label="Back"
-          onClick={() => (history.length > 1 ? navigate(-1) : navigate("/account"))}
-          className={buttonClass("ghost", "md", "-ml-3 aspect-square px-0")}
-        >
-          <Icon name="back" className="size-6" />
-        </button>
-        <h1 className="text-[24px] font-semibold tracking-[-0.03em]">Settings</h1>
-      </div>
+      <BackHeader title="Settings" />
       <Settings signedIn className="mt-4" />
     </div>
   );
@@ -101,24 +92,7 @@ function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolea
         <h2 id="appearance" className="mb-2 px-1 text-[13px] text-muted">
           Appearance
         </h2>
-        <div role="radiogroup" aria-label="Theme" className="grid grid-cols-3 gap-1 rounded-[var(--radius)] bg-surface p-[3px]">
-          {THEMES.map((t) => (
-            // biome-ignore lint/a11y/useSemanticElements: custom-styled segmented radiogroup (roving arrows handled), native radios can't take this styling.
-            <button
-              key={t.value}
-              type="button"
-              role="radio"
-              aria-checked={theme.pref === t.value}
-              onClick={() => setTheme(t.value)}
-              className={cx(
-                "press h-11 rounded-[var(--radius-sm)] text-[14px] md:h-9",
-                theme.pref === t.value ? "bg-[var(--raised)] font-medium text-fg [box-shadow:0_1px_2px_rgb(0_0_0/0.06)]" : "text-muted-strong",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Segmented label="Theme" value={theme.pref} onChange={(v) => v && setTheme(v)} options={THEMES} />
       </section>
       {signedIn && (
         <section aria-labelledby="acct">
@@ -211,12 +185,7 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
   return (
     <div className="shell max-w-[calc(880px+var(--gutter)*2)] pt-[max(16px,env(safe-area-inset-top))] pb-12 md:pt-10">
       <Seo title="Edit profile" index={false} />
-      <div className="flex items-center gap-2">
-        <Link to="/account" className="press -ml-2 grid size-11 place-items-center rounded-full hover:bg-surface md:size-9" aria-label="Back to account">
-          <Icon name="back" className="size-5" />
-        </Link>
-        <h1 className="text-[24px] font-semibold tracking-[-0.03em]">Edit profile</h1>
-      </div>
+      <BackHeader title="Edit profile" />
       <div className="mt-6 grid gap-10 md:grid-cols-[1fr_300px]">
         <form
           className="flex flex-col gap-5"
@@ -249,14 +218,14 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
             />
           </Field>
           <Field label="Bio" htmlFor="bio" hint={`${bio.length}/160`}>
-            <textarea
+            <TextArea
               id="bio"
               value={bio}
               maxLength={160}
               rows={3}
               placeholder="What do you like to read?"
               onChange={(e) => setBio(e.currentTarget.value)}
-              className="note-field min-h-[96px]"
+              className="min-h-[96px]"
             />
           </Field>
           {error && (

@@ -22,7 +22,8 @@
     "deploy": "bun run build && bun scripts/deploy.ts",
     "setup": "bun seed/setup.ts",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "seed:remote": "bun scripts/seed-remote.ts"
+    "seed:remote": "bun scripts/seed-remote.ts",
+    "ui:find": "bun scripts/ui-find.ts"
   },
   "dependencies": {
     "@resvg/resvg-wasm": "2.6.2",

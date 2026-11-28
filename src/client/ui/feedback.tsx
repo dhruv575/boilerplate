@@ -2,6 +2,8 @@
  * Lightweight feedback cues with no animation library (they ship in the main bundle).
  * The drawn check uses a CSS stroke animation; reduced motion shows it instantly.
  */
+import type { ReactNode } from "react";
+import { Icon } from "./primitives";
 
 /** Small busy ring that sits beside a label that stays visible (Cosign keeps labels while busy). */
 export function Spinner({ className = "size-3.5" }: { className?: string }) {
@@ -29,5 +31,19 @@ export function DrawnCheck({ className = "size-3.5", delay = 0 }: { className?: 
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+/** The one empty state: icon, title, optional body and a next step. Never a dashed "empty" box. */
+export function EmptyAction({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center px-6 py-12 text-center">
+      <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-surface text-muted">
+        <Icon name="shelf" className="size-6" />
+      </span>
+      <p className="mt-4 text-[16px] font-semibold tracking-[-0.02em]">{title}</p>
+      {body && <p className="mt-1 max-w-[340px] text-[14px] leading-[1.5] text-muted">{body}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
   );
 }

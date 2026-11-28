@@ -6,6 +6,8 @@ description: React component and UI design rules for the Stxcks client (Vite SPA
 
 # React design
 
+Scope: visual language and React practices. Component architecture, reuse (`bun run ui:find`), owner/visitor screens and the polish rules live in the `ui` skill (U1–U30); load it alongside this one.
+
 The client is a Vite SPA: no Server Components, Server Actions or `next/*`. Apply the
 Vercel React rules that hold in the browser and skip the server-only ones.
 
@@ -81,4 +83,5 @@ Vercel React rules that hold in the browser and skip the server-only ones.
 - C:\dev\hobbies\development_blogs\vercel\ASSESSMENT.md: adopt/skip decisions for Vercel guidance
 - C:\dev\a16z\cosign\design.md: headings and copy, typography, surfaces and color, controls and feedback, motion
 - C:\dev\a16z\cosign\.agents\skills\cosign-web-responsiveness\SKILL.md: interaction continuity (keys, lazy identity, real links)
+- `.agents/skills/ui/SKILL.md`: which component owns a pattern, variants, polish checklist
 - src/client/styles/tokens.css, src/client/ui/*: the local tokens and wrappers these rules point to

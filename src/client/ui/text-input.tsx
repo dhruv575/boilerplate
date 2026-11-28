@@ -18,6 +18,11 @@ export function TextInput({ className, ...rest }: TextInputProps): ReactNode {
   );
 }
 
+/** Multi-line text (notes, bio). 16px on phones; styles live in app.css `.note-field`. */
+export function TextArea({ className, ...rest }: ComponentProps<"textarea">): ReactNode {
+  return <textarea className={cx("note-field", className)} {...rest} />;
+}
+
 /**
  * Input with an inline prefix ("@"): the border lives on the wrapper and the prefix is a
  * flex item, so it never overlaps the text at any padding or font size. 16px on phones

@@ -265,12 +265,3 @@ export function PubRowSkeleton({ count = 3, announce = false }: { count?: number
     </MeasuredSkeleton>
   );
 }
-
-export function Empty({ title, children }: { title: string; children?: React.ReactNode }) {
-  return (
-    <div className="rounded-[var(--radius-lg)] border border-dashed border-line-strong px-6 py-10 text-center">
-      <p className="text-[15px] font-medium">{title}</p>
-      {children && <div className="mt-1.5 text-[14px] text-muted">{children}</div>}
-    </div>
-  );
-}

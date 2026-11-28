@@ -77,7 +77,7 @@ export function Icon({
   name,
   className = "size-6",
 }: {
-  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back" | "settings";
+  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back" | "settings" | "share";
   className?: string;
 }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -108,6 +108,7 @@ export function Icon({
       {name === "arrow" && <path d="M8 16L16 8M9 8h7v7" {...p} />}
       {name === "chevron" && <path d="M9.5 6l6 6-6 6" {...p} />}
       {name === "back" && <path d="M14.5 6l-6 6 6 6" {...p} />}
+      {name === "share" && <path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" {...p} strokeWidth={1.7} />}
       {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
       {name === "settings" && (
         <>

@@ -1,8 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail } from "../../shared/types";
-import { Empty, PubMark } from "../components/articles";
-import { ShareIcon } from "../components/profile";
+import { PubMark } from "../components/articles";
 import { RateFlow, type Stage } from "../components/rate-flow";
 import { Seo } from "../components/Seo";
 import { SAMPLE_DETAIL } from "../components/samples";
@@ -11,6 +10,7 @@ import { useQuery } from "../lib/api";
 import { longDate, relativeDate } from "../lib/format";
 import { shareLink } from "../lib/share";
 import { Cover } from "../ui/Cover";
+import { EmptyAction } from "../ui/feedback";
 import { Ticker } from "../ui/motion";
 import { Avatar, Button, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
 import { Sheet, useIsMobile } from "../ui/Sheet";
@@ -177,11 +177,14 @@ export function Article() {
     return (
       <div className="shell pt-12">
         <Seo title="Article not found" index={false} />
-        <Empty title="Article not found">
-          <Link to="/" className="text-accent">
-            Back to Discover
-          </Link>
-        </Empty>
+        <EmptyAction
+          title="Article not found"
+          action={
+            <Link to="/" className={buttonClass("primary", "md")}>
+              Back to Discover
+            </Link>
+          }
+        />
       </div>
     );
 
@@ -230,7 +233,7 @@ export function Article() {
           {rateButton()}
           <SaveButton a={a} />
           <Button variant="secondary" className="h-11! w-11 px-0" aria-label="Share" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
-            <ShareIcon />
+            <Icon name="share" className="size-4" />
           </Button>
         </div>
 

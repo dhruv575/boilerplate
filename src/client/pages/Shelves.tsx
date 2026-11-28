@@ -1,25 +1,29 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import type { PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
-import { ArticleRow, ArticleRowSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
+import { ArticleRow, ArticleRowSkeleton, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
 import { ProfileScreen } from "../components/ProfileScreen";
 import { Seo } from "../components/Seo";
 import { useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
-import { Button, Icon } from "../ui/primitives";
+import { EmptyAction } from "../ui/feedback";
+import { Button, buttonClass, Icon } from "../ui/primitives";
 import { PillTabs } from "../ui/tabs";
 
 function SignedOut({ what }: { what: string }) {
   const { requireSignIn } = useUi();
   return (
     <div className="shell pt-12">
-      <Empty title={`Sign in to see your ${what}`}>
-        <Button variant="primary" className="mt-4" onClick={() => requireSignIn()}>
-          Sign in
-        </Button>
-      </Empty>
+      <EmptyAction
+        title={`Sign in to see your ${what}`}
+        action={
+          <Button variant="primary" onClick={() => requireSignIn()}>
+            Sign in
+          </Button>
+        }
+      />
     </div>
   );
 }
@@ -53,11 +57,14 @@ export function Shelves() {
         ) : items.length ? (
           items.map((a) => <ArticleRow key={a.id} a={a} />)
         ) : (
-          <Empty title="Nothing here yet">
-            <Link to="/" className="text-accent">
-              Find something to read
-            </Link>
-          </Empty>
+          <EmptyAction
+            title="Nothing here yet"
+            action={
+              <Link to="/" className={buttonClass("primary", "md")}>
+                Find something to read
+              </Link>
+            }
+          />
         )}
       </div>
     </div>
@@ -84,7 +91,15 @@ export function Following() {
         ) : data?.publications.length ? (
           data.publications.map((p) => <PubRow key={p.id} p={p} action={<FollowButton slug={p.slug} following />} />)
         ) : (
-          <Empty title="You don't follow anyone yet">Follow publications from Discover to fill this list.</Empty>
+          <EmptyAction
+            title="You don't follow anyone yet"
+            body="Follow publications and their new posts land in your feed."
+            action={
+              <Link to="/" className={buttonClass("primary", "md")}>
+                Find publications
+              </Link>
+            }
+          />
         )}
       </div>
     </div>
@@ -101,11 +116,14 @@ export function NotFound() {
   return (
     <div className="shell pt-12">
       <Seo title="Page not found" index={false} />
-      <Empty title="Page not found">
-        <Link to="/" className="text-accent">
-          Back to Discover
-        </Link>
-      </Empty>
+      <EmptyAction
+        title="Page not found"
+        action={
+          <Link to="/" className={buttonClass("primary", "md")}>
+            Back to Discover
+          </Link>
+        }
+      />
     </div>
   );
 }

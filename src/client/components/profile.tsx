@@ -170,34 +170,3 @@ export function SignUpCard({ title, body, onSignUp, compactCard = false }: { tit
     </section>
   );
 }
-
-/** Empty state with a way forward (replaces the dashed "This shelf is empty" box). */
-export function EmptyAction({ title, body, action }: { title: string; body?: string; action?: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center px-6 py-12 text-center">
-      <span aria-hidden="true" className="grid size-12 place-items-center rounded-full bg-surface text-muted">
-        <Icon name="shelf" className="size-6" />
-      </span>
-      <p className="mt-4 text-[16px] font-semibold tracking-[-0.02em]">{title}</p>
-      {body && <p className="mt-1 max-w-[340px] text-[14px] leading-[1.5] text-muted">{body}</p>}
-      {action && <div className="mt-5">{action}</div>}
-    </div>
-  );
-}
-
-export function ShareIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-4"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-    </svg>
-  );
-}

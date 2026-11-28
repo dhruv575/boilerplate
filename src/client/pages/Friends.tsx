@@ -1,34 +1,18 @@
 import { useEffect } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import type { FriendPerson, FriendsData, UserRatings as UserRatingsData } from "../../shared/types";
 import { RatedRow, RatedRowSkeleton } from "../components/articles";
+import { BackHeader } from "../components/BackHeader";
 import { FriendButton, PersonRow } from "../components/friends";
-import { EmptyAction } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { api, invalidate, useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { relativeDate } from "../lib/format";
-import { buttonClass, Icon } from "../ui/primitives";
+import { EmptyAction } from "../ui/feedback";
+import { buttonClass } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 
 const SAMPLE_PERSON: FriendPerson = { name: "Sample Reader", handle: "reader", image: null, at: 0 };
-
-function Header({ title }: { title: string }) {
-  const navigate = useNavigate();
-  return (
-    <div className="flex items-center gap-2">
-      <button
-        type="button"
-        aria-label="Back"
-        onClick={() => (history.length > 1 ? navigate(-1) : navigate("/account"))}
-        className={buttonClass("ghost", "md", "-ml-3 aspect-square px-0")}
-      >
-        <Icon name="back" className="size-6" />
-      </button>
-      <h1 className="text-[24px] font-semibold tracking-[-0.03em]">{title}</h1>
-    </div>
-  );
-}
 
 /** /friends: requests inbox (Accept / Decline), your friends, and requests you sent. */
 export function Friends() {
@@ -45,7 +29,7 @@ export function Friends() {
   return (
     <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
       <Seo title="Friends" index={false} />
-      <Header title="Friends" />
+      <BackHeader title="Friends" />
       <MeasuredSkeleton label="Loading friends" loading={loading || !data}>
         <section aria-labelledby="req" className="mt-4">
           <h2 id="req" className="text-[13px] text-muted">
@@ -106,7 +90,7 @@ export function UserFriends() {
   return (
     <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
       <Seo title="Friends" index={false} />
-      <Header title={data ? `${data.name}'s friends` : "Friends"} />
+      <BackHeader title={data ? `${data.name}'s friends` : "Friends"} />
       <MeasuredSkeleton label="Loading friends" loading={loading || !data}>
         <div className="mt-3">
           {(data?.friends ?? [SAMPLE_PERSON, SAMPLE_PERSON]).map((p, i) => (
@@ -126,7 +110,7 @@ export function UserRatings() {
   return (
     <div className="shell max-w-[calc(720px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
       <Seo title="Ratings" index={false} />
-      <Header title={data ? `${data.name}'s ratings` : "Ratings"} />
+      <BackHeader title={data ? `${data.name}'s ratings` : "Ratings"} />
       <div className="mt-2">
         {loading || !data ? (
           <RatedRowSkeleton count={5} />

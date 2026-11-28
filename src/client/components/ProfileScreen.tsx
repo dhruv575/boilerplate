@@ -9,11 +9,12 @@ import type { MeProfile, ProfileData } from "../../shared/types";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { shareLink } from "../lib/share";
+import { EmptyAction } from "../ui/feedback";
 import { buttonClass, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { ArticleRow, ArticleRowSkeleton, RatedRow, RatedRowSkeleton } from "./articles";
 import { Badge, FriendButton, useFriendBadge } from "./friends";
-import { CompletenessCard, EmptyAction, ProfileHeader, profileStats, ShareIcon, SignUpCard } from "./profile";
+import { CompletenessCard, ProfileHeader, profileStats, SignUpCard } from "./profile";
 import { Seo } from "./Seo";
 import { SAMPLE_PROFILE } from "./samples";
 import { useUi } from "./shelf";
@@ -25,7 +26,7 @@ function OwnerActions({ name, handle }: { name: string; handle: string }) {
   return (
     <>
       <button type="button" className={buttonClass("primary", "md")} onClick={() => shareLink(`${name} on Stxcks`, `/u/${handle}`)}>
-        <ShareIcon /> Share
+        <Icon name="share" className="size-4" /> Share
       </button>
       <Link to="/account/edit" className={buttonClass("secondary", "md")}>
         Edit
@@ -50,7 +51,7 @@ function VisitorActions({ d }: { d: ProfileData }) {
         className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}
         onClick={() => shareLink(`${d.user.name} on Stxcks`, `/u/${d.user.handle}`)}
       >
-        <ShareIcon />
+        <Icon name="share" className="size-4" />
       </button>
     </>
   );

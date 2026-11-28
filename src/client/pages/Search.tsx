@@ -9,9 +9,9 @@ import type { DiscoverData, SearchResults } from "../../shared/types";
 import { ArticleRow, ArticleRowSkeleton, PubRow, PubRowSkeleton } from "../components/articles";
 import { FriendButton, PersonRow } from "../components/friends";
 import { SearchBox } from "../components/Layout";
-import { EmptyAction } from "../components/profile";
 import { Seo } from "../components/Seo";
 import { useQuery } from "../lib/api";
+import { EmptyAction } from "../ui/feedback";
 import { cx, Icon } from "../ui/primitives";
 
 const MIN = 2;

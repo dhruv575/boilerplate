@@ -1,11 +1,12 @@
 import { Link, useParams } from "react-router";
 import type { ArticleCard, Publication as Pub, PublicationSummary } from "../../shared/types";
-import { ArticleRow, ArticleRowSkeleton, Empty, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
+import { ArticleRow, ArticleRowSkeleton, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
 import { Seo } from "../components/Seo";
 import { SAMPLE_PUB } from "../components/samples";
 import { useQuery } from "../lib/api";
 import { compact, plural } from "../lib/format";
+import { EmptyAction } from "../ui/feedback";
 import { buttonClass, Sep } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 
@@ -61,7 +62,14 @@ export function Publication() {
     return (
       <div className="shell pt-12">
         <Seo title="Publication not found" index={false} />
-        <Empty title="Publication not found" />
+        <EmptyAction
+          title="Publication not found"
+          action={
+            <Link to="/" className={buttonClass("primary", "md")}>
+              Back to Discover
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -78,7 +86,7 @@ export function Publication() {
       ) : data?.articles.length ? (
         data.articles.map((a) => <ArticleRow key={a.id} a={a} />)
       ) : (
-        <Empty title="No posts yet">The feed refresh runs every 6 hours.</Empty>
+        <EmptyAction title="No posts yet" body="New posts arrive with the next feed refresh, every 6 hours." />
       )}
     </div>
   );
