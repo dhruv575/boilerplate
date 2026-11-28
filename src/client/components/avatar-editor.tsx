@@ -102,7 +102,7 @@ export function AvatarEditor({
         {image && (
           <button
             type="button"
-            className="min-h-[44px] px-1 text-[13px] text-muted hover:text-fg md:min-h-8"
+            className="min-h-tap px-1 text-13 text-muted hover:text-fg md:min-h-8"
             onClick={async () => {
               setBusy(true);
               try {
@@ -240,7 +240,7 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
     >
       <div className="mt-4 space-y-3 pb-2">
         <div
-          className="relative mx-auto aspect-square w-full max-w-[min(18rem,42dvh)] cursor-grab touch-none overflow-hidden rounded-full bg-bg select-none active:cursor-grabbing"
+          className="relative mx-auto aspect-square w-full max-w-crop cursor-grab touch-none overflow-hidden rounded-full bg-bg select-none active:cursor-grabbing"
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -249,14 +249,14 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
         >
           <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" aria-label="Cropped photo preview" role="img" />
         </div>
-        <p className="text-center text-[13px] text-muted">Drag to move | pinch or scroll to zoom</p>
+        <p className="text-center text-13 text-muted">Drag to move | pinch or scroll to zoom</p>
         {error && (
-          <p role="alert" className="text-center text-[13px] text-danger">
+          <p role="alert" className="text-center text-13 text-danger">
             {error}
           </p>
         )}
         <label className="flex items-center gap-3">
-          <span className="text-[13px] text-muted">Zoom</span>
+          <span className="text-13 text-muted">Zoom</span>
           <input
             type="range"
             min={1}

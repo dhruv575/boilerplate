@@ -3,6 +3,7 @@
  * is set: hover preview applies to a mouse pointer only, never to focus or touch,
  * which is what made the old sheet look pre-rated on iPhone (focus moved to star 1).
  */
+import type { CSSProperties } from "react";
 import { useState } from "react";
 
 import { cx, StarIcon } from "./primitives";
@@ -47,12 +48,12 @@ export function StarPicker({
             onChange(next);
             (e.currentTarget.parentElement?.children[next - 1] as HTMLElement | undefined)?.focus();
           }}
-          className="star-btn grid min-h-[44px] min-w-[44px] cursor-pointer place-items-center rounded-[var(--radius)] text-[var(--star)]"
+          className="star-btn grid min-h-tap min-w-tap cursor-pointer place-items-center rounded-md text-star"
         >
           <span
             key={pop && value != null && n <= value ? `on-${value}` : "off"}
             className={cx(pop && value != null && n <= value && "star-pop")}
-            style={{ animationDelay: `${(n - 1) * 35}ms` }}
+            style={{ "--delay": `${(n - 1) * 35}ms` } as CSSProperties}
           >
             <StarIcon filled={n <= shown} className={size} />
           </span>

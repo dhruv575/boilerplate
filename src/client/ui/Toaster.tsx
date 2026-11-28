@@ -7,6 +7,7 @@
  * timer; tap or swipe dismisses. Enters/leaves with a 200ms fade + small slide (fade only
  * under reduced motion).
  */
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type Item = { id: number; title: string; description?: string; leaving?: boolean };
@@ -78,8 +79,9 @@ function ToastView({ t }: { t: Item }) {
       data-toast=""
       data-state={shown ? "open" : "closed"}
       aria-label={`${t.title}${t.description ? `. ${t.description}` : ""}. Dismiss`}
-      className="toast pointer-events-auto w-full touch-pan-y rounded-[var(--radius-lg)] bg-fg px-4 py-3 text-left text-[14px] text-bg [box-shadow:var(--shadow-dialog)]"
-      style={dragX ? { translate: `${dragX}px 0`, opacity: Math.max(0, 1 - Math.abs(dragX) / 160), transition: "none" } : undefined}
+      className="toast pointer-events-auto w-full touch-pan-y rounded-lg bg-fg px-4 py-3 text-left text-14 text-bg shadow-dialog"
+      data-dragging={dragX ? "" : undefined}
+      style={dragX ? ({ "--drag-x": `${dragX}px`, "--drag-o": Math.max(0, 1 - Math.abs(dragX) / 160) } as CSSProperties) : undefined}
       onPointerDown={(e) => {
         start.current = { x: e.clientX, y: e.clientY };
         pause();
@@ -117,13 +119,9 @@ export function Toaster() {
     () => items,
   );
   return (
-    <section
-      aria-label="Notifications"
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+12px)] z-50 md:bottom-6"
-    >
-      <div className="shell flex flex-col items-center gap-2 pr-[max(var(--gutter),env(safe-area-inset-right))] pl-[max(var(--gutter),env(safe-area-inset-left))]">
-        <div className="flex w-full max-w-[360px] flex-col gap-2">
+    <section aria-label="Notifications" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-toast z-50 md:bottom-6">
+      <div className="shell flex flex-col items-center gap-2 pr-gutter-safe pl-gutter-safe">
+        <div className="flex w-full max-w-360px flex-col gap-2">
           {list.map((t) => (
             <ToastView key={t.id} t={t} />
           ))}

@@ -41,11 +41,11 @@ export const PubLink = ({ slug, ...props }: Omit<LinkProps, "to"> & { slug: stri
 export function ArticleTile({ a }: { a: Card }) {
   return (
     <ArticleLink a={a} className="group block min-w-0">
-      <Cover sizes="(max-width: 767px) 150px, 210px" src={a.cover} seed={a.publication.name} className="aspect-[3/2] w-full rounded-[var(--radius)]" />
-      <span className="clamp-2 mt-2.5 block text-[14.5px] leading-[1.35] font-medium tracking-[-0.01em] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
+      <Cover sizes="(max-width: 767px) 150px, 210px" src={a.cover} seed={a.publication.name} className="aspect-3/2 w-full rounded-md" />
+      <span className="clamp-2 mt-2.5 block text-14_5 leading-135 font-medium tracking-n010 group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
         {a.title}
       </span>
-      <span className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
+      <span className="mt-1 flex items-center gap-1.5 text-12_5 text-muted">
         <span className="truncate">{a.publication.name}</span>
         {a.avg != null && (
           <>
@@ -74,7 +74,7 @@ function ShelfAction({ a }: { a: Card }) {
       aria-pressed={on}
       aria-busy={busy}
       className={cx(
-        "press inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[13px] font-medium whitespace-nowrap",
+        "press inline-flex h-30px shrink-0 items-center gap-1.5 rounded-md border px-3 text-13 font-medium whitespace-nowrap",
         on ? "border-transparent bg-surface text-fg" : "border-line-strong text-fg hover:bg-surface-subtle",
       )}
       onClick={async (e) => {
@@ -114,7 +114,7 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
       {text.split(re).map((part, i) =>
         i % 2 ? (
           // oxlint-disable-next-line react/no-array-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
-          <mark key={i} className="rounded-[2px] bg-[var(--mark)] text-fg">
+          <mark key={i} className="rounded-r2 bg-mark text-fg">
             {part}
           </mark>
         ) : (
@@ -130,22 +130,17 @@ export function ArticleRow({ a, action = true, compactRow = false, highlight }: 
   return (
     <div className="flex items-start gap-3.5 border-b border-line py-3.5 last:border-b-0">
       <ArticleLink a={a} className="shrink-0" tabIndex={-1} aria-hidden="true">
-        <Cover
-          sizes="84px"
-          src={a.cover}
-          seed={a.publication.name}
-          className={compactRow ? "size-16 rounded-[var(--radius-sm)]" : "h-14 w-[84px] rounded-[var(--radius-sm)] max-md:size-16"}
-        />
+        <Cover sizes="84px" src={a.cover} seed={a.publication.name} className={compactRow ? "size-16 rounded-sm" : "h-14 w-84px rounded-sm max-md:size-16"} />
       </ArticleLink>
       <div className="min-w-0 flex-1">
         <ArticleLink
           a={a}
-          className="block text-[15px] leading-[1.35] font-medium tracking-[-0.01em] hover:underline hover:decoration-line-strong hover:underline-offset-2"
+          className="block text-15 leading-135 font-medium tracking-n010 hover:underline hover:decoration-line-strong hover:underline-offset-2"
         >
           <Highlight text={a.title} q={highlight} />
         </ArticleLink>
-        {!compactRow && a.excerpt && <p className="clamp-1 mt-[3px] text-[13.5px] leading-[1.45] text-muted max-md:hidden">{a.excerpt}</p>}
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
+        {!compactRow && a.excerpt && <p className="clamp-1 mt-3px text-13_5 leading-145 text-muted max-md:hidden">{a.excerpt}</p>}
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-12_5 text-muted">
           {fresh && (
             <>
               <span className="font-medium text-new">New</span>
@@ -180,9 +175,9 @@ export function RatedRow({ a }: { a: RatedCard }) {
   return (
     <div className="border-b border-line last:border-b-0 [&>div]:border-b-0">
       <ArticleRow a={a} action={false} />
-      <div className="-mt-2.5 flex flex-col gap-1 pb-3.5 pl-[98px] max-md:pl-[78px]">
+      <div className="-mt-2.5 flex flex-col gap-1 pb-3.5 pl-98px max-md:pl-78px">
         <StarRow value={a.theirStars} size="size-3.5" />
-        {a.theirNote && <p className="text-[14px] leading-[1.5] text-muted-strong">“{a.theirNote}”</p>}
+        {a.theirNote && <p className="text-14 leading-150 text-muted-strong">“{a.theirNote}”</p>}
       </div>
     </div>
   );
@@ -227,7 +222,7 @@ export function ArticleTileSkeleton() {
   );
 }
 
-export function PubMark({ p, className = "size-8 rounded-[var(--radius)]" }: { p: Pick<PublicationSummary, "name" | "image">; className?: string }) {
+export function PubMark({ p, className = "size-8 rounded-md" }: { p: Pick<PublicationSummary, "name" | "image">; className?: string }) {
   return <Cover sizes="64px" src={p.image} seed={p.name} className={className} />;
 }
 
@@ -236,11 +231,11 @@ export function PubRow({ p, action, highlight }: { p: PublicationSummary & { rat
     <div className="flex items-center gap-2.5 py-2">
       <PubLink slug={p.slug} className="flex min-w-0 flex-1 items-center gap-2.5">
         <PubMark p={p} />
-        <span className="min-w-0 text-[14px] font-medium">
+        <span className="min-w-0 text-14 font-medium">
           <span className="block truncate">
             <Highlight text={p.name} q={highlight} />
           </span>
-          <small className="block text-[12px] font-normal text-muted">
+          <small className="block text-12 font-normal text-muted">
             {p.category}
             {p.ratingCount != null && (
               <>

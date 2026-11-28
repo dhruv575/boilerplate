@@ -3,7 +3,7 @@
  * completeness checklist, empty state and sign-up card. The screen itself is
  * ProfileScreen.tsx (one component for the owner and visitors).
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 
 import type { MeProfile, ProfileData } from "../../shared/types";
@@ -44,30 +44,30 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
       <div className="flex items-center gap-4">
         <Avatar name={user.name || "Reader"} src={user.image} size={76} />
         <div className="min-w-0">
-          <H className="truncate text-[26px] leading-[1.15] font-semibold tracking-[-0.04em] md:text-[28px]">{user.name || "Your name"}</H>
-          {user.handle && <p className="mt-0.5 truncate text-[14px] text-muted">@{user.handle}</p>}
+          <H className="truncate text-26 leading-115 font-semibold tracking-n040 md:text-28">{user.name || "Your name"}</H>
+          {user.handle && <p className="mt-0.5 truncate text-14 text-muted">@{user.handle}</p>}
         </div>
       </div>
-      {user.bio && <p className="mt-3.5 max-w-[560px] text-[15px] leading-[1.55] text-muted-strong">{user.bio}</p>}
+      {user.bio && <p className="mt-3.5 max-w-560px text-15 leading-155 text-muted-strong">{user.bio}</p>}
       {stats && (
         <dl className="-ml-2 mt-4 flex flex-nowrap gap-x-0.5 overflow-hidden">
           {stats.map((s) => {
             const body = (
               <>
-                <dd className="num text-[15px] font-semibold text-fg">{compact(s.value)}</dd>
-                <dt className="text-[14px] text-muted">{s.label}</dt>
+                <dd className="num text-15 font-semibold text-fg">{compact(s.value)}</dd>
+                <dt className="text-14 text-muted">{s.label}</dt>
               </>
             );
             return s.to ? (
               <Link
                 key={s.label}
                 to={s.to}
-                className="press flex min-h-[44px] shrink-0 items-center gap-1 rounded-[var(--radius-sm)] px-2 whitespace-nowrap hover:bg-surface md:min-h-9"
+                className="press flex min-h-tap shrink-0 items-center gap-1 rounded-sm px-2 whitespace-nowrap hover:bg-surface md:min-h-9"
               >
                 {body}
               </Link>
             ) : (
-              <div key={s.label} className="flex min-h-[44px] shrink-0 items-center gap-1 px-2 whitespace-nowrap md:min-h-9">
+              <div key={s.label} className="flex min-h-tap shrink-0 items-center gap-1 px-2 whitespace-nowrap md:min-h-9">
                 {body}
               </div>
             );
@@ -91,12 +91,12 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
   if (c.done >= c.total) return null;
   const pct = Math.round((c.done / c.total) * 100);
   return (
-    <section aria-labelledby="finish-title" className="rounded-[var(--radius-lg)] border border-line p-4 md:p-5">
+    <section aria-labelledby="finish-title" className="rounded-lg border border-line p-4 md:p-5">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="finish-title" className="text-[16px] font-semibold tracking-[-0.02em]">
+        <h2 id="finish-title" className="text-16 font-semibold tracking-n020">
           Finish your profile
         </h2>
-        <span className="num text-[13px] text-muted">
+        <span className="num text-13 text-muted">
           {c.done} of {c.total}
         </span>
       </div>
@@ -108,7 +108,7 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
         aria-valuenow={c.done}
         aria-label="Profile completeness"
       >
-        <div className="h-full rounded-full bg-fg transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-fg transition-width duration-200 ease-out w-(--pct)" style={{ "--pct": `${pct}%` } as CSSProperties} />
       </div>
       <ul className="mt-2">
         {STEPS.map((s) => {
@@ -125,7 +125,7 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
                 to={s.to}
                 aria-disabled={ok || undefined}
                 className={cx(
-                  "press -mx-2 flex min-h-[52px] items-center gap-3 rounded-[var(--radius)] px-2",
+                  "press -mx-2 flex min-h-52px items-center gap-3 rounded-md px-2",
                   ok ? "pointer-events-none text-muted" : "hover:bg-surface-subtle",
                 )}
               >
@@ -136,9 +136,9 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
                   {ok && <Icon name="check" className="size-3.5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cx("block text-[14.5px] font-medium", ok && "line-through decoration-line-strong")}>{s.label}</span>
+                  <span className={cx("block text-14_5 font-medium", ok && "line-through decoration-line-strong")}>{s.label}</span>
                   {!ok && (
-                    <span className="block text-[13px] text-muted">
+                    <span className="block text-13 text-muted">
                       {s.hint}
                       {progress}
                     </span>
@@ -158,12 +158,10 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
 /** Signed-out call to action used on profiles and in feeds. */
 export function SignUpCard({ title, body, onSignUp, compactCard = false }: { title: string; body: string; onSignUp: () => void; compactCard?: boolean }) {
   return (
-    <section
-      className={cx("rounded-[var(--radius-lg)] bg-surface", compactCard ? "flex items-center gap-4 p-4 max-md:flex-col max-md:items-start" : "p-5 md:p-6")}
-    >
+    <section className={cx("rounded-lg bg-surface", compactCard ? "flex items-center gap-4 p-4 max-md:flex-col max-md:items-start" : "p-5 md:p-6")}>
       <div className="min-w-0 flex-1">
-        <h2 className="text-[16px] font-semibold tracking-[-0.02em]">{title}</h2>
-        <p className="mt-1 text-[14px] leading-[1.5] text-muted">{body}</p>
+        <h2 className="text-16 font-semibold tracking-n020">{title}</h2>
+        <p className="mt-1 text-14 leading-150 text-muted">{body}</p>
       </div>
       <button type="button" onClick={onSignUp} className={buttonClass("primary", "md", cx("shrink-0", !compactCard && "mt-4", compactCard && "max-md:w-full"))}>
         Create free account

@@ -19,7 +19,7 @@ export function BackHeader({ title, fallback = "/account", children }: { title: 
       >
         <Icon name="back" className="size-6" />
       </button>
-      <h1 className="min-w-0 flex-1 truncate text-[24px] font-semibold tracking-[-0.03em]">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate text-24 font-semibold tracking-n030">{title}</h1>
       {children}
     </div>
   );

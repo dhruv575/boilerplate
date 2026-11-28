@@ -85,13 +85,7 @@ export function GeneratedCover({ seed, className = "" }: { seed: string; classNa
   const [bg, fg] = PALETTES[h % PALETTES.length];
   const kind = (h >>> 8) % 8;
   return (
-    <svg
-      viewBox="0 0 300 200"
-      preserveAspectRatio="xMidYMid slice"
-      className={`block h-full w-full ${className}`}
-      aria-hidden="true"
-      style={{ background: bg }}
-    >
+    <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" className={`block h-full w-full ${className}`} aria-hidden="true">
       <rect width="300" height="200" fill={bg} />
       <Shape kind={kind} fg={fg} />
     </svg>
@@ -107,7 +101,10 @@ export function Cover({
   priority = false,
   sizes = "160px",
   width,
+  zoom = false,
 }: {
+  /** Scale up slightly on hover of the nearest `group` (category tiles). */
+  zoom?: boolean;
   /** CSS `sizes` for the rendered width; the browser picks from WIDTHS via srcset. */
   sizes?: string;
   /** @deprecated use sizes */
@@ -122,7 +119,10 @@ export function Cover({
   const [failed, setFailed] = useState(false);
   const proxied = !!src?.startsWith("/api/img/");
   return (
-    <div data-cover className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-[var(--image-outline)] ${className}`}>
+    <div
+      data-cover
+      className={`relative shrink-0 overflow-hidden bg-surface outline outline-1 -outline-offset-1 outline-image-outline ${zoom ? "transition-transform duration-200 ease-snap group-hover:scale-103" : ""} ${className}`}
+    >
       {src && !failed ? (
         <img
           src={proxied ? `${src}?w=${fallbackWidth(sizes, width)}` : src}

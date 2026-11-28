@@ -63,7 +63,7 @@ function Section({ id, title, more, children }: { id: string; title: string; mor
   return (
     <section aria-labelledby={id} data-profile-section={id}>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id={id} className="text-[16px] font-semibold tracking-[-0.02em]">
+        <h2 id={id} className="text-16 font-semibold tracking-n020">
           {title}
         </h2>
         {more}
@@ -74,7 +74,7 @@ function Section({ id, title, more, children }: { id: string; title: string; mor
 }
 
 const SeeAll = ({ to }: { to: string }) => (
-  <Link to={to} className="text-[13.5px] text-accent">
+  <Link to={to} className="text-13_5 text-accent">
     See all
   </Link>
 );
@@ -112,7 +112,7 @@ export function ProfileScreen({ handle }: { handle: string }) {
   const name = firstName(d.user.name);
   const resume = owner && me?.onboarding && !me.onboarding.done ? me.onboarding : null;
   return (
-    <div className="shell max-w-[calc(720px+var(--gutter)*2)] pt-[max(20px,env(safe-area-inset-top))] pb-10 md:pt-10">
+    <div className="shell max-w-shell-720 pt-safe-20 pb-10 md:pt-10">
       {data && (
         <Seo
           title={`${data.user.name} (@${data.user.handle})`}
@@ -131,10 +131,10 @@ export function ProfileScreen({ handle }: { handle: string }) {
 
       <div className="mt-8 flex flex-col gap-8">
         {resume && (
-          <section className="flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4">
+          <section className="flex items-center gap-4 rounded-lg bg-surface p-4">
             <div className="min-w-0 flex-1">
-              <h2 className="text-[15px] font-semibold">Finish setting up</h2>
-              <p className="text-[13.5px] text-muted">Step {Math.min(resume.step, 4)} of 4: pick topics and follow a few publications.</p>
+              <h2 className="text-15 font-semibold">Finish setting up</h2>
+              <p className="text-13_5 text-muted">Step {Math.min(resume.step, 4)} of 4: pick topics and follow a few publications.</p>
             </div>
             <Link to="/welcome" className={buttonClass("primary", "sm")}>
               Continue

@@ -28,12 +28,12 @@ export function Friends() {
   if (!user && !sessionLoading) return <Navigate to="/account" replace />;
   const d = data ?? { incoming: [{ ...SAMPLE_PERSON, unseen: false }], outgoing: [], friends: [SAMPLE_PERSON, SAMPLE_PERSON] };
   return (
-    <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
+    <div className="shell max-w-shell-640 pt-safe-12 pb-10 md:pt-10">
       <Seo title="Friends" index={false} />
       <BackHeader title="Friends" />
       <MeasuredSkeleton label="Loading friends" loading={loading || !data}>
         <section aria-labelledby="req" className="mt-4">
-          <h2 id="req" className="text-[13px] text-muted">
+          <h2 id="req" className="text-13 text-muted">
             Requests{d.incoming.length ? ` | ${d.incoming.length}` : ""}
           </h2>
           {d.incoming.length ? (
@@ -46,11 +46,11 @@ export function Friends() {
               />
             ))
           ) : (
-            <p className="py-3 text-[14px] text-muted">No requests right now.</p>
+            <p className="py-3 text-14 text-muted">No requests right now.</p>
           )}
         </section>
         <section aria-labelledby="fr" className="mt-6">
-          <h2 id="fr" className="text-[13px] text-muted">
+          <h2 id="fr" className="text-13 text-muted">
             Your friends{d.friends.length ? ` | ${d.friends.length}` : ""}
           </h2>
           {d.friends.length ? (
@@ -71,7 +71,7 @@ export function Friends() {
         </section>
         {d.outgoing.length > 0 && (
           <section aria-labelledby="sent" className="mt-6">
-            <h2 id="sent" className="text-[13px] text-muted">
+            <h2 id="sent" className="text-13 text-muted">
               Sent
             </h2>
             {d.outgoing.map((p) => (
@@ -89,7 +89,7 @@ export function UserFriends() {
   const { handle = "" } = useParams();
   const { data, loading } = useQuery<{ name: string; friends: FriendPerson[] }>(`/users/${handle}/friends`);
   return (
-    <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
+    <div className="shell max-w-shell-640 pt-safe-12 pb-10 md:pt-10">
       <Seo title="Friends" index={false} />
       <BackHeader title={data ? `${data.name}'s friends` : "Friends"} />
       <MeasuredSkeleton label="Loading friends" loading={loading || !data}>
@@ -97,7 +97,7 @@ export function UserFriends() {
           {(data?.friends ?? [SAMPLE_PERSON, SAMPLE_PERSON]).map((p, i) => (
             <PersonRow key={p.handle ?? i} p={p} />
           ))}
-          {data && !data.friends.length && <p className="py-3 text-[14px] text-muted">No friends yet.</p>}
+          {data && !data.friends.length && <p className="py-3 text-14 text-muted">No friends yet.</p>}
         </div>
       </MeasuredSkeleton>
     </div>
@@ -109,7 +109,7 @@ export function UserRatings() {
   const { handle = "" } = useParams();
   const { data, loading } = useQuery<UserRatingsData>(`/users/${handle}/ratings`);
   return (
-    <div className="shell max-w-[calc(720px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
+    <div className="shell max-w-shell-720 pt-safe-12 pb-10 md:pt-10">
       <Seo title="Ratings" index={false} />
       <BackHeader title={data ? `${data.name}'s ratings` : "Ratings"} />
       <div className="mt-2">
@@ -118,7 +118,7 @@ export function UserRatings() {
         ) : data.items.length ? (
           data.items.map((a) => <RatedRow key={a.id} a={a} />)
         ) : (
-          <p className="py-3 text-[14px] text-muted">No ratings yet.</p>
+          <p className="py-3 text-14 text-muted">No ratings yet.</p>
         )}
       </div>
     </div>

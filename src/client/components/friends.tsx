@@ -97,8 +97,7 @@ export function FriendButton({ handle, name, state, compact = false }: { handle:
     return (
       <Button
         size={size}
-        variant="secondary"
-        className={cx(confirm && "text-danger")}
+        variant={confirm ? "danger" : "secondary"}
         aria-pressed={!confirm}
         onClick={() => {
           if (confirm) return run("remove");
@@ -137,7 +136,7 @@ export function Badge({ n, className }: { n: number; className?: string }) {
   return (
     <span
       className={cx(
-        "num inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[11px] leading-none font-semibold text-white",
+        "num inline-flex h-18px min-w-18px items-center justify-center rounded-full bg-danger px-1 text-11 leading-none font-semibold text-white",
         className,
       )}
     >
@@ -152,13 +151,13 @@ export function PersonRow({ p, right, sub }: { p: { name: string; handle: string
     <>
       <Avatar name={p.name} src={p.image} size={44} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium">{p.name}</span>
-        <span className="block truncate text-[13px] text-muted">{sub ?? (p.handle ? `@${p.handle}` : "")}</span>
+        <span className="block truncate text-15 font-medium">{p.name}</span>
+        <span className="block truncate text-13 text-muted">{sub ?? (p.handle ? `@${p.handle}` : "")}</span>
       </span>
     </>
   );
   return (
-    <div className="flex min-h-[64px] items-center gap-3 border-b border-line py-2.5 last:border-b-0">
+    <div className="flex min-h-64px items-center gap-3 border-b border-line py-2.5 last:border-b-0">
       {p.handle ? (
         <Link to={`/u/${p.handle}`} className="flex min-w-0 flex-1 items-center gap-3">
           {inner}

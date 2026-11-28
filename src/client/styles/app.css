@@ -21,6 +21,217 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
   --ease-out: var(--ease);
+  --color-scrim: var(--scrim);
+  --color-mark: var(--mark);
+  --color-star: var(--star);
+  --color-image-outline: var(--image-outline);
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Type scale in px (root is 15px, so rem steps would drift): text-13, text-13_5 … */
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-12_5: 12.5px;
+  --text-13: 13px;
+  --text-13_5: 13.5px;
+  --text-14: 14px;
+  --text-14_5: 14.5px;
+  --text-15: 15px;
+  --text-15_5: 15.5px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-27: 27px;
+  --text-28: 28px;
+  --text-30: 30px;
+  --text-31: 31px;
+  --text-32: 32px;
+  --text-34: 34px;
+  /* Negative tracking for headings, in thousandths of an em: tracking-n020 = -0.02em. */
+  --tracking-n010: -0.01em;
+  --tracking-n015: -0.015em;
+  --tracking-n020: -0.02em;
+  --tracking-n030: -0.03em;
+  --tracking-n035: -0.035em;
+  --tracking-n040: -0.04em;
+  --tracking-n045: -0.045em;
+  /* Line heights x100: leading-150 = 1.5. */
+  --leading-108: 1.08;
+  --leading-110: 1.1;
+  --leading-115: 1.15;
+  --leading-122: 1.22;
+  --leading-130: 1.3;
+  --leading-135: 1.35;
+  --leading-145: 1.45;
+  --leading-150: 1.5;
+  --leading-155: 1.55;
+  --leading-160: 1.6;
+  --leading-170: 1.7;
+  --leading-px36: 36px;
+  /* Radii: rounded-sm/md/lg are the tokens (--radius-sm, --radius, --radius-lg); rN are fixed px radii for specific geometry. */
+  --radius-md: var(--radius);
+  --radius-r1_5: 1.5px;
+  --radius-r2: 2px;
+  --radius-r3: 3px;
+  --radius-r5: 5px;
+  --radius-r8: 8px;
+  --radius-r10: 10px;
+  --radius-r12: 12px;
+  --radius-r14: 14px;
+  --radius-r18: 18px;
+  --radius-r24: 24px;
+  --radius-r26: 26px;
+  --radius-r28: 28px;
+  --radius-r30: 30px;
+  --shadow-dialog: var(--shadow-dialog);
+  --shadow-segment: 0 1px 2px rgb(0 0 0 / 0.06);
+  /* Fixed lanes (px, independent of the 15px root): tap = the 44px touch target (mobile-web M5). */
+  --spacing-tap: 44px;
+  --spacing-gutter: var(--gutter);
+  --spacing-header: var(--header-h);
+  --spacing-2px: 2px;
+  --spacing-3px: 3px;
+  --spacing-5px: 5px;
+  --spacing-18px: 18px;
+  --spacing-22px: 22px;
+  --spacing-24px: 24px;
+  --spacing-30px: 30px;
+  --spacing-50px: 50px;
+  --spacing-52px: 52px;
+  --spacing-60px: 60px;
+  --spacing-64px: 64px;
+  --spacing-72px: 72px;
+  --spacing-76px: 76px;
+  --spacing-78px: 78px;
+  --spacing-84px: 84px;
+  --spacing-96px: 96px;
+  --spacing-98px: 98px;
+  --spacing-112px: 112px;
+  --spacing-156px: 156px;
+  --spacing-210px: 210px;
+  --spacing-240px: 240px;
+  --spacing-272px: 272px;
+  --spacing-280px: 280px;
+  --spacing-300px: 300px;
+  --spacing-340px: 340px;
+  --spacing-360px: 360px;
+  --spacing-380px: 380px;
+  --spacing-420px: 420px;
+  --spacing-520px: 520px;
+  --spacing-560px: 560px;
+  --spacing-620px: 620px;
+}
+
+/* Named layout utilities for geometry that depends on safe areas, the tab bar or the viewport.
+   Use these instead of arbitrary calc()/max() classes (shadcn/no-arbitrary-values). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe-* {
+  padding-top: max(calc(--value(integer) * 1px), env(safe-area-inset-top));
+}
+@utility pb-safe-* {
+  padding-bottom: max(calc(--value(integer) * 1px), env(safe-area-inset-bottom));
+}
+@utility pl-gutter-safe {
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+}
+@utility pr-gutter-safe {
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
+}
+@utility max-w-shell-* {
+  max-width: calc(--value(integer) * 1px + var(--gutter) * 2);
+}
+@utility max-w-crop {
+  max-width: min(18rem, 42dvh);
+}
+@utility pb-tabbar-clear {
+  padding-bottom: calc(var(--tabbar-h) + 34px + 12px);
+}
+@utility bottom-above-tabbar {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+@utility bottom-toast {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+}
+@utility min-h-below-header {
+  min-height: calc(100dvh - var(--header-h));
+}
+@utility max-h-card-sheet {
+  max-height: calc(var(--visual-viewport-height, 100dvh) - max(20px, env(safe-area-inset-top)) - 10px);
+}
+@utility max-h-drawer {
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+}
+@utility max-h-dialog {
+  max-height: calc(100dvh - 48px);
+}
+@utility w-dialog {
+  width: min(420px, calc(100vw - 32px));
+}
+@utility grid-cols-aside-300 {
+  grid-template-columns: 1fr 300px;
+}
+@utility grid-cols-aside-340 {
+  grid-template-columns: 1fr 340px;
+}
+@utility grid-cols-aside-380 {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+@utility grid-cols-histogram {
+  grid-template-columns: 14px 1fr 30px;
+}
+@utility grid-cols-tabbar {
+  grid-template-columns: 1fr 1fr 1fr 44px;
+}
+@utility content-quote-open {
+  --tw-content: "“";
+  content: var(--tw-content);
+}
+@utility content-quote-close {
+  --tw-content: "”";
+  content: var(--tw-content);
+}
+@utility content-percent {
+  --tw-content: "%";
+  content: var(--tw-content);
+}
+@utility transition-width {
+  transition-property: width;
+  transition-timing-function: var(--tw-ease, var(--ease));
+  transition-duration: var(--tw-duration, var(--dur));
+}
+@utility transition-tab {
+  transition-property: left, width;
+  transition-timing-function: var(--tw-ease, var(--ease));
+  transition-duration: var(--tw-duration, var(--dur));
+}
+@utility transition-toast {
+  transition-property: opacity, translate;
+  transition-timing-function: var(--tw-ease, var(--ease));
+  transition-duration: var(--tw-duration, var(--dur));
+}
+@utility transition-pop {
+  transition-property: opacity, scale;
+  transition-timing-function: var(--tw-ease, var(--ease));
+  transition-duration: var(--tw-duration, var(--dur));
+}
+@utility transition-bar {
+  transition-property: width, background-color;
+  transition-timing-function: var(--tw-ease, var(--ease));
+  transition-duration: var(--tw-duration, var(--dur));
+}
+@utility transition-ink {
+  transition-property: background-color, border-color, color;
+  transition-timing-function: var(--tw-ease, var(--ease));
+  transition-duration: var(--tw-duration, var(--dur));
 }
 
 @layer base {
@@ -255,6 +466,7 @@
 .star-pop {
   display: inline-grid;
   animation: star-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--delay, 0ms);
 }
 @keyframes star-pop {
   from {
@@ -282,6 +494,7 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation: draw-check 220ms var(--ease) forwards;
+  animation-delay: var(--delay, 0s);
 }
 @keyframes draw-check {
   to {
@@ -293,6 +506,12 @@
   transition:
     opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
     translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Swipe-to-dismiss: the drag offset arrives as custom properties (no inline transform). */
+.toast[data-dragging] {
+  translate: var(--drag-x) 0;
+  opacity: var(--drag-o);
+  transition: none;
 }
 .toast[data-state="closed"] {
   opacity: 0;

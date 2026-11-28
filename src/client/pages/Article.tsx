@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useCallback, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 
@@ -23,7 +24,8 @@ function SaveButton({ a, tabIndex }: { a: ArticleDetail; tabIndex?: number }) {
   const { requireSignIn } = useUi();
   return (
     <Button
-      className="h-11 min-w-0 px-1.5 whitespace-nowrap max-md:text-[13.5px]"
+      size="action"
+      className="min-w-0"
       aria-pressed={a.saved}
       tabIndex={tabIndex}
       onClick={async () => {
@@ -49,19 +51,19 @@ function SaveButton({ a, tabIndex }: { a: ArticleDetail; tabIndex?: number }) {
 function Distribution({ a }: { a: ArticleDetail }) {
   const total = a.ratingCount || 1;
   return (
-    <div className="num mt-3.5 grid grid-cols-[14px_1fr_30px] items-center gap-x-2.5 gap-y-1.5 text-[12px] text-muted">
+    <div className="num mt-3.5 grid grid-cols-histogram items-center gap-x-2.5 gap-y-1.5 text-12 text-muted">
       {[5, 4, 3, 2, 1].map((s) => {
         const pct = Math.round((a.distribution[s - 1] / total) * 100);
         return (
           <div key={s} className="contents">
             <span>{s}</span>
-            <i className="relative h-1.5 overflow-hidden rounded-[3px] bg-surface">
+            <i className="relative h-1.5 overflow-hidden rounded-r3 bg-surface">
               <b
-                className="absolute inset-y-0 left-0 rounded-[3px] bg-fg transition-[width] duration-[400ms] ease-out motion-reduce:transition-none"
-                style={{ width: `${pct}%` }}
+                className="absolute inset-y-0 left-0 rounded-r3 bg-fg transition-width duration-400 ease-out motion-reduce:transition-none w-(--pct)"
+                style={{ "--pct": `${pct}%` } as CSSProperties}
               />
             </i>
-            <Ticker value={pct} className="after:content-['%']" />
+            <Ticker value={pct} className="after:content-percent" />
           </div>
         );
       })}
@@ -72,8 +74,8 @@ function Distribution({ a }: { a: ArticleDetail }) {
 /** Meta line: publication | date | ★ avg (n). Publication truncates, date and rating never wrap. */
 function Byline({ a }: { a: ArticleDetail }) {
   return (
-    <div className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted">
-      <PubMark p={a.publication} className="size-[18px] shrink-0 rounded-[5px]" />
+    <div className="flex min-w-0 items-center gap-1.5 text-13 text-muted">
+      <PubMark p={a.publication} className="size-18px shrink-0 rounded-r5" />
       <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
         <Link to={`/p/${a.publication.slug}`} className="min-w-0 truncate hover:text-fg">
           {a.publication.name}
@@ -109,11 +111,11 @@ function Byline({ a }: { a: ArticleDetail }) {
 function ArticleHead({ a }: { a: ArticleDetail }) {
   return (
     <>
-      <Cover priority sizes="760px" src={a.cover} seed={a.publication.name} className="mb-6 aspect-[3/1] w-full rounded-[var(--radius-lg)] max-md:hidden" />
+      <Cover priority sizes="760px" src={a.cover} seed={a.publication.name} className="mb-6 aspect-3/1 w-full rounded-lg max-md:hidden" />
       <div className="flex items-center gap-3.5" data-testid="article-head">
-        <Cover priority sizes="76px" src={a.cover} seed={a.publication.name} className="size-[76px] shrink-0 rounded-[14px] md:hidden" />
+        <Cover priority sizes="76px" src={a.cover} seed={a.publication.name} className="size-76px shrink-0 rounded-r14 md:hidden" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[32px] leading-[1.15] font-semibold tracking-[-0.04em] text-balance max-md:line-clamp-3 max-md:text-[20px] max-md:leading-[1.22] max-md:tracking-[-0.03em]">
+          <h1 className="text-32 leading-115 font-semibold tracking-n040 text-balance max-md:line-clamp-3 max-md:text-20 max-md:leading-122 max-md:tracking-n030">
             {a.title}
           </h1>
           <div className="mt-1.5 md:mt-3">
@@ -127,10 +129,10 @@ function ArticleHead({ a }: { a: ArticleDetail }) {
 
 /** Community average for the ratings panel: "3.0 | 1 rating" or "No ratings yet". */
 export function AvgInline({ a }: { a: { avg: number | null; ratingCount: number } }) {
-  if (!a.ratingCount) return <span className="shrink-0 text-[13px] text-muted">No ratings yet</span>;
+  if (!a.ratingCount) return <span className="shrink-0 text-13 text-muted">No ratings yet</span>;
   return (
-    <span className="num inline-flex shrink-0 items-baseline gap-1.5 text-[13px] text-muted">
-      <b className="text-[20px] leading-none font-semibold tracking-[-0.04em] text-fg">
+    <span className="num inline-flex shrink-0 items-baseline gap-1.5 text-13 text-muted">
+      <b className="text-20 leading-none font-semibold tracking-n040 text-fg">
         <Ticker value={a.avg ?? 0} decimals={1} />
       </b>
       <Sep className="mx-0.5" />
@@ -140,13 +142,13 @@ export function AvgInline({ a }: { a: { avg: number | null; ratingCount: number 
 }
 
 /** Rate | Read | Save share the width; Share is a square icon. Never wraps at 390px. */
-const ROW = "mt-5 grid grid-cols-[1fr_1fr_1fr_44px] gap-2";
+const ROW = "mt-5 grid grid-cols-tabbar gap-2";
 
 function ArticleSkeleton() {
   const a = SAMPLE_DETAIL;
   return (
     <MeasuredSkeleton label="Loading article">
-      <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] md:grid-cols-[1fr_340px]">
+      <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 md:grid-cols-aside-340">
         <article>
           <ArticleHead a={a} />
           <div className={ROW}>
@@ -157,7 +159,7 @@ function ArticleSkeleton() {
           </div>
         </article>
         <aside className="max-md:hidden">
-          <div className="h-[300px] rounded-[var(--radius-lg)] border border-line" />
+          <div className="h-300px rounded-lg border border-line" />
         </aside>
       </div>
     </MeasuredSkeleton>
@@ -209,7 +211,7 @@ export function Article() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Read on Substack"
-      className={buttonClass("secondary", "md", "h-11 min-w-0 px-2 whitespace-nowrap")}
+      className={buttonClass("secondary", "action", "min-w-0")}
       tabIndex={tab(sticky)}
     >
       Read <span aria-hidden="true">↗</span>
@@ -218,7 +220,8 @@ export function Article() {
   const rateButton = (sticky?: boolean) => (
     <Button
       variant="primary"
-      className="h-11 min-w-0 px-2 whitespace-nowrap"
+      size="action"
+      className="min-w-0"
       aria-label={a.myStars ? `Your rating: ${a.myStars} stars. Change` : "Rate"}
       tabIndex={tab(sticky)}
       onClick={openRate}
@@ -228,7 +231,7 @@ export function Article() {
   );
 
   return (
-    <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-[max(12px,env(safe-area-inset-top))] max-md:pb-[72px] md:grid-cols-[1fr_340px]">
+    <div className="shell grid gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 max-md:pb-72px md:grid-cols-aside-340">
       <Seo
         title={`${a.title} | ${a.publication.name}`}
         description={a.subtitle || a.excerpt || `${a.title}, from ${a.publication.name}.`}
@@ -241,16 +244,16 @@ export function Article() {
           {rateButton()}
           {readLink()}
           <SaveButton a={a} />
-          <Button variant="secondary" className="h-11! w-11 px-0" aria-label="Share" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
+          <Button variant="secondary" size="icon" aria-label="Share" onClick={() => shareLink(a.title, `/a/${a.id}`)}>
             <Icon name="share" className="size-4" />
           </Button>
         </div>
 
-        {a.excerpt && <p className="mt-6 max-w-[620px] text-[16px] leading-[1.7] text-muted-strong">{a.excerpt}</p>}
+        {a.excerpt && <p className="mt-6 max-w-620px text-16 leading-170 text-muted-strong">{a.excerpt}</p>}
 
         {a.friendRatings.length > 0 && (
           <section aria-labelledby="friend-ratings" className="mt-8">
-            <h2 id="friend-ratings" className="text-[16px] font-medium tracking-[-0.02em]">
+            <h2 id="friend-ratings" className="text-16 font-medium tracking-n020">
               Rated by your friends
             </h2>
             <ul className="mt-2 flex flex-col">
@@ -259,13 +262,13 @@ export function Article() {
                   <Avatar name={r.user.name} src={r.user.image} size={32} />
                   <span className="min-w-0 flex-1">
                     {r.user.handle ? (
-                      <Link to={`/u/${r.user.handle}`} className="block truncate text-[14px] font-medium hover:underline">
+                      <Link to={`/u/${r.user.handle}`} className="block truncate text-14 font-medium hover:underline">
                         {r.user.name}
                       </Link>
                     ) : (
-                      <span className="block truncate text-[14px] font-medium">{r.user.name}</span>
+                      <span className="block truncate text-14 font-medium">{r.user.name}</span>
                     )}
-                    {r.note && <span className="clamp-2 block text-[13.5px] leading-[1.45] text-muted-strong">“{r.note}”</span>}
+                    {r.note && <span className="clamp-2 block text-13_5 leading-145 text-muted-strong">“{r.note}”</span>}
                   </span>
                   <StarRow value={r.stars} />
                 </li>
@@ -274,11 +277,11 @@ export function Article() {
           </section>
         )}
 
-        <h2 className="mt-10 mb-1 text-[18px] font-medium tracking-[-0.02em]">Notes from readers</h2>
+        <h2 className="mt-10 mb-1 text-18 font-medium tracking-n020">Notes from readers</h2>
         {a.notes.length ? (
           a.notes.map((n) => (
-            <div key={`${n.user.handle ?? n.user.name}-${n.createdAt}`} className="border-b border-line py-3.5 text-[14px] leading-[1.5] last:border-b-0">
-              <div className="mb-1.5 flex items-center gap-2 text-[13px]">
+            <div key={`${n.user.handle ?? n.user.name}-${n.createdAt}`} className="border-b border-line py-3.5 text-14 leading-150 last:border-b-0">
+              <div className="mb-1.5 flex items-center gap-2 text-13">
                 <Avatar name={n.user.name} src={n.user.image} size={22} />
                 {n.user.handle ? (
                   <Link to={`/u/${n.user.handle}`} className="font-medium hover:underline">
@@ -297,17 +300,17 @@ export function Article() {
             </div>
           ))
         ) : (
-          <p className="py-3.5 text-[14px] text-muted">No notes yet. Rate it and leave the first one.</p>
+          <p className="py-3.5 text-14 text-muted">No notes yet. Rate it and leave the first one.</p>
         )}
       </article>
 
       {!mobile && (
-        <aside className="self-start md:sticky md:top-[84px]">
-          <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            <h2 className="mb-1 flex items-baseline justify-between text-[16px] font-medium tracking-[-0.02em]">
+        <aside className="self-start md:sticky md:top-84px">
+          <div className="rounded-lg border border-line p-5">
+            <h2 className="mb-1 flex items-baseline justify-between text-16 font-medium tracking-n020">
               Ratings <AvgInline a={a} />
             </h2>
-            {a.ratingCount > 0 ? <Distribution a={a} /> : <p className="mt-2 text-[14px] text-muted">Be the first to rate it.</p>}
+            {a.ratingCount > 0 ? <Distribution a={a} /> : <p className="mt-2 text-14 text-muted">Be the first to rate it.</p>}
           </div>
         </aside>
       )}
@@ -315,7 +318,7 @@ export function Article() {
       {mobile && (
         <div
           className={cx(
-            "fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-30 border-t border-line bg-bg px-[var(--gutter)] py-2 transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+            "fixed inset-x-0 bottom-above-tabbar z-30 border-t border-line bg-bg px-gutter py-2 transition-toast duration-200 ease-snap motion-reduce:transition-none",
             blockVisible ? "pointer-events-none translate-y-2 opacity-0" : "opacity-100",
           )}
           aria-hidden={blockVisible}

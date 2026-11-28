@@ -1,6 +1,6 @@
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/react/tabs";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cx } from "./primitives";
 
@@ -22,20 +22,12 @@ export function PillTabs<T extends string>({
   return (
     <Tabs value={value} onValueChange={(v) => onChange(v as T)}>
       <TabsList aria-label={label} className={cx("no-scrollbar relative isolate flex gap-1.5 overflow-x-auto", className)}>
-        <TabsIndicator
-          className="absolute -z-10 rounded-full bg-fg transition-[left,width] duration-200 ease-out not-data-visible:hidden"
-          style={{
-            left: "var(--active-tab-left)",
-            width: "var(--active-tab-width)",
-            top: "var(--active-tab-top)",
-            height: "var(--active-tab-height)",
-          }}
-        />
+        <TabsIndicator className="absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-fg transition-tab duration-200 ease-out not-data-visible:hidden" />
         {options.map((o) => (
           <TabsTab
             key={o.value}
             value={o.value}
-            className="press inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap text-muted-strong data-selected:text-bg max-md:h-9"
+            className="press inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-13_5 font-medium whitespace-nowrap text-muted-strong data-selected:text-bg max-md:h-9"
           >
             {o.label}
           </TabsTab>
@@ -53,7 +45,7 @@ export function Segmented<T extends string>({
   options,
   label,
   className,
-  activeClass = "bg-[var(--raised)] text-fg",
+  activeClass = "bg-raised text-fg",
 }: {
   value: T | null;
   onChange: (v: T | null) => void;
@@ -67,30 +59,24 @@ export function Segmented<T extends string>({
       aria-label={label}
       value={value}
       onValueChange={(v) => onChange(v as T | null)}
-      className={cx("relative isolate grid rounded-[var(--radius)] bg-surface p-[3px]", className)}
-      style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}
+      className={cx("relative isolate grid grid-cols-(--cols) rounded-md bg-surface p-3px", className)}
+      style={{ "--cols": `repeat(${options.length}, 1fr)` } as CSSProperties}
     >
       <SegmentedControlIndicator
         className={cx(
-          "absolute -z-10 rounded-[var(--radius-sm)] transition-[left,width] duration-200 ease-out not-data-visible:hidden",
-          "[box-shadow:0_1px_2px_rgb(0_0_0/0.06)]",
+          "absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) -z-10 h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-sm transition-tab duration-200 ease-out not-data-visible:hidden",
+          "shadow-segment",
           // No value → no indicator. The SDK can leave it parked on the last item, which
           // read as "Shelved" pre-selected on an untouched article.
           value == null && "hidden",
           activeClass,
         )}
-        style={{
-          left: "var(--segmented-control-indicator-left)",
-          width: "var(--segmented-control-indicator-width)",
-          top: "var(--segmented-control-indicator-top)",
-          height: "var(--segmented-control-indicator-height)",
-        }}
       />
       {options.map((o) => (
         <SegmentedControlItem
           key={o.value}
           value={o.value}
-          className="press flex h-8 cursor-pointer items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[13px] text-muted-strong data-checked:font-medium data-checked:text-fg max-md:h-11"
+          className="press flex h-8 cursor-pointer items-center justify-center gap-1 rounded-sm text-13 text-muted-strong data-checked:font-medium data-checked:text-fg max-md:h-11"
         >
           {o.label}
         </SegmentedControlItem>

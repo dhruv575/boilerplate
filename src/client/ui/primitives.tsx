@@ -4,7 +4,7 @@
  * @ui-sdk directly, so swapping a primitive touches one file.
  */
 import { AvatarFallback, AvatarImage, Avatar as SdkAvatar } from "@ui-sdk/react/avatar";
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import { forwardRef } from "react";
 
 import { GeneratedCover } from "./Cover";
@@ -13,21 +13,28 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /* ---------- Button ---------- */
 
-type Variant = "primary" | "secondary" | "ghost" | "accent";
+/** `danger`: the secondary outline in danger ink, for a confirm-to-remove state. */
+type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger";
 /** `sheet`: the equal-width footer pair of a card sheet (Cosign: 52px, 14px radius, not a pill). */
-type Size = "sm" | "md" | "lg" | "sheet";
+/** `form`: full-width drawer submit (pill on phones). `hero`: onboarding step CTA. `action`: one button in the article action row (44px, tight padding). `icon`: square icon-only button in an action row. */
+type Size = "sm" | "md" | "lg" | "sheet" | "form" | "hero" | "action" | "icon";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-fg text-bg hover:opacity-90",
   accent: "bg-accent text-white hover:opacity-90",
   secondary: "border border-line-strong text-fg hover:bg-surface-subtle",
   ghost: "text-muted-strong hover:bg-surface hover:text-fg",
+  danger: "border border-line-strong text-danger hover:bg-surface-subtle",
 };
 const SIZES: Record<Size, string> = {
-  sm: "h-[30px] px-3 text-[13px] rounded-[var(--radius)] max-md:min-h-[44px] max-md:h-auto",
-  md: "h-9 px-4 text-[14px] rounded-[var(--radius)] max-md:h-11",
-  lg: "h-[50px] px-5 text-[16px] rounded-[24px]",
-  sheet: "h-[52px] px-5 text-[16px] rounded-[14px]",
+  sm: "h-30px px-3 text-13 rounded-md max-md:min-h-tap max-md:h-auto",
+  md: "h-9 px-4 text-14 rounded-md max-md:h-tap",
+  lg: "h-50px px-5 text-16 rounded-r24",
+  sheet: "h-52px px-5 text-16 rounded-r14 disabled:opacity-35",
+  form: "h-11 px-4 text-14 rounded-md max-md:h-50px max-md:rounded-r24",
+  hero: "h-52px px-5 text-15 rounded-r26",
+  action: "h-tap px-2 text-14 rounded-md max-md:px-1.5 max-md:text-13_5",
+  icon: "size-tap p-0 rounded-md",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }>(function Button(
@@ -133,7 +140,7 @@ export function Icon({
 export function AvgStars({ avg, count, className }: { avg: number | null; count?: number; className?: string }) {
   if (avg == null) return null;
   return (
-    <span className={cx("inline-flex items-center gap-1 text-[var(--star)]", className)}>
+    <span className={cx("inline-flex items-center gap-1 text-star", className)}>
       <StarIcon className="size-3" />
       <span className="num text-muted">{avg.toFixed(1)}</span>
       {count != null && <span className="sr-only">from {count} ratings</span>}
@@ -143,7 +150,7 @@ export function AvgStars({ avg, count, className }: { avg: number | null; count?
 
 export function StarRow({ value, size = "size-3.5" }: { value: number; size?: string }) {
   return (
-    <span className="inline-flex gap-0.5 text-[var(--star)]" role="img" aria-label={`${value} out of 5 stars`}>
+    <span className="inline-flex gap-0.5 text-star" role="img" aria-label={`${value} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <StarIcon key={i} filled={i <= value} className={size} />
       ))}
@@ -161,7 +168,10 @@ export function Avatar({ name, src, size = 30 }: { name: string; src?: string | 
     .slice(0, 2)
     .toUpperCase();
   return (
-    <SdkAvatar className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface" style={{ width: size, height: size }}>
+    <SdkAvatar
+      className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-surface size-(--avatar)"
+      style={{ "--avatar": `${size}px` } as CSSProperties}
+    >
       {src && <AvatarImage src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <AvatarFallback className="absolute inset-0 grid place-items-center">
         <span className="absolute inset-0">

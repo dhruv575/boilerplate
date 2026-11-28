@@ -32,7 +32,7 @@ export function SheetEntityTitle({ prefix, a }: { prefix: string; a: ArticleDeta
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="shrink-0">{prefix}</span>
-      <Cover src={a.cover} seed={a.publication.name} sizes="28px" className="size-7 shrink-0 rounded-[8px]" />
+      <Cover src={a.cover} seed={a.publication.name} sizes="28px" className="size-7 shrink-0 rounded-r8" />
       <span className="min-w-0 truncate">{a.title}</span>
     </span>
   );
@@ -92,12 +92,12 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
   if (stage === "done") {
     return (
       <div role="status" aria-live="polite" className="rise-in flex flex-col items-center pt-5 pb-3 text-center">
-        <span className="grid size-12 place-items-center rounded-full bg-[var(--raised)] text-success">
+        <span className="grid size-12 place-items-center rounded-full bg-raised text-success">
           <DrawnCheck className="size-6" delay={0.05} />
         </span>
-        <p className="mt-3 text-[17px] font-semibold tracking-[-0.02em]">Rated</p>
+        <p className="mt-3 text-17 font-semibold tracking-n020">Rated</p>
         {stars != null && <StarRow value={stars} size="size-4" />}
-        <p className="mt-1.5 text-[14px] text-muted">{note.trim() ? "Your note is on the article" : "On your Read shelf"}</p>
+        <p className="mt-1.5 text-14 text-muted">{note.trim() ? "Your note is on the article" : "On your Read shelf"}</p>
       </div>
     );
   }
@@ -110,14 +110,14 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
       {!noting && (
         <div className={cx("pt-4 pb-2", stars === a.myStars && "rise-in")}>
           <StarPicker value={stars} onChange={rate} size="size-11" className="justify-center gap-1" />
-          <p className={cx("mt-2 text-center text-[15px]", stars ? "text-fg" : "text-muted")} aria-live="polite">
+          <p className={cx("mt-2 text-center text-15", stars ? "text-fg" : "text-muted")} aria-live="polite">
             {stars ? STAR_WORDS[stars] : "Tap a star to rate"}
           </p>
           {a.myStars != null && (
-            <div className="mt-2 flex justify-center gap-5 text-[14px]">
+            <div className="mt-2 flex justify-center gap-5 text-14">
               <button
                 type="button"
-                className="min-h-[44px] text-muted hover:text-fg"
+                className="min-h-tap text-muted hover:text-fg"
                 onClick={() => {
                   focusNote();
                   setStage("note");
@@ -127,7 +127,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
               </button>
               <button
                 type="button"
-                className="min-h-[44px] text-muted hover:text-danger"
+                className="min-h-tap text-muted hover:text-danger"
                 onClick={async () => {
                   const prev = stars;
                   setStars(null);
@@ -155,7 +155,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
         }}
       >
         {stars != null && (
-          <p className="-mt-0.5 flex items-center gap-2 text-[13px] text-muted">
+          <p className="-mt-0.5 flex items-center gap-2 text-13 text-muted">
             <StarRow value={stars} size="size-3.5" />
             {STAR_WORDS[stars]}
           </p>
@@ -182,7 +182,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !unchanged) void saveNote();
           }}
         />
-        <div className="mt-2 flex min-h-5 items-center justify-end text-[12px]">
+        <div className="mt-2 flex min-h-5 items-center justify-end text-12">
           {left <= 40 && (
             <span className={cx("num", left <= 10 ? "text-fg" : "text-muted")} aria-live="polite">
               {left}
@@ -190,7 +190,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
           )}
         </div>
         {error && (
-          <p role="alert" className="mt-1 text-[13px] text-danger">
+          <p role="alert" className="mt-1 text-13 text-danger">
             {error}
           </p>
         )}
@@ -202,7 +202,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
             type="submit"
             variant="primary"
             size="sheet"
-            className="w-full disabled:opacity-35"
+            className="w-full"
             disabled={savingNote || unchanged}
             aria-busy={savingNote}
             tabIndex={noting ? undefined : -1}

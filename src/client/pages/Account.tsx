@@ -32,10 +32,10 @@ export function Account() {
 
   if (!user && !sessionLoading) {
     return (
-      <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(20px,env(safe-area-inset-top))] pb-10 md:pt-12">
+      <div className="shell max-w-shell-640 pt-safe-20 pb-10 md:pt-12">
         <Seo title="Account" index={false} />
-        <h1 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.04em]">Your reading, in one place</h1>
-        <p className="mt-2 text-[15px] leading-[1.55] text-muted">
+        <h1 className="text-30 leading-110 font-semibold tracking-n040">Your reading, in one place</h1>
+        <p className="mt-2 text-15 leading-155 text-muted">
           Rate the Substack articles you read, keep a shelf, follow publications and see what other readers think.
         </p>
         <div className="mt-6 grid grid-cols-2 gap-2.5 md:flex">
@@ -54,7 +54,7 @@ export function Account() {
   const handle = user?.handle ?? data?.user.handle;
   if (handle) return <ProfileScreen handle={handle} />;
   return (
-    <div className="shell max-w-[calc(720px+var(--gutter)*2)] pt-[max(20px,env(safe-area-inset-top))] pb-10 md:pt-10">
+    <div className="shell max-w-shell-720 pt-safe-20 pb-10 md:pt-10">
       <Seo title="Your account" index={false} />
       <MeasuredSkeleton label="Loading your account" loading={loading || sessionLoading || !data}>
         <ProfileHeader user={SAMPLE_ME.user} stats={profileStats(SAMPLE_ME, true)} />
@@ -68,7 +68,7 @@ export function AccountSettings() {
   const { user, loading } = useSession();
   if (!user && !loading) return <Navigate to="/account" replace />;
   return (
-    <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-[max(12px,env(safe-area-inset-top))] pb-10 md:pt-10">
+    <div className="shell max-w-shell-640 pt-safe-12 pb-10 md:pt-10">
       <Seo title="Settings" index={false} />
       <BackHeader title="Settings" />
       <Settings signedIn className="mt-4" />
@@ -86,21 +86,21 @@ const THEMES: { value: ThemePref; label: string }[] = [
 function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolean; className?: string }) {
   const { openAddPublication } = useUi();
   const theme = useTheme();
-  const row = "flex min-h-[52px] w-full items-center justify-between gap-3 px-4 text-left text-[15px] hover:bg-surface-subtle";
+  const row = "flex min-h-52px w-full items-center justify-between gap-3 px-4 text-left text-15 hover:bg-surface-subtle";
   return (
     <div className={cx("flex flex-col gap-6", className)}>
       <section aria-labelledby="appearance">
-        <h2 id="appearance" className="mb-2 px-1 text-[13px] text-muted">
+        <h2 id="appearance" className="mb-2 px-1 text-13 text-muted">
           Appearance
         </h2>
         <Segmented label="Theme" value={theme.pref} onChange={(v) => v && setTheme(v)} options={THEMES} />
       </section>
       {signedIn && (
         <section aria-labelledby="acct">
-          <h2 id="acct" className="mb-2 px-1 text-[13px] text-muted">
+          <h2 id="acct" className="mb-2 px-1 text-13 text-muted">
             Account
           </h2>
-          <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line [&>*+*]:border-t [&>*+*]:border-line">
+          <div className="overflow-hidden rounded-lg border border-line [&>*+*]:border-t [&>*+*]:border-line">
             <Link to="/following" className={row}>
               Publications you follow <Icon name="chevron" className="size-4 text-muted" />
             </Link>
@@ -147,7 +147,7 @@ export function EditProfile() {
   const { data } = useQuery<MeProfile>(user ? "/me/profile" : null);
   if (!data) {
     return (
-      <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-10">
+      <div className="shell max-w-shell-640 pt-10">
         <Seo title="Edit profile" index={false} />
         <MeasuredSkeleton label="Loading profile">
           <ProfileHeader user={SAMPLE_ME.user} />
@@ -184,10 +184,10 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
   }
 
   return (
-    <div className="shell max-w-[calc(880px+var(--gutter)*2)] pt-[max(16px,env(safe-area-inset-top))] pb-12 md:pt-10">
+    <div className="shell max-w-shell-880 pt-safe-16 pb-12 md:pt-10">
       <Seo title="Edit profile" index={false} />
       <BackHeader title="Edit profile" />
-      <div className="mt-6 grid gap-10 md:grid-cols-[1fr_300px]">
+      <div className="mt-6 grid gap-10 md:grid-cols-aside-300">
         <form
           className="flex flex-col gap-5"
           onSubmit={(e) => {
@@ -226,11 +226,11 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
               rows={3}
               placeholder="What do you like to read?"
               onChange={(e) => setBio(e.currentTarget.value)}
-              className="min-h-[96px]"
+              className="min-h-96px"
             />
           </Field>
           {error && (
-            <p role="alert" className="text-[13px] text-danger">
+            <p role="alert" className="text-13 text-danger">
               {error}
             </p>
           )}
@@ -245,8 +245,8 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
           </div>
         </form>
         <aside aria-label="Preview">
-          <p className="mb-3 text-[13px] text-muted">Preview</p>
-          <div className="rounded-[var(--radius-lg)] border border-line p-5">
+          <p className="mb-3 text-13 text-muted">Preview</p>
+          <div className="rounded-lg border border-line p-5">
             <ProfileHeader
               as="h2"
               user={{ name: name.trim(), handle: h.value || null, bio: bio.trim() || null, image }}
@@ -276,7 +276,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-medium">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-14 font-medium">
         {label}
       </label>
       {children}
@@ -285,7 +285,7 @@ function Field({
           id={`${htmlFor}-hint`}
           aria-live="polite"
           className={cx(
-            "mt-1.5 text-[12.5px]",
+            "mt-1.5 text-12_5",
             tone === "danger" ? "text-danger" : tone === "success" ? "text-success" : "text-muted",
             htmlFor === "bio" && "num text-right",
           )}

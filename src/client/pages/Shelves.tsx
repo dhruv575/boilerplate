@@ -38,9 +38,9 @@ export function Shelves() {
   if (!sessionLoading && !user) return <SignedOut what="shelves" />;
   const label = (s: ShelfStatus, name: string) => `${name}${data ? ` ${data.counts[s]}` : ""}`;
   return (
-    <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+    <div className="shell max-w-shell-820 pt-9 max-md:pt-safe-16">
       <Seo title="Your shelves" index={false} />
-      <h1 className="text-[30px] font-semibold tracking-[-0.04em]">Shelves</h1>
+      <h1 className="text-30 font-semibold tracking-n040">Shelves</h1>
       <PillTabs
         label="Shelf"
         value={status}
@@ -78,10 +78,10 @@ export function Following() {
   const { data, loading } = useQuery<{ publications: PublicationSummary[] }>(user ? "/me/following" : null);
   if (!sessionLoading && !user) return <SignedOut what="follows" />;
   return (
-    <div className="shell max-w-[calc(640px+var(--gutter)*2)] pt-9">
+    <div className="shell max-w-shell-640 pt-9">
       <Seo title="Following" index={false} />
       <div className="flex items-center justify-between">
-        <h1 className="text-[30px] font-semibold tracking-[-0.04em]">Following</h1>
+        <h1 className="text-30 font-semibold tracking-n040">Following</h1>
         <Button onClick={openAddPublication}>
           <Icon name="plus" className="size-4" /> Add by URL
         </Button>

@@ -106,7 +106,42 @@
     "no-underscore-dangle": "off",
     "import/no-unassigned-import": "off",
     "unicorn/require-module-specifiers": "off",
-    "unicorn/prefer-add-event-listener": "off"
+    "unicorn/prefer-add-event-listener": "off",
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["layout"],
+        "message": {
+          "spacing": "{{component}} owns its padding and gaps (ui U4: call-site className is for layout; looks are named variants on the owner). Use a size: {{sizes|none defined}} (defined in {{file}}); put space around it with margin here or gap on the parent ({{around}}). Need a new size? Add it to the owner's SIZES map with a one-line comment.",
+          "default": "\"{{className}}\" restyles <{{component}}> ({{category}}) (ui U4: call-site className is for layout; looks are named variants on the owner). Use a variant: {{variants|none defined}} ({{file}}). If none fits, add a named variant beside the owner and update every caller that was faking it."
+        },
+        "contracts": [
+          {
+            "pattern": "^(Icon|StarIcon|Spinner|DrawnCheck)$",
+            "allow": ["layout", "text-color"],
+            "message": {
+              "default": "<{{component}}> callers may set size and ink (text-* colors) only; \"{{className}}\" is {{category}} (ui U4: call-site className is for layout; looks are named variants on the owner)."
+            }
+          },
+          {
+            "pattern": "^(Cover|GeneratedCover|PubMark|SkeletonBlock)$",
+            "allow": ["layout", "rounded", "rounded-t", "rounded-b"],
+            "message": {
+              "default": "<{{component}}> callers may set its box (size, aspect, placement) and corner radius only; \"{{className}}\" is {{category}} (ui U4: call-site className is for layout; looks are named variants on the owner). Hover zoom etc. belongs in a Cover prop."
+            }
+          },
+          {
+            "pattern": "^StarPicker$",
+            "allow": ["layout", "gap"]
+          }
+        ]
+      }
+    ],
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-arbitrary-values": "error",
+    "shadcn/no-inline-styles": "error",
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/require-static-classes": "error"
   },
   "overrides": [
     {
@@ -115,5 +150,13 @@
         "node": true
       }
     }
-  ]
+  ],
+  "jsPlugins": ["@shadcn/lint"],
+  "settings": {
+    "shadcn": {
+      "componentImports": ["(^|/)ui/[A-Za-z-]+$"],
+      "mergeFunctions": ["cx"],
+      "note": "Design rules: .agents/skills/ui/SKILL.md and react-design/SKILL.md; coverage map: lint/coverage.json."
+    }
+  }
 }

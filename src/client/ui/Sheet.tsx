@@ -60,23 +60,23 @@ export function Sheet({
       onClick={() => onOpenChange(false)}
       className="press -mr-2.5 grid size-11 shrink-0 place-items-center rounded-full text-fg hover:bg-surface"
     >
-      <Icon name="close" className="size-[22px]" />
+      <Icon name="close" className="size-22px" />
     </button>
   );
   if (mobile && card) {
     return (
       <Drawer open={shown} onOpenChange={(o) => onOpenChange(o)}>
-        <DrawerBackdrop className="fixed inset-0 bg-[var(--scrim)]" />
+        <DrawerBackdrop className="fixed inset-0 bg-scrim" />
         {/* The SDK positions DrawerContent edge to edge; it stays transparent and the card is inside it. */}
         <DrawerContent
           aria-label={label}
           data-sheet="card"
-          className="!m-0 !rounded-none !border-0 !bg-transparent !shadow-none !px-2.5 !pt-0 !pb-[max(10px,env(safe-area-inset-bottom))] outline-none"
+          className="!m-0 !rounded-none !border-0 !bg-transparent !shadow-none !px-2.5 !pt-0 !pb-safe-10 outline-none"
         >
-          <div className="flex max-h-[calc(var(--visual-viewport-height,100dvh)-max(20px,env(safe-area-inset-top))-10px)] flex-col rounded-[30px] bg-surface pt-2 pb-4 text-fg">
+          <div className="flex max-h-card-sheet flex-col rounded-r30 bg-surface pt-2 pb-4 text-fg">
             <div aria-hidden="true" className="mx-auto h-1 w-8 shrink-0 rounded-full bg-line-strong" />
             <div className="flex shrink-0 items-center gap-2 pt-2 pr-4 pl-6">
-              <DrawerTitle className="min-w-0 flex-1 text-[19px] font-medium tracking-[-0.02em]">{title}</DrawerTitle>
+              <DrawerTitle className="min-w-0 flex-1 text-19 font-medium tracking-n020">{title}</DrawerTitle>
               {close}
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6">{children}</div>
@@ -89,33 +89,33 @@ export function Sheet({
   if (mobile) {
     return (
       <Drawer open={shown} onOpenChange={(o) => onOpenChange(o)}>
-        <DrawerBackdrop className="fixed inset-0 bg-[var(--scrim)]" />
+        <DrawerBackdrop className="fixed inset-0 bg-scrim" />
         <DrawerContent
           aria-label={label}
-          className={`flex max-h-[calc(100dvh-max(12px,env(safe-area-inset-top)))] w-full flex-col rounded-t-[28px] bg-surface pt-2.5 text-fg outline-none ${footer ? "" : "pb-[max(34px,env(safe-area-inset-bottom))]"}`}
+          className={`flex max-h-drawer w-full flex-col rounded-t-r28 bg-surface pt-2.5 text-fg outline-none ${footer ? "" : "pb-safe-34"}`}
         >
-          <div aria-hidden="true" className="mx-auto mb-[18px] h-1 w-9 shrink-0 rounded-full bg-line-strong" />
-          <DrawerTitle className="shrink-0 px-[22px] text-center text-[17px] font-semibold tracking-[-0.02em]">{title}</DrawerTitle>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[22px]">{children}</div>
-          {footer && <div className="shrink-0 border-t border-line px-[22px] pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">{footer}</div>}
+          <div aria-hidden="true" className="mx-auto mb-18px h-1 w-9 shrink-0 rounded-full bg-line-strong" />
+          <DrawerTitle className="shrink-0 px-22px text-center text-17 font-semibold tracking-n020">{title}</DrawerTitle>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-22px">{children}</div>
+          {footer && <div className="shrink-0 border-t border-line px-22px pt-3 pb-safe-16">{footer}</div>}
         </DrawerContent>
       </Drawer>
     );
   }
   return (
     <Dialog open={shown} onOpenChange={(o) => onOpenChange(o)}>
-      <DialogBackdrop className="fixed inset-0 bg-[var(--scrim)] transition-opacity duration-200 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-0" />
+      <DialogBackdrop className="fixed inset-0 bg-scrim transition-opacity duration-200 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-0" />
       <DialogContent
         aria-label={label}
-        className="fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-48px)] w-[min(420px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[14px] bg-bg text-fg [box-shadow:var(--shadow-dialog)] outline-none transition-[opacity,scale] duration-200 ease-out data-starting-style:scale-[0.97] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-0"
+        className="fixed top-1/2 left-1/2 flex max-h-dialog w-dialog -translate-x-1/2 -translate-y-1/2 flex-col rounded-r14 bg-bg text-fg shadow-dialog outline-none transition-pop duration-200 ease-out data-starting-style:scale-97 data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-0"
       >
         {card ? (
           <div className="flex shrink-0 items-center gap-2 pt-4 pr-4 pl-6">
-            <DialogTitle className="min-w-0 flex-1 text-[18px] font-medium tracking-[-0.02em]">{title}</DialogTitle>
+            <DialogTitle className="min-w-0 flex-1 text-18 font-medium tracking-n020">{title}</DialogTitle>
             {close}
           </div>
         ) : (
-          <DialogTitle className="shrink-0 px-6 pt-6 text-[18px] font-semibold tracking-[-0.02em]">{title}</DialogTitle>
+          <DialogTitle className="shrink-0 px-6 pt-6 text-18 font-semibold tracking-n020">{title}</DialogTitle>
         )}
         <div className={`min-h-0 flex-1 overflow-y-auto px-6 ${footer ? "pb-2" : "pb-6"}`}>{children}</div>
         {footer && <div className="shrink-0 px-6 pt-2 pb-6">{footer}</div>}

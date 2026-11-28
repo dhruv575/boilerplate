@@ -65,16 +65,16 @@ function Flow({ saved }: { saved: Onboarding | null }) {
   };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col px-[var(--gutter)] pt-[max(18px,env(safe-area-inset-top))] pb-6 md:min-h-[calc(100dvh-var(--header-h))] md:pt-10">
+    <div className="mx-auto flex min-h-dvh w-full max-w-520px flex-col px-gutter pt-safe-18 pb-6 md:min-h-below-header md:pt-10">
       <Seo title="Welcome" index={false} />
       <div className="flex items-center justify-between">
-        <span className="text-[16px] font-medium tracking-[-0.03em]">Stxcks</span>
-        <button type="button" onClick={later} className="min-h-[44px] px-1 text-[14px] text-muted hover:text-fg">
+        <span className="text-16 font-medium tracking-n030">Stxcks</span>
+        <button type="button" onClick={later} className="min-h-tap px-1 text-14 text-muted hover:text-fg">
           I'll do this later
         </button>
       </div>
       <div
-        className="flex justify-center gap-[5px] pt-3 pb-2"
+        className="flex justify-center gap-5px pt-3 pb-2"
         role="progressbar"
         aria-valuemin={1}
         aria-valuemax={TOTAL}
@@ -86,7 +86,7 @@ function Flow({ saved }: { saved: Onboarding | null }) {
             // oxlint-disable-next-line react/no-array-index-key -- fixed, positional progress dots.
             key={i}
             className={cx(
-              "h-1 rounded-full transition-[width,background-color] duration-200 ease-out",
+              "h-1 rounded-full transition-bar duration-200 ease-out",
               i + 1 === step ? "w-6 bg-fg" : i + 1 < step ? "w-3 bg-fg" : "w-3 bg-line-strong",
             )}
           />
@@ -114,19 +114,19 @@ function Flow({ saved }: { saved: Onboarding | null }) {
 function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
   return (
     <div className="pt-8 pb-2 text-center">
-      <h1 className="text-[31px] leading-[36px] font-medium tracking-[-0.04em] text-balance">{children}</h1>
-      {sub && <p className="mx-auto mt-2.5 max-w-[380px] text-[15px] leading-[1.5] text-muted">{sub}</p>}
+      <h1 className="text-31 leading-px36 font-medium tracking-n040 text-balance">{children}</h1>
+      {sub && <p className="mx-auto mt-2.5 max-w-380px text-15 leading-150 text-muted">{sub}</p>}
     </div>
   );
 }
 
 function Footer({ children, onBack, note }: { children: React.ReactNode; onBack?: () => void; note?: string }) {
   return (
-    <div className="sticky bottom-0 mt-auto pb-[max(12px,env(safe-area-inset-bottom))] flex flex-col gap-3 bg-bg pt-3.5 md:bottom-4">
-      {note && <p className="text-center text-[13px] text-muted">{note}</p>}
+    <div className="sticky bottom-0 mt-auto pb-safe-12 flex flex-col gap-3 bg-bg pt-3.5 md:bottom-4">
+      {note && <p className="text-center text-13 text-muted">{note}</p>}
       <div className="flex gap-3">
         {onBack && (
-          <button type="button" onClick={onBack} className={buttonClass("secondary", "md", "h-[52px] rounded-[26px] px-5")} aria-label="Back">
+          <button type="button" onClick={onBack} className={buttonClass("secondary", "md", "h-52px rounded-r26 px-5")} aria-label="Back">
             <Icon name="back" className="size-4" />
           </button>
         )}
@@ -136,7 +136,7 @@ function Footer({ children, onBack, note }: { children: React.ReactNode; onBack?
   );
 }
 
-const primary = buttonClass("primary", "md", "h-[52px] flex-1 rounded-[26px] text-[15px]");
+const primary = buttonClass("primary", "hero", "flex-1");
 
 /* 1 ─ handle and photo */
 function StepProfile({ onNext }: { onNext: () => void }) {
@@ -151,7 +151,7 @@ function StepProfile({ onNext }: { onNext: () => void }) {
       <div className="mt-6 flex flex-col items-center gap-6">
         <AvatarEditor name={user?.name ?? ""} image={image} onChange={setImage} size={96} />
         <div className="w-full">
-          <label htmlFor="ob-handle" className="mb-1.5 block text-[14px] font-medium">
+          <label htmlFor="ob-handle" className="mb-1.5 block text-14 font-medium">
             Handle
           </label>
           <PrefixInput
@@ -166,7 +166,7 @@ function StepProfile({ onNext }: { onNext: () => void }) {
             aria-describedby="ob-handle-hint"
             onChange={(e) => setHandle(e.currentTarget.value.toLowerCase())}
           />
-          <p id="ob-handle-hint" aria-live="polite" className={cx("mt-1.5 text-[12.5px]", h.problem ? "text-danger" : "text-muted")}>
+          <p id="ob-handle-hint" aria-live="polite" className={cx("mt-1.5 text-12_5", h.problem ? "text-danger" : "text-muted")}>
             {h.problem ?? (h.checking ? "Checking…" : `Your profile: /u/${h.value}`)}
           </p>
         </div>
@@ -216,7 +216,7 @@ function StepTopics({ topics, setTopics, onNext, onBack }: { topics: string[]; s
               aria-pressed={on}
               onClick={() => setTopics(on ? topics.filter((t) => t !== c) : [...topics, c])}
               className={cx(
-                "press flex h-12 items-center justify-between rounded-[var(--radius-lg)] border px-4 text-[15px] transition-[background-color,border-color,color] duration-150 ease-out",
+                "press flex h-12 items-center justify-between rounded-lg border px-4 text-15 transition-ink duration-150 ease-out",
                 on ? "border-fg bg-fg text-bg" : "border-line-strong hover:bg-surface-subtle",
               )}
             >
@@ -253,7 +253,7 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
         {loading
           ? Array.from({ length: 6 }, (_, i) => (
               // oxlint-disable-next-line react/no-array-index-key -- static loading placeholders.
-              <li key={i} className="my-2 h-[60px] rounded-[var(--radius-lg)] bg-surface" />
+              <li key={i} className="my-2 h-60px rounded-lg bg-surface" />
             ))
           : pubs.map((p) => {
               const on = selected.includes(p.slug);
@@ -263,12 +263,12 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
                     type="button"
                     aria-pressed={on}
                     onClick={() => setPicked(on ? selected.filter((s) => s !== p.slug) : [...selected, p.slug])}
-                    className="press flex min-h-[60px] w-full items-center gap-3 rounded-[var(--radius-lg)] px-2 text-left hover:bg-surface-subtle"
+                    className="press flex min-h-60px w-full items-center gap-3 rounded-lg px-2 text-left hover:bg-surface-subtle"
                   >
-                    <PubMark p={p} className="size-10 rounded-[var(--radius)]" />
+                    <PubMark p={p} className="size-10 rounded-md" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium">{p.name}</span>
-                      <span className="block text-[13px] text-muted">
+                      <span className="block truncate text-15 font-medium">{p.name}</span>
+                      <span className="block text-13 text-muted">
                         {p.category}
                         {p.ratingCount > 0 && (
                           <>
@@ -333,15 +333,15 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
         {loading || !data
           ? Array.from({ length: 4 }, (_, i) => (
               // oxlint-disable-next-line react/no-array-index-key -- static loading placeholders.
-              <li key={i} className="my-3 h-[112px] rounded-[var(--radius-lg)] bg-surface" />
+              <li key={i} className="my-3 h-112px rounded-lg bg-surface" />
             ))
           : data.articles.map((a) => (
               <li key={a.id} className="border-b border-line py-3.5 last:border-b-0">
                 <div className="flex gap-3">
-                  <Cover src={a.cover} seed={a.publication.name} sizes="64px" className="size-16 rounded-[var(--radius-sm)]" />
+                  <Cover src={a.cover} seed={a.publication.name} sizes="64px" className="size-16 rounded-sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="clamp-2 text-[15px] leading-[1.35] font-medium">{a.title}</p>
-                    <p className="mt-0.5 truncate text-[13px] text-muted">{a.publication.name}</p>
+                    <p className="clamp-2 text-15 leading-135 font-medium">{a.title}</p>
+                    <p className="mt-0.5 truncate text-13 text-muted">{a.publication.name}</p>
                   </div>
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2">
@@ -364,7 +364,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
                       void setSaved(a.id, next).catch(() => notify("Couldn't update your shelf"));
                     }}
                     className={cx(
-                      "press inline-flex h-11 items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[13px] font-medium disabled:opacity-40",
+                      "press inline-flex h-11 items-center gap-1.5 rounded-md border px-3 text-13 font-medium disabled:opacity-40",
                       want[a.id] ? "border-transparent bg-surface" : "border-line-strong",
                     )}
                   >
@@ -376,7 +376,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
             ))}
       </ul>
       <Footer onBack={onBack} note={count ? `${count} on your shelf` : undefined}>
-        <Button variant="primary" size="md" className={primary} onClick={onNext}>
+        <Button variant="primary" size="hero" className="flex-1" onClick={onNext}>
           {count ? "Finish" : "Skip and finish"}
         </Button>
       </Footer>

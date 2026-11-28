@@ -58,7 +58,7 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Stxcks"}>
       {mode === "up" && (
-        <p className="mt-1.5 text-center text-[14px] leading-[1.5] text-muted md:text-left">
+        <p className="mt-1.5 text-center text-14 leading-150 text-muted md:text-left">
           Rate what you read on Substack, keep a shelf, and see what other readers think. Free.
         </p>
       )}
@@ -69,7 +69,7 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
           </Button>
         )}
         {providers?.github && (
-          <div className="my-1 flex items-center gap-3 text-[12px] text-muted">
+          <div className="my-1 flex items-center gap-3 text-12 text-muted">
             <span className="h-px flex-1 bg-line" />
             or
             <span className="h-px flex-1 bg-line" />
@@ -94,17 +94,17 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
             aria-label="Password"
           />
           {error && (
-            <p role="alert" className="text-[13px] text-danger">
+            <p role="alert" className="text-13 text-danger">
               {error}
             </p>
           )}
-          <Button type="submit" variant="primary" size="md" className="h-11 w-full max-md:h-[50px] max-md:rounded-[24px]" disabled={pending}>
+          <Button type="submit" variant="primary" size="form" className="w-full" disabled={pending}>
             {mode === "up" ? "Create account" : "Sign in"}
           </Button>
         </form>
         <button
           type="button"
-          className="mt-1 min-h-[44px] text-[13px] text-muted hover:text-fg"
+          className="mt-1 min-h-tap text-13 text-muted hover:text-fg"
           onClick={() => {
             setMode(mode === "up" ? "in" : "up");
             setError(null);
@@ -165,19 +165,19 @@ export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onO
           name="category"
           aria-label="Category"
           defaultValue="Culture"
-          className="h-10 rounded-[var(--radius-sm)] border border-line-strong bg-bg px-3 text-[14px] max-md:h-12 max-md:rounded-[18px] max-md:text-[16px]"
+          className="h-10 rounded-sm border border-line-strong bg-bg px-3 text-14 max-md:h-12 max-md:rounded-r18 max-md:text-16"
         >
           {CATEGORIES.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
-        <p className="text-[13px] text-muted">We read its public RSS feed and link every post back to Substack.</p>
+        <p className="text-13 text-muted">We read its public RSS feed and link every post back to Substack.</p>
         {error && (
-          <p role="alert" className="text-[13px] text-danger">
+          <p role="alert" className="text-13 text-danger">
             {error}
           </p>
         )}
-        <Button type="submit" variant="primary" className="h-11 w-full max-md:h-[50px] max-md:rounded-[24px]" disabled={pending}>
+        <Button type="submit" variant="primary" size="form" className="w-full" disabled={pending}>
           {pending ? "Adding…" : "Add publication"}
         </Button>
       </form>

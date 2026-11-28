@@ -31,8 +31,8 @@ function Section({ title, action, children, className }: { title: React.ReactNod
   return (
     <section className={cx("mt-12 max-md:mt-9", className)}>
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.03em] max-md:text-[19px]">{title}</h2>
-        {action && <span className="shrink-0 text-[13.5px] text-muted">{action}</span>}
+        <h2 className="text-22 leading-tight font-semibold tracking-n030 max-md:text-19">{title}</h2>
+        {action && <span className="shrink-0 text-13_5 text-muted">{action}</span>}
       </div>
       {children}
     </section>
@@ -43,12 +43,9 @@ function Section({ title, action, children, className }: { title: React.ReactNod
 function Shelf({ items, loading, wide = false }: { items?: ArticleCard[]; loading?: boolean; wide?: boolean }) {
   const list = loading ? samples(SAMPLE_ARTICLE, 6) : (items ?? []);
   return (
-    <div
-      data-scroll-lock
-      className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3.5 overflow-x-auto px-[var(--gutter)] pb-1 md:gap-[18px]"
-    >
+    <div data-scroll-lock className="no-scrollbar -mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-3.5 overflow-x-auto px-gutter pb-1 md:gap-18px">
       {list.map((a) => (
-        <div key={a.id} className={cx("shrink-0 snap-start", wide ? "w-[240px] md:w-[280px]" : "w-[156px] md:w-[210px]")}>
+        <div key={a.id} className={cx("shrink-0 snap-start", wide ? "w-240px md:w-280px" : "w-156px md:w-210px")}>
           {loading ? <ArticleTileSkeleton /> : <ArticleTile a={a} />}
         </div>
       ))}
@@ -60,7 +57,7 @@ function Rating({ a }: { a: ArticleCard }) {
   if (!a.ratingCount) return <span className="text-muted">No ratings yet</span>;
   return (
     <span className="num inline-flex items-baseline gap-1.5">
-      <b className="text-[22px] leading-none font-semibold tracking-[-0.04em] text-fg">{(a.avg ?? 0).toFixed(1)}</b>
+      <b className="text-22 leading-none font-semibold tracking-n040 text-fg">{(a.avg ?? 0).toFixed(1)}</b>
       <span className="text-muted">
         <Sep className="mx-0.5" />
         {plural(a.ratingCount, "rating")}
@@ -80,22 +77,22 @@ function Lead({ a }: { a: ArticleCard }) {
           sizes="(max-width: 767px) calc(100vw - 40px), 720px"
           src={a.cover}
           seed={a.publication.name}
-          className="aspect-[16/10] w-full rounded-[var(--radius-lg)]"
+          className="aspect-16/10 w-full rounded-lg"
         />
-        <span className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-          <PubMark p={a.publication} className="size-5 rounded-[5px]" />
+        <span className="mt-4 flex items-center gap-2 text-13 text-muted">
+          <PubMark p={a.publication} className="size-5 rounded-r5" />
           <span className="truncate">{a.publication.name}</span>
           <Sep />
           <span className="shrink-0">{relativeDate(a.publishedAt)}</span>
         </span>
-        <h2 className="mt-2 text-[34px] leading-[1.08] font-semibold tracking-[-0.045em] text-balance group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4 max-md:text-[27px]">
+        <h2 className="mt-2 text-34 leading-108 font-semibold tracking-n045 text-balance group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4 max-md:text-27">
           {a.title}
         </h2>
         {(a.subtitle || a.excerpt) && (
-          <p className="clamp-2 mt-2.5 max-w-[620px] text-[16px] leading-[1.55] text-muted-strong max-md:text-[15px]">{a.subtitle || a.excerpt}</p>
+          <p className="clamp-2 mt-2.5 max-w-620px text-16 leading-155 text-muted-strong max-md:text-15">{a.subtitle || a.excerpt}</p>
         )}
       </ArticleLink>
-      <div className="mt-4 flex items-center justify-between gap-4 text-[13.5px]">
+      <div className="mt-4 flex items-center justify-between gap-4 text-13_5">
         <div className="flex items-center">
           <StarPicker
             value={a.myStars}
@@ -121,12 +118,12 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
       {items.map((a, i) => (
         <li key={a.id} className="border-b border-line last:border-b-0 md:[&:nth-last-child(2)]:border-b-0">
           <ArticleLink a={a} className="press group flex items-start gap-4 py-3.5">
-            <span className="num w-7 shrink-0 text-[28px] leading-none font-semibold tracking-[-0.04em] text-muted">{i + 1}</span>
+            <span className="num w-7 shrink-0 text-28 leading-none font-semibold tracking-n040 text-muted">{i + 1}</span>
             <span className="min-w-0 flex-1">
-              <span className="clamp-2 text-[15.5px] leading-[1.3] font-medium tracking-[-0.015em] group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
+              <span className="clamp-2 text-15_5 leading-130 font-medium tracking-n015 group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
                 {a.title}
               </span>
-              <span className="mt-1 flex items-center gap-1.5 text-[12.5px] text-muted">
+              <span className="mt-1 flex items-center gap-1.5 text-12_5 text-muted">
                 <span className="truncate">{a.publication.name}</span>
                 {a.ratingCount > 0 && (
                   <>
@@ -137,7 +134,7 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
                 )}
               </span>
             </span>
-            <Cover src={a.cover} seed={a.publication.name} sizes="64px" className="size-16 rounded-[10px]" />
+            <Cover src={a.cover} seed={a.publication.name} sizes="64px" className="size-16 rounded-r10" />
           </ArticleLink>
         </li>
       ))}
@@ -147,8 +144,8 @@ function Trending({ items, compactList = false }: { items: ArticleCard[]; compac
 
 function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
   return (
-    <Link to={`/a/${n.article.id}`} className="press flex h-full w-[272px] shrink-0 snap-start flex-col rounded-[var(--radius-lg)] bg-surface p-4 md:w-[300px]">
-      <span className="flex items-center gap-2 text-[13px]">
+    <Link to={`/a/${n.article.id}`} className="press flex h-full w-272px shrink-0 snap-start flex-col rounded-lg bg-surface p-4 md:w-300px">
+      <span className="flex items-center gap-2 text-13">
         <Avatar name={n.user.name} src={n.user.image} size={26} />
         <b className="truncate font-medium">{n.user.name}</b>
         <span className="ml-auto shrink-0">
@@ -156,11 +153,11 @@ function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
         </span>
       </span>
       {n.note ? (
-        <q className="mt-3 line-clamp-4 flex-1 text-[15px] leading-[1.45] tracking-[-0.01em] before:content-['“'] after:content-['”']">{n.note}</q>
+        <q className="mt-3 line-clamp-4 flex-1 text-15 leading-145 tracking-n010 before:content-quote-open after:content-quote-close">{n.note}</q>
       ) : (
-        <span className="mt-3 line-clamp-3 flex-1 text-[15px] leading-[1.45] font-medium tracking-[-0.01em]">{n.article.title}</span>
+        <span className="mt-3 line-clamp-3 flex-1 text-15 leading-145 font-medium tracking-n010">{n.article.title}</span>
       )}
-      <span className="mt-3 truncate text-[12.5px] text-muted">
+      <span className="mt-3 truncate text-12_5 text-muted">
         {n.note ? (
           <>
             on <span className="text-fg">{n.article.title}</span>
@@ -179,10 +176,7 @@ function NoteCard({ n }: { n: RecentNote | FriendActivity }) {
 
 function Notes({ notes }: { notes: (RecentNote | FriendActivity)[] }) {
   return (
-    <div
-      data-scroll-lock
-      className="no-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-3.5 overflow-x-auto px-[var(--gutter)] pb-1"
-    >
+    <div data-scroll-lock className="no-scrollbar -mx-gutter flex snap-x snap-mandatory scroll-px-gutter items-stretch gap-3.5 overflow-x-auto px-gutter pb-1">
       {notes.map((n) => (
         <NoteCard key={`${n.article.id}-${n.createdAt}-${n.user.name}`} n={n} />
       ))}
@@ -195,18 +189,12 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
       {tiles.map((t) => (
-        <Link key={t.name} to={`/c/${encodeURIComponent(t.name)}`} className="press group relative block overflow-hidden rounded-[var(--radius-lg)]">
-          <Cover
-            src={t.cover}
-            seed={t.name}
-            sizes="(max-width: 767px) 45vw, 200px"
-            priority={false}
-            className="aspect-[4/3] w-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
-          />
+        <Link key={t.name} to={`/c/${encodeURIComponent(t.name)}`} className="press group relative block overflow-hidden rounded-lg">
+          <Cover src={t.cover} seed={t.name} sizes="(max-width: 767px) 45vw, 200px" priority={false} zoom className="aspect-4/3 w-full" />
           <span className="absolute inset-0 bg-black/45" aria-hidden="true" />
           <span className="absolute inset-x-3 bottom-2.5 text-white">
-            <span className="block text-[16px] font-semibold tracking-[-0.02em]">{t.name}</span>
-            <span className="num block text-[12px] text-white/80">{plural(t.count, "publication")}</span>
+            <span className="block text-16 font-semibold tracking-n020">{t.name}</span>
+            <span className="num block text-12 text-white/80">{plural(t.count, "publication")}</span>
           </span>
         </Link>
       ))}
@@ -217,13 +205,13 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
 /** Shown on a fresh deploy while the Worker fetches the first feeds (usually under a minute). */
 function LibraryLoading({ publications, articles }: { publications: number; articles: number }) {
   return (
-    <section aria-live="polite" className="flex flex-col items-start gap-3 rounded-[var(--radius-lg)] border border-line px-6 py-10 max-md:px-5">
-      <span className="flex items-center gap-2.5 text-[13px] text-muted">
+    <section aria-live="polite" className="flex flex-col items-start gap-3 rounded-lg border border-line px-6 py-10 max-md:px-5">
+      <span className="flex items-center gap-2.5 text-13 text-muted">
         <span className="size-2 animate-pulse rounded-full bg-fg" aria-hidden="true" />
         Setting up
       </span>
-      <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.035em] text-balance">Stxcks is loading the library…</h2>
-      <p className="max-w-[520px] text-[15.5px] leading-[1.5] text-muted">
+      <h2 className="text-26 leading-tight font-semibold tracking-n035 text-balance">Stxcks is loading the library…</h2>
+      <p className="max-w-520px text-15_5 leading-150 text-muted">
         {publications
           ? `${publications.toLocaleString()} publications found. Fetching their latest posts${articles ? ` (${articles} so far)` : ""}. This page fills in by itself in a minute or so.`
           : "Getting the publication list ready. This page fills in by itself in a minute or so."}
@@ -235,7 +223,7 @@ function LibraryLoading({ publications, articles }: { publications: number; arti
 function LeadSkeleton() {
   return (
     <MeasuredSkeleton label="Loading Discover">
-      <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid gap-10 md:grid-cols-aside-380">
         <Lead a={{ ...SAMPLE_ARTICLE, cover: null }} />
         <div className="max-md:hidden">
           <Trending items={samples(SAMPLE_ARTICLE, 5)} compactList />
@@ -277,27 +265,27 @@ export function Discover() {
   const shelves = (data?.shelves ?? []).map((s) => ({ ...s, articles: fresh(s.articles) })).filter((s) => s.articles.length >= 3);
 
   return (
-    <div className="shell pt-9 max-md:pt-[max(14px,env(safe-area-inset-top))] md:pb-12">
+    <div className="shell pt-9 max-md:pt-safe-14 md:pb-12">
       <Seo title="Stxcks" path="/" />
 
       {/* Phone header: title + search entry (a real input takes focus in the tap, see openSearch). */}
       <div className="md:hidden">
         <div className="mt-1 mb-4 flex items-baseline justify-between">
           {signedOut ? (
-            <h1 className="flex items-center gap-2.5 text-[28px] leading-none font-semibold tracking-[-0.045em]">
+            <h1 className="flex items-center gap-2.5 text-28 leading-none font-semibold tracking-n045">
               {/* Same 3-bar mark as the desktop header Logo. */}
-              <span aria-hidden="true" className="grid size-[24px] grid-rows-3 gap-[3px]">
-                <b className="rounded-[2px] bg-fg" />
-                <b className="w-3/4 rounded-[2px] bg-fg" />
-                <b className="w-1/2 rounded-[2px] bg-fg" />
+              <span aria-hidden="true" className="grid size-24px grid-rows-3 gap-3px">
+                <b className="rounded-r2 bg-fg" />
+                <b className="w-3/4 rounded-r2 bg-fg" />
+                <b className="w-1/2 rounded-r2 bg-fg" />
               </span>
               Stxcks
             </h1>
           ) : (
-            <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Discover</span>
+            <span className="text-28 leading-none font-semibold tracking-n045">Discover</span>
           )}
           {!signedOut && data?.user && (
-            <span className="text-[13px] text-muted">
+            <span className="text-13 text-muted">
               {greeting()}, {firstName(data.user.name)}
             </span>
           )}
@@ -308,9 +296,9 @@ export function Discover() {
             e.preventDefault();
             openSearch(navigate);
           }}
-          className="press mb-6 flex h-[44px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[16px] text-muted"
+          className="press mb-6 flex h-tap items-center gap-2 rounded-r12 bg-surface px-3.5 text-16 text-muted"
         >
-          <Icon name="search" className="size-[18px]" />
+          <Icon name="search" className="size-18px" />
           Search Stxcks
         </a>
       </div>
@@ -318,17 +306,17 @@ export function Discover() {
       {signedOut && <h1 className="sr-only max-md:hidden">Stxcks</h1>}
 
       {resume && (
-        <Link to="/welcome" className="press mb-8 flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4">
+        <Link to="/welcome" className="press mb-8 flex items-center gap-4 rounded-lg bg-surface p-4">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">Finish setting up Stxcks</span>
-            <span className="block text-[13.5px] text-muted">Step {Math.min(user.onboarding!.step, 4)} of 4 | pick topics and follow a few publications</span>
+            <span className="block text-15 font-semibold">Finish setting up Stxcks</span>
+            <span className="block text-13_5 text-muted">Step {Math.min(user.onboarding!.step, 4)} of 4 | pick topics and follow a few publications</span>
           </span>
           <span className={buttonClass("primary", "sm")}>Continue</span>
         </Link>
       )}
 
       {!signedOut && (
-        <h1 className="mb-7 text-[34px] leading-[1.1] font-semibold tracking-[-0.04em] max-md:sr-only">
+        <h1 className="mb-7 text-34 leading-110 font-semibold tracking-n040 max-md:sr-only">
           {data?.user ? `${greeting()}, ${firstName(data.user.name)}` : "Discover"}
         </h1>
       )}
@@ -340,13 +328,11 @@ export function Discover() {
         ) : warming ? (
           <LibraryLoading publications={data.stats.publications} articles={data.stats.articles} />
         ) : (
-          <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="grid gap-10 md:grid-cols-aside-380">
             <div className="min-w-0">{data.lead && <Lead a={data.lead} />}</div>
             <aside aria-label="Trending" className="min-w-0">
               <div className="mb-1 flex items-baseline justify-between">
-                <h2 className="text-[19px] font-semibold tracking-[-0.03em]">
-                  {data.trendingRated ? "Trending on Stxcks" : "Fresh from popular publications"}
-                </h2>
+                <h2 className="text-19 font-semibold tracking-n030">{data.trendingRated ? "Trending on Stxcks" : "Fresh from popular publications"}</h2>
               </div>
               <Trending items={sideTrending} compactList />
             </aside>
@@ -435,14 +421,12 @@ export function Discover() {
         </Section>
       )}
 
-      <Section title="Browse by topic">
-        {data ? <Categories tiles={data.categoryTiles} /> : <div className="aspect-[4/1] rounded-[var(--radius-lg)] bg-surface" />}
-      </Section>
+      <Section title="Browse by topic">{data ? <Categories tiles={data.categoryTiles} /> : <div className="aspect-4/1 rounded-lg bg-surface" />}</Section>
 
       <Section
         title="Publications to follow"
         action={
-          <button type="button" onClick={openAddPublication} className="press inline-flex min-h-[44px] items-center gap-1.5 hover:text-fg md:min-h-8">
+          <button type="button" onClick={openAddPublication} className="press inline-flex min-h-tap items-center gap-1.5 hover:text-fg md:min-h-8">
             <Icon name="plus" className="size-3.5" /> Add by URL
           </button>
         }

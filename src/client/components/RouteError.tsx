@@ -19,17 +19,17 @@ export function RouteError() {
       ? "That page doesn't exist."
       : "This page hit an error. Reloading usually fixes it.";
   return (
-    <main className="grid min-h-[100dvh] place-items-center bg-bg px-[var(--gutter)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-fg">
-      <div className="w-full max-w-[360px] text-center">
-        <h1 className="text-[22px] font-semibold tracking-[-0.03em]">{title}</h1>
-        <p className="mt-2 text-[15px] leading-[1.5] text-muted">{body}</p>
+    <main className="grid min-h-dvh place-items-center bg-bg px-gutter pt-safe pb-safe text-fg">
+      <div className="w-full max-w-360px text-center">
+        <h1 className="text-22 font-semibold tracking-n030">{title}</h1>
+        <p className="mt-2 text-15 leading-150 text-muted">{body}</p>
         <div className="mt-6 grid gap-2.5">
           {notFound ? (
-            <a href="/" className={buttonClass("primary", "md", "h-[44px]")}>
+            <a href="/" className={buttonClass("primary", "md", "h-tap")}>
               Go to Discover
             </a>
           ) : (
-            <button type="button" className={buttonClass("primary", "md", "h-[44px]")} onClick={() => location.reload()}>
+            <button type="button" className={buttonClass("primary", "md", "h-tap")} onClick={() => location.reload()}>
               Reload
             </button>
           )}

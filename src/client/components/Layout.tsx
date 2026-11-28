@@ -19,11 +19,11 @@ import { UiContext } from "./shelf";
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.03em]" aria-label="Stxcks home">
-      <span aria-hidden="true" className="grid size-[18px] grid-rows-3 gap-[2px]">
-        <b className="rounded-[1.5px] bg-fg" />
-        <b className="w-3/4 rounded-[1.5px] bg-fg" />
-        <b className="w-1/2 rounded-[1.5px] bg-fg" />
+    <Link to="/" className="flex items-center gap-2 text-17 font-semibold tracking-n030" aria-label="Stxcks home">
+      <span aria-hidden="true" className="grid size-18px grid-rows-3 gap-2px">
+        <b className="rounded-r1_5 bg-fg" />
+        <b className="w-3/4 rounded-r1_5 bg-fg" />
+        <b className="w-1/2 rounded-r1_5 bg-fg" />
       </span>
       Stxcks
     </Link>
@@ -32,7 +32,7 @@ export function Logo() {
 
 const pill = ({ isActive }: { isActive: boolean }) =>
   cx(
-    "press inline-flex h-8 items-center rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap",
+    "press inline-flex h-8 items-center rounded-full px-3.5 text-13_5 font-medium whitespace-nowrap",
     isActive ? "bg-fg text-bg" : "text-muted-strong hover:text-fg",
   );
 
@@ -118,7 +118,7 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
         }}
         placeholder="Search articles, writers, publications"
         aria-label="Search"
-        className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted max-md:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+        className="h-full min-w-0 flex-1 bg-transparent text-14 text-fg outline-none placeholder:text-muted max-md:text-16 [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
@@ -158,7 +158,7 @@ function SearchFocusProxy() {
       type="search"
       aria-hidden="true"
       tabIndex={-1}
-      className="pointer-events-none fixed top-0 left-0 h-px w-px text-[16px] opacity-0"
+      className="pointer-events-none fixed top-0 left-0 h-px w-px text-16 opacity-0"
     />
   );
 }
@@ -176,7 +176,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
         aria-label={theme.resolved === "dark" ? "Use light theme" : "Use dark theme"}
         className="press grid size-9 place-items-center rounded-full text-muted-strong hover:bg-surface hover:text-fg"
       >
-        <Icon name={theme.resolved === "dark" ? "sun" : "moon"} className="size-[18px]" />
+        <Icon name={theme.resolved === "dark" ? "sun" : "moon"} className="size-18px" />
       </button>
       {user ? (
         <>
@@ -186,28 +186,25 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
           </button>
           {open && (
             // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- delegation only, to close the menu after an item (a real link/button with its own keyboard handling) is chosen.
-            <div
-              className="absolute top-11 right-0 z-30 w-48 rounded-[var(--radius-lg)] border border-line bg-bg p-1 text-[14px] [box-shadow:var(--shadow-dialog)]"
-              onClick={() => setOpen(false)}
-            >
-              <Link to="/account" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+            <div className="absolute top-11 right-0 z-30 w-48 rounded-lg border border-line bg-bg p-1 text-14 shadow-dialog" onClick={() => setOpen(false)}>
+              <Link to="/account" className="block rounded-sm px-3 py-2 hover:bg-surface">
                 Your account
               </Link>
               {user.handle && (
-                <Link to={`/u/${user.handle}`} className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+                <Link to={`/u/${user.handle}`} className="block rounded-sm px-3 py-2 hover:bg-surface">
                   Public profile
                 </Link>
               )}
-              <Link to="/friends" className="flex items-center justify-between rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+              <Link to="/friends" className="flex items-center justify-between rounded-sm px-3 py-2 hover:bg-surface">
                 Friends <Badge n={friendBadge} />
               </Link>
-              <Link to="/account/edit" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+              <Link to="/account/edit" className="block rounded-sm px-3 py-2 hover:bg-surface">
                 Edit profile
               </Link>
-              <Link to="/me" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+              <Link to="/me" className="block rounded-sm px-3 py-2 hover:bg-surface">
                 Shelves
               </Link>
-              <button type="button" onClick={() => void signOut()} className="block w-full rounded-[var(--radius-sm)] px-3 py-2 text-left hover:bg-surface">
+              <button type="button" onClick={() => void signOut()} className="block w-full rounded-sm px-3 py-2 text-left hover:bg-surface">
                 Sign out
               </button>
             </div>
@@ -219,7 +216,7 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
           onClick={onSignIn}
           onMouseEnter={() => void loadSheets()}
           onFocus={() => void loadSheets()}
-          className="press h-8 rounded-full bg-fg px-3.5 text-[13.5px] font-medium text-bg"
+          className="press h-8 rounded-full bg-fg px-3.5 text-13_5 font-medium text-bg"
         >
           Sign in
         </button>
@@ -238,12 +235,9 @@ function TabBar() {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
-  const item = ({ isActive }: { isActive: boolean }) => cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
+  const item = ({ isActive }: { isActive: boolean }) => cx("flex min-h-tap flex-col items-center gap-1 text-11", isActive ? "text-fg" : "text-muted");
   return (
-    <nav
-      aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-bg pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] md:hidden"
-    >
+    <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-bg pt-2.5 pb-safe-10 md:hidden">
       <NavLink to="/" end className={item} onClick={retap("/")}>
         <Icon name="home" />
         Discover
@@ -314,7 +308,7 @@ export function Layout() {
     <UiContext.Provider value={ui}>
       <SkeletonTheme>
         <header className="sticky top-0 z-20 border-b border-line bg-bg max-md:hidden">
-          <div className="shell flex h-[var(--header-h)] items-center gap-5">
+          <div className="shell flex h-header items-center gap-5">
             <Logo />
             <nav aria-label="Primary" className="flex gap-1">
               <NavLink to="/" end className={pill}>
@@ -328,7 +322,7 @@ export function Layout() {
               </NavLink>
             </nav>
             {/* Desktop: landing on /search (typed URL, Back) puts the caret in the header box. */}
-            <SearchBox autoFocus={onSearchPage && !mobile} className="ml-auto w-full max-w-[420px]" />
+            <SearchBox autoFocus={onSearchPage && !mobile} className="ml-auto w-full max-w-420px" />
             <AccountMenu
               onSignIn={() => {
                 setSignInReason(undefined);
@@ -341,7 +335,7 @@ export function Layout() {
             never env(safe-area-inset-bottom): Chrome on iOS flips that inset between 0 and 34px as its bottom
             toolbar shows and hides at the end of the page, which changed the document height there and made
             the page jump (mobile-web skill, "Static document height"). */}
-        <main className={focused ? "" : "pb-[calc(var(--tabbar-h)+34px+12px)] md:pb-10"}>
+        <main className={focused ? "" : "pb-tabbar-clear md:pb-10"}>
           <Outlet />
         </main>
         {/* Onboarding is a focused, full-screen flow on phones. */}

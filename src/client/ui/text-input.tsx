@@ -11,7 +11,7 @@ export function TextInput({ className, ...rest }: TextInputProps): ReactNode {
   return (
     <SdkInput
       className={cx(
-        "h-10 w-full rounded-[var(--radius-sm)] border border-line-strong bg-bg px-3 text-[14px] text-fg placeholder:text-muted outline-none focus-visible:border-fg max-md:h-12 max-md:rounded-[18px] max-md:px-4 max-md:text-[16px]",
+        "h-10 w-full rounded-sm border border-line-strong bg-bg px-3 text-14 text-fg placeholder:text-muted outline-none focus-visible:border-fg max-md:h-12 max-md:rounded-r18 max-md:px-4 max-md:text-16",
         typeof className === "string" ? className : undefined,
       )}
       {...rest}
@@ -58,7 +58,7 @@ export function PrefixInput({ prefix, className, ...rest }: TextInputProps & { p
   return (
     <div
       className={cx(
-        "flex h-10 w-full items-center rounded-[var(--radius-sm)] border border-line-strong bg-bg text-[14px] text-fg focus-within:border-fg max-md:h-12 max-md:rounded-[18px] max-md:text-[16px]",
+        "flex h-10 w-full items-center rounded-sm border border-line-strong bg-bg text-14 text-fg focus-within:border-fg max-md:h-12 max-md:rounded-r18 max-md:text-16",
         typeof className === "string" ? className : undefined,
       )}
     >
@@ -66,7 +66,7 @@ export function PrefixInput({ prefix, className, ...rest }: TextInputProps & { p
         {prefix}
       </span>
       <SdkInput
-        className="h-full min-w-0 flex-1 !rounded-none !border-0 !bg-transparent !py-0 !pl-0 pr-3 text-[14px] text-fg !shadow-none max-md:text-[16px] outline-none placeholder:text-muted max-md:pr-4"
+        className="h-full min-w-0 flex-1 !rounded-none !border-0 !bg-transparent !py-0 !pl-0 pr-3 text-14 text-fg !shadow-none max-md:text-16 outline-none placeholder:text-muted max-md:pr-4"
         {...rest}
       />
     </div>
