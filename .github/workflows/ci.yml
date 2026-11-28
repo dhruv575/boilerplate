@@ -1,5 +1,7 @@
 name: CI
 
+# Checks only. Deploys happen in Cloudflare Workers Builds (connected by the Deploy button).
+
 on:
   push:
     branches: [master]
@@ -28,22 +30,14 @@ jobs:
       - name: Lint + format (Biome)
         run: bunx biome ci .
 
-      # Local-only secrets for the test Worker (never production values).
-      - name: Local env
-        run: |
-          cp .dev.vars.example .dev.vars
-          sed -i "s|^BETTER_AUTH_SECRET=.*|BETTER_AUTH_SECRET=$(openssl rand -base64 32)|" .dev.vars
-
       - name: Unit + API tests (bun test, Miniflare D1)
         run: bun run test
 
       - name: Build
         run: bun run build
 
-      - name: Local database (migrations + offline fixture)
-        run: |
-          bunx wrangler d1 migrations apply DB --local
-          bun run seed:demo -- --fixture
+      - name: Local setup (.dev.vars, migrations, offline demo fixture)
+        run: bun run setup --fixture
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
@@ -66,37 +60,3 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
-
-  deploy:
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - name: Check deploy secrets
-        id: secrets
-        run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; skipping deploy (see README > Deploy from CI)."
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v4
-        if: steps.secrets.outputs.ok == 'true'
-      - uses: oven-sh/setup-bun@v2
-        if: steps.secrets.outputs.ok == 'true'
-        with:
-          bun-version-file: package.json
-      - name: Install
-        if: steps.secrets.outputs.ok == 'true'
-        run: bun install --frozen-lockfile
-      - name: Apply D1 migrations (remote)
-        if: steps.secrets.outputs.ok == 'true'
-        run: bunx wrangler d1 migrations apply DB --remote
-      - name: Build + deploy
-        if: steps.secrets.outputs.ok == 'true'
-        run: bun run deploy

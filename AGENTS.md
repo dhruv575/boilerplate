@@ -54,10 +54,11 @@ bun run test         # bun test (Miniflare D1, Worker called in-process)
 bun run check        # Biome lint + format + imports (bun run format to fix)
 bun run e2e          # Playwright, mobile + desktop (needs seed:demo data)
 bun run verify       # all of the above. REQUIRED before claiming a task is done
+bun run setup        # first run: .dev.vars + local migrations + demo data
 bun run db:migrate   # apply migrations to the LOCAL D1
 bun run seed:demo    # demo readers (real catalog) or the offline fixture (--fixture)
 bun run seed         # fetch every feed in seed/publications.json into local D1 (takes several minutes)
-bun run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars
+bun run cf-typegen   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 bun seed/validate.ts candidates.json   # check new candidate feeds, then merge them into publications.json
 ```
 
@@ -67,7 +68,9 @@ Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to We
 
 Demo login after `seed:demo`: `demo@stacks.local` / `stacks-demo`.
 
-Never run commands with `--remote`, `wrangler deploy` or `wrangler d1 create` unless the human asks.
+Never run commands with `--remote`, `wrangler deploy` or `bun run deploy` unless the human asks.
+
+**Zero-config rule.** A fresh deploy (the Deploy to Cloudflare button) must work with no variables, secrets or manual steps. Never add a required env var or secret: derive it (request origin), generate and store it (`src/server/bootstrap.ts`, `app_meta`), or make it optional. Keep `wrangler.jsonc` free of account-specific values (no `database_id`, no URLs). New tables go in a migration; `bun run deploy` applies migrations remotely.
 
 ## Auth
 

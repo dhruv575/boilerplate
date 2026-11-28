@@ -2,6 +2,9 @@
 
 export type ShelfStatus = "want" | "read" | "shelved";
 export const SHELF_STATUSES: ShelfStatus[] = ["want", "read", "shelved"];
+/** A fresh deploy shows "loading the library" on Discover until it has this many articles. */
+export const WARM_ARTICLES = 20;
+
 export const CATEGORIES = [
   "Technology",
   "Finance",

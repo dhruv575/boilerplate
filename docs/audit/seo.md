@@ -33,6 +33,6 @@ Before this pass, every URL returned the same SPA shell: title "Stacks", one gen
 - **No full SSR.** Server bodies are a minimal semantic summary that React replaces. Google renders JS anyway; this pass is for non-JS crawlers and unfurlers.
 - **Slug renames have no redirect table yet.** Slugs are never renamed today; add 301s if that changes.
 - **Search Console and IndexNow aren't wired up.** That needs a deployed domain, which is out of scope (no deploy).
-- `PUBLIC_URL` defaults to `http://localhost:5173` and must be set to the production origin before deploying.
+- Canonical origin comes from the request (optional `PUBLIC_URL` secret pins it); nothing to set before deploying.
 
 Round 5 (2026-11-27): the new routes `/account`, `/account/edit` and `/welcome` are private (`privatePage` in `seo.ts`, robots Disallow, tested). Public profiles now carry the bio as their description and stay under `USER_INDEXABLE`.

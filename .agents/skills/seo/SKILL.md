@@ -24,7 +24,7 @@ tags right during SPA navigation. Both follow the same rules.
 
 ### Canonical URLs and slugs
 
-- **One canonical per entity:** `/a/:id`, `/p/:slug`, `/u/:handle`, `/c/:Category`. Make it absolute from `PUBLIC_URL`. `og:url` matches it.
+- **One canonical per entity:** `/a/:id`, `/p/:slug`, `/u/:handle`, `/c/:Category`. Make it absolute from the request origin (`origin()` in seo.ts; optional `PUBLIC_URL` override). `og:url` matches it.
 - **Slugs are stable.** A publication slug comes from its host and never changes once issued. Collisions get a numeric suffix (seed.ts). If a slug must change, keep a 301 from the old one.
 - **Category names are matched case-insensitively** and canonicalized to the `CATEGORIES` spelling.
 - **No canonical on noindex pages** (search, shelves, account, 404s).
@@ -90,7 +90,7 @@ tags right during SPA navigation. Both follow the same rules.
 - [ ] S3 One `h1` and real text in the server body; React replaces it without duplicate head tags
 - [ ] S4 The client `<Seo>` mirrors title format and index rules on SPA navigation
 - [ ] S5 All injected values are escaped (HTML and JSON-LD)
-- [ ] S6 Absolute canonical from `PUBLIC_URL`; `og:url` equals canonical; none on noindex pages
+- [ ] S6 Absolute canonical from the request origin; `og:url` equals canonical; none on noindex pages
 - [ ] S7 Stable slugs; case-insensitive category canonicalization
 - [ ] S8 Missing entities return HTTP 404 + noindex; unknown paths are 404
 - [ ] S9 Thin pages are `noindex, follow` with shared SQL rules

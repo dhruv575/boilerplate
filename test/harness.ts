@@ -68,9 +68,9 @@ export const env = {
       return new Response(SHELL, { headers: { "content-type": "text/html; charset=utf-8" } });
     },
   },
-  BETTER_AUTH_SECRET: "test-secret-test-secret-test-secret-0123",
-  BETTER_AUTH_URL: "http://localhost",
-  PUBLIC_URL: "http://localhost",
+  // Like a fresh deploy: no auth secret or URL configured (both are derived at runtime).
+  // The catalog self-seed is off; test/bootstrap.test.ts turns it on explicitly.
+  AUTO_SEED: "0",
   GITHUB_CLIENT_ID: "",
   GITHUB_CLIENT_SECRET: "",
   DEV_MODE: "",

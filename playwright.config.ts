@@ -2,11 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * E2E against the production build served by `vite preview` (the real Worker in workerd,
- * local D1). Needs demo data: `bun run seed:demo` (CI uses the offline fixture).
+ * local D1). Needs demo data: `bun run setup` (CI uses the offline fixture).
  * Two projects: an iPhone-sized dark phone (Safari's toolbars eat ~180px, so 390x664) and
  * a light desktop.
  */
-// Same origin as .dev.vars BETTER_AUTH_URL (Better Auth rejects other origins).
 const PORT = 5173;
 const localWindows = process.platform === "win32" && !process.env.CI;
 

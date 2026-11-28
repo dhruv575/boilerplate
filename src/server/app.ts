@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { SessionUser } from "../shared/types";
 import { createAuth, enabledProviders } from "./auth";
+import { authSecret } from "./bootstrap";
 import { type AppEnv, HttpError } from "./env";
 import { articleRoutes } from "./routes/articles";
 import { discoverRoutes } from "./routes/discover";
@@ -12,11 +13,11 @@ import { publicationRoutes } from "./routes/publications";
 export const app = new Hono<AppEnv>().basePath("/api");
 
 // Better Auth owns everything under /api/auth/*.
-app.on(["GET", "POST"], "/auth/*", (c) => createAuth(c.env, new URL(c.req.url).origin).handler(c.req.raw));
+app.on(["GET", "POST"], "/auth/*", async (c) => createAuth(c.env, new URL(c.req.url).origin, await authSecret(c.env)).handler(c.req.raw));
 
 // Resolve the session once per request; routes call requireUser() when they need it.
 app.use("*", async (c, next) => {
-  const session = await createAuth(c.env, new URL(c.req.url).origin)
+  const session = await createAuth(c.env, new URL(c.req.url).origin, await authSecret(c.env))
     .api.getSession({ headers: c.req.raw.headers })
     .catch(() => null);
   const u = session?.user as

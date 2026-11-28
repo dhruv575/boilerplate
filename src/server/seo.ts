@@ -11,6 +11,7 @@
  */
 import { Hono } from "hono";
 import { CATEGORIES } from "../shared/types";
+import { opt } from "./bootstrap";
 import type { AppEnv } from "./env";
 import { og } from "./og";
 
@@ -23,7 +24,7 @@ const SITE = "Stacks";
 const DEFAULT_DESCRIPTION = "Ratings and notes from readers on the best Substack articles. See what's worth reading, then rate it yourself.";
 export const SITEMAP_PAGE = 5000; // well under the 50,000-URL / 50 MB protocol limits
 
-export const origin = (c: { env: Env; req: { url: string } }) => (String(c.env.PUBLIC_URL || "") || new URL(c.req.url).origin).replace(/\/$/, "");
+export const origin = (c: { env: Env; req: { url: string } }) => (opt(c.env, "PUBLIC_URL") || new URL(c.req.url).origin).replace(/\/$/, "");
 
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 /** JSON-LD inside <script>: escape `<` so "</script>" in data can't break out. */

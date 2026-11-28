@@ -1,11 +1,12 @@
 import { betterAuth } from "better-auth";
+import { opt } from "./bootstrap";
 import { handleProblem } from "./routes/profile";
 
 /**
  * Better Auth, configured per request because bindings live on `env`.
  * D1 is passed directly: Better Auth detects the binding and uses its built-in D1 dialect.
  */
-export function createAuth(env: Env, baseURL?: string) {
+export function createAuth(env: Env, baseURL: string, secret: string) {
   const socialProviders: Record<string, { clientId: string; clientSecret: string }> = {};
   if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {
     socialProviders.github = { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET };
@@ -15,10 +16,11 @@ export function createAuth(env: Env, baseURL?: string) {
   return betterAuth({
     appName: "Stacks",
     database: env.DB,
-    secret: env.BETTER_AUTH_SECRET,
-    baseURL: env.BETTER_AUTH_URL || baseURL,
+    // No config needed: the secret comes from bootstrap.authSecret(), the URL from the request.
+    secret,
+    baseURL: opt(env, "BETTER_AUTH_URL") || baseURL,
     basePath: "/api/auth",
-    trustedOrigins: env.BETTER_AUTH_URL ? [env.BETTER_AUTH_URL] : undefined,
+    trustedOrigins: opt(env, "BETTER_AUTH_URL") ? [opt(env, "BETTER_AUTH_URL")] : undefined,
     // Zero-setup default. Password reset needs an email sender (Resend, SES, …): add
     // `sendResetPassword` here when you have one.
     emailAndPassword: { enabled: true, minPasswordLength: 8 },

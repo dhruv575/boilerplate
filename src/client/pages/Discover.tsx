@@ -5,8 +5,9 @@
  * with nothing to show are left out rather than faked.
  */
 
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
-import type { ArticleCard, DiscoverData, RecentNote } from "../../shared/types";
+import { type ArticleCard, type DiscoverData, type RecentNote, WARM_ARTICLES } from "../../shared/types";
 import { ArticleLink, ArticleTile, ArticleTileSkeleton, PubMark, PubRow, PubRowSkeleton } from "../components/articles";
 import { FollowButton } from "../components/FollowButton";
 import { openSearch } from "../components/Layout";
@@ -200,6 +201,24 @@ function Categories({ tiles }: { tiles: DiscoverData["categoryTiles"] }) {
 }
 
 /** Signed-out intro (phones only): one quiet line and the two ways in. */
+/** Shown on a fresh deploy while the Worker fetches the first feeds (usually under a minute). */
+function LibraryLoading({ publications, articles }: { publications: number; articles: number }) {
+  return (
+    <section aria-live="polite" className="flex flex-col items-start gap-3 rounded-[var(--radius-lg)] border border-line px-6 py-10 max-md:px-5">
+      <span className="flex items-center gap-2.5 text-[13px] text-muted">
+        <span className="size-2 animate-pulse rounded-full bg-fg" aria-hidden="true" />
+        Setting up
+      </span>
+      <h2 className="text-[26px] leading-tight font-semibold tracking-[-0.035em] text-balance">Stacks is loading the library…</h2>
+      <p className="max-w-[520px] text-[15.5px] leading-[1.5] text-muted">
+        {publications
+          ? `${publications.toLocaleString()} publications found. Fetching their latest posts${articles ? ` (${articles} so far)` : ""}. This page fills in by itself in a minute or so.`
+          : "Getting the publication list ready. This page fills in by itself in a minute or so."}
+      </p>
+    </section>
+  );
+}
+
 function Hero({ onSignUp, onSignIn }: { onSignUp: () => void; onSignIn: () => void }) {
   return (
     <section className="mt-7 md:hidden">
@@ -232,7 +251,14 @@ function LeadSkeleton() {
 }
 
 export function Discover() {
-  const { data, loading } = useQuery<DiscoverData>("/discover");
+  const { data, loading, refetch } = useQuery<DiscoverData>("/discover");
+  // A brand-new deploy fills its library in the background; check back until it has stories.
+  const warming = !!data && data.stats.articles < WARM_ARTICLES;
+  useEffect(() => {
+    if (!warming) return;
+    const t = setInterval(() => void refetch(), 8000);
+    return () => clearInterval(t);
+  }, [warming, refetch]);
   const { openAddPublication, requireSignIn } = useUi();
   const { user, loading: sessionLoading } = useSession();
   const navigate = useNavigate();
@@ -319,6 +345,8 @@ export function Discover() {
             <LeadSkeleton />
             {signedOut && <Hero onSignUp={signUp} onSignIn={() => requireSignIn()} />}
           </>
+        ) : warming ? (
+          <LibraryLoading publications={data.stats.publications} articles={data.stats.articles} />
         ) : (
           <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_380px]">
             <div className="min-w-0">
