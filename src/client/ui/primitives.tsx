@@ -13,7 +13,8 @@ import {
 } from "@ui-sdk/react/segmented-control";
 import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { GeneratedCover } from "./Cover";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -162,13 +163,43 @@ export function RatingInput({
       className={cx("flex", gap, className)}
     >
       <RatingItem
-        className={cx(
-          "press relative grid cursor-pointer place-items-center rounded-md text-[var(--star)] data-highlighted:scale-110 max-md:min-h-[44px]",
-        )}
+        className="relative grid cursor-pointer place-items-center rounded-md text-[var(--star)] max-md:min-h-[44px]"
       >
-        {({ fill }: { fill: number }) => <StarIcon filled={fill >= 1} className={size} />}
+        {({ fill, index, highlighted }: { fill: number; index: number; highlighted: boolean }) => (
+          <AnimatedStar filled={fill >= 1} index={index} highlighted={highlighted} size={size} />
+        )}
       </RatingItem>
     </Rating>
+  );
+}
+
+/**
+ * One star: fills with a small spring "pop", staggered left to right, like a count
+ * landing. Hover previews lift slightly. Reduced motion: instant fill, no pop.
+ */
+function AnimatedStar({ filled, index, highlighted, size }: { filled: boolean; index: number; highlighted: boolean; size: string }) {
+  const reduce = useReducedMotion();
+  const was = useRef(filled);
+  const [pop, setPop] = useState(0);
+  useEffect(() => {
+    if (filled && !was.current) setPop((p) => p + 1);
+    was.current = filled;
+  }, [filled]);
+  return (
+    <motion.span
+      className="grid place-items-center"
+      key={reduce ? "s" : `pop-${pop}`}
+      initial={reduce || pop === 0 ? false : { scale: 0.6 }}
+      animate={{ scale: highlighted && !filled ? 1.08 : 1 }}
+      whileTap={reduce ? undefined : { scale: 0.92 }}
+      transition={
+        reduce
+          ? { duration: 0 }
+          : { type: "spring", stiffness: 520, damping: 18, mass: 0.6, delay: pop ? (index - 1) * 0.035 : 0 }
+      }
+    >
+      <StarIcon filled={filled || highlighted} className={size} />
+    </motion.span>
   );
 }
 

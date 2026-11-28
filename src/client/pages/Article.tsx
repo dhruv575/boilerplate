@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail, ShelfStatus } from "../../shared/types";
 import { Empty, PubMark } from "../components/articles";
@@ -8,6 +9,7 @@ import { useSession } from "../lib/auth";
 import { longDate, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { Sheet, useIsMobile } from "../ui/Sheet";
+import { DrawnCheck, EASE, type SaveState, SaveStatus, Spinner, Ticker } from "../ui/motion";
 import { notify } from "../ui/Toaster";
 import { Avatar, Button, Icon, RatingInput, Segmented, Skeleton, StarRow, TextInput, buttonClass } from "../ui/primitives";
 
@@ -37,45 +39,122 @@ function readMinutes(a: ArticleDetail) {
   return longDate(a.publishedAt);
 }
 
-/** Your rating + shelf + note. Used in the desktop panel and the mobile sheet. */
+/**
+ * Your rating + shelf + note, modeled on Cosign's cosign/connect flow
+ * (docs/design/rating-interaction.md).
+ *
+ * Panel (desktop): every change saves immediately and optimistically. "Saving" with a
+ * spinner, then "Saved" with a drawn check; a failure rolls back and says so.
+ * Sheet (mobile): edit freely, Save keeps its label while busy, then the form is replaced
+ * by a confirmation ("Rated", the stars, where it went) that closes itself after 1.2s.
+ */
 function YourRating({ a, onSaved, big = false }: { a: ArticleDetail; onSaved?: () => void; big?: boolean }) {
   const { requireSignIn } = useUi();
   const [stars, setStars] = useState<number | null>(a.myStars);
   const [note, setNote] = useState(a.myNote ?? "");
   const [status, setStatus] = useState<ShelfStatus | null>(a.myStatus);
+  const [save, setSave] = useState<SaveState>("idle");
+  const [done, setDone] = useState(false);
+  const seq = useRef(0);
   useEffect(() => {
     setStars(a.myStars);
     setNote(a.myNote ?? "");
     setStatus(a.myStatus);
   }, [a.id, a.myStars, a.myNote, a.myStatus]);
 
-  async function rate(v: number | null) {
-    if (!requireSignIn()) return;
-    setStars(v);
-    if (v != null && !status) setStatus("read");
-    if (!big) {
-      await saveRating(a.id, v, note || null).catch(() => notify("Couldn't save rating"));
+  /** Run a save optimistically; roll local state back if it fails. */
+  async function commit(apply: () => void, rollback: () => void, run: () => Promise<unknown>, what: string) {
+    apply();
+    const mine = ++seq.current;
+    setSave("saving");
+    try {
+      await run();
+      if (mine === seq.current) setSave("saved");
+    } catch {
+      rollback();
+      if (mine === seq.current) setSave("error");
+      notify(`Couldn't save your ${what}`, "Your change was undone.");
     }
   }
-  async function shelve(v: ShelfStatus | null) {
+
+  function rate(v: number | null) {
     if (!requireSignIn()) return;
-    setStatus(v);
-    if (!big) await setShelf(a.id, v).catch(() => notify("Couldn't update shelf"));
+    if (big) {
+      setStars(v);
+      if (v != null && (!status || status === "want")) setStatus("read");
+      return;
+    }
+    const prev = { stars, status };
+    void commit(
+      () => {
+        setStars(v);
+        if (v != null && (!status || status === "want")) setStatus("read");
+      },
+      () => {
+        setStars(prev.stars);
+        setStatus(prev.status);
+      },
+      () => saveRating(a.id, v, note || null),
+      "rating",
+    );
+  }
+  function shelve(v: ShelfStatus | null) {
+    if (!requireSignIn()) return;
+    if (big) return setStatus(v);
+    const prev = status;
+    void commit(() => setStatus(v), () => setStatus(prev), () => setShelf(a.id, v), "shelf");
+  }
+  function saveNote() {
+    if (big || stars == null || (note || null) === a.myNote) return;
+    const prev = a.myNote ?? "";
+    void commit(() => {}, () => setNote(prev), () => saveRating(a.id, stars, note || null), "note");
   }
   async function saveAll() {
-    if (!requireSignIn()) return;
+    if (!requireSignIn() || save === "saving") return;
+    setSave("saving");
     try {
-      if (status !== a.myStatus) await setShelf(a.id, status);
+      // Rating first (it may move Want → Read), then the shelf you picked wins.
       if (stars !== a.myStars || (note || null) !== a.myNote) await saveRating(a.id, stars, note || null);
-      notify("Saved");
-      onSaved?.();
+      await setShelf(a.id, status);
+      setSave("saved");
+      setDone(true);
+      setTimeout(() => onSaved?.(), 1200);
     } catch {
-      notify("Couldn't save");
+      setSave("error");
+      notify("Couldn't save", "Nothing was changed. Try again.");
     }
+  }
+
+  if (big && done) {
+    return (
+      <motion.div
+        role="status"
+        aria-live="polite"
+        className="flex flex-col items-center pt-5 pb-2 text-center"
+        initial={{ opacity: 0, scale: 0.98 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.2, ease: EASE }}
+      >
+        <span className="grid size-12 place-items-center rounded-full bg-[var(--raised)] text-success">
+          <DrawnCheck className="size-6" delay={0.05} />
+        </span>
+        <p className="mt-3 text-[17px] font-semibold tracking-[-0.02em]">{stars ? "Rated" : "Saved"}</p>
+        {stars != null && <StarRow value={stars} size="size-4" />}
+        <p className="mt-1.5 text-[14px] text-muted">
+          {status ? `On your ${status === "want" ? "Want to read" : status === "read" ? "Read" : "Shelved"} shelf` : "Removed from your shelves"}
+        </p>
+      </motion.div>
+    );
   }
 
   return (
     <div>
+      {!big && (
+        <div className="flex items-center justify-between">
+          <div className="text-[14px] font-medium">Your rating</div>
+          <SaveStatus state={save} />
+        </div>
+      )}
       <RatingInput
         value={stars}
         onChange={rate}
@@ -83,20 +162,14 @@ function YourRating({ a, onSaved, big = false }: { a: ArticleDetail; onSaved?: (
         gap={big ? "gap-2.5" : "gap-1.5"}
         className={big ? "my-5 justify-center" : "mt-3"}
       />
-      <Segmented
-        label="Shelf"
-        value={status}
-        onChange={shelve}
-        options={withCheck(status)}
-        className={big ? "!bg-bg" : "mt-3.5"}
-      />
+      <Segmented label="Shelf" value={status} onChange={shelve} options={withCheck(status)} className={big ? "!bg-bg" : "mt-3.5"} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (big) return void saveAll();
           if (!requireSignIn()) return;
           if (stars == null) return notify("Rate it first", "Notes sit with your rating.");
-          void saveRating(a.id, stars, note || null).then(() => notify("Note saved"));
+          saveNote();
         }}
       >
         <TextInput
@@ -106,12 +179,11 @@ function YourRating({ a, onSaved, big = false }: { a: ArticleDetail; onSaved?: (
           aria-label="Note"
           maxLength={280}
           className="mt-3.5"
-          onBlur={() => {
-            if (!big && stars != null && (note || null) !== a.myNote) void saveRating(a.id, stars, note || null);
-          }}
+          onBlur={saveNote}
         />
         {big && (
-          <Button type="submit" variant="primary" size="lg" className="mt-4 w-full">
+          <Button type="submit" variant="primary" size="lg" className="mt-4 w-full" aria-busy={save === "saving"} disabled={save === "saving"}>
+            {save === "saving" && <Spinner className="size-4" />}
             Save
           </Button>
         )}
@@ -130,9 +202,12 @@ function Distribution({ a }: { a: ArticleDetail }) {
           <div key={s} className="contents">
             <span>{s}</span>
             <i className="relative h-1.5 overflow-hidden rounded-[3px] bg-surface">
-              <b className="absolute inset-y-0 left-0 rounded-[3px] bg-fg" style={{ width: `${pct}%` }} />
+              <b
+                className="absolute inset-y-0 left-0 rounded-[3px] bg-fg transition-[width] duration-[400ms] ease-out motion-reduce:transition-none"
+                style={{ width: `${pct}%` }}
+              />
             </i>
-            <span>{pct}%</span>
+            <Ticker value={pct} className="after:content-['%']" />
           </div>
         );
       })}
@@ -223,9 +298,9 @@ export function Article() {
 
         {mobile && (
           <div className="mt-8 flex items-baseline gap-2">
-            <span className="num text-[28px] font-semibold tracking-[-0.04em]">{a.avg?.toFixed(1) ?? "–"}</span>
+            <span className="num text-[28px] font-semibold tracking-[-0.04em]"><Ticker value={a.avg} decimals={1} /></span>
             <span className="num text-[13px] text-muted">
-              {a.ratingCount ? `from ${a.ratingCount.toLocaleString("en-US")} ratings` : "No ratings yet"}
+              {a.ratingCount ? <>from <Ticker value={a.ratingCount} /> ratings</> : "No ratings yet"}
             </span>
           </div>
         )}
@@ -257,11 +332,11 @@ export function Article() {
       {!mobile && (
         <aside>
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            <div className="text-[14px] font-medium">Your rating</div>
             {user ? (
               <YourRating a={a} />
             ) : (
               <>
+                <div className="text-[14px] font-medium">Your rating</div>
                 <RatingInput value={null} onChange={() => requireSignIn()} className="mt-3" />
                 <p className="mt-3 text-[13px] text-muted">Sign in to rate, shelve and add a note.</p>
               </>
@@ -269,9 +344,9 @@ export function Article() {
           </div>
           <div className="mt-4 rounded-[var(--radius-lg)] border border-line p-5">
             <div className="flex items-baseline gap-2">
-              <span className="num text-[34px] font-semibold tracking-[-0.04em]">{a.avg?.toFixed(1) ?? "–"}</span>
+              <span className="num text-[34px] font-semibold tracking-[-0.04em]"><Ticker value={a.avg} decimals={1} /></span>
               <span className="num text-[13px] text-muted">
-                {a.ratingCount ? `from ${a.ratingCount.toLocaleString("en-US")} ratings` : "No ratings yet"}
+                {a.ratingCount ? <>from <Ticker value={a.ratingCount} /> ratings</> : "No ratings yet"}
               </span>
             </div>
             <Distribution a={a} />

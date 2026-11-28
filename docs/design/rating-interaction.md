@@ -1,0 +1,35 @@
+# Rating interaction: what we took from Cosign's cosign and connect
+
+## What Cosign's iOS app actually does
+
+The iOS app is Expo / React Native. The shell is in `C:\dev\a16z\cosign\apps\cosign-mobile`, and the cosign and connect UI is in `C:\dev\a16z\cosign\packages\ui\src\native\`. Below, `native/` means `packages/ui/src/native/`. The feel is restrained: no button-to-checkmark morph, no stroke-drawn check, and no animated counts. It comes from a few quiet, precise cues:
+
+| Cue | Cosign (file) | Detail |
+| --- | --- | --- |
+| Press | `native/ControlPressable.native.tsx:18,23` | Scale to 0.98 in 100ms, back in 130ms, respecting `ReduceMotion.System` |
+| Busy | `native/index.tsx:950–1050` (`Button`) | `busy` swaps the icon for a small loader and **keeps the label**. Dims to 0.55 when disabled |
+| States and copy | `native/features/CompanySignal.tsx:37–42,124` | "Connect" → "Request sent" (disabled) → "Connected" → "Message". A received request accepts in one tap |
+| Sheet | `native/index.tsx:109–134` | Slides up (none under Reduce Motion), fades in over 160ms, springs back after a short drag (`damping 28, stiffness 280`), height changes in 180ms |
+| Confirmation | `native/features/GiveCosignSheet.tsx:44,69–79` | Submit says "Cosign". On success the form is **replaced** by an avatar and "Cosigned {name}" (`accessibilityLiveRegion="polite"`), and the sheet **closes itself after 1200ms** |
+| Undo | `native/features/UndoNotice.tsx` | A quiet "Undo" with an announcement, used for list removals |
+| Haptics | `apps/cosign-mobile/src/haptics.native.ts` | `success` after connect or cosign, `error` on failure, `selection` for list toggles (`CompanySignal.tsx:103–105`, `ProfileActions.tsx:189–192`) |
+| Optimism | `CompanySignal.tsx:38–39` | Not optimistic. A pending ref blocks double taps, and local `sent` / `added` flags flip the label right after success |
+| Color | `assets/design/tokens.css` | `success` is #047857 in light and #34d399 in dark. Buttons stay secondary (surface and foreground), not green |
+
+## How Stacks translates it to the web
+
+| Surface | Behavior | Code |
+| --- | --- | --- |
+| Row "Want to read" | Press scale. **Optimistic** flip to a filled surface "✓ Want to read". While the request runs, a spinner replaces the icon and the label stays. On success a check **draws itself** (220ms), which stands in for the haptic. On failure the cache is refetched (rollback) and a toast says "Your change was undone". Width changes animate (`layout`, 200ms) | `src/client/components/articles.tsx` (`ShelfAction`) |
+| Stars | Each newly filled star pops with a spring (`stiffness 520, damping 18, mass 0.6`, from a scale of 0.6), staggered 35ms left to right, like a count landing. Hover lifts a star to 1.08 and a tap presses it to 0.92 | `src/client/ui/primitives.tsx` (`AnimatedStar`) |
+| Article panel (desktop) | Every change saves immediately and optimistically. A header status reads **Saving** (spinner) → **Saved ✓** (drawn check, success color, fades after 1.6s) or **Not saved** with a rollback and toast. Announced through `aria-live="polite"` | `src/client/pages/Article.tsx` (`YourRating`), `src/client/ui/motion.tsx` (`SaveStatus`) |
+| Average and counts | The average, "from N ratings" and the distribution percentages **tick** from old to new values (450ms, tabular numbers). Bars ease their width over 400ms | `Ticker` in `ui/motion.tsx`, `Distribution` in `Article.tsx` |
+| Mobile rating sheet | Edit freely. **Save** keeps its label with a spinner while busy. On success the form is **replaced** by a confirmation (drawn check in a success-colored circle, "Rated", the stars, "On your Read shelf"), announced politely, and the sheet **closes itself after 1200ms**, as in `GiveCosignSheet` | `YourRating big` in `Article.tsx`, `ui/Sheet.tsx` (UI SDK Drawer) |
+
+**Rules kept:** one easing, `cubic-bezier(0.2,0,0,1)`. UI transitions take 150–250ms; number ticks take 450ms because they report data. Under `prefers-reduced-motion` every animation becomes an instant state change (motion's `useReducedMotion`, Tailwind `motion-reduce:`). There are no shadows, and green is used only for the confirmation itself.
+
+## Deliberate departures
+
+- **Press scale:** Stacks keeps its 0.96 (CSS `.press`) instead of Cosign's 0.98, because our design rules set 0.96.
+- **Optimism:** Cosign waits for the server. Stacks updates optimistically with rollback, because rating and shelving are cheap, reversible and personal.
+- **Haptics:** the web has no reliable haptics on iOS, so the drawn check and the star pop are the "you did it" cue.

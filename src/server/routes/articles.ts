@@ -85,7 +85,7 @@ articleRoutes.put("/:id/rating", async (c) => {
   const { stars, note } = validateRating(await c.req.json().catch(() => null));
   await ensureArticle(c.env.DB, id);
   const now = Date.now();
-  // Rating something implies you read it, unless it is already on a shelf.
+  // Rating something means you read it: it moves from Want (or nowhere) to Read.
   await c.env.DB.batch([
     c.env.DB.prepare(
       `INSERT INTO rating (user_id, article_id, stars, note, created_at, updated_at)
@@ -94,7 +94,7 @@ articleRoutes.put("/:id/rating", async (c) => {
     ).bind(user.id, id, stars, note, now),
     c.env.DB.prepare(
       `INSERT INTO shelf (user_id, article_id, status, updated_at) VALUES (?1, ?2, 'read', ?3)
-       ON CONFLICT (user_id, article_id) DO NOTHING`,
+       ON CONFLICT (user_id, article_id) DO UPDATE SET status = 'read', updated_at = excluded.updated_at WHERE shelf.status = 'want'`,
     ).bind(user.id, id, now),
   ]);
   return c.json({ ok: true, stars, note });

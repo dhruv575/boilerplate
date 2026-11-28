@@ -41,8 +41,10 @@ await Promise.all(
         while (slugs.has(slug)) slug = `${slug}-x`;
         slugs.add(slug);
         sql.push(
-          `INSERT INTO publication (slug, name, author, description, url, category, image, last_polled_at) VALUES (${[
-            slug,
+          `INSERT INTO publication (slug, name, author, description, url, category, image, last_polled_at) VALUES (${
+            // An existing row for a different URL may already own this slug; suffix ours.
+            `CASE WHEN EXISTS (SELECT 1 FROM publication WHERE slug = ${q(slug)} AND url != ${q(pub.url)}) THEN ${q(slug)} || '-' || lower(hex(randomblob(2))) ELSE ${q(slug)} END`
+          }, ${[
             pub.name || feed.title || slug,
             feed.author,
             feed.description?.slice(0, 500),

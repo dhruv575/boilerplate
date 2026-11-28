@@ -39,7 +39,7 @@ Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 | `src/client/pages/` | One file per route; routes are registered in `src/client/main.tsx` |
 | `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables |
 | `migrations/` | D1 SQL. `0001_auth.sql` is the Better Auth schema; `0002_app.sql` holds the app tables, FTS5 and triggers |
-| `seed/` | `publications.json` (validated feeds), `seed.mjs`, `validate.mjs`, `demo-data.mjs` (fixture) |
+| `seed/` | `publications.json` (validated, active feeds), `seed.mjs`, `validate.mjs` + `match.mjs`, `discover.mjs`, `prune.mjs`, `demo-data.mjs` (fixture + real-data demo) |
 | `test/` | Vitest in the Workers runtime with a real local D1 (`@cloudflare/vitest-plugin`) |
 
 ## Commands
@@ -86,6 +86,7 @@ Email + password works with no setup. GitHub is the one optional provider, enabl
 - **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
 - **Motion**: one easing, `cubic-bezier(0.2,0,0,1)` (`ease-out` in Tailwind, `--ease` in CSS), 150–250ms, press scale 0.96 (`.press`). Respect `prefers-reduced-motion`. No decorative entrance animations.
 - **Layout**: 1120px content shell (`.shell`); the header aligns to the same shell. On mobile there is a bottom tab bar (Discover / Search / Shelves / Me), touch targets are at least 44px, and the rating UI opens in a bottom sheet.
+- **Rating feel** mirrors Cosign's cosign and connect flow: labels stay put while busy, optimistic updates roll back on failure, a drawn check confirms, stars pop, and numbers tick. The sheet confirms, then closes after 1.2s. See `docs/design/rating-interaction.md` and `src/client/ui/motion.tsx` (`motion` library). Green `--success` is used only for confirmations.
 - **Generated covers**: an article without an image gets a flat shape and color derived from a hash of its publication name (`GeneratedCover`), so it stays consistent per publication.
 
 ## UI SDK notes

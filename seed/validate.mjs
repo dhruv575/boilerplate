@@ -6,9 +6,13 @@
  *
  *   node seed/validate.mjs candidates.json [more.json ...] --out seed/publications.json
  *
+ * Also requires a post since ACTIVE_SINCE and that the feed's title or author matches
+ * the intended name (see match.mjs), so look-alike or dormant feeds are dropped.
+ *
  * Polite by design: concurrency 4, 10s timeout, a clear User-Agent.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { ACTIVE_SINCE, nameMatches } from "./match.mjs";
 
 const UA = "StacksBoilerplate/0.1 (+https://github.com/dhruv575/boilerplate)";
 const args = process.argv.slice(2);
@@ -41,6 +45,10 @@ async function check(c) {
   if (!items) throw new Error("empty feed");
   const head = xml.split(/<item[\s>]/i)[0];
   const title = decode(head.match(/<title>([\s\S]*?)<\/title>/i)?.[1] ?? "") || c.name;
+  const dates = [...xml.matchAll(/<pubDate>([^<]+)<\/pubDate>/gi)].map((m) => Date.parse(m[1])).filter(Number.isFinite);
+  if (!dates.length || Math.max(...dates) < ACTIVE_SINCE) throw new Error("inactive");
+  const author = decode(xml.match(/<dc:creator>([\s\S]*?)<\/dc:creator>/i)?.[1] ?? "");
+  if (!c.discovered && !nameMatches(c.name, title, author) && !(c.author && nameMatches(c.author, title, author))) throw new Error("name mismatch");
   const url = `https://${new URL(res.url).hostname.toLowerCase()}`;
   return { url, name: title.replace(/\s+/g, " "), category: c.category };
 }

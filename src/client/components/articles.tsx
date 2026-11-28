@@ -2,7 +2,11 @@ import { Link } from "react-router";
 import type { ArticleCard as Card, PublicationSummary } from "../../shared/types";
 import { compact, isNew, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
-import { AvgStars, Button, Icon, Skeleton } from "../ui/primitives";
+import { useState } from "react";
+import { motion } from "motion/react";
+import { DrawnCheck, EASE, Spinner } from "../ui/motion";
+import { notify } from "../ui/Toaster";
+import { AvgStars, Icon, Skeleton, cx } from "../ui/primitives";
 import { setShelf, useUi } from "./shelf";
 
 function Dot() {
@@ -40,34 +44,49 @@ export function ArticleTileSkeleton() {
   );
 }
 
+/**
+ * Row action, modeled on Cosign's connect button: label stays put while busy (spinner
+ * swaps in for the icon), the state flips optimistically, a check draws itself on
+ * success, and a failure rolls back with a toast.
+ */
 function ShelfAction({ a }: { a: Card }) {
   const { requireSignIn } = useUi();
+  const [busy, setBusy] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const read = a.myStatus === "read";
-  const want = a.myStatus === "want";
+  const on = a.myStatus === "want" || read;
+  const label = read ? "Read" : "Want to read";
   return (
-    <Button
-      size="sm"
-      variant="secondary"
-      aria-pressed={want || read}
-      className="ml-auto"
-      onClick={(e) => {
+    <motion.button
+      layout="size"
+      type="button"
+      aria-pressed={on}
+      aria-busy={busy}
+      transition={{ layout: { duration: 0.2, ease: EASE } }}
+      className={cx(
+        "press inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-[var(--radius)] border px-3 text-[13px] font-medium whitespace-nowrap",
+        on ? "border-transparent bg-surface text-fg" : "border-line-strong text-fg hover:bg-surface-subtle",
+      )}
+      onClick={async (e) => {
         e.preventDefault();
-        if (!requireSignIn()) return;
-        void setShelf(a.id, want ? null : read ? "read" : "want");
+        if (busy || !requireSignIn()) return;
+        const next = read ? "read" : on ? null : "want";
+        if (next === "read") return; // Read is set by rating; the article page changes it.
+        setBusy(true);
+        setJustSaved(false);
+        try {
+          await setShelf(a.id, next);
+          if (next) setJustSaved(true);
+        } catch {
+          notify("Couldn't update your shelf", "Your change was undone.");
+        } finally {
+          setBusy(false);
+        }
       }}
     >
-      {read ? (
-        <>
-          <Icon name="check" className="size-3.5" /> Read
-        </>
-      ) : want ? (
-        <>
-          <Icon name="check" className="size-3.5" /> Want to read
-        </>
-      ) : (
-        "Want to read"
-      )}
-    </Button>
+      {busy ? <Spinner className="size-3.5" /> : on ? justSaved ? <DrawnCheck /> : <Icon name="check" className="size-3.5" /> : null}
+      <motion.span layout="position">{label}</motion.span>
+    </motion.button>
   );
 }
 

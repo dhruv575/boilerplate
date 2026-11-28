@@ -19,6 +19,7 @@
   --color-accent: var(--accent);
   --color-new: var(--new);
   --color-danger: var(--danger);
+  --color-success: var(--success);
   --ease-out: var(--ease);
 }
 

@@ -6,7 +6,7 @@ Goodreads for Substack articles, and a full-stack boilerplate you can deploy in 
 - **Discover**: top rated this week, new posts from publications you follow, browsing by category, publications to follow.
 - **Search** by title, writer or publication (D1 full-text search).
 - Public profile at `/u/:handle`; your shelves at `/me`.
-- Over 1,000 real Substack publications, read only through their official RSS feeds. A cron job re-polls them every 6 hours. Readers can add any publication by pasting its URL.
+- 1,038 real, active Substack publications, read only through their official RSS feeds. A cron job re-polls them every 6 hours. Readers can add any publication by pasting its URL.
 - Stacks stores metadata only and links out to Substack for reading.
 
 **Stack:** one Cloudflare Worker serves both the React 19 + Vite 8 + React Router SPA (static assets) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for cached cover images, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives. Tests run on Vitest inside the Workers runtime against a real local D1.
@@ -102,7 +102,11 @@ npx skills add vercel-labs/agent-skills --skill react-best-practices
 
 ## About the seed list
 
-`seed/publications.json` is a hand-curated list of real Substack publications, and every entry has been checked to serve a working Substack RSS feed. To grow it, put candidates in a JSON file (`[{ "url", "name", "category" }]`) and run `node seed/validate.mjs candidates.json`. The validator requests each `/feed` with concurrency 4 and a 10s timeout, keeps only real Substack feeds, records the canonical host after redirects, and merges the survivors. Never crawl Substack leaderboards or internal APIs.
+`seed/publications.json` holds 1,038 real, active Substack publications. Every one serves Substack RSS at `/feed`, has posted since 2025-06-01, and, for hand-curated entries, has a feed title or author that matches the intended name. Tools, all of which only ever request `/feed` URLs (never substack.com pages, leaderboards or internal APIs):
+
+- `node seed/validate.mjs candidates.json`: check candidates (`[{ "url", "name", "category" }]`) with concurrency 4 and a 10s timeout, and merge the survivors.
+- `node seed/discover.mjs --out found.json`: list `*.substack.com` publications that the feeds you already have link to, then validate them.
+- `node seed/prune.mjs --candidates cand*.json`: after `npm run seed`, drop inactive or mis-identified entries.
 
 ## License
 

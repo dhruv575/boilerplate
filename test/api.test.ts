@@ -140,3 +140,15 @@ describe("shelves and follows", () => {
     expect(profile.read[0]).toMatchObject({ id: 8, myStars: 4 });
   });
 });
+
+describe("rating moves Want to Read", () => {
+  it("promotes want -> read but leaves shelved alone", async () => {
+    const { cookie } = await signUp();
+    await call("/api/articles/10/shelf", { method: "PUT", cookie, json: { status: "want" } });
+    await call("/api/articles/10/rating", { method: "PUT", cookie, json: { stars: 4 } });
+    expect((await json<ArticleDetail>(call("/api/articles/10", { cookie }))).myStatus).toBe("read");
+    await call("/api/articles/11/shelf", { method: "PUT", cookie, json: { status: "shelved" } });
+    await call("/api/articles/11/rating", { method: "PUT", cookie, json: { stars: 2 } });
+    expect((await json<ArticleDetail>(call("/api/articles/11", { cookie }))).myStatus).toBe("shelved");
+  });
+});

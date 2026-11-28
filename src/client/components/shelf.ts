@@ -26,10 +26,14 @@ function patchArticle(id: number, patch: Partial<ArticleCard>) {
   patchCache((_k, data) => visit(data));
 }
 
+/** Optimistic: the UI changes now; on failure the cache is refetched (rollback) and the error rethrown. */
 export async function setShelf(id: number, status: ShelfStatus | null) {
   patchArticle(id, { myStatus: status });
   try {
     await api(`/articles/${id}/shelf`, { method: "PUT", json: { status } });
+  } catch (err) {
+    invalidate("/");
+    throw err;
   } finally {
     invalidate("/me");
     invalidate("/users");
@@ -37,12 +41,13 @@ export async function setShelf(id: number, status: ShelfStatus | null) {
 }
 
 export async function saveRating(id: number, stars: number | null, note: string | null) {
-  if (stars == null) {
-    patchArticle(id, { myStars: null });
-    await api(`/articles/${id}/rating`, { method: "DELETE" });
-  } else {
-    patchArticle(id, { myStars: stars });
-    await api(`/articles/${id}/rating`, { method: "PUT", json: { stars, note } });
+  patchArticle(id, stars == null ? { myStars: null } : { myStars: stars });
+  try {
+    if (stars == null) await api(`/articles/${id}/rating`, { method: "DELETE" });
+    else await api(`/articles/${id}/rating`, { method: "PUT", json: { stars, note } });
+  } catch (err) {
+    invalidate("/");
+    throw err;
   }
   invalidate(`/articles/${id}`);
   invalidate("/discover");
