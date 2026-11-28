@@ -181,13 +181,12 @@ function Hero({ data, onSignUp, onSignIn }: { data?: DiscoverData; onSignUp: () 
   return (
     <section className="grid items-end gap-8 border-b border-line pb-10 max-md:pb-8 md:grid-cols-[1fr_380px]">
       <div>
-        <h1 className="max-w-[760px] text-[56px] leading-[0.98] font-semibold tracking-[-0.055em] text-balance max-md:text-[38px]">
-          The best of Substack, rated by readers.
-        </h1>
-        <p className="mt-4 max-w-[540px] text-[17px] leading-[1.5] text-muted-strong max-md:text-[15.5px]">
+        {/* Mobile's visible "Stacks" title is the h1; desktop gets an sr-only one. */}
+        <h1 className="sr-only max-md:hidden">Stacks</h1>
+        <p className="max-w-[640px] text-[32px] leading-[1.18] font-medium tracking-[-0.035em] text-balance max-md:text-[22px] max-md:leading-[1.3] max-md:tracking-[-0.025em]">
           Rate what you read, keep a shelf, and find the posts other readers think are worth your time.
         </p>
-        <div className="mt-6 flex gap-2.5 max-md:grid max-md:grid-cols-2">
+        <div className="mt-7 flex max-md:mt-5 gap-2.5 max-md:grid max-md:grid-cols-2">
           <button type="button" onClick={onSignUp} className={buttonClass("primary", "md", "max-md:h-[44px]")}>
             Create free account
           </button>
@@ -259,9 +258,11 @@ export function Discover() {
       {/* Phone header: title + search entry (a real input takes focus in the tap, see openSearch). */}
       <div className="md:hidden">
         <div className="mt-1 mb-4 flex items-baseline justify-between">
-          <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]" aria-hidden={signedOut}>
-            {signedOut ? "Stacks" : "Discover"}
-          </span>
+          {signedOut ? (
+            <h1 className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Stacks</h1>
+          ) : (
+            <span className="text-[28px] leading-none font-semibold tracking-[-0.045em]">Discover</span>
+          )}
           {!signedOut && data?.user && <span className="text-[13px] text-muted">{greeting()}, {firstName(data.user.name)}</span>}
         </div>
         <a
