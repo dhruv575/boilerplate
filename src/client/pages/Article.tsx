@@ -88,7 +88,7 @@ function YourRating({ a, onSaved, big = false }: { a: ArticleDetail; onSaved?: (
         value={status}
         onChange={shelve}
         options={withCheck(status)}
-        className={big ? "bg-bg" : "mt-3.5"}
+        className={big ? "!bg-bg" : "mt-3.5"}
       />
       <form
         onSubmit={(e) => {
