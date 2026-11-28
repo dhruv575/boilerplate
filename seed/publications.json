@@ -1,0 +1,5352 @@
+[
+ {
+  "url": "https://ev.substack.com",
+  "name": "a little more subtle",
+  "category": "Climate"
+ },
+ {
+  "url": "https://hannahritchie.substack.com",
+  "name": "By the Numbers",
+  "category": "Climate"
+ },
+ {
+  "url": "https://adamtooze.substack.com",
+  "name": "Chartbook",
+  "category": "Climate"
+ },
+ {
+  "url": "https://chrissmaje.com",
+  "name": "Chris Smaje",
+  "category": "Climate"
+ },
+ {
+  "url": "https://cleantechnica.substack.com",
+  "name": "CleanTechnica’s Substack",
+  "category": "Climate"
+ },
+ {
+  "url": "https://climatecapital.substack.com",
+  "name": "Climate Capital",
+  "category": "Climate"
+ },
+ {
+  "url": "https://climatedrift.substack.com",
+  "name": "Climate Drift",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.climatetown.news",
+  "name": "Climate Town",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.climatecoloredgoggles.com",
+  "name": "Climate-Colored Goggles",
+  "category": "Climate"
+ },
+ {
+  "url": "https://billmcguire.substack.com",
+  "name": "Cool Earth",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.decouple.media",
+  "name": "Decouple",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.distilled.earth",
+  "name": "Distilled",
+  "category": "Climate"
+ },
+ {
+  "url": "https://newsletter.doomberg.com",
+  "name": "Doomberg",
+  "category": "Climate"
+ },
+ {
+  "url": "https://energybadboys.substack.com",
+  "name": "Energy Bad Boys",
+  "category": "Climate"
+ },
+ {
+  "url": "https://alexepstein.substack.com",
+  "name": "Energy Talking Points by Alex Epstein",
+  "category": "Climate"
+ },
+ {
+  "url": "https://gwagner.substack.com",
+  "name": "Gernot’s Substack",
+  "category": "Climate"
+ },
+ {
+  "url": "https://heated.world",
+  "name": "HEATED",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.hfir.com",
+  "name": "HFI Research",
+  "category": "Climate"
+ },
+ {
+  "url": "https://hottakes.substack.com",
+  "name": "Hot Takes",
+  "category": "Climate"
+ },
+ {
+  "url": "https://jasonhickel.substack.com",
+  "name": "Jason Hickel",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.nuclearbarbarians.com",
+  "name": "Nuclear Barbarians",
+  "category": "Climate"
+ },
+ {
+  "url": "https://newsletter.ovr.vc",
+  "name": "Override Newsletter",
+  "category": "Climate"
+ },
+ {
+  "url": "https://patrickbrown.substack.com",
+  "name": "Patrick’s Newsletter",
+  "category": "Climate"
+ },
+ {
+  "url": "https://petergleick.substack.com",
+  "name": "Peter Gleick",
+  "category": "Climate"
+ },
+ {
+  "url": "https://robertbryce.substack.com",
+  "name": "Robert Bryce",
+  "category": "Climate"
+ },
+ {
+  "url": "https://revkin.substack.com",
+  "name": "Sustain What",
+  "category": "Climate"
+ },
+ {
+  "url": "https://tednordhaus.substack.com",
+  "name": "Ted Nordhaus",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.theclimatebrink.com",
+  "name": "The Climate Brink",
+  "category": "Climate"
+ },
+ {
+  "url": "https://billmckibben.substack.com",
+  "name": "The Crucial Years",
+  "category": "Climate"
+ },
+ {
+  "url": "https://meredithangwin.substack.com",
+  "name": "The Electric Grandma",
+  "category": "Climate"
+ },
+ {
+  "url": "https://theeyewall.substack.com",
+  "name": "The Eyewall",
+  "category": "Climate"
+ },
+ {
+  "url": "https://natehagens.substack.com",
+  "name": "The Great Simplification",
+  "category": "Climate"
+ },
+ {
+  "url": "https://gridbrief.substack.com",
+  "name": "The Grid Brief",
+  "category": "Climate"
+ },
+ {
+  "url": "https://rogerpielkejr.substack.com",
+  "name": "The Honest Broker",
+  "category": "Climate"
+ },
+ {
+  "url": "https://rupertread.substack.com",
+  "name": "The Past That Wasn't",
+  "category": "Climate"
+ },
+ {
+  "url": "https://www.volts.wtf",
+  "name": "Volts",
+  "category": "Climate"
+ },
+ {
+  "url": "https://weathertiger.substack.com",
+  "name": "WeatherTiger's Hurricane Watch",
+  "category": "Climate"
+ },
+ {
+  "url": "https://nickhornby.substack.com",
+  "name": "A Fan's Notes, by Nick Hornby",
+  "category": "Culture"
+ },
+ {
+  "url": "https://abbijacobson.substack.com",
+  "name": "ABBI JACOBSON",
+  "category": "Culture"
+ },
+ {
+  "url": "https://adamconover.substack.com",
+  "name": "Adam Conover",
+  "category": "Culture"
+ },
+ {
+  "url": "https://agnescallard.substack.com",
+  "name": "Agnes Callard",
+  "category": "Culture"
+ },
+ {
+  "url": "https://alansepinwall.substack.com",
+  "name": "Alan Sepinwall’s newsletter is now at WhatsAlanWatching.com",
+  "category": "Culture"
+ },
+ {
+  "url": "https://awardsdaily.substack.com",
+  "name": "AwardsDaily's Daily",
+  "category": "Culture"
+ },
+ {
+  "url": "https://amyodell.substack.com",
+  "name": "Back Row",
+  "category": "Culture"
+ },
+ {
+  "url": "https://billyjensen.substack.com",
+  "name": "Billy’s Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.blackbirdspyplane.com",
+  "name": "Blackbird Spyplane | Unbeatable Recon | Style•Culture•Travel",
+  "category": "Culture"
+ },
+ {
+  "url": "https://bluepencil.substack.com",
+  "name": "Blue Pencil Newsletter",
+  "category": "Culture"
+ },
+ {
+  "url": "https://virginiasolesmith.substack.com",
+  "name": "Burnt Toast by Virginia Sole-Smith",
+  "category": "Culture"
+ },
+ {
+  "url": "https://lindywest.substack.com",
+  "name": "Butt News",
+  "category": "Culture"
+ },
+ {
+  "url": "https://charleseisenstein.substack.com",
+  "name": "Charles Eisenstein",
+  "category": "Culture"
+ },
+ {
+  "url": "https://claytoonz.substack.com",
+  "name": "Claytoonz",
+  "category": "Culture"
+ },
+ {
+  "url": "https://michaelhobbes.substack.com",
+  "name": "Confirm My Choices",
+  "category": "Culture"
+ },
+ {
+  "url": "https://annehelen.substack.com",
+  "name": "Culture Study",
+  "category": "Culture"
+ },
+ {
+  "url": "https://culturestudy.substack.com",
+  "name": "Culture’s Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://davidfrench.substack.com",
+  "name": "David’s Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://thedeepdish.substack.com",
+  "name": "Deep Dish",
+  "category": "Culture"
+ },
+ {
+  "url": "https://default.blog",
+  "name": "default.blog",
+  "category": "Culture"
+ },
+ {
+  "url": "https://deuxmoi.substack.com",
+  "name": "Deuxmoi",
+  "category": "Culture"
+ },
+ {
+  "url": "https://nickofferman.substack.com",
+  "name": "Donkey Thoughts with Nick Offerman",
+  "category": "Culture"
+ },
+ {
+  "url": "https://embedded.substack.com",
+  "name": "Embedded",
+  "category": "Culture"
+ },
+ {
+  "url": "https://katebowler.substack.com",
+  "name": "Everything Happens with Kate Bowler",
+  "category": "Culture"
+ },
+ {
+  "url": "https://everythingisamazing.substack.com",
+  "name": "Everything Is Amazing",
+  "category": "Culture"
+ },
+ {
+  "url": "https://stevenhyden.substack.com",
+  "name": "Evil Speakers",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.readfeedme.com",
+  "name": "Feed Me",
+  "category": "Culture"
+ },
+ {
+  "url": "https://figsinwintertime.substack.com",
+  "name": "Figs in Winter: a Community of Reason",
+  "category": "Culture"
+ },
+ {
+  "url": "https://filmmaker.substack.com",
+  "name": "Filmmaker",
+  "category": "Culture"
+ },
+ {
+  "url": "https://jessicadefino.substack.com",
+  "name": "FLESH WORLD by Jessica DeFino",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.sashastone.com",
+  "name": "Free Thinking Through the Fourth Turning with Sasha Stone",
+  "category": "Culture"
+ },
+ {
+  "url": "https://tinabrown.substack.com",
+  "name": "FRESH HELL Tina Brown's Diary",
+  "category": "Culture"
+ },
+ {
+  "url": "https://kimfrance.substack.com",
+  "name": "Girls of a Certain Age",
+  "category": "Culture"
+ },
+ {
+  "url": "https://glennkenny.substack.com",
+  "name": "Glenn Kenny's SCR 2.0",
+  "category": "Culture"
+ },
+ {
+  "url": "https://adamgrant.substack.com",
+  "name": "Granted",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.graphsaboutreligion.com",
+  "name": "Graphs about Religion",
+  "category": "Culture"
+ },
+ {
+  "url": "https://aubreygordon.substack.com",
+  "name": "Heft",
+  "category": "Culture"
+ },
+ {
+  "url": "https://reshmasaujani.substack.com",
+  "name": "Here's the Thing with Reshma Saujani",
+  "category": "Culture"
+ },
+ {
+  "url": "https://hunterharris.substack.com",
+  "name": "Hung Up",
+  "category": "Culture"
+ },
+ {
+  "url": "https://indignity.substack.com",
+  "name": "INDIGNITY",
+  "category": "Culture"
+ },
+ {
+  "url": "https://mollycrabapple.substack.com",
+  "name": "Ink Vault",
+  "category": "Culture"
+ },
+ {
+  "url": "https://jameselkins.substack.com",
+  "name": "James Elkins",
+  "category": "Culture"
+ },
+ {
+  "url": "https://jonronson.substack.com",
+  "name": "Jon Ronson",
+  "category": "Culture"
+ },
+ {
+  "url": "https://joshuagans.substack.com",
+  "name": "Joshua Gans' Newsletter",
+  "category": "Culture"
+ },
+ {
+  "url": "https://kathygriffin.substack.com",
+  "name": "Kathy Griffin",
+  "category": "Culture"
+ },
+ {
+  "url": "https://katiecouric.substack.com",
+  "name": "Katie Couric",
+  "category": "Culture"
+ },
+ {
+  "url": "https://kevinkelly.substack.com",
+  "name": "KK",
+  "category": "Culture"
+ },
+ {
+  "url": "https://kneelingbus.substack.com",
+  "name": "Kneeling Bus",
+  "category": "Culture"
+ },
+ {
+  "url": "https://kylechayka.substack.com",
+  "name": "Kyle Chayka Industries",
+  "category": "Culture"
+ },
+ {
+  "url": "https://davidbentleyhart.substack.com",
+  "name": "Leaves in the Wind",
+  "category": "Culture"
+ },
+ {
+  "url": "https://lenoreskenazy.substack.com",
+  "name": "Lenore Skenazy",
+  "category": "Culture"
+ },
+ {
+  "url": "https://lifeisasacredtext.substack.com",
+  "name": "Life is a Sacred Text",
+  "category": "Culture"
+ },
+ {
+  "url": "https://linksiwouldgchatyou.substack.com",
+  "name": "Links I Would Gchat You If We Were Friends",
+  "category": "Culture"
+ },
+ {
+  "url": "https://amandamontei.substack.com",
+  "name": "Mad Woman",
+  "category": "Culture"
+ },
+ {
+  "url": "https://virginiaheffernan.substack.com",
+  "name": "Magic + Loss",
+  "category": "Culture"
+ },
+ {
+  "url": "https://meaningness.substack.com",
+  "name": "Meaningness",
+  "category": "Culture"
+ },
+ {
+  "url": "https://meghanmccain.substack.com",
+  "name": "Meghan McCain's Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://lyz.substack.com",
+  "name": "Men Yell at Me",
+  "category": "Culture"
+ },
+ {
+  "url": "https://michaelianblack.substack.com",
+  "name": "Michael Ian Black",
+  "category": "Culture"
+ },
+ {
+  "url": "https://nathanrabin.substack.com",
+  "name": "Nathan Rabin's Bad Ideas",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.nonzero.org",
+  "name": "NonZero Newsletter",
+  "category": "Culture"
+ },
+ {
+  "url": "https://peteenns.substack.com",
+  "name": "Odds & Enns - A Substack by Pete Enns",
+  "category": "Culture"
+ },
+ {
+  "url": "https://emilyedlynn.substack.com",
+  "name": "Parent Smarter, Not Harder",
+  "category": "Culture"
+ },
+ {
+  "url": "https://parentingtranslator.substack.com",
+  "name": "Parenting Translator",
+  "category": "Culture"
+ },
+ {
+  "url": "https://pattonoswalt.substack.com",
+  "name": "Patton Oswalt",
+  "category": "Culture"
+ },
+ {
+  "url": "https://perfectlyimperfect.substack.com",
+  "name": "Perfectly Imperfect",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.personalcanon.com",
+  "name": "personal canon",
+  "category": "Culture"
+ },
+ {
+  "url": "https://philippaperry.substack.com",
+  "name": "Philippa Perry",
+  "category": "Culture"
+ },
+ {
+  "url": "https://philosophybear.substack.com",
+  "name": "Philosophy bear",
+  "category": "Culture"
+ },
+ {
+  "url": "https://thecolumnist.substack.com",
+  "name": "Pillar Talk",
+  "category": "Culture"
+ },
+ {
+  "url": "https://seanfennessey.substack.com",
+  "name": "Projections",
+  "category": "Culture"
+ },
+ {
+  "url": "https://eliseloehnen.substack.com",
+  "name": "Pulling the Thread",
+  "category": "Culture"
+ },
+ {
+  "url": "https://stephenfry.substack.com",
+  "name": "R.'s Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.recomendo.com",
+  "name": "Recomendo",
+  "category": "Culture"
+ },
+ {
+  "url": "https://richardherring.substack.com",
+  "name": "Richard Herring's Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://rosieodonnell.substack.com",
+  "name": "Roro Subs",
+  "category": "Culture"
+ },
+ {
+  "url": "https://russellbrand.substack.com",
+  "name": "Russell Brand",
+  "category": "Culture"
+ },
+ {
+  "url": "https://samharris.substack.com",
+  "name": "Sam Harris",
+  "category": "Culture"
+ },
+ {
+  "url": "https://sarahbessey.substack.com",
+  "name": "Sarah Bessey's Field Notes",
+  "category": "Culture"
+ },
+ {
+  "url": "https://shatterzone.substack.com",
+  "name": "Shatter Zone",
+  "category": "Culture"
+ },
+ {
+  "url": "https://marisameltzer.substack.com",
+  "name": "Soft Power by Marisa Meltzer",
+  "category": "Culture"
+ },
+ {
+  "url": "https://jefftweedy.substack.com",
+  "name": "Starship Casual",
+  "category": "Culture"
+ },
+ {
+  "url": "https://switchedonpop.substack.com",
+  "name": "Switched On Pop",
+  "category": "Culture"
+ },
+ {
+  "url": "https://chrisryan.substack.com",
+  "name": "Tangentially Speaking with Chris Ryan",
+  "category": "Culture"
+ },
+ {
+  "url": "https://joshgondelman.substack.com",
+  "name": "That's Marvelous!",
+  "category": "Culture"
+ },
+ {
+  "url": "https://paulkingsnorth.substack.com",
+  "name": "The Abbey of Misrule",
+  "category": "Culture"
+ },
+ {
+  "url": "https://theankler.substack.com",
+  "name": "The Ankler",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.borowitzreport.com",
+  "name": "The Borowitz Report",
+  "category": "Culture"
+ },
+ {
+  "url": "https://thecorners.substack.com",
+  "name": "The Corners by Nadia Bolz-Weber",
+  "category": "Culture"
+ },
+ {
+  "url": "https://dianabutlerbass.substack.com",
+  "name": "The Cottage",
+  "category": "Culture"
+ },
+ {
+  "url": "https://grahamlinehan.substack.com",
+  "name": "The Glinner Update",
+  "category": "Culture"
+ },
+ {
+  "url": "https://thegraymarket.substack.com",
+  "name": "The Gray Market",
+  "category": "Culture"
+ },
+ {
+  "url": "https://katyhessel.substack.com",
+  "name": "The Great Women Artists",
+  "category": "Culture"
+ },
+ {
+  "url": "https://mollyyoung.substack.com",
+  "name": "The Life and Errors of Molly Young",
+  "category": "Culture"
+ },
+ {
+  "url": "https://themagnet.substack.com",
+  "name": "The Magnet",
+  "category": "Culture"
+ },
+ {
+  "url": "https://murdersheet.substack.com",
+  "name": "The Murder Sheet",
+  "category": "Culture"
+ },
+ {
+  "url": "https://pamelaanderson.substack.com",
+  "name": "The Open Journal with Pamela Anderson",
+  "category": "Culture"
+ },
+ {
+  "url": "https://rusty.substack.com",
+  "name": "The Original Nutrition ☀️ Newsletter",
+  "category": "Culture"
+ },
+ {
+  "url": "https://scottmendelson.substack.com",
+  "name": "The Outside Scoop",
+  "category": "Culture"
+ },
+ {
+  "url": "https://theparisreview.substack.com",
+  "name": "The Paris Review",
+  "category": "Culture"
+ },
+ {
+  "url": "https://plough.substack.com",
+  "name": "The Plough Inn Newsletter",
+  "category": "Culture"
+ },
+ {
+  "url": "https://irinadumitrescu.substack.com",
+  "name": "the process",
+  "category": "Culture"
+ },
+ {
+  "url": "https://marthabeck.substack.com",
+  "name": "The Pyramid and the Pool with Martha Beck",
+  "category": "Culture"
+ },
+ {
+  "url": "https://thequietlife.net",
+  "name": "The Quiet Life with Susan Cain",
+  "category": "Culture"
+ },
+ {
+  "url": "https://thereveal.substack.com",
+  "name": "The Reveal",
+  "category": "Culture"
+ },
+ {
+  "url": "https://ameliatait.substack.com",
+  "name": "The Waiting Room",
+  "category": "Culture"
+ },
+ {
+  "url": "https://www.usermag.co",
+  "name": "User Mag",
+  "category": "Culture"
+ },
+ {
+  "url": "https://wkamaubell.substack.com",
+  "name": "W. Kamau Bell asks, \"Who's With Me?\"",
+  "category": "Culture"
+ },
+ {
+  "url": "https://weightandhealthcare.substack.com",
+  "name": "Weight and Healthcare",
+  "category": "Culture"
+ },
+ {
+  "url": "https://zachbraff.substack.com",
+  "name": "Zach’s Substack",
+  "category": "Culture"
+ },
+ {
+  "url": "https://uxdesign.substack.com",
+  "name": "Ask a UX Consultant",
+  "category": "Design"
+ },
+ {
+  "url": "https://mattbors.substack.com",
+  "name": "Bors Comics",
+  "category": "Design"
+ },
+ {
+  "url": "https://cityobservatory.substack.com",
+  "name": "City Observatory",
+  "category": "Design"
+ },
+ {
+  "url": "https://productdesign.substack.com",
+  "name": "Crafting Human Desirability",
+  "category": "Design"
+ },
+ {
+  "url": "https://jessicahische.substack.com",
+  "name": "Creative Nonsense",
+  "category": "Design"
+ },
+ {
+  "url": "https://www.densediscovery.com",
+  "name": "Dense Discovery",
+  "category": "Design"
+ },
+ {
+  "url": "https://designbetter.substack.com",
+  "name": "Design better",
+  "category": "Design"
+ },
+ {
+  "url": "https://designobserver.substack.com",
+  "name": "Design Observer",
+  "category": "Design"
+ },
+ {
+  "url": "https://ridd.substack.com",
+  "name": "Design Tactics",
+  "category": "Design"
+ },
+ {
+  "url": "https://grantmccracken.substack.com",
+  "name": "Future Watch: an anthropological pov",
+  "category": "Design"
+ },
+ {
+  "url": "https://davidairey.substack.com",
+  "name": "Identity Designed",
+  "category": "Design"
+ },
+ {
+  "url": "https://jamesvictore.substack.com",
+  "name": "James Victore",
+  "category": "Design"
+ },
+ {
+  "url": "https://jessicawalsh.substack.com",
+  "name": "Jessica’s Newsletter",
+  "category": "Design"
+ },
+ {
+  "url": "https://brianmichaelbendis.substack.com",
+  "name": "JINXWORLD",
+  "category": "Design"
+ },
+ {
+  "url": "https://kierongillen.substack.com",
+  "name": "Kieron Gillen's Word Mail",
+  "category": "Design"
+ },
+ {
+  "url": "https://labmuffin.substack.com",
+  "name": "Lab Muffin Beauty Science Updates",
+  "category": "Design"
+ },
+ {
+  "url": "https://seeingtheforest.substack.com",
+  "name": "SEEING THE FOREST",
+  "category": "Design"
+ },
+ {
+  "url": "https://stylezeitgeist.substack.com",
+  "name": "StyleZeitgeist",
+  "category": "Design"
+ },
+ {
+  "url": "https://emilyhenderson.substack.com",
+  "name": "The Bittersweet Weekly",
+  "category": "Design"
+ },
+ {
+  "url": "https://darrellowens.substack.com",
+  "name": "The Discourse Lounge",
+  "category": "Design"
+ },
+ {
+  "url": "https://thedrip.substack.com",
+  "name": "The Drip",
+  "category": "Design"
+ },
+ {
+  "url": "https://jessicahagy.substack.com",
+  "name": "This Week's Top Ten",
+  "category": "Design"
+ },
+ {
+  "url": "https://swissmiss.substack.com",
+  "name": "Tina’s Newsletter",
+  "category": "Design"
+ },
+ {
+  "url": "https://www.tker.co",
+  "name": "📈 TKer by Sam Ro",
+  "category": "Finance"
+ },
+ {
+  "url": "https://0xresearch.substack.com",
+  "name": "0xresearch’s Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://aliassad.substack.com",
+  "name": "Ali Assad",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.apricitas.io",
+  "name": "Apricitas Economics",
+  "category": "Finance"
+ },
+ {
+  "url": "https://arpitrage.substack.com",
+  "name": "Arpitrage",
+  "category": "Finance"
+ },
+ {
+  "url": "https://behindthebalancesheet.substack.com",
+  "name": "Behind the Balance Sheet",
+  "category": "Finance"
+ },
+ {
+  "url": "https://benthompson.substack.com",
+  "name": "Ben’s Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.bestanchorstocks.com",
+  "name": "Best Anchor Stocks",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.betonit.ai",
+  "name": "Bet On It",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.thebignewsletter.com",
+  "name": "BIG by Matt Stoller",
+  "category": "Finance"
+ },
+ {
+  "url": "https://bitcoinbriefly.substack.com",
+  "name": "Bitcoin Briefly",
+  "category": "Finance"
+ },
+ {
+  "url": "https://stockmarketnerd.substack.com",
+  "name": "Brad Freeman",
+  "category": "Finance"
+ },
+ {
+  "url": "https://calculatedrisk.substack.com",
+  "name": "CalculatedRisk Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.campbellramble.ai",
+  "name": "Campbell Ramble",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.capitalflowsresearch.com",
+  "name": "Capital Flows",
+  "category": "Finance"
+ },
+ {
+  "url": "https://capitalwars.substack.com",
+  "name": "Capital Wars",
+  "category": "Finance"
+ },
+ {
+  "url": "https://michaeljburry.substack.com",
+  "name": "Cassandra Unchained",
+  "category": "Finance"
+ },
+ {
+  "url": "https://charleshughsmith.substack.com",
+  "name": "Charles Hugh Smith's Substack",
+  "category": "Finance"
+ },
+ {
+  "url": "https://chartbook.substack.com",
+  "name": "Chartbook Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://newsletter.chipstrat.com",
+  "name": "Chipstrat",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.citriniresearch.com",
+  "name": "Citrini Research",
+  "category": "Finance"
+ },
+ {
+  "url": "https://cobie.substack.com",
+  "name": "Cobie",
+  "category": "Finance"
+ },
+ {
+  "url": "https://coinmetrics.substack.com",
+  "name": "Coin Metrics State of the Network",
+  "category": "Finance"
+ },
+ {
+  "url": "https://collabfund.substack.com",
+  "name": "Collaborative Fund",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.compoundingdividends.net",
+  "name": "Compounding Dividends",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.compoundingquality.net",
+  "name": "Compounding Quality",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.conks.plumbing",
+  "name": "Conks",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.sambowman.co",
+  "name": "Consumer Surplus",
+  "category": "Finance"
+ },
+ {
+  "url": "https://convequity.substack.com",
+  "name": "Convequity",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.cryptoismacro.com",
+  "name": "Crypto is Macro Now",
+  "category": "Finance"
+ },
+ {
+  "url": "https://cryptohayes.substack.com",
+  "name": "Crypto Trader Digest",
+  "category": "Finance"
+ },
+ {
+  "url": "https://cryptoquant.substack.com",
+  "name": "CryptoQuant Newsletter (Archived)",
+  "category": "Finance"
+ },
+ {
+  "url": "https://cryptoweekly.substack.com",
+  "name": "Cryptoweekly Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://backofmind.substack.com",
+  "name": "Dan Davies - \"Back of Mind\"",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.decentralised.co",
+  "name": "Decentralised.co",
+  "category": "Finance"
+ },
+ {
+  "url": "https://braddelong.substack.com",
+  "name": "DeLong's Grasping Reality",
+  "category": "Finance"
+ },
+ {
+  "url": "https://dirtroads.substack.com",
+  "name": "Dirt Roads",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.economicforces.xyz",
+  "name": "Economic Forces",
+  "category": "Finance"
+ },
+ {
+  "url": "https://kevinerdmann.substack.com",
+  "name": "Erdmann Housing Tracker",
+  "category": "Finance"
+ },
+ {
+  "url": "https://jarvislabs.substack.com",
+  "name": "Espresso",
+  "category": "Finance"
+ },
+ {
+  "url": "https://oddlots.substack.com",
+  "name": "Fat’s Substack",
+  "category": "Finance"
+ },
+ {
+  "url": "https://lex.substack.com",
+  "name": "Fintech Blueprint 🤖🏦🧭",
+  "category": "Finance"
+ },
+ {
+  "url": "https://fintechbusinessweekly.substack.com",
+  "name": "Fintech Business Weekly",
+  "category": "Finance"
+ },
+ {
+  "url": "https://newsletter.fintechtakes.com",
+  "name": "Fintech Takes",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.fintechwrapup.com",
+  "name": "Fintech Wrap Up",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.frederikjournals.com",
+  "name": "Frederik Gieschen",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.geopoliticaleconomy.report",
+  "name": "Geopolitical Economy Report",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.globalequitybriefing.com",
+  "name": "Global Equity Briefing",
+  "category": "Finance"
+ },
+ {
+  "url": "https://branko2f7.substack.com",
+  "name": "Global Inequality and More 3.0",
+  "category": "Finance"
+ },
+ {
+  "url": "https://haseeb.substack.com",
+  "name": "Haseeb",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.appeconomyinsights.com",
+  "name": "How They Make Money",
+  "category": "Finance"
+ },
+ {
+  "url": "https://josephheath.substack.com",
+  "name": "In Due Course",
+  "category": "Finance"
+ },
+ {
+  "url": "https://arnoldkling.substack.com",
+  "name": "In My Tribe",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.investing-city.com",
+  "name": "Investing City",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.investmenttalk.co",
+  "name": "Investment Talk",
+  "category": "Finance"
+ },
+ {
+  "url": "https://kermankohli.substack.com",
+  "name": "Kerman Kohli",
+  "category": "Finance"
+ },
+ {
+  "url": "https://klementoninvesting.substack.com",
+  "name": "Klement on Investing",
+  "category": "Finance"
+ },
+ {
+  "url": "https://allisonschrager.substack.com",
+  "name": "Known Unknowns",
+  "category": "Finance"
+ },
+ {
+  "url": "https://larryswedroe.substack.com",
+  "name": "Larry’s Substack",
+  "category": "Finance"
+ },
+ {
+  "url": "https://linas.substack.com",
+  "name": "Linas's Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://brianferoldi.substack.com",
+  "name": "Long-Term Mindset",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.marketsentiment.co",
+  "name": "Market Sentiment",
+  "category": "Finance"
+ },
+ {
+  "url": "https://edconway.substack.com",
+  "name": "Material World",
+  "category": "Finance"
+ },
+ {
+  "url": "https://mattyglesias.substack.com",
+  "name": "mattyglesias’s Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://newsletter.mikekonczal.com",
+  "name": "Mike Konczal",
+  "category": "Finance"
+ },
+ {
+  "url": "https://jwmason.substack.com",
+  "name": "Money and Things",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.katiegattitassin.com",
+  "name": "Money with Katie",
+  "category": "Finance"
+ },
+ {
+  "url": "https://moontower.substack.com",
+  "name": "moontower: a stoner dad explains options trading to his kids",
+  "category": "Finance"
+ },
+ {
+  "url": "https://morganhousel.substack.com",
+  "name": "Morgan Housel",
+  "category": "Finance"
+ },
+ {
+  "url": "https://cjgustafson.substack.com",
+  "name": "Mostly metrics",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.nadig.com",
+  "name": "Nadig.com",
+  "category": "Finance"
+ },
+ {
+  "url": "https://onchainwizard.substack.com",
+  "name": "Onchain Wizard's Cauldron",
+  "category": "Finance"
+ },
+ {
+  "url": "https://paulkrugman.substack.com",
+  "name": "Paul Krugman",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.petition11.com",
+  "name": "PETITION",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.popularfintech.com",
+  "name": "Popular Fintech",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.potentialmultibaggers.com",
+  "name": "Potential Multibaggers",
+  "category": "Finance"
+ },
+ {
+  "url": "https://punchcardinvestor.substack.com",
+  "name": "Punch Card Investor",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.pyramidsandpagodas.com",
+  "name": "Pyramids and Pagodas",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.qtrsfringefinance.com",
+  "name": "QTR’s Fringe Finance",
+  "category": "Finance"
+ },
+ {
+  "url": "https://eugenewei.substack.com",
+  "name": "Remains of the Day",
+  "category": "Finance"
+ },
+ {
+  "url": "https://robinjbrooks.substack.com",
+  "name": "Robin J Brooks",
+  "category": "Finance"
+ },
+ {
+  "url": "https://runthebusiness.substack.com",
+  "name": "Run the Business",
+  "category": "Finance"
+ },
+ {
+  "url": "https://russellclark.substack.com",
+  "name": "Russell’s Substack",
+  "category": "Finance"
+ },
+ {
+  "url": "https://sarharibhakti.substack.com",
+  "name": "Scatter Brain",
+  "category": "Finance"
+ },
+ {
+  "url": "https://sebastianmallaby.substack.com",
+  "name": "Sebastian Mallaby",
+  "category": "Finance"
+ },
+ {
+  "url": "https://raoulpal.substack.com",
+  "name": "Short Excerpts from Global Macro Investor",
+  "category": "Finance"
+ },
+ {
+  "url": "https://speedwellresearch.substack.com",
+  "name": "Speedwell Research",
+  "category": "Finance"
+ },
+ {
+  "url": "https://stayathomemacro.substack.com",
+  "name": "Stay-At-Home Macro (SAHM)",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.stockopine.com",
+  "name": "StockOpine’s Newsletter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://swissblock.substack.com",
+  "name": "Swissblock Insights",
+  "category": "Finance"
+ },
+ {
+  "url": "https://tavicosta.substack.com",
+  "name": "Tavi Costa",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.techinvestments.io",
+  "name": "Tech Investments",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thebearcave.substack.com",
+  "name": "The Bear Cave by Hunterbrook Media",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thebitcoinlayer.substack.com",
+  "name": "The Bitcoin Layer",
+  "category": "Finance"
+ },
+ {
+  "url": "https://dcinvestor.substack.com",
+  "name": "The Catalyst",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thechipletter.substack.com",
+  "name": "The Chip Letter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thedefiedge.substack.com",
+  "name": "The DeFi Edge",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thedefireport.substack.com",
+  "name": "The DeFi Report",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.wealthyreadings.com",
+  "name": "The Few Bets That Matter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.grumpy-economist.com",
+  "name": "The Grumpy Economist",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.theheldreport.com",
+  "name": "The Held Report",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.thelastbearstanding.com",
+  "name": "The Last Bear Standing",
+  "category": "Finance"
+ },
+ {
+  "url": "https://leadlagreport.substack.com",
+  "name": "The Lead-Lag Report",
+  "category": "Finance"
+ },
+ {
+  "url": "https://stephaniekelton.substack.com",
+  "name": "The Lens",
+  "category": "Finance"
+ },
+ {
+  "url": "https://themacrocompass.substack.com",
+  "name": "The Macro Compass",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thenarrative.substack.com",
+  "name": "The Narrative",
+  "category": "Finance"
+ },
+ {
+  "url": "https://theovershoot.co",
+  "name": "The Overshoot",
+  "category": "Finance"
+ },
+ {
+  "url": "https://pomp.substack.com",
+  "name": "The Pomp Letter",
+  "category": "Finance"
+ },
+ {
+  "url": "https://scottsumner.substack.com",
+  "name": "The Pursuit of Happiness",
+  "category": "Finance"
+ },
+ {
+  "url": "https://rationalwalk.com",
+  "name": "The Rational Walk",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thestrategist.substack.com",
+  "name": "The Strategist",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thetranscript.substack.com",
+  "name": "The Transcript",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thewolfden.substack.com",
+  "name": "The Wolf Den",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.tmtbreakout.com",
+  "name": "TMT Breakout",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.thetokendispatch.com",
+  "name": "Token Dispatch",
+  "category": "Finance"
+ },
+ {
+  "url": "https://thescienceofhitting.com",
+  "name": "TSOH Investment Research",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.uncoveralpha.com",
+  "name": "UncoverAlpha",
+  "category": "Finance"
+ },
+ {
+  "url": "https://ventureunlocked.substack.com",
+  "name": "Venture Unlocked",
+  "category": "Finance"
+ },
+ {
+  "url": "https://wsbdaily.substack.com",
+  "name": "WallStreetBets Daily",
+  "category": "Finance"
+ },
+ {
+  "url": "https://weekinethereum.substack.com",
+  "name": "Week In Ethereum News",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.yesigiveafig.com",
+  "name": "Yes, I give a fig... thoughts on markets from Michael Green",
+  "category": "Finance"
+ },
+ {
+  "url": "https://www.yetanothervalueblog.com",
+  "name": "Yet Another Value Blog",
+  "category": "Finance"
+ },
+ {
+  "url": "https://alisoneroman.substack.com",
+  "name": "a newsletter",
+  "category": "Food"
+ },
+ {
+  "url": "https://boakandbailey.substack.com",
+  "name": "Boak & Bailey's Newsletter",
+  "category": "Food"
+ },
+ {
+  "url": "https://davidlebovitz.substack.com",
+  "name": "David Lebovitz Newsletter",
+  "category": "Food"
+ },
+ {
+  "url": "https://dinneralovestory.substack.com",
+  "name": "Dinner: A Love Story",
+  "category": "Food"
+ },
+ {
+  "url": "https://everydaydrinking.substack.com",
+  "name": "EVERYDAY DRINKING",
+  "category": "Food"
+ },
+ {
+  "url": "https://carlalalli.substack.com",
+  "name": "Food Processing",
+  "category": "Food"
+ },
+ {
+  "url": "https://sohla.substack.com",
+  "name": "Hot Dish with Sohla",
+  "category": "Food"
+ },
+ {
+  "url": "https://ruthreichl.substack.com",
+  "name": "La Briffe",
+  "category": "Food"
+ },
+ {
+  "url": "https://nomadicmatt.substack.com",
+  "name": "Nomadic Matt",
+  "category": "Food"
+ },
+ {
+  "url": "https://thefoodsection.substack.com",
+  "name": "The Food Section",
+  "category": "Food"
+ },
+ {
+  "url": "https://robertsimonson.substack.com",
+  "name": "The Mix with Robert Simonson",
+  "category": "Food"
+ },
+ {
+  "url": "https://smittenkitchen.substack.com",
+  "name": "the smitten kitchen digest",
+  "category": "Food"
+ },
+ {
+  "url": "https://sprudge.substack.com",
+  "name": "The Sprudge Report",
+  "category": "Food"
+ },
+ {
+  "url": "https://www.vittlesmagazine.com",
+  "name": "Vittles",
+  "category": "Food"
+ },
+ {
+  "url": "https://doriegreenspan.substack.com",
+  "name": "xoxoDorie Newsletter",
+  "category": "Food"
+ },
+ {
+  "url": "https://www.afterbabel.com",
+  "name": "After Babel",
+  "category": "Health"
+ },
+ {
+  "url": "https://hubermanlab.substack.com",
+  "name": "Andrew Huberman",
+  "category": "Health"
+ },
+ {
+  "url": "https://lucymcbride.substack.com",
+  "name": "Are You Okay?",
+  "category": "Health"
+ },
+ {
+  "url": "https://boriquagato.substack.com",
+  "name": "bad cattitude",
+  "category": "Health"
+ },
+ {
+  "url": "https://adamcifu.substack.com",
+  "name": "Baseball, Music, Art, Memories & Non-medical Dalliances",
+  "category": "Health"
+ },
+ {
+  "url": "https://pauloffit.substack.com",
+  "name": "Beyond the Noise",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.bradstulberg.org",
+  "name": "Brad Stulberg",
+  "category": "Health"
+ },
+ {
+  "url": "https://danharris.substack.com",
+  "name": "Dan Harris",
+  "category": "Health"
+ },
+ {
+  "url": "https://drmaryclairehaver.substack.com",
+  "name": "Dr. Mary Claire",
+  "category": "Health"
+ },
+ {
+  "url": "https://sashalatypova.substack.com",
+  "name": "Due Diligence and Art",
+  "category": "Health"
+ },
+ {
+  "url": "https://estherperel.substack.com",
+  "name": "Entre Nous with Esther Perel",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.eugyppius.com",
+  "name": "eugyppius: a plague chronicle",
+  "category": "Health"
+ },
+ {
+  "url": "https://fastwomen.substack.com",
+  "name": "Fast Women",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.thefocalpoints.com",
+  "name": "FOCAL POINTS (Courageous Discourse™)",
+  "category": "Health"
+ },
+ {
+  "url": "https://caitlinrivers.substack.com",
+  "name": "Force of Infection",
+  "category": "Health"
+ },
+ {
+  "url": "https://freetrail.substack.com",
+  "name": "Freetrail's Substack",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.generationtechblog.com",
+  "name": "Generation Tech",
+  "category": "Health"
+ },
+ {
+  "url": "https://candiceodgers.substack.com",
+  "name": "Growing Up Digital",
+  "category": "Health"
+ },
+ {
+  "url": "https://healthapiguy.substack.com",
+  "name": "Health API Guy",
+  "category": "Health"
+ },
+ {
+  "url": "https://healthcareuncovered.substack.com",
+  "name": "HEALTH CARE un-covered",
+  "category": "Health"
+ },
+ {
+  "url": "https://hospitalogy.substack.com",
+  "name": "Hospitalogy",
+  "category": "Health"
+ },
+ {
+  "url": "https://insidemedicine.substack.com",
+  "name": "Inside Medicine",
+  "category": "Health"
+ },
+ {
+  "url": "https://judbrewer.substack.com",
+  "name": "Inside the Curious Mind",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.theinsight.org",
+  "name": "Insight",
+  "category": "Health"
+ },
+ {
+  "url": "https://jeffgoldsmith.substack.com",
+  "name": "Jeff’s Substack",
+  "category": "Health"
+ },
+ {
+  "url": "https://juliabelluz.substack.com",
+  "name": "Julia Belluz",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.malone.news",
+  "name": "Malone News",
+  "category": "Health"
+ },
+ {
+  "url": "https://margaretannaalice.substack.com",
+  "name": "Margaret Anna Alice Through the Looking Glass",
+  "category": "Health"
+ },
+ {
+  "url": "https://mattkaeberlein.substack.com",
+  "name": "Matt Kaeberlein",
+  "category": "Health"
+ },
+ {
+  "url": "https://blog.maryannedemasi.com",
+  "name": "MD REPORTS",
+  "category": "Health"
+ },
+ {
+  "url": "https://merylnass.substack.com",
+  "name": "Meryl’s CHAOS letter (Critical Health Analysis and OpinionS)",
+  "category": "Health"
+ },
+ {
+  "url": "https://michaelpollan.substack.com",
+  "name": "Michael Pollan",
+  "category": "Health"
+ },
+ {
+  "url": "https://naturalselections.substack.com",
+  "name": "Natural Selections",
+  "category": "Health"
+ },
+ {
+  "url": "https://nedratawwab.substack.com",
+  "name": "Nedra Nuggets",
+  "category": "Health"
+ },
+ {
+  "url": "https://markmanson.substack.com",
+  "name": "No Solutions… Only Trade-Offs",
+  "category": "Health"
+ },
+ {
+  "url": "https://nutritionmadesimple.substack.com",
+  "name": "Nutrition’s Substack",
+  "category": "Health"
+ },
+ {
+  "url": "https://ofboysandmen.substack.com",
+  "name": "Of Boys and Men",
+  "category": "Health"
+ },
+ {
+  "url": "https://outofpocket.substack.com",
+  "name": "Out-Of-Pocket",
+  "category": "Health"
+ },
+ {
+  "url": "https://pierrekorymedicalmusings.com",
+  "name": "Pierre Kory’s Medical Musings",
+  "category": "Health"
+ },
+ {
+  "url": "https://rethinkingwellness.substack.com",
+  "name": "Rethinking Wellness",
+  "category": "Health"
+ },
+ {
+  "url": "https://robertlustig.substack.com",
+  "name": "Robert Lustig",
+  "category": "Health"
+ },
+ {
+  "url": "https://roundingtheearth.substack.com",
+  "name": "Rounding the Earth Newsletter",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.sensible-med.com",
+  "name": "Sensible Medicine",
+  "category": "Health"
+ },
+ {
+  "url": "https://sharylattkisson.substack.com",
+  "name": "Sharyl’s Substack",
+  "category": "Health"
+ },
+ {
+  "url": "https://kirschsubstack.com",
+  "name": "Steve Kirsch's newsletter",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.stevemagness.org",
+  "name": "Steve Magness",
+  "category": "Health"
+ },
+ {
+  "url": "https://johnmandrola.substack.com",
+  "name": "Stop and Think",
+  "category": "Health"
+ },
+ {
+  "url": "https://sweatscience.substack.com",
+  "name": "Sweat Science",
+  "category": "Health"
+ },
+ {
+  "url": "https://bittmanproject.substack.com",
+  "name": "The Bittman Project",
+  "category": "Health"
+ },
+ {
+  "url": "https://alicebradley.substack.com",
+  "name": "The Fainting Couch",
+  "category": "Health"
+ },
+ {
+  "url": "https://markhyman.substack.com",
+  "name": "The Focus with Mark Hyman",
+  "category": "Health"
+ },
+ {
+  "url": "https://tomfrieden.substack.com",
+  "name": "The Formula",
+  "category": "Health"
+ },
+ {
+  "url": "https://theimperfectionist.substack.com",
+  "name": "The imperfectionist.",
+  "category": "Health"
+ },
+ {
+  "url": "https://themorningshakeout.substack.com",
+  "name": "the morning shakeout",
+  "category": "Health"
+ },
+ {
+  "url": "https://bryanjohnson.substack.com",
+  "name": "The Road to Overland",
+  "category": "Health"
+ },
+ {
+  "url": "https://psychedelicscience.substack.com",
+  "name": "The Tab",
+  "category": "Health"
+ },
+ {
+  "url": "https://vajenda.substack.com",
+  "name": "The Vajenda",
+  "category": "Health"
+ },
+ {
+  "url": "https://menopause.substack.com",
+  "name": "This Changes Everything",
+  "category": "Health"
+ },
+ {
+  "url": "https://trackandfield.substack.com",
+  "name": "Track & Field Informed with Johnny O",
+  "category": "Health"
+ },
+ {
+  "url": "https://jessicar.substack.com",
+  "name": "Unacceptable Jessica",
+  "category": "Health"
+ },
+ {
+  "url": "https://alexberenson.substack.com",
+  "name": "Unreported Truths",
+  "category": "Health"
+ },
+ {
+  "url": "https://tobyrogers.substack.com",
+  "name": "uTobian",
+  "category": "Health"
+ },
+ {
+  "url": "https://weightymatters.substack.com",
+  "name": "Victor’s Substack",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.drvinayprasad.com",
+  "name": "Vinay Prasad's Observations and Thoughts",
+  "category": "Health"
+ },
+ {
+  "url": "https://wherearethenumbers.substack.com",
+  "name": "Where are the numbers? by Norman Fenton and Martin Neil",
+  "category": "Health"
+ },
+ {
+  "url": "https://www.youcanknowthings.com",
+  "name": "You Can Know Things",
+  "category": "Health"
+ },
+ {
+  "url": "https://andrewroberts.substack.com",
+  "name": "A Political Scientist's Progress",
+  "category": "History"
+ },
+ {
+  "url": "https://www.ageofinvention.xyz",
+  "name": "Age of Invention, by Anton Howes",
+  "category": "History"
+ },
+ {
+  "url": "https://drfrancisyoung.substack.com",
+  "name": "All Old Strange Things",
+  "category": "History"
+ },
+ {
+  "url": "https://britishhistory.substack.com",
+  "name": "British History",
+  "category": "History"
+ },
+ {
+  "url": "https://kevinmlevin.substack.com",
+  "name": "Civil War Memory",
+  "category": "History"
+ },
+ {
+  "url": "https://classicalwisdom.substack.com",
+  "name": "Classical Wisdom",
+  "category": "History"
+ },
+ {
+  "url": "https://peterturchin.substack.com",
+  "name": "Cliodynamica by Peter Turchin",
+  "category": "History"
+ },
+ {
+  "url": "https://danstone.substack.com",
+  "name": "Dan Stone",
+  "category": "History"
+ },
+ {
+  "url": "https://doomsdaymachines.net",
+  "name": "Doomsday Machines",
+  "category": "History"
+ },
+ {
+  "url": "https://kristindumez.substack.com",
+  "name": "Du Mez CONNECTIONS",
+  "category": "History"
+ },
+ {
+  "url": "https://civilwar.substack.com",
+  "name": "Failed Civil War History",
+  "category": "History"
+ },
+ {
+  "url": "https://jemartisby.substack.com",
+  "name": "Footnotes by Jemar Tisby",
+  "category": "History"
+ },
+ {
+  "url": "https://sarahparcak.substack.com",
+  "name": "Future of Our Past with Sarah Parcak",
+  "category": "History"
+ },
+ {
+  "url": "https://garethdavies.substack.com",
+  "name": "Gareth’s Newsletter",
+  "category": "History"
+ },
+ {
+  "url": "https://peterfrankopan.substack.com",
+  "name": "Global Threads with Peter Frankopan",
+  "category": "History"
+ },
+ {
+  "url": "https://historyhit.substack.com",
+  "name": "History Hit",
+  "category": "History"
+ },
+ {
+  "url": "https://danjones.substack.com",
+  "name": "History, Etc",
+  "category": "History"
+ },
+ {
+  "url": "https://williamhogeland.substack.com",
+  "name": "HOGELAND'S BAD HISTORY",
+  "category": "History"
+ },
+ {
+  "url": "https://www.markkoyama.com",
+  "name": "How the World Became Rich",
+  "category": "History"
+ },
+ {
+  "url": "https://jasonsteinhauer.substack.com",
+  "name": "Jason Steinhauer",
+  "category": "History"
+ },
+ {
+  "url": "https://jeremiahjenne.substack.com",
+  "name": "Jeremiah Jenne",
+  "category": "History"
+ },
+ {
+  "url": "https://geraldocadava.substack.com",
+  "name": "Latinos In Depth",
+  "category": "History"
+ },
+ {
+  "url": "https://dancarlin.substack.com",
+  "name": "Look Behind You!",
+  "category": "History"
+ },
+ {
+  "url": "https://lucyworsley.substack.com",
+  "name": "My Life in the Past",
+  "category": "History"
+ },
+ {
+  "url": "https://naval.substack.com",
+  "name": "Naval",
+  "category": "History"
+ },
+ {
+  "url": "https://niallferguson.substack.com",
+  "name": "Niall Ferguson's Time Machine",
+  "category": "History"
+ },
+ {
+  "url": "https://patrickwyman.substack.com",
+  "name": "Perspectives: Past, Present, and Future, by Patrick Wyman",
+  "category": "History"
+ },
+ {
+  "url": "https://pseudoerasmus.substack.com",
+  "name": "Pseudoerasmus’s Newsletter",
+  "category": "History"
+ },
+ {
+  "url": "https://archaeology.substack.com",
+  "name": "Randevigama’s Newsletter",
+  "category": "History"
+ },
+ {
+  "url": "https://resobscura.substack.com",
+  "name": "Res Obscura",
+  "category": "History"
+ },
+ {
+  "url": "https://rickperlstein.substack.com",
+  "name": "Rickipedia",
+  "category": "History"
+ },
+ {
+  "url": "https://sethcotlar.substack.com",
+  "name": "Rightlandia",
+  "category": "History"
+ },
+ {
+  "url": "https://roundtable.substack.com",
+  "name": "Round Table Newsletter",
+  "category": "History"
+ },
+ {
+  "url": "https://kevinkruse.substack.com",
+  "name": "Success & Significance | Kevin Kruse",
+  "category": "History"
+ },
+ {
+  "url": "https://helencastor.substack.com",
+  "name": "The H Files by Helen Castor",
+  "category": "History"
+ },
+ {
+  "url": "https://mikeduncan.substack.com",
+  "name": "The Notebook Pages",
+  "category": "History"
+ },
+ {
+  "url": "https://suzannahlipscomb.substack.com",
+  "name": "Tudor Nerd Collective",
+  "category": "History"
+ },
+ {
+  "url": "https://www.edwest.co.uk",
+  "name": "Wrong Side of History",
+  "category": "History"
+ },
+ {
+  "url": "https://timothyash.substack.com",
+  "name": "@tashecon blog",
+  "category": "Politics"
+ },
+ {
+  "url": "https://aakarpatel.substack.com",
+  "name": "Aakar’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.aaronrenn.com",
+  "name": "Aaron Renn",
+  "category": "Politics"
+ },
+ {
+  "url": "https://jessica.substack.com",
+  "name": "Abortion, Every Day",
+  "category": "Politics"
+ },
+ {
+  "url": "https://abuaardvark.substack.com",
+  "name": "Abu Aardvark's MENA Academy",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.adamkinzinger.com",
+  "name": "Adam Kinzinger",
+  "category": "Politics"
+ },
+ {
+  "url": "https://adamunikowsky.substack.com",
+  "name": "Adam's Legal Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://margaretsullivan.substack.com",
+  "name": "American Crisis",
+  "category": "Politics"
+ },
+ {
+  "url": "https://indiauncut.substack.com",
+  "name": "Amit Varma's Blog",
+  "category": "Politics"
+ },
+ {
+  "url": "https://andyngo.substack.com",
+  "name": "Andy’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://publicpolicy.substack.com",
+  "name": "Anticipating the Unintended",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.arcdigital.media",
+  "name": "Arc Digital: Nicholas Grossman",
+  "category": "Politics"
+ },
+ {
+  "url": "https://arizonaagenda.substack.com",
+  "name": "Arizona Agenda",
+  "category": "Politics"
+ },
+ {
+  "url": "https://artcullen.substack.com",
+  "name": "Art Cullen’s Notebook",
+  "category": "Politics"
+ },
+ {
+  "url": "https://hanania.substack.com",
+  "name": "Baby Boomer Ray",
+  "category": "Politics"
+ },
+ {
+  "url": "https://mattbai.substack.com",
+  "name": "Bai Lines",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.baiguan.news",
+  "name": "Baiguan - China Insights, Data, Context",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ballsandstrikes.substack.com",
+  "name": "Balls & Strikes",
+  "category": "Politics"
+ },
+ {
+  "url": "https://barbmcquade.substack.com",
+  "name": "Barb McQuade",
+  "category": "Politics"
+ },
+ {
+  "url": "https://weissmann.substack.com",
+  "name": "Behind The Headlines",
+  "category": "Politics"
+ },
+ {
+  "url": "https://berniesanders.substack.com",
+  "name": "Bernie's Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://billbishop.substack.com",
+  "name": "BillBishop",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.blockedandreported.org",
+  "name": "Blocked and Reported",
+  "category": "Politics"
+ },
+ {
+  "url": "https://breakingpoints.substack.com",
+  "name": "Breaking Points Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://fallows.substack.com",
+  "name": "Breaking the News",
+  "category": "Politics"
+ },
+ {
+  "url": "https://brianstelter.substack.com",
+  "name": "Brian Stelter's space",
+  "category": "Politics"
+ },
+ {
+  "url": "https://plus.briantylercohen.com",
+  "name": "Brian Tyler Cohen",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.broadview.news",
+  "name": "BROADview",
+  "category": "Politics"
+ },
+ {
+  "url": "https://rachelgilmore.substack.com",
+  "name": "Bubble Pop with Rachel Gilmore",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.bugeyedandshameless.com",
+  "name": "Bug-eyed and Shameless",
+  "category": "Politics"
+ },
+ {
+  "url": "https://glennkessler.substack.com",
+  "name": "BY GLENN KESSLER",
+  "category": "Politics"
+ },
+ {
+  "url": "https://manujoseph.substack.com",
+  "name": "By Manu Joseph",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.bylinesupplement.com",
+  "name": "Byline Times",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.caitlinjohnst.one",
+  "name": "Caitlin’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://chopwoodcarrywater.substack.com",
+  "name": "Carrywater",
+  "category": "Politics"
+ },
+ {
+  "url": "https://charleslehman.substack.com",
+  "name": "Charles Lehman's Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://christogrozev.substack.com",
+  "name": "Christo’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://christopherrufo.com",
+  "name": "Christopher F. Rufo",
+  "category": "Politics"
+ },
+ {
+  "url": "https://chucktodd.substack.com",
+  "name": "Chuck Todd",
+  "category": "Politics"
+ },
+ {
+  "url": "https://joycevance.substack.com",
+  "name": "Civil Discourse with Joyce Vance",
+  "category": "Politics"
+ },
+ {
+  "url": "https://cjhopkins.substack.com",
+  "name": "CJ Hopkins",
+  "category": "Politics"
+ },
+ {
+  "url": "https://colemanhughes.substack.com",
+  "name": "Coleman’s Corner",
+  "category": "Politics"
+ },
+ {
+  "url": "https://samf.substack.com",
+  "name": "Comment is Freed",
+  "category": "Politics"
+ },
+ {
+  "url": "https://mag.commonplace.org",
+  "name": "Commonplace",
+  "category": "Politics"
+ },
+ {
+  "url": "https://compactmag.substack.com",
+  "name": "Compact’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://counterweight.substack.com",
+  "name": "Counterweight",
+  "category": "Politics"
+ },
+ {
+  "url": "https://currentaffairs.substack.com",
+  "name": "Current Affairs News Briefing",
+  "category": "Politics"
+ },
+ {
+  "url": "https://kmele.substack.com",
+  "name": "D.Y.S.T.I.",
+  "category": "Politics"
+ },
+ {
+  "url": "https://davidcorn.substack.com",
+  "name": "David Corn",
+  "category": "Politics"
+ },
+ {
+  "url": "https://thomaszimmer.substack.com",
+  "name": "Democracy Americana",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.dogshirtdaily.com",
+  "name": "Dog Shirt Daily",
+  "category": "Politics"
+ },
+ {
+  "url": "https://dominiccummings.substack.com",
+  "name": "Dominic Cummings substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://jennifertaub.substack.com",
+  "name": "Dr. Taub’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://danieldrezner.substack.com",
+  "name": "Drezner’s World",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.dropsitenews.com",
+  "name": "Drop Site News",
+  "category": "Politics"
+ },
+ {
+  "url": "https://eduwonk.substack.com",
+  "name": "Eduwonk",
+  "category": "Politics"
+ },
+ {
+  "url": "https://erickaufmann.substack.com",
+  "name": "Eric Kaufmann's Centre for Heterodox Social Science",
+  "category": "Politics"
+ },
+ {
+  "url": "https://eukaryotewritesblog.substack.com",
+  "name": "Eukaryote Writes Blog",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.jefftiedrich.com",
+  "name": "everyone is entitled to my own opinion",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.execfunctions.org",
+  "name": "Executive Functions",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.wesodonnell.com",
+  "name": "Eyes Only with Wes O'Donnell",
+  "category": "Politics"
+ },
+ {
+  "url": "https://firstthings.substack.com",
+  "name": "First Things First",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.adambienkov.co.uk",
+  "name": "Folded with Adam Bienkov",
+  "category": "Politics"
+ },
+ {
+  "url": "https://footnotes.substack.com",
+  "name": "Footnotes",
+  "category": "Politics"
+ },
+ {
+  "url": "https://freddiedeboer.substack.com",
+  "name": "Freddie deBoer",
+  "category": "Politics"
+ },
+ {
+  "url": "https://mickryan.substack.com",
+  "name": "Futura Doctrina",
+  "category": "Politics"
+ },
+ {
+  "url": "https://garettjones.substack.com",
+  "name": "Garett Jones",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.geopoliticaldispatch.com",
+  "name": "Geopolitical Dispatch",
+  "category": "Politics"
+ },
+ {
+  "url": "https://greenwald.substack.com",
+  "name": "Glenn Greenwald",
+  "category": "Politics"
+ },
+ {
+  "url": "https://glennkirschner.substack.com",
+  "name": "Glenn Kirschner",
+  "category": "Politics"
+ },
+ {
+  "url": "https://glennloury.substack.com",
+  "name": "Glenn Loury",
+  "category": "Politics"
+ },
+ {
+  "url": "https://brankomilanovic.substack.com",
+  "name": "Global Inequality and More",
+  "category": "Politics"
+ },
+ {
+  "url": "https://goodthoughts.substack.com",
+  "name": "Good Thoughts Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://graceblakeley.substack.com",
+  "name": "Grace Blakeley",
+  "category": "Politics"
+ },
+ {
+  "url": "https://graymirror.substack.com",
+  "name": "Gray Mirror",
+  "category": "Politics"
+ },
+ {
+  "url": "https://report.growsf.org",
+  "name": "GrowSF",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.thehelenjoyce.com",
+  "name": "Helen Joyce",
+  "category": "Politics"
+ },
+ {
+  "url": "https://bigthink.substack.com",
+  "name": "Herb Harris",
+  "category": "Politics"
+ },
+ {
+  "url": "https://richardhaass.substack.com",
+  "name": "Home & Away",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.hopiumchronicles.com",
+  "name": "Hopium Chronicles By Simon Rosenberg",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.hamiltonnolan.com",
+  "name": "How Things Work",
+  "category": "Politics"
+ },
+ {
+  "url": "https://iaindale.substack.com",
+  "name": "Iain Dale's Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://iainmacwhirter.substack.com",
+  "name": "Iain Macwhirter's Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://divided.substack.com",
+  "name": "Infinite Winston Saga",
+  "category": "Politics"
+ },
+ {
+  "url": "https://laurabelin.substack.com",
+  "name": "Iowa politics with Laura Belin",
+  "category": "Politics"
+ },
+ {
+  "url": "https://iranwire.substack.com",
+  "name": "IranWire",
+  "category": "Politics"
+ },
+ {
+  "url": "https://johnmcwhorter.substack.com",
+  "name": "It Bears Mentioning",
+  "category": "Politics"
+ },
+ {
+  "url": "https://jacobin.substack.com",
+  "name": "Jacobin",
+  "category": "Politics"
+ },
+ {
+  "url": "https://jamesmelville.substack.com",
+  "name": "James’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://johnquiggin.substack.com",
+  "name": "John Quiggin's Substack Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://kamilkazani.substack.com",
+  "name": "kamilkazani",
+  "category": "Politics"
+ },
+ {
+  "url": "https://katiehalper.substack.com",
+  "name": "Katie’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.kenklippenstein.com",
+  "name": "Ken Klippenstein",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.konstantinkisin.com",
+  "name": "Konstantin Kisin",
+  "category": "Politics"
+ },
+ {
+  "url": "https://thenewatlantis.substack.com",
+  "name": "LAO",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.lawdork.com",
+  "name": "Law Dork",
+  "category": "Politics"
+ },
+ {
+  "url": "https://derektmuller.substack.com",
+  "name": "Law School Docket",
+  "category": "Politics"
+ },
+ {
+  "url": "https://lawfare.substack.com",
+  "name": "Lawfare",
+  "category": "Politics"
+ },
+ {
+  "url": "https://onefirst.substack.com",
+  "name": "Le Substack de mai",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.leefang.com",
+  "name": "Lee Fang",
+  "category": "Politics"
+ },
+ {
+  "url": "https://lessfoolish.substack.com",
+  "name": "Less Foolish",
+  "category": "Politics"
+ },
+ {
+  "url": "https://heathercoxrichardson.substack.com",
+  "name": "Letters from an American",
+  "category": "Politics"
+ },
+ {
+  "url": "https://liberalpatriot.substack.com",
+  "name": "Liberal Patriot",
+  "category": "Politics"
+ },
+ {
+  "url": "https://matthewdowd.substack.com",
+  "name": "Lighthouse Sentinel",
+  "category": "Politics"
+ },
+ {
+  "url": "https://luciantruscott.substack.com",
+  "name": "Lucian Truscott Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://lucid.substack.com",
+  "name": "Lucid",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.louiseperry.co.uk",
+  "name": "Maiden Mother Matriarch",
+  "category": "Politics"
+ },
+ {
+  "url": "https://marcelias.substack.com",
+  "name": "Marc’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.maryharrington.co.uk",
+  "name": "Mary Harrington",
+  "category": "Politics"
+ },
+ {
+  "url": "https://danmeyer.substack.com",
+  "name": "Mathworlds",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.mattgoodwin.org",
+  "name": "Matt Goodwin",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.mattgurney.ca",
+  "name": "Matt Gurney's Code 47",
+  "category": "Politics"
+ },
+ {
+  "url": "https://matthewdtaylor.substack.com",
+  "name": "Matthew D. Taylor's Reckonings",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.meidasplus.com",
+  "name": "Meidas+",
+  "category": "Politics"
+ },
+ {
+  "url": "https://michaeldorf.substack.com",
+  "name": "Michael Dorf Uncorked",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.mtracey.net",
+  "name": "Michael Tracey",
+  "category": "Politics"
+ },
+ {
+  "url": "https://nataliewexler.substack.com",
+  "name": "Minding the Gap",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.mind-war.com",
+  "name": "MindWar: The Psychological War on Democracy",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.thepsmiths.com",
+  "name": "Mr. and Mrs. Psmith’s Bookshelf",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.nefariousrussians.com",
+  "name": "NEFARIOUS RUSSIANS",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ninapower.substack.com",
+  "name": "Nina Power",
+  "category": "Politics"
+ },
+ {
+  "url": "https://moiradonegan.substack.com",
+  "name": "Not the Fun Kind",
+  "category": "Politics"
+ },
+ {
+  "url": "https://damonlinker.substack.com",
+  "name": "Notes from the Middleground",
+  "category": "Politics"
+ },
+ {
+  "url": "https://observingjapan.substack.com",
+  "name": "Observing Japan",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.stevevladeck.com",
+  "name": "One First",
+  "category": "Politics"
+ },
+ {
+  "url": "https://anneapplebaum.substack.com",
+  "name": "Open Letters, from Anne Applebaum",
+  "category": "Politics"
+ },
+ {
+  "url": "https://anntelnaes.substack.com",
+  "name": "Open Windows- Ann Telnaes",
+  "category": "Politics"
+ },
+ {
+  "url": "https://davidlat.substack.com",
+  "name": "Original Jurisdiction",
+  "category": "Politics"
+ },
+ {
+  "url": "https://naomiwolf.substack.com",
+  "name": "Outspoken with Dr Naomi Wolf",
+  "category": "Politics"
+ },
+ {
+  "url": "https://conor.substack.com",
+  "name": "Oversimplified",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.paulembery.com",
+  "name": "Paul Embery",
+  "category": "Politics"
+ },
+ {
+  "url": "https://paulwells.substack.com",
+  "name": "Paul Wells",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.pekingnology.com",
+  "name": "Pekingnology",
+  "category": "Politics"
+ },
+ {
+  "url": "https://peoplespolicyproject.substack.com",
+  "name": "People's Policy Project",
+  "category": "Politics"
+ },
+ {
+  "url": "https://persuasion.substack.com",
+  "name": "Persuasin",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.persuasion.community",
+  "name": "Persuasion",
+  "category": "Politics"
+ },
+ {
+  "url": "https://boghossian.substack.com",
+  "name": "Peter Boghossian",
+  "category": "Politics"
+ },
+ {
+  "url": "https://phillipspobrien.substack.com",
+  "name": "Phillips’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://benburgis.substack.com",
+  "name": "Philosophy for the People w/Ben Burgis",
+  "category": "Politics"
+ },
+ {
+  "url": "https://benansell.substack.com",
+  "name": "Political Calculus",
+  "category": "Politics"
+ },
+ {
+  "url": "https://rosselliotbarkan.com",
+  "name": "Political Currents by Ross Barkan",
+  "category": "Politics"
+ },
+ {
+  "url": "https://popular.info",
+  "name": "Popular Information",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.postliberalorder.com",
+  "name": "Postliberal Order",
+  "category": "Politics"
+ },
+ {
+  "url": "https://pressgazette.substack.com",
+  "name": "Press Gazette",
+  "category": "Politics"
+ },
+ {
+  "url": "https://sethabramson.substack.com",
+  "name": "Proof",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.public.news",
+  "name": "Public",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.publicnotice.co",
+  "name": "Public Notice",
+  "category": "Politics"
+ },
+ {
+  "url": "https://publicnotice.substack.com",
+  "name": "Public Notices on the Blockchain",
+  "category": "Politics"
+ },
+ {
+  "url": "https://mollyjongfast.substack.com",
+  "name": "Pure Unadulterated Molly",
+  "category": "Politics"
+ },
+ {
+  "url": "https://quillette.substack.com",
+  "name": "Quillette’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.racket.news",
+  "name": "Racket News",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.katherinewrites.com",
+  "name": "RANDOM MINDS by Katherine Brodsky",
+  "category": "Politics"
+ },
+ {
+  "url": "https://terrymoran.substack.com",
+  "name": "Real Patriotism with Terry Moran",
+  "category": "Politics"
+ },
+ {
+  "url": "https://rebeccatraister.substack.com",
+  "name": "Rebecca Traister",
+  "category": "Politics"
+ },
+ {
+  "url": "https://coleman.substack.com",
+  "name": "Red Notebook",
+  "category": "Politics"
+ },
+ {
+  "url": "https://religionunplugged.substack.com",
+  "name": "Religion Unplugged’s Week in Headlines",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.richardhanania.com",
+  "name": "Richard Hanania's Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://rickwilson.substack.com",
+  "name": "Rick’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ro.substack.com",
+  "name": "Ro Unfiltered",
+  "category": "Politics"
+ },
+ {
+  "url": "https://robbreakenridge.substack.com",
+  "name": "Rob Breakenridge",
+  "category": "Politics"
+ },
+ {
+  "url": "https://robertreich.substack.com",
+  "name": "Robert Reich",
+  "category": "Politics"
+ },
+ {
+  "url": "https://roddreher.substack.com",
+  "name": "Rod Dreher's Diary",
+  "category": "Politics"
+ },
+ {
+  "url": "https://rohitlamba.substack.com",
+  "name": "Rohit Lamba",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ruthmarcus.substack.com",
+  "name": "Ruth’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ryangrim.substack.com",
+  "name": "Ryan Grim",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ryanholiday.substack.com",
+  "name": "Ryan Holiday",
+  "category": "Politics"
+ },
+ {
+  "url": "https://saagarenjeti.substack.com",
+  "name": "Saagar’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://sabatoscrystalball.substack.com",
+  "name": "Sabato's Crystal Ball",
+  "category": "Politics"
+ },
+ {
+  "url": "https://sarahkendzior.substack.com",
+  "name": "Sarah Kendzior’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://katestarbird.substack.com",
+  "name": "Sensemaking Distortion",
+  "category": "Politics"
+ },
+ {
+  "url": "https://seymourhersh.substack.com",
+  "name": "Seymour Hersh",
+  "category": "Politics"
+ },
+ {
+  "url": "https://ilyashapiro.substack.com",
+  "name": "Shapiro's Gavel",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.natesilver.net",
+  "name": "Silver Bulletin",
+  "category": "Politics"
+ },
+ {
+  "url": "https://jessesingal.substack.com",
+  "name": "Singal-Minded",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.sinification.org",
+  "name": "Sinification",
+  "category": "Politics"
+ },
+ {
+  "url": "https://chriscillizza.substack.com",
+  "name": "So What",
+  "category": "Politics"
+ },
+ {
+  "url": "https://steady.substack.com",
+  "name": "Steady",
+  "category": "Politics"
+ },
+ {
+  "url": "https://stephendaisley.substack.com",
+  "name": "Stephen Daisley",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.gelliottmorris.com",
+  "name": "Strength In Numbers",
+  "category": "Politics"
+ },
+ {
+  "url": "https://iandunt.substack.com",
+  "name": "Striking 13",
+  "category": "Politics"
+ },
+ {
+  "url": "https://musgrave.substack.com",
+  "name": "Systematic Hatreds",
+  "category": "Politics"
+ },
+ {
+  "url": "https://harrylitman.substack.com",
+  "name": "Talking Feds",
+  "category": "Politics"
+ },
+ {
+  "url": "https://tangle.substack.com",
+  "name": "Tangle",
+  "category": "Politics"
+ },
+ {
+  "url": "https://theabbey.substack.com",
+  "name": "The Abbey",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.shadihamid.net",
+  "name": "The Agonist with Shadi Hamid",
+  "category": "Politics"
+ },
+ {
+  "url": "https://peterbeinart.substack.com",
+  "name": "The Beinart Notebook",
+  "category": "Politics"
+ },
+ {
+  "url": "https://helenlewis.substack.com",
+  "name": "The Bluestocking",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.thebulwark.com",
+  "name": "The Bulwark",
+  "category": "Politics"
+ },
+ {
+  "url": "https://thecausalfallacy.com",
+  "name": "The Causal Fallacy",
+  "category": "Politics"
+ },
+ {
+  "url": "https://chrishedges.substack.com",
+  "name": "The Chris Hedges Report",
+  "category": "Politics"
+ },
+ {
+  "url": "https://nickgillespie.substack.com",
+  "name": "The Compleat Nick Gillespie",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.contrariannews.org",
+  "name": "The Contrarian",
+  "category": "Politics"
+ },
+ {
+  "url": "https://paulwaldman.substack.com",
+  "name": "The Cross Section",
+  "category": "Politics"
+ },
+ {
+  "url": "https://substack.davidpakman.com",
+  "name": "The David Pakman Show",
+  "category": "Politics"
+ },
+ {
+  "url": "https://deanobeidallah.substack.com",
+  "name": "The Dean's Report by Dean Obeidallah",
+  "category": "Politics"
+ },
+ {
+  "url": "https://disinformationchronicle.substack.com",
+  "name": "The DisInformation Chronicle",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.the-downballot.com",
+  "name": "The Downballot",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.eastisread.com",
+  "name": "The East is Read",
+  "category": "Politics"
+ },
+ {
+  "url": "https://eternallyradicalidea.com",
+  "name": "The Eternally Radical Idea with Greg Lukianoff",
+  "category": "Politics"
+ },
+ {
+  "url": "https://thefederalist.substack.com",
+  "name": "The Federalist",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.wethefifth.com",
+  "name": "The Fifth Column (A Podcast)",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.thefp.com",
+  "name": "The Free Press",
+  "category": "Politics"
+ },
+ {
+  "url": "https://asharangappa.substack.com",
+  "name": "The Freedom Academy with Asha Rangappa",
+  "category": "Politics"
+ },
+ {
+  "url": "https://hartmannreport.com",
+  "name": "The Hartmann Report",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.the-hinternet.com",
+  "name": "The Hinternet",
+  "category": "Politics"
+ },
+ {
+  "url": "https://reedgalen.substack.com",
+  "name": "The Home Front",
+  "category": "Politics"
+ },
+ {
+  "url": "https://theindiaforum.substack.com",
+  "name": "The India Forum’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.jimacosta.com",
+  "name": "The Jim Acosta Show",
+  "category": "Politics"
+ },
+ {
+  "url": "https://carlhendrick.substack.com",
+  "name": "The Learning Dispatch",
+  "category": "Politics"
+ },
+ {
+  "url": "https://thelefthook.substack.com",
+  "name": "The Left Hook with Wajahat Ali",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.liberalpatriot.com",
+  "name": "The Liberal Patriot",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.readtheline.ca",
+  "name": "The Line",
+  "category": "Politics"
+ },
+ {
+  "url": "https://kimwehle.substack.com",
+  "name": "The Little Law School with Kim Wehle",
+  "category": "Politics"
+ },
+ {
+  "url": "https://maxboot.substack.com",
+  "name": "The Long View, from Max Boot",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.messageboxnews.com",
+  "name": "The Message Box",
+  "category": "Politics"
+ },
+ {
+  "url": "https://mattorfalea.substack.com",
+  "name": "THE ORF REPORT",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.hpluckrose.com",
+  "name": "The Overflowings of a Liberal Brain",
+  "category": "Politics"
+ },
+ {
+  "url": "https://letter.palladiummag.com",
+  "name": "The Palladium Letter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.pillarcatholic.com",
+  "name": "The Pillar",
+  "category": "Politics"
+ },
+ {
+  "url": "https://popehat.substack.com",
+  "name": "The Popehat Report",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.readtpa.com",
+  "name": "The Present Age",
+  "category": "Politics"
+ },
+ {
+  "url": "https://tobyyoung.substack.com",
+  "name": "The Pride of West London",
+  "category": "Politics"
+ },
+ {
+  "url": "https://reneediresta.substack.com",
+  "name": "The Receipts",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.tarapalmeri.com",
+  "name": "The Red Letter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://splitticket.substack.com",
+  "name": "The Split Ticket",
+  "category": "Politics"
+ },
+ {
+  "url": "https://statuskuo.substack.com",
+  "name": "The Status Kuo",
+  "category": "Politics"
+ },
+ {
+  "url": "https://jeetheer.substack.com",
+  "name": "The Time of Monsters",
+  "category": "Politics"
+ },
+ {
+  "url": "https://batya.substack.com",
+  "name": "The Torah Underground",
+  "category": "Politics"
+ },
+ {
+  "url": "https://theupheaval.substack.com",
+  "name": "The Upheaval",
+  "category": "Politics"
+ },
+ {
+  "url": "https://steveschmidt.substack.com",
+  "name": "The Warning with Steve Schmidt",
+  "category": "Politics"
+ },
+ {
+  "url": "https://radleybalko.substack.com",
+  "name": "The Watch",
+  "category": "Politics"
+ },
+ {
+  "url": "https://paulmason.substack.com",
+  "name": "The Waves - by Paul Mason",
+  "category": "Politics"
+ },
+ {
+  "url": "https://andrewsullivan.substack.com",
+  "name": "The Weekly Dish",
+  "category": "Politics"
+ },
+ {
+  "url": "https://thewirechina.substack.com",
+  "name": "The Wire China’s Substack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.thewrit.ca",
+  "name": "The Writ",
+  "category": "Politics"
+ },
+ {
+  "url": "https://the.ink",
+  "name": "The.Ink",
+  "category": "Politics"
+ },
+ {
+  "url": "https://snyder.substack.com",
+  "name": "Thinking about...",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.throughline.news",
+  "name": "Throughline by Jill Filipovic",
+  "category": "Politics"
+ },
+ {
+  "url": "https://charliesykes.substack.com",
+  "name": "To the Contrary",
+  "category": "Politics"
+ },
+ {
+  "url": "https://roberthubbell.substack.com",
+  "name": "Today's Edition Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.triggerpod.co.uk",
+  "name": "TRIGGERnometry",
+  "category": "Politics"
+ },
+ {
+  "url": "https://tulsi.substack.com",
+  "name": "Tulsi Gabbard",
+  "category": "Politics"
+ },
+ {
+  "url": "https://kristensoltisanderson.substack.com",
+  "name": "Type A- by Kristen Soltis Anderson",
+  "category": "Politics"
+ },
+ {
+  "url": "https://walterkirn.substack.com",
+  "name": "Unbound",
+  "category": "Politics"
+ },
+ {
+  "url": "https://unherd.substack.com",
+  "name": "UnHerd",
+  "category": "Politics"
+ },
+ {
+  "url": "https://olgalautman.substack.com",
+  "name": "Unmasking Russia",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.unpopularfront.news",
+  "name": "Unpopular Front",
+  "category": "Politics"
+ },
+ {
+  "url": "https://unsupervisedlearning.substack.com",
+  "name": "Unsupervised Learning",
+  "category": "Politics"
+ },
+ {
+  "url": "https://milanvaishnav.substack.com",
+  "name": "Updates from Milan Vaishnav",
+  "category": "Politics"
+ },
+ {
+  "url": "https://duncanweldon.substack.com",
+  "name": "Value Added",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.joshbarro.com",
+  "name": "Very Serious",
+  "category": "Politics"
+ },
+ {
+  "url": "https://wajahatali.substack.com",
+  "name": "Wajahat’s Newsletter",
+  "category": "Politics"
+ },
+ {
+  "url": "https://www.welcomestack.org",
+  "name": "WelcomeStack",
+  "category": "Politics"
+ },
+ {
+  "url": "https://leonidragozin.substack.com",
+  "name": "West of Providence",
+  "category": "Politics"
+ },
+ {
+  "url": "https://wideawake.substack.com",
+  "name": "Wide Awake",
+  "category": "Politics"
+ },
+ {
+  "url": "https://nickcohen.substack.com",
+  "name": "Writing from London",
+  "category": "Politics"
+ },
+ {
+  "url": "https://writing.yaschamounk.com",
+  "name": "Yascha Mounk",
+  "category": "Politics"
+ },
+ {
+  "url": "https://wesleyyang.substack.com",
+  "name": "Year Zero",
+  "category": "Politics"
+ },
+ {
+  "url": "https://zeteo.com",
+  "name": "Zeteo",
+  "category": "Politics"
+ },
+ {
+  "url": "https://adjacentpossible.substack.com",
+  "name": "Adjacent Possible",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.aporiamagazine.com",
+  "name": "Aporia",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.argmin.net",
+  "name": "arg min",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.asimov.press",
+  "name": "Asimov Press",
+  "category": "Science"
+ },
+ {
+  "url": "https://asimov.substack.com",
+  "name": "Asimov’s Newsletter",
+  "category": "Science"
+ },
+ {
+  "url": "https://asteriskmag.substack.com",
+  "name": "Asterisk Magazine",
+  "category": "Science"
+ },
+ {
+  "url": "https://astroforge.substack.com",
+  "name": "AstroForge Mission Control",
+  "category": "Science"
+ },
+ {
+  "url": "https://astrokatie.substack.com",
+  "name": "AstroKatie’s Newsletter",
+  "category": "Science"
+ },
+ {
+  "url": "https://benthams.substack.com",
+  "name": "Bentham's Newsletter",
+  "category": "Science"
+ },
+ {
+  "url": "https://boldreasoningwithpetersinger.substack.com",
+  "name": "Bold Reasoning with Peter Singer",
+  "category": "Science"
+ },
+ {
+  "url": "https://willmacaskill.substack.com",
+  "name": "Both/And",
+  "category": "Science"
+ },
+ {
+  "url": "https://arbesman.substack.com",
+  "name": "Cabinet of Wonders",
+  "category": "Science"
+ },
+ {
+  "url": "https://calebwatney.substack.com",
+  "name": "Caleb Watney",
+  "category": "Science"
+ },
+ {
+  "url": "https://groundtruths.substack.com",
+  "name": "Conor Logan",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.corememory.com",
+  "name": "Core Memory",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.cremieux.xyz",
+  "name": "Cremieux Recueil",
+  "category": "Science"
+ },
+ {
+  "url": "https://lawrencekrauss.substack.com",
+  "name": "Critical Mass",
+  "category": "Science"
+ },
+ {
+  "url": "https://curtjaimungal.substack.com",
+  "name": "Curt Jaimungal",
+  "category": "Science"
+ },
+ {
+  "url": "https://datacolada.substack.com",
+  "name": "Data Colada",
+  "category": "Science"
+ },
+ {
+  "url": "https://decodingbio.substack.com",
+  "name": "Decoding Bio",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.derekthompson.org",
+  "name": "Derek Thompson",
+  "category": "Science"
+ },
+ {
+  "url": "https://dynomight.substack.com",
+  "name": "DYNOMIGHT INTERNET NEWSLETTER",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.elidourado.com",
+  "name": "Eli Dourado",
+  "category": "Science"
+ },
+ {
+  "url": "https://ericturkheimer.substack.com",
+  "name": "Eric Turkheimer - Gloomy Prospect Blog",
+  "category": "Science"
+ },
+ {
+  "url": "https://everydayastronaut.substack.com",
+  "name": "Everyday's Substack",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.experimental-history.com",
+  "name": "Experimental History",
+  "category": "Science"
+ },
+ {
+  "url": "https://forecasting.substack.com",
+  "name": "Forecasting",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.freaktakes.com",
+  "name": "FreakTakes",
+  "category": "Science"
+ },
+ {
+  "url": "https://aleximas.substack.com",
+  "name": "Ghosts of Electricity",
+  "category": "Science"
+ },
+ {
+  "url": "https://gidmk.substack.com",
+  "name": "Gideon M-K: Health Nerd",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.goodthoughts.blog",
+  "name": "Good Thoughts",
+  "category": "Science"
+ },
+ {
+  "url": "https://erictopol.substack.com",
+  "name": "Ground Truths",
+  "category": "Science"
+ },
+ {
+  "url": "https://instituteforprogress.substack.com",
+  "name": "IFP",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.infinitelymore.xyz",
+  "name": "Infinitely More",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.johnhawks.net",
+  "name": "John Hawks",
+  "category": "Science"
+ },
+ {
+  "url": "https://briankeating.substack.com",
+  "name": "Keating Experiments",
+  "category": "Science"
+ },
+ {
+  "url": "https://aella.substack.com",
+  "name": "Knowingless",
+  "category": "Science"
+ },
+ {
+  "url": "https://laurademing.substack.com",
+  "name": "Laura’s Newsletter",
+  "category": "Science"
+ },
+ {
+  "url": "https://statsepi.substack.com",
+  "name": "Life is pain, especially your data",
+  "category": "Science"
+ },
+ {
+  "url": "https://lymanstone.substack.com",
+  "name": "Lyman Stone",
+  "category": "Science"
+ },
+ {
+  "url": "https://mainenginecutoff.substack.com",
+  "name": "Main Engine Cut Off",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.maximum-progress.com",
+  "name": "Maximum Progress",
+  "category": "Science"
+ },
+ {
+  "url": "https://moreisdifferent.blog",
+  "name": "More is Different",
+  "category": "Science"
+ },
+ {
+  "url": "https://newscience.substack.com",
+  "name": "New Science",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.overcomingbias.com",
+  "name": "Overcoming Bias",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.owlposting.com",
+  "name": "Owl Posting",
+  "category": "Science"
+ },
+ {
+  "url": "https://inquisitivebird.substack.com",
+  "name": "Patterns in Humanity",
+  "category": "Science"
+ },
+ {
+  "url": "https://philipgoff.substack.com",
+  "name": "Philip’s Substack",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.psychiatrymargins.com",
+  "name": "Psychiatry at the Margins",
+  "category": "Science"
+ },
+ {
+  "url": "https://davidepstein.substack.com",
+  "name": "Range Widely",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.razibkhan.com",
+  "name": "Razib Khan's Unsupervised Learning",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.robkhenderson.com",
+  "name": "Rob Henderson's Newsletter",
+  "category": "Science"
+ },
+ {
+  "url": "https://sarahconstantin.substack.com",
+  "name": "Rough Diamonds",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.writingruxandrabio.com",
+  "name": "Ruxandra's Substack",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.sciencefictions.org",
+  "name": "Science Fictions",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.scientificdiscovery.dev",
+  "name": "Scientific Discovery",
+  "category": "Science"
+ },
+ {
+  "url": "https://seanmcarroll.substack.com",
+  "name": "Sean Carroll's Preposterous Universe",
+  "category": "Science"
+ },
+ {
+  "url": "https://blog.sentinel-team.org",
+  "name": "Sentinel Global Risks Watch",
+  "category": "Science"
+ },
+ {
+  "url": "https://michaelshermer.substack.com",
+  "name": "Skeptic",
+  "category": "Science"
+ },
+ {
+  "url": "https://smallpotatoes.paulbloom.net",
+  "name": "Small Potatoes",
+  "category": "Science"
+ },
+ {
+  "url": "https://shannonstirone.substack.com",
+  "name": "Sorry Mario",
+  "category": "Science"
+ },
+ {
+  "url": "https://spacecapital.substack.com",
+  "name": "Space Capital",
+  "category": "Science"
+ },
+ {
+  "url": "https://startswithabang.substack.com",
+  "name": "Starts With A Bang",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.statecraft.pub",
+  "name": "Statecraft",
+  "category": "Science"
+ },
+ {
+  "url": "https://musaalgharbi.substack.com",
+  "name": "Symbolic Capital(ism)",
+  "category": "Science"
+ },
+ {
+  "url": "https://centuryofbio.com",
+  "name": "The Century of Biology",
+  "category": "Science"
+ },
+ {
+  "url": "https://theconvivialsociety.substack.com",
+  "name": "The Convivial Society",
+  "category": "Science"
+ },
+ {
+  "url": "https://statmodeling.substack.com",
+  "name": "The Future of Statistical Modeling",
+  "category": "Science"
+ },
+ {
+  "url": "https://newsletter.goodscienceproject.org",
+  "name": "The Good Science Project",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.honest-broker.com",
+  "name": "The Honest Broker",
+  "category": "Science"
+ },
+ {
+  "url": "https://theinfinitesimal.substack.com",
+  "name": "The Infinitesimal",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.theintrinsicperspective.com",
+  "name": "The Intrinsic Perspective",
+  "category": "Science"
+ },
+ {
+  "url": "https://richarddawkins.substack.com",
+  "name": "The Poetry of Reality with Richard Dawkins",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.gurwinder.blog",
+  "name": "The Prism",
+  "category": "Science"
+ },
+ {
+  "url": "https://retractionwatch.substack.com",
+  "name": "The Retraction Watch Weekly",
+  "category": "Science"
+ },
+ {
+  "url": "https://newsletter.rootsofprogress.org",
+  "name": "The Roots of Progress",
+  "category": "Science"
+ },
+ {
+  "url": "https://www.ian-leslie.com",
+  "name": "The Ruffian",
+  "category": "Science"
+ },
+ {
+  "url": "https://annieduke.substack.com",
+  "name": "Thinking in Bets",
+  "category": "Science"
+ },
+ {
+  "url": "https://traditionsofconflict.substack.com",
+  "name": "Traditions of Conflict",
+  "category": "Science"
+ },
+ {
+  "url": "https://trevorklee.substack.com",
+  "name": "Trevor Klee’s Newsletter",
+  "category": "Science"
+ },
+ {
+  "url": "https://kucharski.substack.com",
+  "name": "Understanding the unseen",
+  "category": "Science"
+ },
+ {
+  "url": "https://unsafescience.substack.com",
+  "name": "Unsafe Science",
+  "category": "Science"
+ },
+ {
+  "url": "https://mattsclancy.substack.com",
+  "name": "What's New Under the Sun",
+  "category": "Science"
+ },
+ {
+  "url": "https://yourlocalepidemiologist.substack.com",
+  "name": "Your Local Epidemiologist",
+  "category": "Science"
+ },
+ {
+  "url": "https://bengolliver.substack.com",
+  "name": "Ben Golliver",
+  "category": "Sports"
+ },
+ {
+  "url": "https://www.benrothenberg.com",
+  "name": "Bounces",
+  "category": "Sports"
+ },
+ {
+  "url": "https://citiusmag.substack.com",
+  "name": "CITIUS MAG Newsletter",
+  "category": "Sports"
+ },
+ {
+  "url": "https://cupofcoffee.substack.com",
+  "name": "Cup of Coffee by Craig Calcaterra",
+  "category": "Sports"
+ },
+ {
+  "url": "https://grantwahl.substack.com",
+  "name": "Fútbol with Grant Wahl",
+  "category": "Sports"
+ },
+ {
+  "url": "https://huddleup.substack.com",
+  "name": "Huddle Up",
+  "category": "Sports"
+ },
+ {
+  "url": "https://joeblogs.substack.com",
+  "name": "Joe Blogs",
+  "category": "Sports"
+ },
+ {
+  "url": "https://www.joeposnanski.com",
+  "name": "JoeBlogs",
+  "category": "Sports"
+ },
+ {
+  "url": "https://kenpom.substack.com",
+  "name": "kenpom's thoughts",
+  "category": "Sports"
+ },
+ {
+  "url": "https://spencerhall.substack.com",
+  "name": "S-Tier",
+  "category": "Sports"
+ },
+ {
+  "url": "https://jasonschreier.substack.com",
+  "name": "Schrei Guy",
+  "category": "Sports"
+ },
+ {
+  "url": "https://scottdouglas.substack.com",
+  "name": "Terse Bloviation",
+  "category": "Sports"
+ },
+ {
+  "url": "https://marcstein.substack.com",
+  "name": "The Stein Line",
+  "category": "Sports"
+ },
+ {
+  "url": "https://thetennisletter.substack.com",
+  "name": "The Tennis Letter",
+  "category": "Sports"
+ },
+ {
+  "url": "https://wrestlenomics.substack.com",
+  "name": "Wrestlenomics",
+  "category": "Sports"
+ },
+ {
+  "url": "https://andrewchen.substack.com",
+  "name": "@andrewchen",
+  "category": "Technology"
+ },
+ {
+  "url": "https://jasmi.news",
+  "name": "@jasmine’s substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.a16z.news",
+  "name": "a16z",
+  "category": "Technology"
+ },
+ {
+  "url": "https://aakashg.substack.com",
+  "name": "Aakash Gupta",
+  "category": "Technology"
+ },
+ {
+  "url": "https://manager.substack.com",
+  "name": "Aayush’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://magazine.sebastianraschka.com",
+  "name": "Ahead of AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.normaltech.ai",
+  "name": "AI as Normal Technology",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.aiforswes.com",
+  "name": "AI for Software Engineers",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.aifutures.org",
+  "name": "AI Futures Project",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.aipolicyperspectives.com",
+  "name": "AI Policy Perspectives",
+  "category": "Technology"
+ },
+ {
+  "url": "https://aiproem.substack.com",
+  "name": "AI Proem",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.safe.ai",
+  "name": "AI Safety Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.ai-supremacy.com",
+  "name": "AI Supremacy",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.aitidbits.ai",
+  "name": "AI Tidbits",
+  "category": "Technology"
+ },
+ {
+  "url": "https://aiguide.substack.com",
+  "name": "AI: A Guide for Thinking Humans",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.alexewerlof.com",
+  "name": "Alex Ewerlöf Notes",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.algomaster.io",
+  "name": "AlgoMaster Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://karpathy.substack.com",
+  "name": "Andrej’s Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.ignorance.ai",
+  "name": "Artificial Ignorance",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.artificialintelligencemadesimple.com",
+  "name": "Artificial Intelligence Made Simple",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.astralcodexten.com",
+  "name": "Astral Codex Ten",
+  "category": "Technology"
+ },
+ {
+  "url": "https://austinvernon.substack.com",
+  "name": "Austin Vernon's Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.bensbites.com",
+  "name": "Ben's Bites",
+  "category": "Technology"
+ },
+ {
+  "url": "https://benn.substack.com",
+  "name": "benn.substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.bigtechnology.com",
+  "name": "Big Technology",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.bloodinthemachine.com",
+  "name": "Blood in the Machine",
+  "category": "Technology"
+ },
+ {
+  "url": "https://stratechery.substack.com",
+  "name": "BT",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.posthog.com",
+  "name": "build mode",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.bytebytego.com",
+  "name": "ByteByteGo Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://chamath.substack.com",
+  "name": "Chamath Palihapitiya",
+  "category": "Technology"
+ },
+ {
+  "url": "https://sariazout.substack.com",
+  "name": "Check your Pulse",
+  "category": "Technology"
+ },
+ {
+  "url": "https://chinai.substack.com",
+  "name": "ChinAI Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.chinatalk.media",
+  "name": "ChinaTalk",
+  "category": "Technology"
+ },
+ {
+  "url": "https://lillianli.substack.com",
+  "name": "Chinese Characteristics",
+  "category": "Technology"
+ },
+ {
+  "url": "https://chipsandcheese.com",
+  "name": "Chips and Cheese",
+  "category": "Technology"
+ },
+ {
+  "url": "https://cb.substack.com",
+  "name": "Chris Best",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.clear-eyed.ai",
+  "name": "Clear-Eyed AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://cloudedjudgement.substack.com",
+  "name": "Clouded Judgement",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.computerenhance.com",
+  "name": "Computer, Enhance!",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.construction-physics.com",
+  "name": "Construction Physics",
+  "category": "Technology"
+ },
+ {
+  "url": "https://contraptions.venkateshrao.com",
+  "name": "Contraptions",
+  "category": "Technology"
+ },
+ {
+  "url": "https://contraryresearch.substack.com",
+  "name": "Contrary Research",
+  "category": "Technology"
+ },
+ {
+  "url": "https://creatoreconomy.substack.com",
+  "name": "Creator Economy",
+  "category": "Technology"
+ },
+ {
+  "url": "https://dataengineeringcentral.substack.com",
+  "name": "Data Engineering Central",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.dataengineeringweekly.com",
+  "name": "Data Engineering Weekly",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.datagibberish.com",
+  "name": "Data Gibberish",
+  "category": "Technology"
+ },
+ {
+  "url": "https://datamachina.substack.com",
+  "name": "Data Machina",
+  "category": "Technology"
+ },
+ {
+  "url": "https://dataproducts.substack.com",
+  "name": "Data Products",
+  "category": "Technology"
+ },
+ {
+  "url": "https://sqlpatterns.com",
+  "name": "Data Wise",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.dataexpert.io",
+  "name": "DataExpert.io Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://cameronrwolfe.substack.com",
+  "name": "Deep (Learning) Focus",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.deeplearningweekly.com",
+  "name": "Deep Learning Weekly",
+  "category": "Technology"
+ },
+ {
+  "url": "https://departmentofproduct.substack.com",
+  "name": "Department of Product",
+  "category": "Technology"
+ },
+ {
+  "url": "https://devinterrupted.substack.com",
+  "name": "Dev Interrupted",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.digitalnative.tech",
+  "name": "Digital Native",
+  "category": "Technology"
+ },
+ {
+  "url": "https://hamish.substack.com",
+  "name": "Disjointed",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thezvi.substack.com",
+  "name": "Don't Worry About the Vase",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.drorpoleg.com",
+  "name": "Dror Poleg's Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.dwarkesh.com",
+  "name": "Dwarkesh Podcast",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.eladgil.com",
+  "name": "Elad Blog",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.elenaverna.com",
+  "name": "Elena's Growth Scoop",
+  "category": "Technology"
+ },
+ {
+  "url": "https://addyo.substack.com",
+  "name": "Elevate",
+  "category": "Technology"
+ },
+ {
+  "url": "https://read.engineerscodex.com",
+  "name": "Engineer’s Codex",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.getdx.com",
+  "name": "Engineering Enablement",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.eng-leadership.com",
+  "name": "Engineering Leadership",
+  "category": "Technology"
+ },
+ {
+  "url": "https://epochai.substack.com",
+  "name": "Epoch AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://eriktorenberg.substack.com",
+  "name": "Erik Torenberg",
+  "category": "Technology"
+ },
+ {
+  "url": "https://every.substack.com",
+  "name": "Every",
+  "category": "Technology"
+ },
+ {
+  "url": "https://everydayai.substack.com",
+  "name": "Everyday AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.maartengrootendorst.com",
+  "name": "Exploring Language Models",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.exponentialview.co",
+  "name": "Exponential View",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.fabricatedknowledge.com",
+  "name": "Fabricated Knowledge",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.fromthenew.world",
+  "name": "From the New World",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.gamefile.news",
+  "name": "Game File",
+  "category": "Technology"
+ },
+ {
+  "url": "https://garbageday.substack.com",
+  "name": "Garbage Day",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.artofsaience.com",
+  "name": "Gradient Ascent",
+  "category": "Technology"
+ },
+ {
+  "url": "https://gradientflow.substack.com",
+  "name": "Gradient Flow",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.growth-memo.com",
+  "name": "Growth Memo",
+  "category": "Technology"
+ },
+ {
+  "url": "https://gwern.substack.com",
+  "name": "Gwern.net Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://noahsmith.substack.com",
+  "name": "Halfie Haftoyreh",
+  "category": "Technology"
+ },
+ {
+  "url": "https://hardcoresoftware.learningbyshipping.com",
+  "name": "Hardcore Software by Steven Sinofsky",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.highcapacity.org",
+  "name": "High Capacity",
+  "category": "Technology"
+ },
+ {
+  "url": "https://read.highgrowthengineer.com",
+  "name": "High Growth Engineer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://sergey.substack.com",
+  "name": "How the Hell",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.howtheygrow.co",
+  "name": "How They Grow",
+  "category": "Technology"
+ },
+ {
+  "url": "https://ruben.substack.com",
+  "name": "How to AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://davidsacks.substack.com",
+  "name": "Human, All Too Human",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.hyperdimensional.co",
+  "name": "Hyperdimensional",
+  "category": "Technology"
+ },
+ {
+  "url": "https://importai.substack.com",
+  "name": "Import AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://roundup.substack.com",
+  "name": "Innovation Roundup",
+  "category": "Technology"
+ },
+ {
+  "url": "https://interconnected.blog",
+  "name": "Interconnected",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.interconnects.ai",
+  "name": "Interconnects AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.techemails.com",
+  "name": "Internal Tech Emails",
+  "category": "Technology"
+ },
+ {
+  "url": "https://intodesignsystems.substack.com",
+  "name": "Into Design Systems + AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://irrationalanalysis.substack.com",
+  "name": "Irrational Analysis",
+  "category": "Technology"
+ },
+ {
+  "url": "https://aibreakfast.substack.com",
+  "name": "Jacek’s Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://jackclark.substack.com",
+  "name": "Jack’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://javascriptweekly.substack.com",
+  "name": "JavaScript Weekly",
+  "category": "Technology"
+ },
+ {
+  "url": "https://joecarlsmith.substack.com",
+  "name": "Joe Carlsmith's Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://joereis.substack.com",
+  "name": "Joe Reis",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.jonstokes.com",
+  "name": "jonstokes.com",
+  "category": "Technology"
+ },
+ {
+  "url": "https://napkinmath.substack.com",
+  "name": "Korsak’s Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://kyla.substack.com",
+  "name": "Kyla’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://kylepoyar.substack.com",
+  "name": "Kyle Poyar’s Growth Unhinged",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.languagemodels.co",
+  "name": "Language Models & Co.",
+  "category": "Technology"
+ },
+ {
+  "url": "https://lastweekin.ai",
+  "name": "Last Week in AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://swyx.substack.com",
+  "name": "Latent.Space",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.coredump.cx",
+  "name": "lcamtuf’s thing",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.leahtharin.com",
+  "name": "Leah’s ProducTea",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.lennysnewsletter.com",
+  "name": "Lenny's Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.levelupcoding.com",
+  "name": "Level Up Coding System Design Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://pmarca.substack.com",
+  "name": "Marc Andreessen Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://garymarcus.substack.com",
+  "name": "Marcus on AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.readmargins.com",
+  "name": "Margins by Ranjan Roy and Can Duruk",
+  "category": "Technology"
+ },
+ {
+  "url": "https://materializedview.io",
+  "name": "Materialized View",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.maximumtruth.org",
+  "name": "Maximum Truth",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.mehdio.com",
+  "name": "Mehdio's Tech (Data) Corner",
+  "category": "Technology"
+ },
+ {
+  "url": "https://messari.substack.com",
+  "name": "Messari's Unqualified Opinions",
+  "category": "Technology"
+ },
+ {
+  "url": "https://milesbrundage.substack.com",
+  "name": "Miles’s Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://milkroad.substack.com",
+  "name": "Milk Road Podcast",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.mindthefuture.info",
+  "name": "Mind the Future",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.mkt1.co",
+  "name": "MKT1 Newsletter with Emily Kramer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://moderndata101.substack.com",
+  "name": "Modern Data 101",
+  "category": "Technology"
+ },
+ {
+  "url": "https://nayafia.substack.com",
+  "name": "Monomythical",
+  "category": "Technology"
+ },
+ {
+  "url": "https://morethanmoore.substack.com",
+  "name": "More Than Moore",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.nateliason.com",
+  "name": "Nat Eliason's Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://natesnewsletter.substack.com",
+  "name": "Nate’s Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.netinterest.co",
+  "name": "Net Interest",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.newcomer.co",
+  "name": "Newcomer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.ruder.io",
+  "name": "NLP News",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.noahpinion.blog",
+  "name": "Noahpinion",
+  "category": "Technology"
+ },
+ {
+  "url": "https://vicki.substack.com",
+  "name": "Normcore Tech",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.notboring.co",
+  "name": "Not Boring by Packy McCormick",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.obsolete.pub",
+  "name": "Obsolete",
+  "category": "Technology"
+ },
+ {
+  "url": "https://on.substack.com",
+  "name": "On Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.oneusefulthing.org",
+  "name": "One Useful Thing",
+  "category": "Technology"
+ },
+ {
+  "url": "https://stonge.substack.com",
+  "name": "Peter St Onge, Ph.D.",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thediff.substack.com",
+  "name": "Phil’s Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://pipeline2insights.substack.com",
+  "name": "Pipeline To Insights",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.planned-obsolescence.org",
+  "name": "Planned Obsolescence",
+  "category": "Technology"
+ },
+ {
+  "url": "https://platformer.substack.com",
+  "name": "Platformer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://engineeringleadership.substack.com",
+  "name": "Plato’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://productify.substack.com",
+  "name": "Productify by Bandan",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.proofofconcept.pub",
+  "name": "Proof of Concept",
+  "category": "Technology"
+ },
+ {
+  "url": "https://latentspace.substack.com",
+  "name": "Pushkar’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://maxread.substack.com",
+  "name": "Read Max - Now on Patreon!",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.redwoodresearch.org",
+  "name": "Redwood Research blog",
+  "category": "Technology"
+ },
+ {
+  "url": "https://refactoring.fm",
+  "name": "Refactoring",
+  "category": "Technology"
+ },
+ {
+  "url": "https://registerspill.thorstenball.com",
+  "name": "Register Spill",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.resilientcyber.io",
+  "name": "Resilient Cyber",
+  "category": "Technology"
+ },
+ {
+  "url": "https://helentoner.substack.com",
+  "name": "Rising Tide",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.sarahtavel.com",
+  "name": "Sarah Tavel's Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.readtrung.com",
+  "name": "SatPost by Trung Phan",
+  "category": "Technology"
+ },
+ {
+  "url": "https://seattledataguy.substack.com",
+  "name": "SeattleDataGuy’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.secondbest.ca",
+  "name": "Second Best",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.semianalysis.com",
+  "name": "SemiAnalysis",
+  "category": "Technology"
+ },
+ {
+  "url": "https://shreyasdoshi.substack.com",
+  "name": "Shreyas Free Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://architecturenotes.substack.com",
+  "name": "Shweta Venkateswaran",
+  "category": "Technology"
+ },
+ {
+  "url": "https://simonowens.substack.com",
+  "name": "Simon Owens's Media Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://simonw.substack.com",
+  "name": "Simon Willison’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://sinocism.com",
+  "name": "Sinocism",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.kentbeck.com",
+  "name": "Software Design: Tidy First?",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.sourcery.vc",
+  "name": "Sourcery",
+  "category": "Technology"
+ },
+ {
+  "url": "https://sriramk.substack.com",
+  "name": "Sriram Krishnan Substack",
+  "category": "Technology"
+ },
+ {
+  "url": "https://nathanbenaich.substack.com",
+  "name": "State of AI newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://stateofai.substack.com",
+  "name": "State of AI Report",
+  "category": "Technology"
+ },
+ {
+  "url": "https://statecraft.substack.com",
+  "name": "Statecraft for Citizens",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.strangeloopcanon.com",
+  "name": "Strange Loop Canon",
+  "category": "Technology"
+ },
+ {
+  "url": "https://strategizeyourcareer.com",
+  "name": "Strategize Your Career",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.systemdesigncodex.com",
+  "name": "System Design Codex",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.tanayj.com",
+  "name": "Tanay’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://staffeng.substack.com",
+  "name": "TBD",
+  "category": "Technology"
+ },
+ {
+  "url": "https://techtrends.substack.com",
+  "name": "Tech Trends",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.techworld-with-milan.com",
+  "name": "Tech World With Milan Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://saasletter.substack.com",
+  "name": "Tejaswi’s Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://theaiedge.substack.com",
+  "name": "The AI Edge",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thealgorithm.substack.com",
+  "name": "The Algorithm of Truth",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.thealgorithmicbridge.com",
+  "name": "The Algorithmic Bridge",
+  "category": "Technology"
+ },
+ {
+  "url": "https://roundup.getdbt.com",
+  "name": "The Analytics Engineering Roundup",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.theargumentmag.com",
+  "name": "The Argument",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.asianometry.com",
+  "name": "The Asianometry Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://cutlefish.substack.com",
+  "name": "The Beautiful Mess",
+  "category": "Technology"
+ },
+ {
+  "url": "https://read.thecoder.cafe",
+  "name": "The Coder Cafe",
+  "category": "Technology"
+ },
+ {
+  "url": "https://cognitiverevolution.substack.com",
+  "name": "The Cognitive Revolution",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thecontentgame.substack.com",
+  "name": "The Content Game",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thedailygwei.substack.com",
+  "name": "The Daily Gwei",
+  "category": "Technology"
+ },
+ {
+  "url": "https://theengineeringmanager.substack.com",
+  "name": "The Engineering Manager",
+  "category": "Technology"
+ },
+ {
+  "url": "https://divinations.substack.com",
+  "name": "The Foresight Playbook",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.thegamebusiness.com",
+  "name": "The Game Business",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.generalist.com",
+  "name": "The Generalist",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thegradientpub.substack.com",
+  "name": "The Gradient",
+  "category": "Technology"
+ },
+ {
+  "url": "https://kaitchup.substack.com",
+  "name": "The Kaitchup – AI on a Budget",
+  "category": "Technology"
+ },
+ {
+  "url": "https://leaddev.substack.com",
+  "name": "The Lead Developer Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://lg.substack.com",
+  "name": "The Looking Glass",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.developing.dev",
+  "name": "The Peterman Post",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.francofernando.com",
+  "name": "The Polymathic Engineer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://blog.peterwildeford.com",
+  "name": "The Power Law",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.pragmaticengineer.com",
+  "name": "The Pragmatic Engineer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.productcompass.pm",
+  "name": "The Product Compass",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.thepullrequest.com",
+  "name": "The Pull Request",
+  "category": "Technology"
+ },
+ {
+  "url": "https://therundown.substack.com",
+  "name": "The Rundown",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.systemdesign.one",
+  "name": "The System Design Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.thevccorner.com",
+  "name": "The VC Corner",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.worksinprogress.news",
+  "name": "The Works in Progress Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thesequence.substack.com",
+  "name": "TheSequence",
+  "category": "Technology"
+ },
+ {
+  "url": "https://tldr.substack.com",
+  "name": "Tldr Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.transformernews.ai",
+  "name": "Transformer",
+  "category": "Technology"
+ },
+ {
+  "url": "https://aiweekly.substack.com",
+  "name": "True Positive Weekly",
+  "category": "Technology"
+ },
+ {
+  "url": "https://turingpost.substack.com",
+  "name": "Turing Post",
+  "category": "Technology"
+ },
+ {
+  "url": "https://unchartedterritories.tomaspueyo.com",
+  "name": "Uncharted Territories",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.understandingai.org",
+  "name": "Understanding AI",
+  "category": "Technology"
+ },
+ {
+  "url": "https://uxpsychology.substack.com",
+  "name": "UX Psychology",
+  "category": "Technology"
+ },
+ {
+  "url": "https://venturedesktop.substack.com",
+  "name": "Venture Desktop by Brett Bivens",
+  "category": "Technology"
+ },
+ {
+  "url": "https://www.viksnewsletter.com",
+  "name": "Vik's Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://vutr.substack.com",
+  "name": "VuTrinh.",
+  "category": "Technology"
+ },
+ {
+  "url": "https://superhuman.substack.com",
+  "name": "warped reality",
+  "category": "Technology"
+ },
+ {
+  "url": "https://thedefiant.substack.com",
+  "name": "WE'VE MOVED TO thedefiant.io",
+  "category": "Technology"
+ },
+ {
+  "url": "https://webworm.substack.com",
+  "name": "Webworm with David Farrier",
+  "category": "Technology"
+ },
+ {
+  "url": "https://newsletter.weskao.com",
+  "name": "Wes Kao's Newsletter",
+  "category": "Technology"
+ },
+ {
+  "url": "https://whyisthisinteresting.substack.com",
+  "name": "Why is this interesting?",
+  "category": "Technology"
+ },
+ {
+  "url": "https://tidbits.substack.com",
+  "name": "明镜火拍 | 点点今天事",
+  "category": "Technology"
+ },
+ {
+  "url": "https://benjamindreyer.substack.com",
+  "name": "A Word About . . .",
+  "category": "Writing"
+ },
+ {
+  "url": "https://www.awritersnotebook.org",
+  "name": "A Writer's Notebook",
+  "category": "Writing"
+ },
+ {
+  "url": "https://adrianmckinty.substack.com",
+  "name": "adrian mckinty’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://etgarkeret.substack.com",
+  "name": "Alphabet Soup",
+  "category": "Writing"
+ },
+ {
+  "url": "https://annfriedman.substack.com",
+  "name": "Ann’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://amandapalmer.substack.com",
+  "name": "Ask Amanda",
+  "category": "Writing"
+ },
+ {
+  "url": "https://leighstein.substack.com",
+  "name": "Attention Economy",
+  "category": "Writing"
+ },
+ {
+  "url": "https://austinkleon.substack.com",
+  "name": "Austin Kleon",
+  "category": "Writing"
+ },
+ {
+  "url": "https://thrillers.substack.com",
+  "name": "Best Thrillers of All Time",
+  "category": "Writing"
+ },
+ {
+  "url": "https://annekadet.substack.com",
+  "name": "CAFÉ ANNE",
+  "category": "Writing"
+ },
+ {
+  "url": "https://cherylstrayed.substack.com",
+  "name": "Cheryl Strayed Writes About Things",
+  "category": "Writing"
+ },
+ {
+  "url": "https://thehotsheet.substack.com",
+  "name": "Chicagoland Football Hotsheet with Jon J. Kerr",
+  "category": "Writing"
+ },
+ {
+  "url": "https://chrisbohjalian.substack.com",
+  "name": "Chris Bohjalian's Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://chuckpalahniuk.substack.com",
+  "name": "Chuck Palahniuk's Plot Spoiler",
+  "category": "Writing"
+ },
+ {
+  "url": "https://countercraft.substack.com",
+  "name": "Counter Craft",
+  "category": "Writing"
+ },
+ {
+  "url": "https://carmenmariamachado.substack.com",
+  "name": "Cup of Stars",
+  "category": "Writing"
+ },
+ {
+  "url": "https://kristenarnett.substack.com",
+  "name": "Dad Lessons",
+  "category": "Writing"
+ },
+ {
+  "url": "https://ronhogan.substack.com",
+  "name": "Destroy Your Safe and Happy Lives",
+  "category": "Writing"
+ },
+ {
+  "url": "https://rossgay.substack.com",
+  "name": "DIGRESSIONS",
+  "category": "Writing"
+ },
+ {
+  "url": "https://blakebutler.substack.com",
+  "name": "Dividual",
+  "category": "Writing"
+ },
+ {
+  "url": "https://donwinslow.substack.com",
+  "name": "Don's Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://emilyhenry.substack.com",
+  "name": "Emily’s Grocery List",
+  "category": "Writing"
+ },
+ {
+  "url": "https://emmastraub.substack.com",
+  "name": "Emma Straub's Newsletter",
+  "category": "Writing"
+ },
+ {
+  "url": "https://maggiesmith.substack.com",
+  "name": "For Dear Life with Maggie Smith",
+  "category": "Writing"
+ },
+ {
+  "url": "https://gabriellezevin.substack.com",
+  "name": "Gabrielle’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://garrisonkeillor.substack.com",
+  "name": "Garrison Keillor and Friends",
+  "category": "Writing"
+ },
+ {
+  "url": "https://garyshteyngart.substack.com",
+  "name": "Gary’s Journey Through Hell",
+  "category": "Writing"
+ },
+ {
+  "url": "https://annelamott.substack.com",
+  "name": "Hallelujah Anyway",
+  "category": "Writing"
+ },
+ {
+  "url": "https://hanif.substack.com",
+  "name": "Hanif’s Newsletter",
+  "category": "Writing"
+ },
+ {
+  "url": "https://margaretatwood.substack.com",
+  "name": "In the Writing Burrow",
+  "category": "Writing"
+ },
+ {
+  "url": "https://thecommonreader.substack.com",
+  "name": "Jess’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://joycecaroloates.substack.com",
+  "name": "Joyce Carol Oates: A Writer's Journal",
+  "category": "Writing"
+ },
+ {
+  "url": "https://stephenking.substack.com",
+  "name": "Joyride",
+  "category": "Writing"
+ },
+ {
+  "url": "https://elizabethgilbert.substack.com",
+  "name": "Letters From Love with Elizabeth Gilbert",
+  "category": "Writing"
+ },
+ {
+  "url": "https://lynneguist.substack.com",
+  "name": "Lynne Murphy",
+  "category": "Writing"
+ },
+ {
+  "url": "https://marilynnerobinson.substack.com",
+  "name": "Marilynne's Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://matthewzapruder.substack.com",
+  "name": "Matthew’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://melissabroder.substack.com",
+  "name": "melissa broder",
+  "category": "Writing"
+ },
+ {
+  "url": "https://jamesclear.substack.com",
+  "name": "Mobin’s Newsletter",
+  "category": "Writing"
+ },
+ {
+  "url": "https://davidperell.substack.com",
+  "name": "Monday Musings by David Perell",
+  "category": "Writing"
+ },
+ {
+  "url": "https://ruthannereid.substack.com",
+  "name": "News and Updates from Ruthanne Reid",
+  "category": "Writing"
+ },
+ {
+  "url": "https://sarahsentilles.substack.com",
+  "name": "NibLit with Sarah Sentilles",
+  "category": "Writing"
+ },
+ {
+  "url": "https://mattbell.substack.com",
+  "name": "No Failure, Only Practice",
+  "category": "Writing"
+ },
+ {
+  "url": "https://samkriss.substack.com",
+  "name": "Numb at the Lodge",
+  "category": "Writing"
+ },
+ {
+  "url": "https://pattismith.substack.com",
+  "name": "Patti Smith",
+  "category": "Writing"
+ },
+ {
+  "url": "https://ayeletwaldman.substack.com",
+  "name": "Piecing for Cover",
+  "category": "Writing"
+ },
+ {
+  "url": "https://poetryunbound.substack.com",
+  "name": "Poetry Unbound",
+  "category": "Writing"
+ },
+ {
+  "url": "https://rebeccasolnit.substack.com",
+  "name": "RebelSoledad",
+  "category": "Writing"
+ },
+ {
+  "url": "https://elizabethmccracken.substack.com",
+  "name": "Release McCracken",
+  "category": "Writing"
+ },
+ {
+  "url": "https://ridgeline.substack.com",
+  "name": "Ridgeline",
+  "category": "Writing"
+ },
+ {
+  "url": "https://robertmacfarlane.substack.com",
+  "name": "Robert’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://salmanrushdie.substack.com",
+  "name": "Salman's Sea of Stories",
+  "category": "Writing"
+ },
+ {
+  "url": "https://shortstory.substack.com",
+  "name": "Short Story",
+  "category": "Writing"
+ },
+ {
+  "url": "https://janefriedman.substack.com",
+  "name": "Sinister Malefactor of Panglossian Expectations",
+  "category": "Writing"
+ },
+ {
+  "url": "https://ashleycford.substack.com",
+  "name": "Somebody's Notes",
+  "category": "Writing"
+ },
+ {
+  "url": "https://johnwarner.substack.com",
+  "name": "Sprint: Growing Revenue 3X in 3 Years",
+  "category": "Writing"
+ },
+ {
+  "url": "https://georgesaunders.substack.com",
+  "name": "Story Club with George Saunders",
+  "category": "Writing"
+ },
+ {
+  "url": "https://ninaschuyler.substack.com",
+  "name": "Stunning Sentences",
+  "category": "Writing"
+ },
+ {
+  "url": "https://rebeccamakkai.substack.com",
+  "name": "SubMakk",
+  "category": "Writing"
+ },
+ {
+  "url": "https://craigmod.substack.com",
+  "name": "TESTING TESTING",
+  "category": "Writing"
+ },
+ {
+  "url": "https://theaudacity.substack.com",
+  "name": "The Audacity",
+  "category": "Writing"
+ },
+ {
+  "url": "https://biblioracle.substack.com",
+  "name": "The Biblioracle Recommends",
+  "category": "Writing"
+ },
+ {
+  "url": "https://thebookcase.substack.com",
+  "name": "The Book Case",
+  "category": "Writing"
+ },
+ {
+  "url": "https://katherinemay.substack.com",
+  "name": "The Clearing by Katherine May",
+  "category": "Writing"
+ },
+ {
+  "url": "https://www.commonreader.co.uk",
+  "name": "The Common Reader",
+  "category": "Writing"
+ },
+ {
+  "url": "https://goodbones.substack.com",
+  "name": "The Good Bones Life",
+  "category": "Writing"
+ },
+ {
+  "url": "https://jenniferweiner.substack.com",
+  "name": "The Inevitable Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://kenliu.substack.com",
+  "name": "The Lion's Teeth",
+  "category": "Writing"
+ },
+ {
+  "url": "https://samleith.substack.com",
+  "name": "The Pharmakon",
+  "category": "Writing"
+ },
+ {
+  "url": "https://thepointmag.substack.com",
+  "name": "The Point’s Substack",
+  "category": "Writing"
+ },
+ {
+  "url": "https://www.theunspeakablepodcast.com",
+  "name": "The Unspeakeasy with Meghan Daum",
+  "category": "Writing"
+ },
+ {
+  "url": "https://stevenpressfield.substack.com",
+  "name": "The War of Art",
+  "category": "Writing"
+ },
+ {
+  "url": "https://garthgreenwell.substack.com",
+  "name": "To a Green Thought",
+  "category": "Writing"
+ },
+ {
+  "url": "https://tobiascarroll.substack.com",
+  "name": "Tobias Carroll",
+  "category": "Writing"
+ },
+ {
+  "url": "https://elissabassist.substack.com",
+  "name": "Tragedy Plus Time",
+  "category": "Writing"
+ },
+ {
+  "url": "https://michaelchabon.substack.com",
+  "name": "Tragic Magic: Michael Chabon",
+  "category": "Writing"
+ },
+ {
+  "url": "https://joehill.substack.com",
+  "name": "Transplant",
+  "category": "Writing"
+ },
+ {
+  "url": "https://elifshafak.substack.com",
+  "name": "Unmapped Storylands with Elif Shafak",
+  "category": "Writing"
+ },
+ {
+  "url": "https://walterisaacson.substack.com",
+  "name": "Walter Isaacson",
+  "category": "Writing"
+ },
+ {
+  "url": "https://susanorlean.substack.com",
+  "name": "Wordy Bird",
+  "category": "Writing"
+ }
+]
