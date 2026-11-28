@@ -1,4 +1,5 @@
 {
+  "$agentDocs": "AGENTS.md links, its skills table and .setup-state.json are checked by scripts/check-agent-docs.ts (test/agent-docs.test.ts); not a skill checklist, so no ids here.",
   "$comment": "Every SKILL.md checklist item -> what enforces it. lint:<rule> (.oxlintrc.json), test:<file>[#<id or text>], check:<script> (scripts/<name>.ts) or manual (with the reason it needs judgment). Validated by scripts/check-skills.ts in `bun run check`.",
   "ui": {
     "U1": {
