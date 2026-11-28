@@ -83,11 +83,17 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
               className="absolute top-11 right-0 z-30 w-48 rounded-[var(--radius-lg)] border border-line bg-bg p-1 text-[14px] [box-shadow:var(--shadow-dialog)]"
               onClick={() => setOpen(false)}
             >
+              <Link to="/account" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+                Your account
+              </Link>
               {user.handle && (
                 <Link to={`/u/${user.handle}`} className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
                   Public profile
                 </Link>
               )}
+              <Link to="/account/edit" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
+                Edit profile
+              </Link>
               <Link to="/me" className="block rounded-[var(--radius-sm)] px-3 py-2 hover:bg-surface">
                 Shelves
               </Link>
@@ -107,7 +113,6 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
 }
 
 function TabBar() {
-  const { user } = useSession();
   const item = ({ isActive }: { isActive: boolean }) =>
     cx("flex min-h-[44px] flex-col items-center gap-1 text-[11px]", isActive ? "text-fg" : "text-muted");
   return (
@@ -127,7 +132,7 @@ function TabBar() {
         <Icon name="shelf" />
         Shelves
       </NavLink>
-      <NavLink to={user?.handle ? `/u/${user.handle}` : "/account"} className={item}>
+      <NavLink to="/account" className={item}>
         <Icon name="me" />
         Me
       </NavLink>
@@ -151,13 +156,16 @@ export function Layout() {
     setAddPubState(o);
   }, []);
 
-  const requireSignIn = useCallback(() => {
+  const focused = useLocation().pathname.startsWith("/welcome");
+  const [signInReason, setSignInReason] = useState<string | undefined>();
+  const requireSignIn = useCallback((reason?: string) => {
     if (user) return true;
+    setSignInReason(reason);
     setSignIn(true);
     return false;
   }, [user, setSignIn]);
   const ui = useMemo(
-    () => ({ requireSignIn, openAddPublication: () => (requireSignIn() ? setAddPub(true) : undefined) }),
+    () => ({ requireSignIn, openAddPublication: () => (requireSignIn("Sign up to add a publication") ? setAddPub(true) : undefined) }),
     [requireSignIn, setAddPub],
   );
 
@@ -179,16 +187,22 @@ export function Layout() {
             </NavLink>
           </nav>
           <SearchBox className="ml-auto w-full max-w-[420px]" />
-          <AccountMenu onSignIn={() => setSignIn(true)} />
+          <AccountMenu
+            onSignIn={() => {
+              setSignInReason(undefined);
+              setSignIn(true);
+            }}
+          />
         </div>
       </header>
-      <main className="pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10">
+      <main className={focused ? "" : "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+24px)] md:pb-10"}>
         <Outlet />
       </main>
-      <TabBar />
+      {/* Onboarding is a focused, full-screen flow on phones. */}
+      {!focused && <TabBar />}
       <Toaster />
       <Suspense fallback={null}>
-        {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} />}
+        {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}
         {(addPub || addPubMounted) && <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />}
       </Suspense>
       <ScrollRestoration />

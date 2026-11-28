@@ -109,6 +109,9 @@ export function Segmented<T extends string>({
         className={cx(
           "absolute -z-10 rounded-[var(--radius-sm)] transition-[left,width] duration-200 ease-out not-data-visible:hidden",
           "[box-shadow:0_1px_2px_rgb(0_0_0/0.06)]",
+          // No value → no indicator. The SDK can leave it parked on the last item, which
+          // read as "Shelved" pre-selected on an untouched article.
+          value == null && "hidden",
           activeClass,
         )}
         style={{

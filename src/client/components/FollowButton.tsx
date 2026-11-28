@@ -13,7 +13,7 @@ export function FollowButton({ slug, following, size = "sm" }: { slug: string; f
       variant={on ? "secondary" : size === "md" ? "primary" : "secondary"}
       aria-pressed={on}
       onClick={async () => {
-        if (!requireSignIn()) return;
+        if (!requireSignIn("Sign up to follow publications")) return;
         const next = !on;
         setOn(next);
         try {

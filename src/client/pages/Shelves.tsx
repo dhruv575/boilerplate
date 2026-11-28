@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { Seo } from "../components/Seo";
 import { Link, useParams } from "react-router";
-import type { ProfileData, PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
+import type { MeProfile, ProfileData, PublicationSummary, ShelfStatus, ShelvesData } from "../../shared/types";
+import { CompletenessCard, EmptyAction, ProfileHeader, ShareIcon, SignUpCard } from "../components/profile";
+import { shareLink } from "../lib/share";
 import { ArticleRow, ArticleRowSkeleton, Empty, PubRow, PubRowSkeleton } from "../components/articles";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { FollowButton } from "../components/FollowButton";
 import { useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
-import { signOut, useSession } from "../lib/auth";
-import { useTheme } from "../lib/theme";
-import { Avatar, Button, Icon, StarRow } from "../ui/primitives";
+import { useSession } from "../lib/auth";
+import { Button, Icon, StarRow, buttonClass } from "../ui/primitives";
 import { PillTabs } from "../ui/tabs";
 
 function SignedOut({ what }: { what: string }) {
@@ -92,44 +93,89 @@ export function Following() {
 
 export function Profile() {
   const { handle } = useParams();
+  const { user } = useSession();
+  const { requireSignIn } = useUi();
   const { data, loading, error } = useQuery<ProfileData>(`/users/${handle}`);
+  const owner = !!data?.isOwner;
+  const me = useQuery<MeProfile>(owner ? "/me/profile" : null).data;
   const [tab, setTab] = useState<"read" | "want">("read");
   if (error) {
     return (
       <div className="shell pt-12">
         <Seo title="Reader not found" index={false} />
-        <Empty title="Reader not found" />
+        <EmptyAction
+          title="Reader not found"
+          body="That handle doesn't belong to anyone yet."
+          action={
+            <Link to="/" className={buttonClass("primary", "md")}>
+              Back to Discover
+            </Link>
+          }
+        />
       </div>
     );
   }
+  const d = data ?? SAMPLE_PROFILE;
   const list = data ? data[tab] : [];
+  const share = () => shareLink(`${d.user.name} on Stacks`, `/u/${d.user.handle}`);
   return (
-    <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 max-md:pt-[max(16px,env(safe-area-inset-top))]">
-      {data && <Seo title={`${data.user.name} (@${data.user.handle})`} path={`/u/${data.user.handle}`} index={data.counts.ratings >= 3} />}
-      <MeasuredSkeleton label="Loading profile" announce={false} loading={loading || !data}>
-        <header className="flex items-center gap-4">
-          <Avatar name={data?.user.name ?? "Sample Reader"} src={data?.user.image} size={64} />
-          <div>
-            <h1 className="text-[28px] leading-[1.15] font-semibold tracking-[-0.04em]">{data?.user.name ?? "Sample Reader"}</h1>
-            <p className="num mt-1 text-[13.5px] text-muted">
-              @{data?.user.handle ?? "reader"} · {data?.counts.read ?? 12} read · {data?.counts.ratings ?? 8} ratings
-            </p>
-          </div>
-        </header>
+    <div className="shell max-w-[calc(820px+var(--gutter)*2)] pt-9 pb-10 max-md:pt-[max(16px,env(safe-area-inset-top))]">
+      {data && <Seo title={`${data.user.name} (@${data.user.handle})`} description={data.user.bio ?? undefined} path={`/u/${data.user.handle}`} index={data.counts.ratings >= 3} />}
+      <MeasuredSkeleton label="Loading profile" loading={loading || !data}>
+        <ProfileHeader
+          user={d.user}
+          stats={[
+            { label: "read", value: d.counts.read },
+            { label: "ratings", value: d.counts.ratings },
+            { label: "notes", value: d.counts.notes },
+            { label: "following", value: d.counts.following, to: owner ? "/following" : undefined },
+          ]}
+          actions={
+            owner ? (
+              <>
+                <Link to="/account/edit" className={buttonClass("secondary", "md")}>
+                  Edit profile
+                </Link>
+                <button type="button" className={buttonClass("primary", "md")} onClick={share}>
+                  <ShareIcon /> Share profile
+                </button>
+              </>
+            ) : (
+              <button type="button" className={buttonClass("secondary", "md", "max-md:col-span-2")} onClick={share}>
+                <ShareIcon /> Share
+              </button>
+            )
+          }
+        />
       </MeasuredSkeleton>
+      {owner && me && (
+        <div className="mt-6">
+          <CompletenessCard c={me.completeness} counts={me.counts} />
+        </div>
+      )}
+      {!user && data && (
+        <div className="mt-6">
+          <SignUpCard
+            title={`Follow what ${firstName(data.user.name)} reads`}
+            body="Make your own shelf of Substack articles, rate what you read and see what other readers think."
+            onSignUp={() => requireSignIn("Create your account")}
+            compactCard
+          />
+        </div>
+      )}
       <PillTabs
         label="Shelf"
         value={tab}
         onChange={setTab}
-        className="mt-7"
+        className="mt-8"
         options={[
-          { value: "read", label: "Read" },
-          { value: "want", label: "Want to read" },
+          { value: "read", label: `Read${data ? ` · ${data.counts.read}` : ""}` },
+          { value: "want", label: `Want to read${data ? ` · ${data.counts.want}` : ""}` },
         ]}
       />
-      <div className="mt-4">
+      <div className="mt-2">
         {loading ? (
-          <ArticleRowSkeleton count={5} />
+          <ArticleRowSkeleton count={5} announce={false} />
         ) : list.length ? (
           list.map((a) => (
             <div key={a.id} className="relative">
@@ -141,53 +187,41 @@ export function Profile() {
               )}
             </div>
           ))
+        ) : owner ? (
+          <EmptyAction
+            title={tab === "read" ? "Rate your first article" : "Save something for later"}
+            body={tab === "read" ? "Rated articles land on your Read shelf, with your stars and notes." : "Tap Want to read on any article and it waits here."}
+            action={
+              <Link to="/" className={buttonClass("primary", "md")}>
+                Find something to read
+              </Link>
+            }
+          />
         ) : (
-          <Empty title="This shelf is empty" />
+          <EmptyAction
+            title={tab === "read" ? `${firstName(d.user.name)} hasn't rated anything yet` : "Nothing saved yet"}
+            body="Check back soon, or find something good on Discover."
+            action={
+              <Link to="/" className={buttonClass("secondary", "md")}>
+                Go to Discover
+              </Link>
+            }
+          />
         )}
       </div>
     </div>
   );
 }
 
-/** Mobile "Me" tab when signed out, plus theme and sign-out controls. */
-export function Account() {
-  const { user } = useSession();
-  const { requireSignIn, openAddPublication } = useUi();
-  const theme = useTheme();
-  return (
-    <div className="shell pt-[max(16px,env(safe-area-inset-top))] md:pt-9">
-      <Seo title="Account" index={false} />
-      <h1 className="text-[30px] font-semibold tracking-[-0.04em]">{user ? user.name : "Me"}</h1>
-      <div className="mt-6 flex flex-col divide-y divide-line border-y border-line text-[15px]">
-        {user ? (
-          <>
-            {user.handle && (
-              <Link to={`/u/${user.handle}`} className="flex min-h-[48px] items-center">
-                Public profile
-              </Link>
-            )}
-            <Link to="/following" className="flex min-h-[48px] items-center">
-              Following
-            </Link>
-            <button type="button" onClick={openAddPublication} className="flex min-h-[48px] items-center text-left">
-              Add a publication by URL
-            </button>
-            <button type="button" onClick={() => void signOut()} className="flex min-h-[48px] items-center text-left">
-              Sign out
-            </button>
-          </>
-        ) : (
-          <button type="button" onClick={() => requireSignIn()} className="flex min-h-[48px] items-center text-left">
-            Sign in
-          </button>
-        )}
-        <button type="button" onClick={theme.toggle} className="flex min-h-[48px] items-center text-left">
-          {theme.resolved === "dark" ? "Use light theme" : "Use dark theme"}
-        </button>
-      </div>
-    </div>
-  );
-}
+const firstName = (n: string) => n.split(/\s+/)[0] || n;
+
+const SAMPLE_PROFILE: ProfileData = {
+  user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
+  counts: { want: 4, read: 12, shelved: 0, ratings: 8, notes: 3, following: 6 },
+  isOwner: false,
+  read: [],
+  want: [],
+};
 
 export function NotFound() {
   return (

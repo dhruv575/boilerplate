@@ -50,5 +50,6 @@ export function useTheme() {
     },
     resolvedTheme,
   );
-  return { resolved, toggle: () => setTheme(resolved === "dark" ? "light" : "dark"), reset: () => setTheme("system") };
+  // `pref` is read on each render; the subscription above re-renders when it changes.
+  return { resolved, pref: read(), toggle: () => setTheme(resolved === "dark" ? "light" : "dark"), reset: () => setTheme("system") };
 }

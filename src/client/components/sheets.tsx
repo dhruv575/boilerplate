@@ -19,9 +19,16 @@ function GitHubMark() {
   );
 }
 
-export function SignInSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onOpenChange: (o: boolean) => void; reason?: string }) {
   const providers = useAuthConfig();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const navigate = useNavigate();
+  // A contextual prompt ("Sign up to rate this") starts on sign-up; the header button on sign-in.
+  const [mode, setMode] = useState<"in" | "up">(reason ? "up" : "in");
+  const [lastReason, setLastReason] = useState(reason);
+  if (reason !== lastReason) {
+    setLastReason(reason);
+    setMode(reason ? "up" : "in");
+  }
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
@@ -47,11 +54,18 @@ export function SignInSheet({ open, onOpenChange }: { open: boolean; onOpenChang
     }
     invalidate("/");
     onOpenChange(false);
-    notify(mode === "up" ? "Welcome to Stacks" : "Signed in");
+    // New accounts go through onboarding (skippable, resumable) instead of a toast.
+    if (mode === "up") navigate("/welcome");
+    else notify("Signed in");
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? "Create your account" : "Sign in to Stacks"}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Stacks"}>
+      {mode === "up" && (
+        <p className="mt-1.5 text-center text-[14px] leading-[1.5] text-muted md:text-left">
+          Rate what you read on Substack, keep a shelf, and see what other readers think. Free.
+        </p>
+      )}
       <div className="mt-5 flex flex-col gap-2.5">
         {providers?.github && (
           <Button size="md" className="h-11 w-full" onClick={() => social("github")}>

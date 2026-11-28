@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Seo } from "../components/Seo";
 import { Link } from "react-router";
 import type { ArticleCard, DiscoverData } from "../../shared/types";
@@ -10,7 +10,9 @@ import { FollowButton } from "../components/FollowButton";
 import { useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { firstName, greeting, plural } from "../lib/format";
-import { Icon } from "../ui/primitives";
+import { Icon, buttonClass } from "../ui/primitives";
+import { useSession } from "../lib/auth";
+import { SignUpCard } from "../components/profile";
 import { PillTabs } from "../ui/tabs";
 
 function Heading({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
@@ -27,6 +29,29 @@ function subline(d: DiscoverData) {
     return `${plural(d.stats.newFromFollows, "new post")} from the ${plural(d.stats.following, "publication")} you follow.`;
   }
   return `${d.stats.articles.toLocaleString("en-US")} articles from ${plural(d.stats.publications, "publication")}.`;
+}
+
+/** Signed-out intro: what Stacks is, and the two ways in. No eyebrow, no gradient. */
+function Hero({ data, onSignUp, onSignIn }: { data?: DiscoverData; onSignUp: () => void; onSignIn: () => void }) {
+  return (
+    <section className="mb-2 max-md:mt-1 max-md:mb-6 md:mb-0">
+      <h1 className="max-w-[720px] text-[40px] leading-[1.05] font-semibold tracking-[-0.045em] text-balance max-md:text-[30px]">
+        Goodreads for Substack
+      </h1>
+      <p className="mt-3 max-w-[560px] text-[16px] leading-[1.55] text-muted max-md:text-[15px]">
+        Rate what you read, keep a shelf, and see what other readers think
+        {data ? ` of ${data.stats.articles.toLocaleString("en-US")} articles from ${data.stats.publications.toLocaleString("en-US")} publications.` : "."}
+      </p>
+      <div className="mt-5 flex gap-2.5 max-md:grid max-md:grid-cols-2">
+        <button type="button" onClick={onSignUp} className={buttonClass("primary", "md")}>
+          Create free account
+        </button>
+        <button type="button" onClick={onSignIn} className={buttonClass("secondary", "md")}>
+          Sign in
+        </button>
+      </div>
+    </section>
+  );
 }
 
 function Chips({ names }: { names: readonly string[] }) {
@@ -78,8 +103,12 @@ function CategoryList({ name }: { name: string }) {
 
 export function Discover() {
   const { data, loading } = useQuery<DiscoverData>("/discover");
-  const { openAddPublication } = useUi();
+  const { openAddPublication, requireSignIn } = useUi();
+  const { user, loading: sessionLoading } = useSession();
+  const signedOut = !user && !sessionLoading;
+  const resume = user?.onboarding && !user.onboarding.done;
   const [tab, setTab] = useState("for-you");
+  const signUp = () => requireSignIn("Create your account");
 
   const followsTitle = data?.followsMode === "latest" ? "Latest posts" : "New from your follows";
   const mobileTabs = [
@@ -91,8 +120,20 @@ export function Discover() {
   return (
     <div className="shell pt-9 pb-10 max-md:pt-[max(14px,env(safe-area-inset-top))]">
       <Seo title="Stacks" path="/" />
+      {signedOut && <Hero data={data} onSignUp={signUp} onSignIn={() => requireSignIn()} />}
+      {resume && (
+        <Link to="/welcome" className="press mb-6 flex items-center gap-4 rounded-[var(--radius-lg)] bg-surface p-4 max-md:mt-2 md:mb-8">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">Finish setting up Stacks</span>
+            <span className="block text-[13.5px] text-muted">
+              Step {Math.min(user.onboarding!.step, 4)} of 4 · pick topics and follow a few publications
+            </span>
+          </span>
+          <span className={buttonClass("primary", "sm")}>Continue</span>
+        </Link>
+      )}
       {/* Desktop greeting */}
-      <div className="max-md:hidden">
+      <div className={signedOut ? "hidden" : "max-md:hidden"}>
         <MeasuredSkeleton label="Loading Discover" announce={false} loading={loading || !data}>
           <h1 className="text-[34px] leading-[1.1] font-semibold tracking-[-0.04em]">
             {data?.user ? `${greeting()}, ${firstName(data.user.name)}` : `${greeting()}${data ? "" : ", Reader"}`}
@@ -103,7 +144,7 @@ export function Discover() {
 
       {/* Mobile header */}
       <div className="md:hidden">
-        <h1 className="mt-2 mb-4 text-[30px] leading-[1.1] font-semibold tracking-[-0.04em]">Discover</h1>
+        {!signedOut && <h1 className="mt-2 mb-4 text-[30px] leading-[1.1] font-semibold tracking-[-0.04em]">Discover</h1>}
         <Link to="/search" className="flex h-[42px] items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[14px] text-muted">
           <Icon name="search" className="size-[18px]" />
           Search Stacks
@@ -136,8 +177,15 @@ export function Discover() {
               <ArticleRowSkeleton />
             ) : data?.fromFollows.length ? (
               <div>
-                {data.fromFollows.map((a) => (
-                  <ArticleRow key={a.id} a={a} />
+                {data.fromFollows.map((a, i) => (
+                  <Fragment key={a.id}>
+                    <ArticleRow a={a} />
+                    {signedOut && i === 3 && (
+                      <div className="my-3">
+                        <SignUpCard compactCard title="Keep a shelf of what you read" body="Rate articles, save them for later and follow the writers you like." onSignUp={signUp} />
+                      </div>
+                    )}
+                  </Fragment>
                 ))}
               </div>
             ) : (

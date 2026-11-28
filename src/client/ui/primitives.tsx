@@ -72,7 +72,7 @@ export function StarIcon({ filled = true, className = "size-3.5" }: { filled?: b
   );
 }
 
-export function Icon({ name, className = "size-6" }: { name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check"; className?: string }) {
+export function Icon({ name, className = "size-6" }: { name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back"; className?: string }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
@@ -99,6 +99,8 @@ export function Icon({ name, className = "size-6" }: { name: "search" | "home" |
       )}
       {name === "moon" && <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" {...p} />}
       {name === "arrow" && <path d="M8 16L16 8M9 8h7v7" {...p} />}
+      {name === "chevron" && <path d="M9.5 6l6 6-6 6" {...p} />}
+      {name === "back" && <path d="M14.5 6l-6 6 6 6" {...p} />}
       {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
     </svg>
   );

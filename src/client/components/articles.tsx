@@ -83,7 +83,7 @@ function ShelfAction({ a }: { a: Card }) {
       )}
       onClick={async (e) => {
         e.preventDefault();
-        if (busy || read || !requireSignIn()) return; // Read is set by rating, on the article page.
+        if (busy || read || !requireSignIn("Sign up to save articles for later")) return; // Read is set by rating, on the article page.
         const next = on ? null : "want";
         setBusy(true);
         setJustSaved(false);

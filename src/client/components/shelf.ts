@@ -5,7 +5,11 @@ import { api, invalidate, patchCache } from "../lib/api";
 export const SHELF_LABEL: Record<ShelfStatus, string> = { want: "Want", read: "Read", shelved: "Shelved" };
 
 /** Sign-in and add-publication sheets are opened from anywhere through this context. */
-export const UiContext = createContext<{ requireSignIn: () => boolean; openAddPublication: () => void }>({
+/**
+ * `requireSignIn(reason)` returns true when signed in; otherwise it opens the sign-up sheet
+ * with context copy ("Sign up to rate this") and returns false.
+ */
+export const UiContext = createContext<{ requireSignIn: (reason?: string) => boolean; openAddPublication: () => void }>({
   requireSignIn: () => false,
   openAddPublication: () => {},
 });
@@ -41,7 +45,8 @@ export async function setShelf(id: number, status: ShelfStatus | null) {
 }
 
 export async function saveRating(id: number, stars: number | null, note: string | null) {
-  const rollback = patchArticle(id, stars == null ? { myStars: null } : { myStars: stars });
+  // Rating means you read it: the server moves it to Read (unless Shelved); mirror that now.
+  const rollback = patchArticle(id, stars == null ? { myStars: null } : { myStars: stars, myStatus: "read" });
   try {
     if (stars == null) await api(`/articles/${id}/rating`, { method: "DELETE" });
     else await api(`/articles/${id}/rating`, { method: "PUT", json: { stars, note } });

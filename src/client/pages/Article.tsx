@@ -1,21 +1,23 @@
-import { motion } from "motion/react";
 import { Seo } from "../components/Seo";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router";
 import type { ArticleDetail, ShelfStatus } from "../../shared/types";
 import { Empty, PubMark } from "../components/articles";
-import { saveRating, setShelf, useUi } from "../components/shelf";
+import { setShelf, useUi } from "../components/shelf";
 import { useQuery } from "../lib/api";
 import { useSession } from "../lib/auth";
 import { longDate, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
 import { Sheet, useIsMobile } from "../ui/Sheet";
-import { DrawnCheck, EASE, type SaveState, SaveStatus, Spinner, Ticker } from "../ui/motion";
+import { Ticker } from "../ui/motion";
 import { notify } from "../ui/Toaster";
 import { Avatar, Button, Icon, StarRow, buttonClass } from "../ui/primitives";
-import { RatingInput, Segmented } from "../ui/rating";
+import { Segmented } from "../ui/rating";
+import { StarPicker } from "../ui/stars";
+import { RateFlow, type Stage } from "../components/rate-flow";
+import { ShareIcon } from "../components/profile";
+import { shareLink } from "../lib/share";
 import { MeasuredSkeleton } from "../ui/skeleton";
-import { TextInput } from "../ui/text-input";
 import { SAMPLE_DETAIL } from "../components/samples";
 
 const SHELF_OPTIONS: { value: ShelfStatus; label: React.ReactNode }[] = [
@@ -40,150 +42,52 @@ function withCheck(value: ShelfStatus | null) {
 }
 
 /**
- * Your rating + shelf + note, modeled on Cosign's cosign/connect flow
- * (docs/design/rating-interaction.md).
- *
- * Panel (desktop): every change saves immediately and optimistically. "Saving" with a
- * spinner, then "Saved" with a drawn check; a failure rolls back and says so.
- * Sheet (mobile): edit freely, Save keeps its label while busy, then the form is replaced
- * by a confirmation ("Rated", the stars, where it went) that closes itself after 1.2s.
+ * Shelf, secondary to rating: rating already files an article under Read. Saves
+ * optimistically and rolls back on failure.
  */
-function YourRating({ a, onSaved, big = false }: { a: ArticleDetail; onSaved?: () => void; big?: boolean }) {
+function ShelfControl({ a }: { a: ArticleDetail }) {
   const { requireSignIn } = useUi();
-  const [stars, setStars] = useState<number | null>(a.myStars);
-  const [note, setNote] = useState(a.myNote ?? "");
-  const [status, setStatus] = useState<ShelfStatus | null>(a.myStatus);
-  const [save, setSave] = useState<SaveState>("idle");
-  const [done, setDone] = useState(false);
-  const seq = useRef(0);
-
-  /** Run a save optimistically; roll local state back if it fails. */
-  async function commit(apply: () => void, rollback: () => void, run: () => Promise<unknown>, what: string) {
-    apply();
-    const mine = ++seq.current;
-    setSave("saving");
+  const [busy, setBusy] = useState(false);
+  async function set(v: ShelfStatus | null) {
+    if (!requireSignIn("Sign up to keep a shelf") || busy) return;
+    setBusy(true);
     try {
-      await run();
-      if (mine === seq.current) setSave("saved");
+      await setShelf(a.id, v);
     } catch {
-      rollback();
-      if (mine === seq.current) setSave("error");
-      notify(`Couldn't save your ${what}`, "Your change was undone.");
+      notify("Couldn't update your shelf", "Your change was undone.");
+    } finally {
+      setBusy(false);
     }
   }
-
-  function rate(v: number | null) {
-    if (!requireSignIn()) return;
-    if (big) {
-      setStars(v);
-      if (v != null && (!status || status === "want")) setStatus("read");
-      return;
-    }
-    const prev = { stars, status };
-    void commit(
-      () => {
-        setStars(v);
-        if (v != null && (!status || status === "want")) setStatus("read");
-      },
-      () => {
-        setStars(prev.stars);
-        setStatus(prev.status);
-      },
-      () => saveRating(a.id, v, note || null),
-      "rating",
-    );
-  }
-  function shelve(v: ShelfStatus | null) {
-    if (!requireSignIn()) return;
-    if (big) return setStatus(v);
-    const prev = status;
-    void commit(() => setStatus(v), () => setStatus(prev), () => setShelf(a.id, v), "shelf");
-  }
-  function saveNote() {
-    if (big || stars == null || (note || null) === a.myNote) return;
-    const prev = a.myNote ?? "";
-    void commit(() => {}, () => setNote(prev), () => saveRating(a.id, stars, note || null), "note");
-  }
-  async function saveAll() {
-    if (!requireSignIn() || save === "saving") return;
-    setSave("saving");
-    try {
-      // Rating first (it may move Want → Read), then the shelf you picked wins.
-      if (stars !== a.myStars || (note || null) !== a.myNote) await saveRating(a.id, stars, note || null);
-      await setShelf(a.id, status);
-      setSave("saved");
-      setDone(true);
-      setTimeout(() => onSaved?.(), 1200);
-    } catch {
-      setSave("error");
-      notify("Couldn't save", "Nothing was changed. Try again.");
-    }
-  }
-
-  if (big && done) {
-    return (
-      <motion.div
-        role="status"
-        aria-live="polite"
-        className="flex flex-col items-center pt-5 pb-2 text-center"
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.2, ease: EASE }}
-      >
-        <span className="grid size-12 place-items-center rounded-full bg-[var(--raised)] text-success">
-          <DrawnCheck className="size-6" delay={0.05} />
-        </span>
-        <p className="mt-3 text-[17px] font-semibold tracking-[-0.02em]">{stars ? "Rated" : "Saved"}</p>
-        {stars != null && <StarRow value={stars} size="size-4" />}
-        <p className="mt-1.5 text-[14px] text-muted">
-          {status ? `On your ${status === "want" ? "Want to read" : status === "read" ? "Read" : "Shelved"} shelf` : "Removed from your shelves"}
-        </p>
-      </motion.div>
-    );
-  }
-
   return (
     <div>
-      {!big && (
-        <div className="flex items-center justify-between">
-          <div className="text-[14px] font-medium">Your rating</div>
-          <SaveStatus state={save} />
-        </div>
-      )}
-      <RatingInput
-        value={stars}
-        onChange={rate}
-        size={big ? "size-9" : "size-7"}
-        gap={big ? "gap-2.5" : "gap-1.5"}
-        className={big ? "my-5 justify-center" : "mt-3"}
-      />
-      <Segmented label="Shelf" value={status} onChange={shelve} options={withCheck(status)} className={big ? "!bg-bg" : "mt-3.5"} />
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (big) return void saveAll();
-          if (!requireSignIn()) return;
-          if (stars == null) return notify("Rate it first", "Notes sit with your rating.");
-          saveNote();
-        }}
-      >
-        <TextInput
-          value={note}
-          onChange={(e) => setNote(e.currentTarget.value)}
-          placeholder="Add a note…"
-          aria-label="Note"
-          maxLength={280}
-          className="mt-3.5"
-          onBlur={saveNote}
-        />
-        {big && (
-          <Button type="submit" variant="primary" size="lg" className="mt-4 w-full" aria-busy={save === "saving"} disabled={save === "saving"}>
-            {save === "saving" && <Spinner className="size-4" />}
-            Save
-          </Button>
-        )}
-      </form>
+      <div className="mb-2 text-[13px] text-muted">Shelf</div>
+      <Segmented label="Shelf" value={a.myStatus} onChange={set} options={withCheck(a.myStatus)} />
     </div>
+  );
+}
+
+/** Mobile: one tap to save for later; shows where it is once shelved. */
+function WantButton({ a }: { a: ArticleDetail }) {
+  const { requireSignIn } = useUi();
+  const status = a.myStatus;
+  return (
+    <Button
+      className="h-11"
+      aria-pressed={status === "want"}
+      onClick={async () => {
+        if (!requireSignIn("Sign up to save articles for later")) return;
+        if (status === "read" || status === "shelved") return;
+        try {
+          await setShelf(a.id, status === "want" ? null : "want");
+        } catch {
+          notify("Couldn't update your shelf", "Your change was undone.");
+        }
+      }}
+    >
+      {status ? <Icon name="check" className="size-4" /> : null}
+      {status === "read" ? "Read" : status === "shelved" ? "Shelved" : "Want to read"}
+    </Button>
   );
 }
 
@@ -242,14 +146,15 @@ function ArticleSkeleton() {
           <div className="mt-6 flex flex-wrap gap-2.5 max-md:grid max-md:grid-cols-2 max-md:[&>*:first-child]:col-span-2">
             <span className={buttonClass("primary", "md", "max-md:h-11")}>Read on Substack ↗</span>
             <span className={buttonClass("secondary", "md", "h-11 md:hidden")}>Rate</span>
-            <span className={buttonClass("secondary", "md", "max-md:h-11")}>Share</span>
+            <span className={buttonClass("secondary", "md", "h-11 md:hidden")}>Want to read</span>
+            <span className={buttonClass("secondary", "md", "max-md:hidden")}>Share</span>
           </div>
         </article>
         <aside className="max-md:hidden">
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
             <div className="text-[14px] font-medium">Your rating</div>
-            <RatingInput value={null} onChange={() => {}} className="mt-3" />
-            <Segmented label="Shelf" value={null} onChange={() => {}} options={withCheck(null)} className="mt-3.5" />
+            <StarPicker value={null} onChange={() => {}} size="size-7" className="mt-2 -ml-2.5" />
+            <p className="mt-1 text-[14px]">Tap a star to rate</p>
           </div>
           <div className="mt-4 h-[214px] rounded-[var(--radius-lg)] border border-line" />
         </aside>
@@ -265,6 +170,7 @@ export function Article() {
   const { requireSignIn } = useUi();
   const mobile = useIsMobile();
   const [sheet, setSheet] = useState(false);
+  const [stage, setStage] = useState<Stage>("stars");
 
   if (loading) return <ArticleSkeleton />;
   if (error || !a)
@@ -289,27 +195,27 @@ export function Article() {
             Read on Substack <span aria-hidden="true">↗</span>
           </a>
           {mobile && (
-            <Button
-              className="h-11"
-              onClick={() => {
-                if (requireSignIn()) setSheet(true);
-              }}
-            >
-              {a.myStars ? `Your rating · ${a.myStars}★` : "Rate"}
-            </Button>
+            <>
+              <Button
+                className="h-11"
+                onClick={() => {
+                  if (requireSignIn("Sign up to rate this")) setSheet(true);
+                }}
+              >
+                {a.myStars ? (
+                  <>
+                    <StarRow value={a.myStars} size="size-3.5" />
+                    <span className="sr-only">Your rating: {a.myStars} stars. Change</span>
+                  </>
+                ) : (
+                  "Rate"
+                )}
+              </Button>
+              <WantButton a={a} />
+            </>
           )}
-          <Button
-            className="max-md:h-11"
-            onClick={async () => {
-              const url = `${location.origin}/a/${a.id}`;
-              if (navigator.share) await navigator.share({ title: a.title, url }).catch(() => {});
-              else {
-                await navigator.clipboard.writeText(url);
-                notify("Link copied");
-              }
-            }}
-          >
-            Share
+          <Button className="max-md:col-span-2 max-md:h-11" variant={mobile ? "ghost" : "secondary"} onClick={() => shareLink(a.title, `/a/${a.id}`)}>
+            <ShareIcon /> Share
           </Button>
         </div>
 
@@ -349,15 +255,10 @@ export function Article() {
       {!mobile && (
         <aside>
           <div className="rounded-[var(--radius-lg)] border border-line p-5">
-            {user ? (
-              <YourRating key={a.id} a={a} />
-            ) : (
-              <>
-                <div className="text-[14px] font-medium">Your rating</div>
-                <RatingInput value={null} onChange={() => requireSignIn()} className="mt-3" />
-                <p className="mt-3 text-[13px] text-muted">Sign in to rate, shelve and add a note.</p>
-              </>
-            )}
+            <RateFlow key={`${a.id}-${user?.id ?? "anon"}`} a={a} variant="panel" />
+            <div className="mt-5 border-t border-line pt-4">
+              <ShelfControl a={a} />
+            </div>
           </div>
           <div className="mt-4 rounded-[var(--radius-lg)] border border-line p-5">
             <div className="flex items-baseline gap-2">
@@ -372,8 +273,8 @@ export function Article() {
       )}
 
       {mobile && (
-        <Sheet open={sheet} onOpenChange={setSheet} title="Rate this article">
-          <YourRating key={a.id} a={a} big onSaved={() => setSheet(false)} />
+        <Sheet open={sheet} onOpenChange={(o) => (setSheet(o), o && setStage("stars"))} title={stage === "note" ? (a.myNote ? "Edit note" : "Add a note") : stage === "done" ? "" : "Rate this article"}>
+          {sheet && <RateFlow key={a.id} a={a} variant="sheet" onStage={setStage} onClose={() => setSheet(false)} />}
         </Sheet>
       )}
     </div>
