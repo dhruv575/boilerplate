@@ -1,0 +1,103 @@
+---
+name: seo
+description: Search, social and AI-crawler rules for Stacks (an SPA on Cloudflare Workers with Worker-injected head tags). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
+---
+
+# SEO
+
+Crawlers and link unfurlers must get correct tags in the **first HTML response**, without
+running JS. The Worker owns that (src/server/seo.ts). The client `<Seo>` component keeps
+tags right during SPA navigation. Both follow the same rules.
+
+## Rules
+
+### Head tags (server first)
+- **Every public route has an entry in `metaFor()`.** The Worker injects title, description, robots, canonical, OG/Twitter and JSON-LD with HTMLRewriter, plus a small server body (one `h1`, real text, internal links) inside `#root`. Search Console once flagged Cosign for "no declared canonical" when tags arrived late.
+- **Unique title and description per page.** Titles take the form `<thing> · <context> · Stacks`. Descriptions run 50–160 chars, are built from real data, and have a fallback that's never empty.
+- **One `h1` per page**, matching the title's subject.
+- **Mirror on the client.** Pages render `<Seo title description path index>` with the same title format and the same index rule. `main.tsx` deletes `[data-ssr]` tags at boot so each tag has one owner.
+- **Escape everything.** Use `esc()` for attributes and text and `jsonLd()` for scripts (escapes `<`). Never interpolate raw DB strings into HTML.
+- Do: `{ title: \`${a.title} · ${a.pub_name} · Stacks\`, description: clip(a.subtitle || a.excerpt || fallback, 160) }`
+- Don't: rely on `document.title` set in an effect, or ship a generic "Stacks" title for every route.
+
+### Canonical URLs and slugs
+- **One canonical per entity:** `/a/:id`, `/p/:slug`, `/u/:handle`, `/c/:Category`. Make it absolute from `PUBLIC_URL`. `og:url` matches it.
+- **Slugs are stable.** A publication slug comes from its host and never changes once issued. Collisions get a numeric suffix (seed.mjs). If a slug must change, keep a 301 from the old one.
+- **Category names are matched case-insensitively** and canonicalized to the `CATEGORIES` spelling.
+- **No canonical on noindex pages** (search, shelves, account, 404s).
+- We link out to the Substack original (`isBasedOn`, "Read on Substack") but do **not** canonicalize to it. Our page is ratings and notes, not a copy.
+
+### Indexability and thin pages
+- **Missing → real 404** (status 404, noindex). Never serve a 200 SPA shell for a missing entity.
+- **Thin → `noindex, follow`.** Articles need at least 1 rating. Publications need at least 3 posts. Reader profiles need a handle and at least 3 ratings. Categories need an indexable publication. These rules live as SQL fragments (`ARTICLE_INDEXABLE`, …) shared by pages and sitemaps.
+- **A noindexed URL never appears in a sitemap**, and an indexable one always does.
+- **Private and personal pages are noindex:** `/search`, `/me`, `/following`, `/account`. Send the `X-Robots-Tag` header and disallow them in robots.txt.
+- Don't mass-produce thin variants (filters, sort orders, per-star pages). Add a new page type only with a thinness rule.
+
+### Sitemaps
+- `/sitemap.xml` is an **index** of `static`, `publications-N`, `articles-N` and `users-N`, with at most 5,000 URLs per file (the protocol allows 50,000 / 50 MB).
+- **Never silently drop URLs:** the index lists every page. A file past the end is 404.
+- **Never publish an empty 200 on error.** Return 503 with `Retry-After` and `no-store`.
+- `lastmod` is the content's publication or last-rating time, not "now".
+- Cache files for 1 hour. The inputs are public; no auth is involved.
+
+### robots.txt and AI crawlers
+- Allow everything public. Disallow `/api/` except `/api/img/` (OG images), plus the private routes. Give an absolute `Sitemap:`.
+- **Search and user-triggered retrieval bots are welcome** (Googlebot, Bingbot, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot).
+- **Model-training crawlers are disallowed** (`TRAINING_BOTS`: GPTBot, ClaudeBot, Google-Extended, Applebot-Extended, CCBot, meta-externalagent, Bytespider). Excerpts belong to Substack authors.
+- `/llms.txt` is plain text: what the site is, the main sections, links to the sitemap and robots. It supplements crawlability and doesn't replace it.
+
+### Structured data
+- **Use the type that matches the page:**
+  - Article → `Article` with `headline`, `datePublished`, `author` Person, `publisher` Organization, `image`, `isBasedOn`, and `aggregateRating` only when there are ratings
+  - Publication and category → `CollectionPage` with an `ItemList`; the publication is an `Organization` with `sameAs`
+  - Reader → `ProfilePage` + `Person` (creator-controlled, public fields only)
+  - Hierarchical pages → `BreadcrumbList`
+  - Home → `WebSite` + `Organization`
+- **Only describe what's visible on the page.** No FAQ, review or rating markup that the page doesn't show.
+
+### Social cards
+- 1200×630 JPEG (`public/og.jpg`, ~40 KB) as the default, with `og:image:width/height` and alt text. Article pages use their cover via the proxy at `?w=1456` with `summary_large_image`.
+- Never use an SVG or favicon as a preview image. Preview metadata reads only anonymous data.
+- Per-article generated cards: not built. If added, cache them by every visible input plus a renderer version, and keep them public-only.
+
+### Privacy
+- Server HTML is **anonymous**: no viewer data, so `cache-control: public, max-age=300` is safe. Personal state loads client-side through the API.
+- Never put email, private shelves or anything gated into meta tags, JSON-LD, sitemaps or llms.txt.
+
+### Internal linking and crawl budget
+- Server bodies link article → publication → category and publication → its 10 latest articles, and categories link to their top 30 publications. Use real `<a href>`.
+- The home page links every category. Avoid crawl traps: no infinite query-string URLs in links, and search is disallowed.
+
+## Checklist
+
+- [ ] S1 Every public route has server-injected title, description, robots and canonical in the initial HTML
+- [ ] S2 Titles and descriptions are unique, data-driven, length-bounded, and never empty
+- [ ] S3 One `h1` and real text in the server body; React replaces it without duplicate head tags
+- [ ] S4 The client `<Seo>` mirrors title format and index rules on SPA navigation
+- [ ] S5 All injected values are escaped (HTML and JSON-LD)
+- [ ] S6 Absolute canonical from `PUBLIC_URL`; `og:url` equals canonical; none on noindex pages
+- [ ] S7 Stable slugs; case-insensitive category canonicalization
+- [ ] S8 Missing entities return HTTP 404 + noindex; unknown paths are 404
+- [ ] S9 Thin pages are `noindex, follow` with shared SQL rules
+- [ ] S10 Private and search pages are noindex (meta + header + robots.txt)
+- [ ] S11 Sitemap index + paged files ≤ 5,000 URLs, containing only indexable URLs, with real `lastmod`
+- [ ] S12 Sitemap errors return 503 Retry-After, never an empty 200
+- [ ] S13 robots.txt allows public pages, blocks /api (except images) and private routes, blocks training bots, and has an absolute Sitemap
+- [ ] S14 llms.txt present
+- [ ] S15 JSON-LD types match pages (Article, CollectionPage/ItemList, ProfilePage/Person, BreadcrumbList, WebSite/Organization); ratings only when shown
+- [ ] S16 OG image: 1200×630 JPEG default; article cover otherwise; alt text; `summary_large_image`
+- [ ] S17 Server HTML is anonymous and publicly cacheable; no private data in any SEO surface
+- [ ] S18 Internal links in server bodies; no crawl traps
+- [ ] S19 Tests cover robots, sitemaps, meta injection, 404s and escaping
+- [ ] S20 Lighthouse SEO is 1.0 on home, article, publication, category and profile
+
+## References
+
+- C:\dev\a16z\cosign\docs\ai-seo.md: publish contract, thin pages, sitemap serializer limits, structured-data types, measurement loop
+- C:\dev\a16z\cosign\docs\seo-sitemaps.md: 5,000-URL files, never drop silently, 503 on failure, cache lifetimes
+- C:\dev\a16z\cosign\docs\search-profile-indexing.md: metadata in the initial head (no-canonical incident), crawler admission, training vs retrieval bots, anonymous-only exports
+- C:\dev\a16z\cosign\docs\OG_PREVIEWS.md: 1200×630, JPEG over PNG (1.15 MB → 103 KB), cache by visible inputs, anonymous readers, no SVG previews
+- C:\dev\a16z\cosign\apps\cosign-main\app\robots.ts, app\sitemap.xml\route.ts, app\llms.txt\route.ts, app\layout.tsx (metadataBase), app\lists\[handle]\[slug]\page.tsx (thinness rule, ItemList), app\dash\dashboardSeo.ts (robots directives)
+- C:\dev\hobbies\development_blogs\vercel\catalog.json: Next.js Learn SEO course (crawling and indexing, status codes, robots.txt, metadata, URL structure, rendering and ranking)
+- src/server/seo.ts, src/client/components/Seo.tsx, test/seo.test.ts, docs/audit/seo.md
