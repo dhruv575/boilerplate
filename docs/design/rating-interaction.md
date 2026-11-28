@@ -33,3 +33,28 @@ The iOS app is Expo / React Native. The shell is in `C:\dev\a16z\cosign\apps\cos
 - **Press scale:** Stacks keeps its 0.96 (CSS `.press`) instead of Cosign's 0.98, because our design rules set 0.96.
 - **Optimism:** Cosign waits for the server. Stacks updates optimistically with rollback, because rating and shelving are cheap, reversible and personal.
 - **Haptics:** the web has no reliable haptics on iOS, so the drawn check and the star pop are the "you did it" cue.
+
+## Two-stage rating (November 2026 revision)
+
+Users on iPhone reported two problems. The sheet opened with one star filled and "Shelved" selected on an unrated article. And stars, shelf, note and Save all sat on one screen. The flow is now two stages, in `src/client/components/rate-flow.tsx`, used in both the mobile sheet and the desktop panel:
+
+1. **Rate.**
+   - Big stars (`ui/stars.tsx` `StarPicker`) under a small preview of the article.
+   - Nothing is filled until you choose. Hover preview applies to a mouse pointer only, never to focus or touch.
+   - The old UI SDK Rating lit star 1 when the drawer moved focus into it. The Segmented control left its indicator on the last item when the value was null; it is now hidden for null.
+   - Tapping a star saves optimistically and moves the article to Read. After a 320ms star "pop" it advances.
+   - Copy under the stars: "Tap a star to rate", then the Goodreads-style words ("It was amazing").
+2. **Note.** Modeled on Cosign's list-item note editor (`packages/ui/src/native/features/ListNoteEditor.tsx`, `Field appearance="note"`):
+   - The sheet title becomes "Add a note", with a back chevron to the stars.
+   - The article is shown with your stars above the field.
+   - The field uses `.note-field` in `app.css`: 12px radius, 16/24 type, 14px padding, min-height 132, and a focus ring of a darker border plus a 3px 10% halo.
+   - Placeholder: "What made it worth reading?" (Cosign iOS uses "What makes this worth recommending?").
+   - A quiet "Public, shown with your rating" line, plus a tabular `n/280` counter that turns foreground-coloured in the last 20 characters.
+   - **Skip** and **Save** sit side by side at equal width, as in Cosign iOS. Save keeps its label with a spinner while busy. Cmd/Ctrl+Enter saves.
+3. **Confirmation.** A drawn check, "Rated", your stars, and a status line. The sheet closes itself after 1200ms. The desktop panel stays on the confirmation and offers "Edit note".
+
+Stages enter with Cosign's onboarding rise (260ms, `cubic-bezier(0.23,1,0.32,1)`, 14px). The shelf is now secondary:
+- Desktop: a "Shelf" segmented control under the rating panel.
+- Mobile: a "Want to read" button next to "Rate". Rating files the article under Read automatically.
+
+Recordings: `docs/design/r5/rating-flow-mobile-dark.mp4` and `rating-flow-desktop-light.mp4`. Stills: `docs/design/r5/rate-*.png`.

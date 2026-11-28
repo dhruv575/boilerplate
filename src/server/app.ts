@@ -6,7 +6,7 @@ import { articleRoutes } from "./routes/articles";
 import { discoverRoutes } from "./routes/discover";
 import { imageRoutes } from "./routes/images";
 import { peopleRoutes } from "./routes/people";
-import { profileRoutes } from "./routes/profile";
+import { parseOnboarding, profileRoutes } from "./routes/profile";
 import { publicationRoutes } from "./routes/publications";
 
 export const app = new Hono<AppEnv>().basePath("/api");
@@ -19,8 +19,13 @@ app.use("*", async (c, next) => {
   const session = await createAuth(c.env, new URL(c.req.url).origin)
     .api.getSession({ headers: c.req.raw.headers })
     .catch(() => null);
-  const u = session?.user as (Omit<SessionUser, "image" | "handle"> & { image?: string | null; handle?: string | null }) | undefined;
-  c.set("user", u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: u.handle ?? null } : null);
+  const u = session?.user as
+    | (Omit<SessionUser, "image" | "handle" | "onboarding"> & { image?: string | null; handle?: string | null; onboarding?: string | null })
+    | undefined;
+  c.set(
+    "user",
+    u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: u.handle ?? null, onboarding: parseOnboarding(u.onboarding ?? null) } : null,
+  );
   await next();
 });
 

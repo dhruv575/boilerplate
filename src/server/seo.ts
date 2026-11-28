@@ -126,9 +126,10 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
   }
 
   const [head, id] = seg;
-  if (seg.length === 1 && ["search", "me", "following", "account"].includes(head)) {
-    return privatePage({ search: "Search", me: "Your shelves", following: "Following", account: "Account" }[head]!);
+  if (seg.length === 1 && ["search", "me", "following", "account", "welcome"].includes(head)) {
+    return privatePage({ search: "Search", me: "Your shelves", following: "Following", account: "Your account", welcome: "Welcome" }[head]!);
   }
+  if (seg.length === 2 && head === "account" && id === "edit") return privatePage("Edit profile");
 
   if (head === "a" && id && seg.length === 2) {
     if (!/^\d+$/.test(id)) return notFound("Article");
@@ -336,6 +337,7 @@ export function robotsTxt(base: string) {
     "Disallow: /me",
     "Disallow: /following",
     "Disallow: /account",
+    "Disallow: /welcome",
     "",
     "# All crawlers, including AI training and retrieval bots, follow the rules above.",
     ...(BLOCKED_BOTS.length ? ["", ...BLOCKED_BOTS.map((b) => `User-agent: ${b}`), "Disallow: /"] : []),

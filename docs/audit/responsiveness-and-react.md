@@ -110,3 +110,24 @@ Before resizing, the totals were 6.9 MB (Discover) and 1.9 MB (Article). Fixed-w
 - The Lighthouse runs are local `vite preview` (no compression), not a deployed Worker.
 - An article with no cover still triggers the hero preload, which returns a cheap 404.
 - Avatar (UI SDK, about 20 kB gz of core) is still in the main chunk because the header uses it.
+
+## Round 5: account, profile, onboarding, two-stage rating (2026-11-27)
+
+These new screens were re-checked against both checklists.
+
+| Item | Status | Where |
+|---|---|---|
+| R1/R3 measured skeletons | pass | `/account` and `/u/:handle` use `MeasuredSkeleton` over the real `ProfileHeader` with samples (`pages/Account.tsx` `SAMPLE_ME`, `pages/Shelves.tsx` `SAMPLE_PROFILE`). Onboarding lists use fixed-height surface placeholders matching row height. |
+| R5/R7 query cache | pass | `/me/profile`, `/handles/:h` (debounced 300ms), `/onboarding/*` all via `useQuery`; profile edits and avatar uploads `invalidate("/")` |
+| R9/R10 optimistic + labels kept | pass / **fixed** | Star tap saves optimistically and rolls back with a toast. Save/Use photo/Follow N keep labels with a spinner. The optimistic patch now also sets `myStatus: "read"` (`components/shelf.ts`), matching the server. |
+| R11 media | pass | Avatars are 512px WebP from R2 with immutable cache; covers in the flow use `sizes` |
+| R14/R15 splitting | pass | `/account`, `/account/edit`, `/welcome` are lazy routes. The rating flow uses CSS animations (`.star-pop`, `.rise-in`), so it needs no motion runtime. |
+| R17 touch targets | pass | Stars ≥44px, onboarding buttons 52px, settings rows 52px, theme radios 44px on mobile |
+| R18 safe areas | pass | Onboarding footer uses `env(safe-area-inset-bottom)`, and the tab bar is hidden during onboarding |
+| R19 reduced motion | pass | Global reduced-motion rule covers `.star-pop`, `.rise-in` and progress transitions |
+| D4 effects | pass | Effects only for the crop canvas, image load, debounce timer and flow timers. The sign-in sheet's mode-from-reason uses render-time state adjustment, not an effect. |
+| D9–D12 visual rules | pass | Tokens only, sentence case, no eyebrows or gradients, one easing family, 150–260ms |
+| D13–D16 a11y | pass | Star picker is a radiogroup with arrow keys; progress bars have `role=progressbar`; handle errors use `aria-invalid` + `aria-describedby` + polite live hint; note counter is live near the limit |
+| Bug: pre-filled star / "Shelved" | **fixed** | See `docs/design/rating-interaction.md` "Two-stage rating" |
+
+Screens are in `docs/design/r5/` (mobile dark + desktop light), with recordings `rating-flow-*.mp4` and `onboarding-mobile-dark.mp4`.

@@ -87,7 +87,7 @@ describe("per-route metadata", () => {
   });
 
   it("private and search pages are noindex without canonical", async () => {
-    for (const p of ["/search", "/me", "/following", "/account"]) {
+    for (const p of ["/search", "/me", "/following", "/account", "/account/edit", "/welcome"]) {
       const m = await metaFor(p, env.DB, BASE);
       expect(m.index, p).toBe(false);
       expect(m.path, p).toBeNull();

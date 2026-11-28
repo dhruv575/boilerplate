@@ -13,6 +13,8 @@ export interface SessionUser {
   email: string;
   image: string | null;
   handle: string | null;
+  /** Onboarding progress; null for accounts that predate onboarding. */
+  onboarding?: Onboarding | null;
 }
 
 export interface PublicationSummary {
