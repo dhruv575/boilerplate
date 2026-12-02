@@ -1,4 +1,4 @@
-/** ui skill checks that need the whole tree (see lint/coverage.json). */
+/** ui skill checks that need the whole tree. */
 import { describe, expect, it } from "bun:test";
 
 import { exportsOf, files, read } from "./static";

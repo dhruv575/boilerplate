@@ -23,7 +23,7 @@ export function Friends() {
   // Opening the inbox clears the badge (once the list is on screen).
   useEffect(() => {
     if (!unseen) return;
-    // oxlint-disable-next-line stxcks/no-effect-fetch -- a write that syncs "seen" to the server once the inbox is on screen (external system), not a read.
+    // oxlint-disable-next-line app/no-effect-fetch -- a write that syncs "seen" to the server once the inbox is on screen (external system), not a read.
     void api("/me/friends/seen", { method: "POST" }).then(() => invalidate("/me/friends/badge"));
   }, [unseen]);
   if (!user && !sessionLoading) return <Navigate to="/account" replace />;

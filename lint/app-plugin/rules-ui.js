@@ -28,7 +28,7 @@ export const noRawControls = {
           message: msg(
             `Raw <${n}> outside src/client/ui.`,
             "Hand-styled controls drift from the design system and skip its focus, size and touch rules.",
-            `use ${OWNER[n]} from src/client/ui. A deliberately custom control (tab bar item, row toggle) needs an \`oxlint-disable-next-line stxcks/no-raw-controls -- <why>\` comment.`,
+            `use ${OWNER[n]} from src/client/ui. A deliberately custom control (tab bar item, row toggle) needs an \`oxlint-disable-next-line app/no-raw-controls -- <why>\` comment.`,
             "ui",
             "U5",
           ),

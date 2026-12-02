@@ -17,7 +17,7 @@ Audit of `src/client` against `.agents/skills/ui/SKILL.md`. Inventory: `bun run 
 
 ## Pass
 
-U4 (button variants via `buttonClass`), U6 (SDK only in `ui/`), U9–U13 (profile action row: one row, equal heights, icon-only share/settings with labels, no wrap at 390px), U14–U18 (no hero copy, sign-up card last, stats tappable and on one line, settings behind the gear, one shell), U19 (rows with `Sep`; `stxcks/no-dot-separator`), U22 (`Cover` generated fallback), U23 (`Segmented` hides the indicator with no value), U24 (shelf tabs filter locally), U25–U28 (see mobile-web and web-responsiveness audits), U29 (screenshots in `docs/design/r10/`), U30.
+U4 (button variants via `buttonClass`), U6 (SDK only in `ui/`), U9–U13 (profile action row: one row, equal heights, icon-only share/settings with labels, no wrap at 390px), U14–U18 (no hero copy, sign-up card last, stats tappable and on one line, settings behind the gear, one shell), U19 (rows with `Sep`; `app/no-dot-separator`), U22 (`Cover` generated fallback), U23 (`Segmented` hides the indicator with no value), U24 (shelf tabs filter locally), U25–U28 (see mobile-web and web-responsiveness audits), U29 (screenshots in `docs/design/r10/`), U30.
 
 ## Accepted, documented
 

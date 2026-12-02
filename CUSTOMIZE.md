@@ -131,7 +131,7 @@ Then:
 1. `bun run dev`, open `/canvas`. Prepare **2 or 3 theme directions** from the panel presets or by editing `src/client/styles/tokens.css` (colors light and dark, font, radius, density, type scale). For each, run `bun run shots:canvas` and copy the board into `docs/design/brand/<direction>.png`.
 2. Show them with a one-line description each and a recommendation. The user picks (or mixes: "A's colors, B's font").
 3. Save the chosen tokens (`tokens.css`). Check the theme panel shows no contrast warnings.
-4. Set the name everywhere: `package.json` (`name`, `description`), `wrangler.jsonc` (`name`, `database_name`, `bucket_name`, `APP_NAME`), `index.html` title and meta, server SEO text (`src/server/seo.ts`), share cards, `public/manifest.webmanifest`, the favicon and icons (`public/favicon.svg` as a simple lettermark or shape in the accent color, then export `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), the default OG image (`public/og.jpg`). Find the rest with a case-insensitive search for the old name; leave lint rule ids (`stxcks/…`) alone.
+4. Set the name everywhere: `package.json` (`name`, `description`), `wrangler.jsonc` (`name`, `database_name`, `bucket_name`, `APP_NAME`), `index.html` title and meta, server SEO text (`src/server/seo.ts`), share cards, `public/manifest.webmanifest`, the favicon and icons (`public/favicon.svg` as a simple lettermark or shape in the accent color, then export `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), the default OG image (`public/og.jpg`). Find the rest with a case-insensitive search for the old name; lint rule ids are already generic (`app/…`).
 5. Update `README.md`'s top section with the new name and pitch.
 6. `bun run verify`, then `bun run shots:canvas` again.
 

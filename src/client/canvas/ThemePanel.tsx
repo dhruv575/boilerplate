@@ -34,7 +34,7 @@ function ColorField({ k, value, onChange }: { k: ColorKey; value: string; onChan
         className="relative block size-8 shrink-0 overflow-hidden rounded-md border border-line-strong bg-(--swatch)"
         style={{ "--swatch": value } as CSSProperties}
       >
-        {/* oxlint-disable-next-line stxcks/no-raw-controls -- native color picker (dev-only canvas); no UI SDK equivalent */}
+        {/* oxlint-disable-next-line app/no-raw-controls -- native color picker (dev-only canvas); no UI SDK equivalent */}
         <input
           type="color"
           aria-label={`${COLOR_LABELS[k]} picker`}

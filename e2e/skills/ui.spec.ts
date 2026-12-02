@@ -1,4 +1,4 @@
-/** ui skill checks (titles carry the checklist id; lint/coverage.json points here). */
+/** ui skill checks (titles carry the checklist id). */
 import { expect, test } from "@playwright/test";
 
 import { signInDemo, signUpFresh } from "../helpers";

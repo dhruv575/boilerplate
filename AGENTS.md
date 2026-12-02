@@ -26,7 +26,7 @@ Report honestly: say what you verified, how, and what you could not (for example
 
 ## Skills
 
-Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read them). Load the matching skill before the work, and audit your change against its checklist.
+Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read them). Load a skill only when the work needs it (UI work: `ui`; a new query: `optimizing-queries`; and so on), then audit your change against its checklist.
 
 | Skill                | Load when                                                                                          |
 | -------------------- | -------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read
 | `seo`                | New or changed public routes, meta tags, sitemaps, share cards.                                    |
 | `optimizing-queries` | Every SQL or migration change.                                                                     |
 
-**Enforcement.** Skill rules are checked by lint and tests. `lint/coverage.json` maps every checklist id to the lint rule, test or check script that enforces it; `bun run check` fails on an untagged item. **Lint messages cite the skill rule (e.g. `mobile-web M5`): follow the message and fix the code.** Disable only for a deliberate exception, with the reason: `// oxlint-disable-next-line <rule> -- <why>`. A new checklist item ships with its check and its `coverage.json` entry in the same change.
+**Enforcement.** The skill rules that catch real bugs are lint rules (`app/…`, in `lint/app-plugin`) and tests. **Lint messages cite the skill rule (e.g. `mobile-web M5`): follow the message and fix the code.** Disable only for a deliberate exception, with the reason: `// oxlint-disable-next-line <rule> -- <why>`.
 
 **New skills.** When a task needs expertise no repo skill covers (payments, email, maps, a new framework), browse [skills.sh](https://skills.sh) and install with `npx skills add <owner/repo>`. Vet first: prefer well-known publishers (the vendor's own org), read the SKILL.md and any scripts it ships before installing, and never install one that asks for secrets or runs unexplained code. Tell the user what you installed and why.
 
@@ -78,7 +78,7 @@ src/server/   Hono app: app.ts, auth.ts, routes/
 src/shared/   API types shared by both sides (change these first)
 migrations/   D1 SQL, one new file per change; never edit an applied one
 test/ e2e/    bun test and Playwright specs (e2e/skills/, test/skills/ enforce skill rules)
-lint/         oxlint plugin, coverage.json, query budgets
+lint/         oxlint plugin (`app/…` rules), query budgets
 docs/         ARCHITECTURE.md, SPEC.md, PLAN.md, schema.md, design/ screenshots, audit/
 ```
 

@@ -1,6 +1,6 @@
 /**
- * mobile-web skill checks in a 390px phone viewport (test titles carry the checklist id;
- * lint/coverage.json points here). Chromium emulation, so hardware-only items stay in the audit (M18).
+ * mobile-web skill checks in a 390px phone viewport (test titles carry the checklist id).
+ * Chromium emulation, so hardware-only items stay in the audit (M18).
  */
 import { expect, test } from "@playwright/test";
 

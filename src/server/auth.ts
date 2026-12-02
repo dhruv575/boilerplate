@@ -96,7 +96,7 @@ export async function uniqueHandle(db: D1Database, source: string) {
   const safe = base.length < 3 || handleProblem(base) ? `${base}reader`.slice(0, 16) : base;
   let handle = safe;
   for (let i = 2; i < 50; i++) {
-    // oxlint-disable-next-line stxcks/no-query-in-loop -- sign-up only; almost always the first probe wins (indexed point lookup).
+    // oxlint-disable-next-line app/no-query-in-loop -- sign-up only; almost always the first probe wins (indexed point lookup).
     const hit = await db.prepare(`SELECT 1 FROM "user" WHERE handle = ?`).bind(handle).first();
     if (!hit) return handle;
     handle = `${safe}${i}`;

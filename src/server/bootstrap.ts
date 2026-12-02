@@ -93,7 +93,7 @@ async function loadCatalog(db: D1Database) {
   // a thousand round trips; values come from our own bundled JSON.
   const stmts = [];
   for (let i = 0; i < rows.length; i += 150) {
-    // oxlint-disable-next-line stxcks/no-sql-interpolation -- rows are q()-quoted literals from our bundled publications.json, not user input (one statement per 150 rows, Q14).
+    // oxlint-disable-next-line app/no-sql-interpolation -- rows are q()-quoted literals from our bundled publications.json, not user input (one statement per 150 rows, Q14).
     stmts.push(db.prepare(`INSERT OR IGNORE INTO publication (slug, name, url, category) VALUES ${rows.slice(i, i + 150).join(",")}`));
   }
   await db.batch(stmts);

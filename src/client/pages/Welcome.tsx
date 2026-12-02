@@ -83,7 +83,7 @@ function Flow({ saved }: { saved: Onboarding | null }) {
       >
         {Array.from({ length: TOTAL }, (_, i) => (
           <span
-            // oxlint-disable-next-line stxcks/no-index-key -- fixed, positional progress dots.
+            // oxlint-disable-next-line app/no-index-key -- fixed, positional progress dots.
             key={i}
             className={cx(
               "h-1 rounded-full transition-bar duration-200 ease-out",
@@ -122,7 +122,7 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
 
 function Footer({ children, onBack, note }: { children: React.ReactNode; onBack?: () => void; note?: string }) {
   return (
-    // oxlint-disable-next-line stxcks/viewport-units -- the onboarding footer is a sticky action bar (chrome) on a one-screen step, not end-of-page padding.
+    // oxlint-disable-next-line app/viewport-units -- the onboarding footer is a sticky action bar (chrome) on a one-screen step, not end-of-page padding.
     <div className="sticky bottom-0 mt-auto pb-safe-12 flex flex-col gap-3 bg-bg pt-3.5 md:bottom-4">
       {note && <p className="text-center text-13 text-muted">{note}</p>}
       <div className="flex gap-3">
@@ -211,7 +211,7 @@ function StepTopics({ topics, setTopics, onNext, onBack }: { topics: string[]; s
         {CATEGORIES.map((c) => {
           const on = topics.includes(c);
           return (
-            // oxlint-disable-next-line stxcks/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step
+            // oxlint-disable-next-line app/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step
             <button
               key={c}
               type="button"
@@ -254,14 +254,14 @@ function StepFollow({ topics, onNext, onBack }: { topics: string[]; onNext: (slu
       <ul className="pt-4" aria-busy={loading}>
         {loading
           ? Array.from({ length: 6 }, (_, i) => (
-              // oxlint-disable-next-line stxcks/no-index-key -- static loading placeholders.
+              // oxlint-disable-next-line app/no-index-key -- static loading placeholders.
               <li key={i} className="my-2 h-60px rounded-lg bg-surface" />
             ))
           : pubs.map((p) => {
               const on = selected.includes(p.slug);
               return (
                 <li key={p.slug}>
-                  {/* oxlint-disable-next-line stxcks/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step */}
+                  {/* oxlint-disable-next-line app/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step */}
                   <button
                     type="button"
                     aria-pressed={on}
@@ -335,7 +335,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
       <ul className="pt-4">
         {loading || !data
           ? Array.from({ length: 4 }, (_, i) => (
-              // oxlint-disable-next-line stxcks/no-index-key -- static loading placeholders.
+              // oxlint-disable-next-line app/no-index-key -- static loading placeholders.
               <li key={i} className="my-3 h-112px rounded-lg bg-surface" />
             ))
           : data.articles.map((a) => (
@@ -357,7 +357,7 @@ function StepRate({ slugs, topics, onNext, onBack }: { slugs: string[]; topics: 
                       void saveRating(a.id, v, null).catch(() => notify("Couldn't save that rating"));
                     }}
                   />
-                  {/* oxlint-disable-next-line stxcks/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step */}
+                  {/* oxlint-disable-next-line app/no-raw-controls -- onboarding toggle chip/row with aria-pressed, owned by this step */}
                   <button
                     type="button"
                     aria-pressed={!!want[a.id]}

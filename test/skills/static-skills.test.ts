@@ -1,6 +1,6 @@
 /**
  * Static skill checks over files the linter does not parse (CSS, HTML, public/, docs) and
- * cross-file facts. Test titles start with the checklist id they enforce (lint/coverage.json).
+ * cross-file facts. Test titles start with the checklist id they enforce.
  */
 import { describe, expect, it } from "bun:test";
 import { existsSync } from "node:fs";

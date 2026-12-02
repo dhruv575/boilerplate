@@ -76,7 +76,7 @@ export function AvatarEditor({
 
   return (
     <div className="flex items-center gap-4">
-      {/* oxlint-disable-next-line stxcks/no-raw-controls -- the avatar itself is the trigger (image button owned by AvatarEditor) */}
+      {/* oxlint-disable-next-line app/no-raw-controls -- the avatar itself is the trigger (image button owned by AvatarEditor) */}
       <button type="button" onClick={() => input.current?.click()} className="press relative rounded-full" aria-label="Change profile photo">
         <Avatar name={name || "Reader"} src={image} size={size} />
         <span className="absolute right-0 bottom-0 grid size-7 place-items-center rounded-full border border-line bg-bg text-muted-strong" aria-hidden="true">
@@ -258,7 +258,7 @@ function CropDialog({ src, onCancel, onDone, busy }: { src: string; onCancel: ()
         )}
         <label className="flex items-center gap-3">
           <span className="text-13 text-muted">Zoom</span>
-          {/* oxlint-disable-next-line stxcks/no-raw-controls -- zoom slider; the UI SDK has no range primitive yet */}
+          {/* oxlint-disable-next-line app/no-raw-controls -- zoom slider; the UI SDK has no range primitive yet */}
           <input
             type="range"
             min={1}

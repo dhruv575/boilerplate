@@ -162,7 +162,7 @@ export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onO
           aria-label="Substack URL"
           autoFocus
         />
-        {/* oxlint-disable-next-line stxcks/no-raw-controls -- long list of categories (Segmented is for short choices, mobile-web §7); native picker on phones */}
+        {/* oxlint-disable-next-line app/no-raw-controls -- long list of categories (Segmented is for short choices, mobile-web §7); native picker on phones */}
         <select
           name="category"
           aria-label="Category"

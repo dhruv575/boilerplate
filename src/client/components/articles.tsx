@@ -69,7 +69,7 @@ function ShelfAction({ a }: { a: Card }) {
   const [justSaved, setJustSaved] = useState(false);
   const on = a.saved;
   return (
-    // oxlint-disable-next-line stxcks/no-raw-controls -- SaveToggle: a documented row toggle (bookmark icon + aria-pressed) owned by this component
+    // oxlint-disable-next-line app/no-raw-controls -- SaveToggle: a documented row toggle (bookmark icon + aria-pressed) owned by this component
     <button
       type="button"
       aria-pressed={on}
@@ -114,7 +114,7 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
     <>
       {text.split(re).map((part, i) =>
         i % 2 ? (
-          // oxlint-disable-next-line stxcks/no-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
+          // oxlint-disable-next-line app/no-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
           <mark key={i} className="rounded-r2 bg-mark text-fg">
             {part}
           </mark>
