@@ -370,7 +370,7 @@ export const externalLinkRel = {
             message: msg(
               'target="_blank" without rel="noopener".',
               "The opened page gets window.opener and can redirect this tab (reverse tabnabbing).",
-              'add rel="noopener noreferrer" (we link to Substack originals this way).',
+              'add rel="noopener noreferrer" (external links open this way).',
               "seo",
               "S18 / security",
             ),

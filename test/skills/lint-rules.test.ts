@@ -1,5 +1,5 @@
 /**
- * Unit tests for lint/stxcks-plugin: one valid and one invalid case (at least) per rule,
+ * Unit tests for lint/app-plugin: one valid and one invalid case (at least) per rule,
  * run through oxlint's RuleTester on bun test.
  */
 import { afterAll, describe, expect, it } from "bun:test";
@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-import { rules } from "../../lint/stxcks-plugin/index.js";
+import { rules } from "../../lint/app-plugin/index.js";
 
 // oxlint's RuleTester needs Node 22+ (raw transfer), so cases run through the real CLI instead:
 // every case is written to its own fixture file, one oxlint run lints them all, and each test
@@ -18,7 +18,7 @@ const SERVER = "src/server/routes/thing.ts";
 
 type Case = string | { code: string; filename?: string };
 const at = (filename: string, ...codes: string[]) => codes.map((code) => ({ code, filename }));
-const root = mkdtempSync(join(tmpdir(), "stxcks-lint-"));
+const root = mkdtempSync(join(tmpdir(), "app-lint-"));
 const plan: { rule: string; kind: "valid" | "invalid"; file: string; code: string }[] = [];
 function run(name: keyof typeof rules, valid: Case[], invalid: Case[]) {
   const add = (kind: "valid" | "invalid", c: Case, i: number) => {
@@ -181,7 +181,7 @@ run("no-number-input", ["const C = () => <input type='text' inputMode='numeric' 
 // seo / security
 run(
   "external-link-rel",
-  ["const C = () => <a href='https://x.substack.com' target='_blank' rel='noopener noreferrer'>x</a>;"],
+  ["const C = () => <a href='https://example.com' target='_blank' rel='noopener noreferrer'>x</a>;"],
   ["const C = () => <a href='https://x' target='_blank'>x</a>;", "const C = () => <a href='https://x' target='_blank' rel='noreferrer'>x</a>;"],
 );
 
@@ -236,9 +236,9 @@ run(
 run("no-bun-in-src", [{ code: "const f = Bun.file('x');", filename: "scripts/x.ts" }], [{ code: "const f = Bun.file('x');", filename: SERVER }]);
 
 const config = {
-  jsPlugins: [resolve("lint/stxcks-plugin/index.js").replaceAll("\\", "/")],
+  jsPlugins: [resolve("lint/app-plugin/index.js").replaceAll("\\", "/")],
   categories: { correctness: "off" },
-  rules: Object.fromEntries(Object.keys(rules).map((r) => [`stxcks/${r}`, "error"])),
+  rules: Object.fromEntries(Object.keys(rules).map((r) => [`app/${r}`, "error"])),
 };
 writeFileSync(join(root, ".oxlintrc.json"), JSON.stringify(config));
 const bin = resolve("node_modules/.bin", process.platform === "win32" ? "oxlint.exe" : "oxlint");
@@ -246,13 +246,13 @@ const proc = Bun.spawnSync([bin, "-f", "json", "."], { cwd: root });
 const report = JSON.parse(proc.stdout.toString()) as { diagnostics: { code: string; filename: string; message: string }[] };
 const hits = new Map<string, string[]>();
 for (const d of report.diagnostics) {
-  const m = d.code.match(/^stxcks\((.+)\)$/);
+  const m = d.code.match(/^app\((.+)\)$/);
   if (!m) continue;
   const key = `${d.filename.replaceAll("\\", "/")}#${m[1]}`;
   hits.set(key, [...(hits.get(key) ?? []), d.message]);
 }
 
-describe("stxcks lint rules", () => {
+describe("app lint rules", () => {
   it("covers every rule with valid and invalid cases", () => {
     for (const r of Object.keys(rules)) {
       expect(

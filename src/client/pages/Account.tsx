@@ -100,7 +100,7 @@ function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolea
             <Link to="/account/edit" className={row}>
               Edit profile <Icon name="chevron" className="size-4 text-muted" />
             </Link>
-            {/* oxlint-disable-next-line stxcks/no-raw-controls -- settings list row (full-width row control, ui U20), styled by the shared `row` class */}
+            {/* oxlint-disable-next-line app/no-raw-controls -- settings list row (full-width row control, ui U20), styled by the shared `row` class */}
             <button type="button" onClick={() => void signOut()} className={cx(row, "text-danger")}>
               Sign out
             </button>

@@ -2,7 +2,7 @@
 /**
  * bun run schema:docs — writes docs/schema.md (Mermaid ERD + table reference) from migrations/,
  * applied one by one to a fresh D1, so the output never depends on local data.
- * `--check` (part of `bun run check`) fails when docs/schema.md is stale.
+ * `--check` (part of `bun run verify`) fails when docs/schema.md is stale.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 

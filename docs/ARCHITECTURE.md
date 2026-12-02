@@ -1,9 +1,6 @@
 # Architecture (template core: Starter)
 
 Project-specific detail moved out of [AGENTS.md](../AGENTS.md). It describes the app as it ships in the template: **Starter**, a small, general social app core. When you turn this into your own app, update this file as the architecture changes; AGENTS.md stays general.
-
-For a full app built from an earlier version of this template, see [Stxcks](https://stxcks.cc) ([source](https://github.com/dhruv575/stxcks)): Goodreads for Substack, with RSS ingestion, a 1,000-publication catalog, shelves and friends.
-
 ## What this is
 
 People sign up, write **posts** (title, body, optional image), **rate** posts 1 to 5 with an optional short note, keep posts in named **collections**, **follow** each other, and **search** everything. Discover shows trending posts (ranked by an hourly background job), the latest posts, posts from people you follow, recent notes and people to follow. Every post and profile has a share card.
@@ -124,9 +121,13 @@ The domain must be a zone on the same Cloudflare account. Add to `wrangler.jsonc
 
 then `bun run format` (oxfmt formats `wrangler.jsonc` too; CI fails otherwise) and `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`; if your machine cached "not found" for a brand-new hostname, check through Cloudflare DNS instead: `curl -sI --doh-url https://1.1.1.1/dns-query https://www.example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
 
+### Staging (later, not built)
+
+A staging copy is possible when the project needs one: an `env.staging` block in `wrangler.jsonc` with its own `name`, D1 database and R2 bucket (bindings are not inherited across environments), deployed with `wrangler deploy --env staging` and migrated with `--env staging --remote`. Not set up in this template; add it only when there is a reason to.
+
 ## Auth
 
-Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`. New accounts get a unique generated `handle` (editable in Account › Edit profile).
+Email + password works with no setup. Sign-up (5/min) and sign-in (10/min) are rate limited per IP by Workers Rate Limiting bindings (`ratelimits` in `wrangler.jsonc`, `src/server/rate-limit.ts`); a 429's `message` shows in the sign-in sheet. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`. New accounts get a unique generated `handle` (editable in Account › Edit profile).
 
 ## Background job
 
@@ -151,8 +152,8 @@ Avatars and post images are uploaded as raw bodies (`PUT /api/me/avatar`, `PUT /
 ## Tooling and lint
 
 - **Oxc toolchain.** `oxlint` lints (`.oxlintrc.json`: correctness + suspicious, react, react-hooks, jsx-a11y, typescript, import, unicorn), `oxfmt` formats (`.oxfmtrc.json`, import sorting). No Biome, no Prettier, no ESLint.
-- **Two JS plugins.** `@shadcn/lint` keeps the design system honest (no restyling primitives, tokens only, no arbitrary values or inline styles; dynamic values go through CSS custom properties: `style={{ "--pct": `${n}%` } as CSSProperties}` + `w-(--pct)`). `lint/stxcks-plugin` encodes the skill rules (tests in `test/skills/lint-rules.test.ts`).
-- **Lint errors cite skill rules: follow the message.** Each says what is wrong, why, the fix and the checklist id. Fix the code; do not disable. A disable is only for a deliberate exception and must carry its reason: `// oxlint-disable-next-line <rule> -- <why this case is fine>`.
+- **Two JS plugins.** `@shadcn/lint` keeps the design system honest (no restyling primitives, tokens only, no arbitrary values or inline styles; dynamic values go through CSS custom properties: `style={{ "--pct": `${n}%` } as CSSProperties}` + `w-(--pct)`). `lint/app-plugin` encodes the skill rules (tests in `test/skills/lint-rules.test.ts`).
+- **Lint errors cite skill rules: follow the message.** Each says what is wrong, why, the fix and the checklist id (e.g. `(mobile-web M5: .agents/skills/mobile-web/SKILL.md)`). Fix the code; do not disable. A disable is only for a deliberate exception and must carry its reason: `// oxlint-disable-next-line app/<rule> -- <why this case is fine>`.
 - **Queries.** `scripts/check-queries.ts` EXPLAINs every statement the endpoints run on the seeded local D1 and enforces `lint/query-budgets.json`; a new full scan of a large table must be fixed with an index or listed in `lint/query-allowlist.json` with a reason.
 
 ## Design canvas
@@ -160,7 +161,7 @@ Avatars and post images are uploaded as raw bodies (`PUT /api/me/avatar`, `PUT /
 A dev-only board at **`/canvas`** (`bun run dev`): every screen and state rendered as real routes in phone (390x844) and desktop (1280x800) iframes, grouped in sections, plus the component sheet (`/canvas/components`). It is never in the production bundle: `/canvas*` and `/schema` are added to `src/client/routes.ts` only in development (client-only route modules under `routes/dev/`), `entry.client.tsx` imports `src/client/canvas/boot.tsx` behind `import.meta.env.DEV`, production 404s `/canvas`, and `e2e/canvas-prod.spec.ts` checks the built assets.
 
 - **Fixtures.** A frame loads its route with `?fixture=<name>`. Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=…` opens a sheet by clicking its real trigger. Page loaders skip server data for fixture URLs (dev only), so frames render from fixtures after hydration. `scripts/canvas-plugin.ts` (Vite, serve only) serves the tokens endpoint.
-- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun scripts/check-canvas.ts` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
+- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun run check:slow` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
 - **Theme panel.** Colors (bg, ink, muted, surface, hairline, accent; light and dark), font, radius, density and type scale, four presets, light/dark/system, AA contrast warnings. Changes are broadcast to every frame (BroadcastChannel). **Save** validates and rewrites only `src/client/styles/tokens.css`; **Reset** reloads it; **Copy CSS** copies the override block.
 
 **How agents use it** for any visual or theming change:
@@ -179,7 +180,7 @@ A dev-only board at **`/canvas`** (`bun run dev`): every screen and state render
 - **Typography**: Geist. Tight negative tracking on large text. Tabular numbers (`.num`) for ratings and counts.
 - **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Save", "Follow", "Publish".
 - **Rows, not heavy cards**: image thumbnail, title, then author | date | ★ 4.2, with a hairline between rows.
-- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`); in plain strings (titles, OG cards, server SEO text) use `" | "`. The `no-dot-separator` lint rule fails on `·`/`•` in code; `test/skills/static-skills.test.ts` covers CSS, HTML and `public/`.
+- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`); in plain strings (titles, OG cards, server SEO text) use `" | "`. The `app/no-dot-separator` lint rule fails on `·`/`•` in code; `test/skills/static-skills.test.ts` covers CSS, HTML and `public/`.
 - **Toasts** (`ui/Toaster.tsx`, `notify()`) only for errors, undo and effects the user can't see ("Link copied"). If the result of an action is visible on screen, don't toast it.
 - **Sheets** for short tasks (rate, note, save to a collection) are **inset floating cards** on phones; longer forms use the full-width drawer. Desktop dialogs scale 0.97 to 1 with a fade (200ms).
 - **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
@@ -201,10 +202,10 @@ Example: comments on posts.
 4. **Tests**: add `test/comments.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 403 for someone else's comment, 422 validation and the happy path. Then `bun run test`.
 5. **UI**: add the section to the post page with `useQuery`, a `MeasuredSkeleton` over the real rows with samples, an empty state, and an optimistic `patchCache` write. A new page gets a route module in `src/client/routes/` (copy `routes/post.tsx`: `pageLoader(key)`, `clientPage(key)`, `meta`, `headers`), a line in `routes.ts`, a `metaFor()` case in `src/server/seo.ts` (title, canonical, index rule, JSON-LD), and a link from `components/Layout.tsx` if primary.
 6. **Canvas and queries**: add fixtures and a scenario (`src/client/canvas/`), and the endpoint to `scripts/lib/probe.ts` with a budget in `lint/query-budgets.json`.
-7. **Verify**: `bun run verify`, then check it in `bun run dev` at desktop width and at 390px in dark mode.
+7. **Verify**: run `bun run check` after each change and `bun run verify` before you hand it over, then check it in `bun run dev` at desktop width and at 390px in dark mode.
 
 ## Schema canvas
 
 Dev only: `/schema` in `bun run dev` (never in the production bundle; the Worker 404s it). A pannable ERD of the **real local D1**: tables grouped by domain, FK edges with cardinality, triggers and FTS5 links as dashed edges, row counts and sizes. Click a table or column for indexes, triggers, 20 sample rows and the server queries touching it (`file:line`, `EXPLAIN QUERY PLAN`, scans flagged, rows read from the last `bun run check:queries`). The timeline steps through `migrations/`, highlighting what each added. Drag cards to arrange; positions save to `src/client/schema/layout.json` (commit it). Code: `src/client/schema/`, `scripts/vite-schema-plugin.ts`, `scripts/lib/schema.ts`.
 
-Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; the docs check fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.
+Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; `bun run check:slow` fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.

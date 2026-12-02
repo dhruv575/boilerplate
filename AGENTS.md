@@ -8,7 +8,7 @@ Guidance for coding agents (Codex, Claude Code, Cursor). It is app-agnostic: it 
 
 You are the builder. The user is usually not technical: they describe what they want, you make it real and you own its quality. Nothing reaches the user until you have checked it yourself:
 
-1. `bun run verify` passes (typecheck, format, lint, skill coverage, tests, build, E2E, canvas E2E).
+1. `bun run check` passes after every change (typecheck, format, lint, unit tests; under a minute). `bun run verify` passes before a milestone, a hand-over or a deploy (check + docs, canvas, query and schema checks, build, E2E, canvas E2E).
 2. Look at the design board: `bun run shots:canvas`, then open the images in `docs/design/canvas/` at phone and desktop, light and dark.
 3. Take real screenshots of what you changed at phone (390px) and desktop (1280px) width and look at them.
 4. Use browser automation (Playwright MCP, set up in CUSTOMIZE.md phase 2) to click through every flow you touched: sign in, the happy path, an empty state, an error.
@@ -26,7 +26,7 @@ Report honestly: say what you verified, how, and what you could not (for example
 
 ## Skills
 
-Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read them). Load the matching skill before the work, and audit your change against its checklist.
+Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read them). Load a skill only when the work needs it (UI work: `ui`; a new query: `optimizing-queries`; and so on), then audit your change against its checklist.
 
 | Skill                | Load when                                                                                          |
 | -------------------- | -------------------------------------------------------------------------------------------------- |
@@ -37,7 +37,7 @@ Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read
 | `seo`                | New or changed public routes, meta tags, sitemaps, share cards.                                    |
 | `optimizing-queries` | Every SQL or migration change.                                                                     |
 
-**Enforcement.** Skill rules are checked by lint and tests. `lint/coverage.json` maps every checklist id to the lint rule, test or check script that enforces it; `bun run check` fails on an untagged item. **Lint messages cite the skill rule (e.g. `mobile-web M5`): follow the message and fix the code.** Disable only for a deliberate exception, with the reason: `// oxlint-disable-next-line <rule> -- <why>`. A new checklist item ships with its check and its `coverage.json` entry in the same change.
+**Enforcement.** The skill rules that catch real bugs are lint rules (`app/…`, in `lint/app-plugin`) and tests. **Lint messages cite the skill rule (e.g. `mobile-web M5`): follow the message and fix the code.** Disable only for a deliberate exception, with the reason: `// oxlint-disable-next-line <rule> -- <why>`.
 
 **New skills.** When a task needs expertise no repo skill covers (payments, email, maps, a new framework), browse [skills.sh](https://skills.sh) and install with `npx skills add <owner/repo>`. Vet first: prefer well-known publishers (the vendor's own org), read the SKILL.md and any scripts it ships before installing, and never install one that asks for secrets or runs unexplained code. Tell the user what you installed and why.
 
@@ -59,8 +59,8 @@ Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to We
 ```bash
 bun run setup        # first run: .dev.vars + local database + demo data
 bun run dev          # http://localhost:5173 (also /canvas and /schema, dev only)
-bun run verify       # everything. REQUIRED before you call work done
-bun run check        # format check + lint + skill coverage + query plans + docs checks
+bun run check        # fast gate after every change: typecheck + format check + lint + unit tests
+bun run verify       # everything (check + docs/canvas/query/schema checks + build + E2E). REQUIRED before a milestone or deploy
 bun run format       # fix formatting (oxfmt; markdown and wrangler.jsonc too)
 bun run test         # bun test against a real local D1
 bun run e2e          # Playwright, phone + desktop
@@ -78,7 +78,7 @@ src/server/   Worker entry (index.ts), Hono app (app.ts, routes/), page loaders 
 src/shared/   API types shared by both sides (change these first)
 migrations/   D1 SQL, one new file per change; never edit an applied one
 test/ e2e/    bun test and Playwright specs (e2e/skills/, test/skills/ enforce skill rules)
-lint/         oxlint plugin, coverage.json, query budgets
+lint/         oxlint plugin (`app/…` rules), query budgets
 docs/         ARCHITECTURE.md, SPEC.md, PLAN.md, schema.md, design/ screenshots, audit/
 ```
 

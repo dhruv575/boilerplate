@@ -57,12 +57,13 @@ Add more providers later (Google, Apple, …) in `src/server/auth.ts`. Password 
 | `bun run build`        | Production build (`vite build` under Bun)                                          |
 | `bun run typecheck`    | Type-check the app, worker, tests, E2E and seed scripts                            |
 | `bun run test`         | `bun test`: API and unit tests against a real local D1 (Miniflare)                 |
-| `bun run check`        | oxfmt check, oxlint (+ shadcn and skill rules), skill coverage, query plans        |
+| `bun run check`        | Fast gate per change: typecheck, oxfmt check, oxlint, unit tests                   |
+| `bun run check:slow`   | Agent-docs links, canvas inventory, query plans and budgets, schema docs freshness |
 | `bun run lint`         | oxlint only (`bun run format` rewrites with oxfmt)                                 |
 | `bun run e2e`          | Playwright against `vite preview` (mobile 390x664 dark, desktop light)             |
 | `bun run e2e:canvas`   | Playwright against `vite dev`: the dev-only design canvas at `/canvas`             |
 | `bun run shots:canvas` | Screenshots of the whole canvas into `docs/design/canvas/`                         |
-| `bun run verify`       | typecheck, check, test, build and e2e. Run it before calling work done             |
+| `bun run verify`       | check + docs/canvas/query/schema checks, build, e2e. Before a milestone or deploy  |
 | `bun run setup`        | First run: `.dev.vars`, local migrations, demo data                                |
 | `bun run seed:demo`    | Reload the demo people, posts, ratings, follows and collections                    |
 | `bun run db:migrate`   | Apply migrations locally                                                           |
@@ -132,7 +133,7 @@ Social apps cache cards. To refresh: Facebook's [Sharing Debugger](https://devel
 
 ## CI
 
-`.github/workflows/ci.yml` checks every push and pull request: frozen install, setup (demo data), typecheck, `bun run check`, `bun test`, build, then Playwright (mobile + desktop) with the Chromium download cached; the Playwright report is uploaded when it fails. It needs no secrets. Deploys are Workers Builds' job.
+`.github/workflows/ci.yml` checks every push and pull request: frozen install, setup (demo data), `bun run check` (typecheck, format, lint, tests), `bun run check:slow`, build, then Playwright (mobile + desktop) with the Chromium download cached; the Playwright report is uploaded when it fails. It needs no secrets. Deploys are Workers Builds' job.
 
 ## Agent skills
 
@@ -147,7 +148,7 @@ npx skills add vercel-labs/ui --skill ui-sdk
 npx skills add vercel-labs/agent-skills --skill react-best-practices
 ```
 
-Repo skills in `.agents/skills/` (read by Codex and Claude Code): `ui`, `react-design`, `web-responsiveness`, `mobile-web`, `seo`, `optimizing-queries`. Audits against them are in `docs/audit/`.
+Repo skills in `.agents/skills/` (read by Codex and Claude Code): `ui`, `react-design`, `web-responsiveness`, `mobile-web`, `seo`, `optimizing-queries`.
 
 ## License
 

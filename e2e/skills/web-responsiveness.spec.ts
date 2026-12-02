@@ -1,4 +1,4 @@
-/** web-responsiveness checks (titles carry the checklist id; lint/coverage.json points here). */
+/** web-responsiveness checks (titles carry the checklist id). */
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 

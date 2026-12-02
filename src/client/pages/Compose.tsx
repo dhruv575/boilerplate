@@ -145,7 +145,7 @@ function PostForm({ initial }: { initial?: PostDetail }) {
               </Button>
             )}
           </div>
-          {/* oxlint-disable-next-line stxcks/no-raw-controls -- hidden file picker; the visible trigger is the Button above */}
+          {/* oxlint-disable-next-line app/no-raw-controls -- hidden file picker; the visible trigger is the Button above */}
           <input ref={input} type="file" accept="image/*" hidden aria-label="Choose an image" onChange={(e) => void pick(e.currentTarget.files?.[0])} />
         </div>
       </div>

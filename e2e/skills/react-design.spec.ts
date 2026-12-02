@@ -1,6 +1,6 @@
 /**
  * react-design accessibility checks with axe-core on every route, in both projects (phone dark,
- * desktop light), plus visible focus. Titles carry the checklist id (lint/coverage.json).
+ * desktop light), plus visible focus. Titles carry the checklist id.
  */
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";

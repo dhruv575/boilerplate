@@ -4,6 +4,7 @@ import type { SessionUser } from "../shared/types";
 import { createAuth, enabledProviders } from "./auth";
 import { authSecret } from "./bootstrap";
 import { type AppEnv, HttpError } from "./env";
+import { authRateLimit } from "./rate-limit";
 import { collectionRoutes } from "./routes/collections";
 import { feedRoutes } from "./routes/feed";
 import { peopleRoutes } from "./routes/people";
@@ -12,7 +13,8 @@ import { profileRoutes } from "./routes/profile";
 
 export const app = new Hono<AppEnv>().basePath("/api");
 
-// Better Auth owns everything under /api/auth/*.
+// Better Auth owns everything under /api/auth/*; sign-up and sign-in are rate limited per IP first.
+app.use("/auth/*", authRateLimit);
 app.on(["GET", "POST"], "/auth/*", async (c) => createAuth(c.env, new URL(c.req.url).origin, await authSecret(c.env)).handler(c.req.raw));
 
 // Resolve the session once per request; routes call requireUser() when they need it.

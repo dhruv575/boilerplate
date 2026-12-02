@@ -1,6 +1,6 @@
 /**
- * Stxcks oxlint JS plugin (ESLint-compatible rule API). Each rule enforces a skill checklist item;
- * messages say what is wrong, why, the fix and the rule id (see lint/coverage.json).
+ * App oxlint JS plugin (ESLint-compatible rule API). Each rule enforces a skill checklist item;
+ * messages say what is wrong, why, the fix and the rule id.
  */
 import {
   noVisibleSuccessToast,
@@ -75,4 +75,4 @@ export const rules = {
   "no-bun-in-src": noBunInSrc,
 };
 
-export default { meta: { name: "stxcks" }, rules };
+export default { meta: { name: "app" }, rules };

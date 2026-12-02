@@ -106,7 +106,7 @@ profileRoutes.patch("/me/profile", async (c) => {
   sets.push(`"updatedAt" = ?`);
   vals.push(new Date().toISOString());
   try {
-    // oxlint-disable-next-line stxcks/no-sql-interpolation -- `sets` holds only fixed `"col" = ?` fragments chosen above; every value is bound.
+    // oxlint-disable-next-line app/no-sql-interpolation -- `sets` holds only fixed `"col" = ?` fragments chosen above; every value is bound.
     await c.env.DB.prepare(`UPDATE "user" SET ${sets.join(", ")} WHERE id = ?`)
       .bind(...vals, user.id)
       .run();

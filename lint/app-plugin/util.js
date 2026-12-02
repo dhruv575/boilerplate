@@ -1,4 +1,4 @@
-// Shared helpers for the Stxcks oxlint plugin. Rules follow the ESLint rule API.
+// Shared helpers for the app oxlint plugin. Rules follow the ESLint rule API.
 
 const SKILL_PATH = {
   ui: ".agents/skills/ui/SKILL.md",

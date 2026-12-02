@@ -84,7 +84,7 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
     <>
       {text.split(re).map((part, i) =>
         i % 2 ? (
-          // oxlint-disable-next-line stxcks/no-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
+          // oxlint-disable-next-line app/no-index-key -- split() parts are positional and the list is rebuilt per render, never reordered.
           <mark key={i} className="rounded-r2 bg-mark text-fg">
             {part}
           </mark>
@@ -217,7 +217,7 @@ export function CollectionTile({ c, showOwner = false }: { c: CollectionSummary;
       <span className="grid aspect-3/2 grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-md">
         {covers.map((src, i) => (
           <Cover
-            // oxlint-disable-next-line stxcks/no-index-key -- fixed three-slot mosaic; positions never reorder.
+            // oxlint-disable-next-line app/no-index-key -- fixed three-slot mosaic; positions never reorder.
             key={`${c.id}-${String(i)}`}
             sizes="120px"
             src={src}

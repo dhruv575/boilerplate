@@ -374,7 +374,7 @@ export function scansIn(sql: string, plan: Plan, allowlist: AllowEntry[]) {
 
 /* ---------- Query report (written by scripts/check-queries.ts) ---------- */
 
-export const REPORT = "node_modules/.cache/starter/query-report.json";
+export const REPORT = "node_modules/.cache/app/query-report.json";
 export type QueryReport = {
   at: string;
   endpoints: { name: string; path: string; rows: number; budget: number | null }[];

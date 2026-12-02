@@ -331,21 +331,21 @@ seo.get("/llms.txt", (c) => {
 const FAMILIES: Record<string, { count: string; page: string; loc: (r: Record<string, unknown>, base: string) => string; lastmod: string }> = {
   posts: {
     count: `SELECT COUNT(*) AS n FROM post p WHERE ${POST_INDEXABLE}`,
-    // oxlint-disable-next-line stxcks/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
+    // oxlint-disable-next-line app/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
     page: `SELECT p.id AS k, p.updated_at AS last FROM post p WHERE ${POST_INDEXABLE} ORDER BY p.id LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/p/${r.k}`,
     lastmod: "last",
   },
   collections: {
     count: `SELECT COUNT(*) AS n FROM collection c WHERE ${COLLECTION_INDEXABLE}`,
-    // oxlint-disable-next-line stxcks/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
+    // oxlint-disable-next-line app/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
     page: `SELECT c.id AS k, c.updated_at AS last FROM collection c WHERE ${COLLECTION_INDEXABLE} ORDER BY c.id LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/l/${r.k}`,
     lastmod: "last",
   },
   users: {
     count: `SELECT COUNT(*) AS n FROM "user" u WHERE ${USER_INDEXABLE}`,
-    // oxlint-disable-next-line stxcks/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
+    // oxlint-disable-next-line app/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
     page: `SELECT u.handle AS k, (SELECT MAX(created_at) FROM post p WHERE p.user_id = u.id) AS last FROM "user" u WHERE ${USER_INDEXABLE} ORDER BY u.handle LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/u/${r.k}`,
     lastmod: "last",

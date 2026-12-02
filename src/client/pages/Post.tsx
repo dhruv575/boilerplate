@@ -40,7 +40,7 @@ function Distribution({ a }: { a: PostDetail }) {
             <span>{s}</span>
             <i className="relative h-1.5 overflow-hidden rounded-r3 bg-surface">
               <b
-                // oxlint-disable-next-line stxcks/motion-rules -- histogram fill is a one-time data reveal, not UI feedback; reduced motion turns it off.
+                // oxlint-disable-next-line app/motion-rules -- histogram fill is a one-time data reveal, not UI feedback; reduced motion turns it off.
                 className="absolute inset-y-0 left-0 rounded-r3 bg-fg transition-width duration-400 ease-out motion-reduce:transition-none w-(--pct)"
                 style={{ "--pct": `${pct}%` } as CSSProperties}
               />

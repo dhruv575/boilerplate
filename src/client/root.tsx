@@ -31,9 +31,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
         {/* Browser chrome colors can't read CSS variables: these mirror --bg in tokens.css. */}
-        {/* oxlint-disable-next-line stxcks/no-hex-colors -- theme-color meta needs a literal; mirrors the light --bg token. */}
+        {/* oxlint-disable-next-line app/no-hex-colors -- theme-color meta needs a literal; mirrors the light --bg token. */}
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-        {/* oxlint-disable-next-line stxcks/no-hex-colors -- theme-color meta needs a literal; mirrors the dark --bg token. */}
+        {/* oxlint-disable-next-line app/no-hex-colors -- theme-color meta needs a literal; mirrors the dark --bg token. */}
         <meta name="theme-color" content="#101012" media="(prefers-color-scheme: dark)" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />

@@ -131,7 +131,7 @@ Then:
 1. `bun run dev`, open `/canvas`. Prepare **2 or 3 theme directions** from the panel presets or by editing `src/client/styles/tokens.css` (colors light and dark, font, radius, density, type scale). For each, run `bun run shots:canvas` and copy the board into `docs/design/brand/<direction>.png`.
 2. Show them with a one-line description each and a recommendation. The user picks (or mixes: "A's colors, B's font").
 3. Save the chosen tokens (`tokens.css`). Check the theme panel shows no contrast warnings.
-4. Set the name everywhere: `package.json` (`name`, `description`), `wrangler.jsonc` (`name`, `database_name`, `bucket_name`, `APP_NAME`), the name, tagline and description in `src/shared/page.ts` (titles, meta and server SEO use them), share cards, `public/manifest.webmanifest`, the favicon and icons (`public/favicon.svg` as a simple lettermark or shape in the accent color, then export `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), the default OG image (`public/og.jpg`). The placeholder name is `Starter` (`starter`, `starter-db`, `starter-files`); find the rest with a case-insensitive search for it. Regenerate `public/og.jpg` with `bun seed/og-default.ts --name <Name> --tagline "<pitch>"`.
+4. Set the name everywhere: `package.json` (`name`, `description`), `wrangler.jsonc` (`name`, `database_name`, `bucket_name`, `APP_NAME`), the name, tagline and description in `src/shared/page.ts` (titles, meta and server SEO use them), share cards, `public/manifest.webmanifest`, the favicon and icons (`public/favicon.svg` as a simple lettermark or shape in the accent color, then export `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), the default OG image (`public/og.jpg`). The placeholder name is `Starter` (`starter`, `starter-db`, `starter-files`); find the rest with a case-insensitive search for it; lint rule ids are already generic (`app/…`). Regenerate `public/og.jpg` with `bun seed/og-default.ts --name <Name> --tagline "<pitch>"`.
 5. Update `README.md`'s top section with the new name and pitch.
 6. `bun run verify`, then `bun run shots:canvas` again.
 
@@ -143,7 +143,7 @@ Then:
 
 1. Turn `docs/SPEC.md` into **`docs/PLAN.md`**: 4 to 8 milestones, each a user-visible result with checkbox tasks and a "done when" line. First milestone is usually "remove or rename what the spec drops" so the app is clean before adding. Follow the feature recipe in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#how-to-add-a-feature-recipe).
 2. Tell the user the plan in a few lines and start; don't wait for approval of the plan unless it changes the spec.
-3. For each milestone: build, then run the quality loop from AGENTS.md (verify, canvas shots, real screenshots at phone and desktop, a browser click-through of the new flows). Tick the boxes. Commit.
+3. For each milestone: build, then run the quality loop from AGENTS.md (`check` after each change, `verify` at the end, canvas shots, real screenshots at phone and desktop, a browser click-through of the new flows). Tick the boxes. Commit.
 4. Keep **`PROGRESS.md`** at the repo root: a dated log (what changed, what you verified, decisions) and a **Questions** list. For non-blocking questions, proceed with your recommended default and write "went with X; easy to change".
 5. At each milestone post a short update:
 
@@ -167,13 +167,20 @@ Record `build.milestone` after each one. **Exit:** every v1 milestone is ticked 
 Then:
 
 1. `bun run deploy`. Record `ship.url` and `ship.lastDeploy`.
-2. Smoke-test the live URL with browser automation at phone and desktop width: sign up, the core flow from the spec, sign out. Fix anything and redeploy.
-3. Custom domain, if chosen: see [docs/ARCHITECTURE.md › Custom domain](docs/ARCHITECTURE.md#custom-domain).
-4. Share the URL and ask for structured feedback:
+2. **Auto-deploy on push (Workers Builds).** After the first CLI deploy succeeds, walk the user through connecting the repo so every push to `main` deploys by itself. The user clicks; you give one step at a time:
+   1. In the Cloudflare dashboard open **Workers & Pages**, pick this worker, then **Settings > Builds > Connect**.
+   2. Choose GitHub, authorize Cloudflare if asked, and select this repository.
+   3. Production branch `main` (or the repo's default branch); build command `bun run build`; deploy command `bun scripts/deploy.ts` (it migrates the remote D1, then deploys). Save.
+
+   You verify: push a trivial commit (for example a `PROGRESS.md` line), then confirm a new build appears under the worker's **Deployments** (ask the user, or `bunx wrangler deployments list`) and the live URL still answers `/api/health`. Record `ship.autoDeploy: true`.
+
+3. Smoke-test the live URL with browser automation at phone and desktop width: sign up, the core flow from the spec, sign out. Fix anything and redeploy.
+4. Custom domain, if chosen: see [docs/ARCHITECTURE.md › Custom domain](docs/ARCHITECTURE.md#custom-domain).
+5. Share the URL and ask for structured feedback:
 
    > It's live: <url>. Try it on your phone and computer, maybe send it to a friend. Then tell me: (1) What was confusing? (2) What's missing that you expected? (3) What would you cut?
 
-5. Triage the answers into a new milestone in `docs/PLAN.md`, build it through the same loop, redeploy, increment `ship.feedbackRounds`.
-6. Template updates later: the recipe in [AGENTS.md › Pulling template updates](AGENTS.md#pulling-template-updates).
+6. Triage the answers into a new milestone in `docs/PLAN.md`, build it through the same loop, redeploy, increment `ship.feedbackRounds`.
+7. Template updates later: the recipe in [AGENTS.md › Pulling template updates](AGENTS.md#pulling-template-updates).
 
 **Exit:** the user is happy with v1. Set `phase: "complete"`, commit. From now on, work from AGENTS.md.
