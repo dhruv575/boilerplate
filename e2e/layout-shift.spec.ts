@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { anyPostId, signInDemo } from "./helpers";
+import { signInDemo } from "./helpers";
 
 /**
  * Scrolling to the end of a long page must not move anything (mobile-web: static document height).
@@ -36,7 +36,7 @@ async function scrollToEndWatchingShifts(page: Page) {
     shifts.filter((v) => v > 0.01),
     "layout shifts while scrolling",
   ).toEqual([]);
-  expect(new Set([...heights, end]).size, "document height changed while scrolling").toBe(1);
+  expect(new Set([...heights, end]).size, `document height changed while scrolling: ${[...new Set([...heights, end])].join(" -> ")}`).toBe(1);
 }
 
 test("Discover: no layout shift scrolling to the bottom (signed in)", async ({ page }) => {
@@ -47,7 +47,9 @@ test("Discover: no layout shift scrolling to the bottom (signed in)", async ({ p
 });
 
 test("Post: no layout shift scrolling to the bottom", async ({ page, request }) => {
-  await page.goto(`/p/${await anyPostId(request)}`);
+  // Not anyPostId(): rating specs edit that post in parallel, and a refetch mid-scroll changes its height.
+  const d = await (await request.get("/api/feed")).json();
+  await page.goto(`/p/${(d.trending[1] ?? d.latest[1]).id}`);
   await scrollToEndWatchingShifts(page);
 });
 

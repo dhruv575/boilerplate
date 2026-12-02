@@ -1,6 +1,7 @@
 # Architecture (template core: Starter)
 
 Project-specific detail moved out of [AGENTS.md](../AGENTS.md). It describes the app as it ships in the template: **Starter**, a small, general social app core. When you turn this into your own app, update this file as the architecture changes; AGENTS.md stays general.
+
 ## What this is
 
 People sign up, write **posts** (title, body, optional image), **rate** posts 1 to 5 with an optional short note, keep posts in named **collections**, **follow** each other, and **search** everything. Discover shows trending posts (ranked by an hourly background job), the latest posts, posts from people you follow, recent notes and people to follow. Every post and profile has a share card.

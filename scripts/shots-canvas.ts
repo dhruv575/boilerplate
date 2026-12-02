@@ -61,5 +61,9 @@ for (const id of ["warm", "mono", "playful"]) {
 }
 await page.evaluate(() => localStorage.removeItem("starter-canvas-draft"));
 await browser.close();
-server?.kill();
+// On Windows `bunx` leaves vite running as a child; kill the whole tree so the script exits.
+if (server) {
+  if (process.platform === "win32") Bun.spawnSync(["taskkill", "/F", "/T", "/PID", String(server.pid)]);
+  else server.kill();
+}
 console.log(`saved to ${OUT}`);

@@ -16,7 +16,7 @@ export function Seo({ title, description, path, index = true }: { title: string;
     <>
       <title>{full}</title>
       <meta name="description" content={description || DEFAULT_DESCRIPTION} />
-      {index && path && <link rel="canonical" href={`${location.origin}${path}`} />}
+      {index && path && typeof location !== "undefined" && <link rel="canonical" href={`${location.origin}${path}`} />}
       <meta name="robots" content={index ? "index, follow" : "noindex, follow"} />
     </>
   );
