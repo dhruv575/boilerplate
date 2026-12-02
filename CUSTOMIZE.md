@@ -143,7 +143,7 @@ Then:
 
 1. Turn `docs/SPEC.md` into **`docs/PLAN.md`**: 4 to 8 milestones, each a user-visible result with checkbox tasks and a "done when" line. First milestone is usually "remove or rename what the spec drops" so the app is clean before adding. Follow the feature recipe in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#how-to-add-a-feature-recipe).
 2. Tell the user the plan in a few lines and start; don't wait for approval of the plan unless it changes the spec.
-3. For each milestone: build, then run the quality loop from AGENTS.md (verify, canvas shots, real screenshots at phone and desktop, a browser click-through of the new flows). Tick the boxes. Commit.
+3. For each milestone: build, then run the quality loop from AGENTS.md (`check` after each change, `verify` at the end, canvas shots, real screenshots at phone and desktop, a browser click-through of the new flows). Tick the boxes. Commit.
 4. Keep **`PROGRESS.md`** at the repo root: a dated log (what changed, what you verified, decisions) and a **Questions** list. For non-blocking questions, proceed with your recommended default and write "went with X; easy to change".
 5. At each milestone post a short update:
 

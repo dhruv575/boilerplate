@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * bun scripts/check-canvas.ts — part of `bun run check` (ui U31).
+ * bun scripts/check-canvas.ts — part of `bun run verify` (ui U31).
  *
  * The design canvas component sheet (src/client/canvas/registry.tsx) must cover every component
  * exported from src/client/ui and src/client/components, and every component named in the ui

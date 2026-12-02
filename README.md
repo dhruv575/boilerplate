@@ -58,12 +58,13 @@ bun run seed                # or: bun run seed --limit 50
 | `bun run build`        | Production build (`vite build` under Bun)                                          |
 | `bun run typecheck`    | Type-check the app, worker, tests, E2E and seed scripts                            |
 | `bun run test`         | `bun test`: API and unit tests against a real local D1 (Miniflare)                 |
-| `bun run check`        | oxfmt check, oxlint (+ shadcn and Stxcks skill rules), skill coverage, query plans |
+| `bun run check`        | Fast gate per change: typecheck, oxfmt check, oxlint, unit tests                   |
+| `bun run check:slow`   | Agent-docs links, canvas inventory, query plans and budgets, schema docs freshness |
 | `bun run lint`         | oxlint only (`bun run format` rewrites with oxfmt)                                 |
 | `bun run e2e`          | Playwright against `vite preview` (mobile 390x664 dark, desktop light)             |
 | `bun run e2e:canvas`   | Playwright against `vite dev`: the dev-only design canvas at `/canvas`             |
 | `bun run shots:canvas` | Screenshots of the whole canvas into `docs/design/canvas/`                         |
-| `bun run verify`       | typecheck, check, test, build and e2e. Run it before calling work done             |
+| `bun run verify`       | check + docs/canvas/query/schema checks, build, e2e. Before a milestone or deploy  |
 | `bun run setup`        | First run: `.dev.vars`, local migrations, demo data (`--fixture` for offline)      |
 | `bun run db:migrate`   | Apply migrations locally                                                           |
 | `bun run schema:docs`  | Regenerate `docs/schema.md` (Mermaid ERD); explore live at `/schema` in dev        |
@@ -144,7 +145,7 @@ Social apps cache cards. To refresh: Facebook's [Sharing Debugger](https://devel
 
 ## CI
 
-`.github/workflows/ci.yml` checks every push and pull request: frozen install, setup (fixture data), typecheck, `bun run check`, `bun test`, build, then Playwright (mobile + desktop) with the Chromium download cached; the Playwright report is uploaded when it fails. It needs no secrets. Deploys are Workers Builds' job.
+`.github/workflows/ci.yml` checks every push and pull request: frozen install, setup (fixture data), `bun run check` (typecheck, format, lint, tests), `bun run check:slow`, build, then Playwright (mobile + desktop) with the Chromium download cached; the Playwright report is uploaded when it fails. It needs no secrets. Deploys are Workers Builds' job.
 
 ## Agent skills
 

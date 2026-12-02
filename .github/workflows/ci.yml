@@ -27,14 +27,11 @@ jobs:
       - name: Local setup (.dev.vars, migrations, offline demo fixture; check-queries needs the seeded D1)
         run: bun run setup --fixture
 
-      - name: Typecheck
-        run: bun run typecheck
-
-      - name: Check (oxfmt, oxlint + stxcks/shadcn rules, skill coverage, query plans and budgets)
+      - name: Check (typecheck, oxfmt, oxlint, unit + API tests)
         run: bun run check
 
-      - name: Unit + API tests (bun test, Miniflare D1)
-        run: bun run test
+      - name: Slow checks (agent docs, canvas inventory, query plans and budgets, schema docs)
+        run: bun run check:slow
 
       - name: Build
         run: bun run build

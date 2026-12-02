@@ -126,7 +126,7 @@ Latest skill audits: `docs/audit/ui.md`, `docs/audit/responsiveness-and-react.md
 A dev-only board at **`/canvas`** (`bun run dev`): every screen and state rendered as real routes in phone (390x844) and desktop (1280x800) iframes, grouped in sections, plus the component sheet (`/canvas/components`). It is never in the production bundle: `main.tsx` imports `src/client/canvas/boot.tsx` behind `import.meta.env.DEV`, the Worker 404s `/canvas`, and `e2e/canvas-prod.spec.ts` checks the built assets.
 
 - **Fixtures.** A frame loads its route with `?fixture=<name>` (`signed-out`, `signed-in`, `new-reader`, `rated`, `followed`, `no-results`, `onboarding`, `loading`, `error`). Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=rate|note|signin|add-publication` opens a sheet by clicking its real trigger. `scripts/canvas-plugin.ts` (Vite, serve only) serves the SPA shell for canvas and fixture URLs and the tokens endpoint.
-- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun run check` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
+- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun run verify` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
 - **Theme panel.** Colors (bg, ink, muted, surface, hairline, accent; light and dark), font, radius, density and type scale, four presets, light/dark/system, AA contrast warnings. Changes are broadcast to every frame (BroadcastChannel). **Save** validates and rewrites only `src/client/styles/tokens.css`; **Reset** reloads it; **Copy CSS** copies the override block.
 
 **How agents use it** for any visual or theming change:
@@ -180,13 +180,13 @@ Example: "reading lists" that readers can name and share.
 4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `bun run test`.
 5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a `MeasuredSkeleton` over the real rows with samples, and an empty state. Register it as a `lazy` route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
 6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
-7. **Verify**: run `bun run verify` (typecheck, check, tests, build, E2E), then check it in `bun run dev` at desktop width and at 390px in dark mode.
+7. **Verify**: run `bun run check` after each change and `bun run verify` (check, docs/canvas/query/schema checks, build, E2E) before you hand it over, then check it in `bun run dev` at desktop width and at 390px in dark mode.
 
 ## Schema canvas
 
 Dev only: `/schema` in `bun run dev` (never in the production bundle; the Worker 404s it). A pannable ERD of the **real local D1**: tables grouped by domain, FK edges with cardinality, triggers and FTS5 links as dashed edges, row counts and sizes. Click a table or column for indexes, triggers, 20 sample rows and the server queries touching it (`file:line`, `EXPLAIN QUERY PLAN`, scans flagged, rows read from the last `bun run check:queries`). The timeline steps through `migrations/`, highlighting what each added. Drag cards to arrange; positions save to `src/client/schema/layout.json` (commit it). Code: `src/client/schema/`, `scripts/vite-schema-plugin.ts`, `scripts/lib/schema.ts`.
 
-Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; `bun run check` fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.
+Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; `bun run verify` fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.
 
 ## Freshness and limits
 

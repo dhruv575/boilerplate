@@ -4,7 +4,7 @@ import { dirname } from "node:path";
 
 import allowlist from "../lint/query-allowlist.json";
 /**
- * bun scripts/check-queries.ts — part of `bun run check` (optimizing-queries Q1, Q3).
+ * bun scripts/check-queries.ts — part of `bun run verify` (optimizing-queries Q1, Q3).
  *
  * Calls every measured endpoint in-process against the LOCAL seeded D1 (`bun run setup`), records
  * every SQL statement the server runs, and fails when:

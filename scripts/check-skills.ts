@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * bun scripts/check-skills.ts — part of `bun run check`.
+ * bun scripts/check-skills.ts — part of `bun run verify`.
  *
  * Every checklist item in .agents/skills/<skill>/SKILL.md must be tagged in lint/coverage.json:
  *   { "<skill>": { "<ID>": { "enforcedBy": ["lint:<rule>" | "test:<file>[#<ID or text>]" | "check:<script>" | "manual"], "reason": "..." } } }

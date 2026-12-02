@@ -1,10 +1,11 @@
 #!/usr/bin/env bun
 /**
- * bun scripts/check-agent-docs.ts — part of `bun run check`.
+ * bun scripts/check-agent-docs.ts — part of `bun run verify`.
  *
  * - Relative links in AGENTS.md, CUSTOMIZE.md and docs/ARCHITECTURE.md point at files that exist,
  *   and #anchors match a heading in the target.
  * - Every .agents/skills/<name> directory appears in AGENTS.md's skills table.
+ * - AGENTS.md documents both gates: `bun run check` (per change) and `bun run verify` (milestone/deploy).
  * - .setup-state.json is valid JSON with a known `phase` (other fields optional, typed when present).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -72,7 +73,9 @@ if (import.meta.main) {
   const skills = readdirSync(".agents/skills", { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name);
-  problems.push(...checkSkillsTable(readFileSync("AGENTS.md", "utf8"), skills));
+  const agents = readFileSync("AGENTS.md", "utf8");
+  problems.push(...checkSkillsTable(agents, skills));
+  for (const gate of ["bun run check", "bun run verify"]) if (!agents.includes(gate)) problems.push(`AGENTS.md: must document \`${gate}\``);
   if (!existsSync(".setup-state.json")) problems.push(".setup-state.json is missing");
   else problems.push(...checkSetupState(readFileSync(".setup-state.json", "utf8")));
   if (problems.length) {

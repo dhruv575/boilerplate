@@ -8,7 +8,7 @@ Guidance for coding agents (Codex, Claude Code, Cursor). It is app-agnostic: it 
 
 You are the builder. The user is usually not technical: they describe what they want, you make it real and you own its quality. Nothing reaches the user until you have checked it yourself:
 
-1. `bun run verify` passes (typecheck, format, lint, skill coverage, tests, build, E2E, canvas E2E).
+1. `bun run check` passes after every change (typecheck, format, lint, unit tests; under a minute). `bun run verify` passes before a milestone, a hand-over or a deploy (check + docs, canvas, query and schema checks, build, E2E, canvas E2E).
 2. Look at the design board: `bun run shots:canvas`, then open the images in `docs/design/canvas/` at phone and desktop, light and dark.
 3. Take real screenshots of what you changed at phone (390px) and desktop (1280px) width and look at them.
 4. Use browser automation (Playwright MCP, set up in CUSTOMIZE.md phase 2) to click through every flow you touched: sign in, the happy path, an empty state, an error.
@@ -59,8 +59,8 @@ Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to We
 ```bash
 bun run setup        # first run: .dev.vars + local database + demo data
 bun run dev          # http://localhost:5173 (also /canvas and /schema, dev only)
-bun run verify       # everything. REQUIRED before you call work done
-bun run check        # format check + lint + skill coverage + query plans + docs checks
+bun run check        # fast gate after every change: typecheck + format check + lint + unit tests
+bun run verify       # everything (check + docs/canvas/query/schema checks + build + E2E). REQUIRED before a milestone or deploy
 bun run format       # fix formatting (oxfmt; markdown and wrangler.jsonc too)
 bun run test         # bun test against a real local D1
 bun run e2e          # Playwright, phone + desktop
