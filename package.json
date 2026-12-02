@@ -1,8 +1,8 @@
 {
-  "name": "stxcks",
+  "name": "starter",
   "version": "0.1.0",
   "private": true,
-  "description": "Goodreads for Substack articles: a full-stack Cloudflare Workers boilerplate (React, Hono, D1, R2, Better Auth). One click to deploy.",
+  "description": "A small social app core on one Cloudflare Worker (React, Hono, D1, R2, Better Auth): posts, ratings, collections, follows, search. One click to deploy.",
   "type": "module",
   "scripts": {
     "dev": "bunx vite dev",
@@ -19,12 +19,10 @@
     "verify": "bun run typecheck && bun run check && bun run test && bun run build && bun run e2e && bun run e2e:canvas",
     "cf-typegen": "wrangler types --env-interface Env worker-configuration.d.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",
-    "seed": "bun seed/seed.ts",
     "seed:demo": "bun seed/seed-demo.ts",
     "deploy": "bun run build && bun scripts/deploy.ts",
     "setup": "bun seed/setup.ts",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
-    "seed:remote": "bun scripts/seed-remote.ts",
     "ui:find": "bun scripts/ui-find.ts",
     "format:check": "oxfmt --check",
     "check:skills": "bun scripts/check-skills.ts",
@@ -75,19 +73,13 @@
   "cloudflare": {
     "bindings": {
       "DB": {
-        "description": "D1 database for readers, ratings, shelves and the article catalog. Created for you; tables are set up on every deploy and the catalog loads itself on the first visit."
+        "description": "D1 database for people, posts, ratings, follows and collections. Created for you; tables are set up on every deploy."
       },
       "BUCKET": {
-        "description": "R2 bucket that caches resized cover images and share cards. Created for you."
+        "description": "R2 bucket for avatars, post images and share cards. Created for you."
       },
       "APP_NAME": {
-        "description": "Display name used in emails and metadata. Leave as `Stxcks` or rename."
-      },
-      "IMAGE_TRANSFORMS": {
-        "description": "Leave at `0`. `1` resizes non-Substack covers with Cloudflare Images (Free plan: 5,000 transformations a month)."
-      },
-      "AUTO_SEED": {
-        "description": "Leave at `1`: a fresh deploy loads 1,000+ Substack publications and starts fetching their feeds by itself. `0` starts empty."
+        "description": "Display name used in emails, share cards and metadata. Leave as `Starter` or rename."
       }
     }
   },

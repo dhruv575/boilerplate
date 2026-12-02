@@ -1,135 +1,98 @@
 /**
- * Tiny, deterministic fixture: 10 fictional publications, 60 articles, a few readers,
- * ratings, shelves and follows. Used by `bun run seed:demo` and by the tests.
- * Timestamps are relative to `now` so "New" and "this week" always have content.
+ * Small, deterministic demo data: 8 fictional people, 40 posts, ratings with notes, follows
+ * and a few collections. Used by `bun run seed:demo` (and `bun run setup`) and by the tests.
+ * Timestamps are relative to `now` so "latest" and "trending" always have content.
  *
- * Demo login: demo@stxcks.local / stxcks-demo
+ * Demo login: demo@example.com / starter-demo
  */
 
+export const DEMO_EMAIL = "demo@example.com";
+export const DEMO_PASSWORD = "starter-demo";
 export const DEMO_PASSWORD_HASH =
-  "11683790770214f3fdcf99fe078a546f:9d4f640207c3367fba9c0da5155a9e2e63acbc04094e889e746e9ee3c2a9e725e6b001498ba20939137bd19bd44679815851b4bc3e93f7078dcf024835a5cbde";
+  "4fcb67fc33b635b29b5ad253819dda27:8d525f964acc62dcc22dea2426f78aff99fd86a96a7f503a10a8fa64568caee544b10ce09b2073660a96e0f92d1e06360a401b867d578d2c90e5d383b759f313";
 
-const PUBS = [
-  ["field-notes", "Field Notes", "Maya Okafor", "Culture", "Dispatches on attention, walking and the long way round."],
-  ["the-ledger", "The Ledger", "Ben Haddad", "Finance", "How money actually moves."],
-  ["small-hours", "Small Hours", "Ines Albright", "Culture", "Notes on taste, books and late nights."],
-  ["concrete", "Concrete", "Tomás Reyes", "Design", "Cities, buildings and the people in them."],
-  ["compound", "Compound", "Priya Natarajan", "Finance", "Patient investing for normal people."],
-  ["main-street-weekly", "Main Street Weekly", "Ruth Calloway", "Politics", "Local economies, local power."],
-  ["source-code", "Source Code", "Sam Whitfield", "Technology", "Reading primary sources so you don't have to."],
-  ["lab-notes", "Lab Notes", "Dr. Ada Kim", "Science", "What the new papers actually say."],
-  ["second-half", "Second Half", "Marcus Bell", "Sports", "The games behind the game."],
-  ["slow-kitchen", "Slow Kitchen", "Hana Mori", "Food", "Cooking without hurry."],
-];
+/** [id, name, handle, bio] — u_demo first. */
+const PEOPLE = [
+  ["u_demo", "Demo User", "demo", "Trying things out. Everything here is sample data."],
+  ["u_maya", "Maya Okafor", "maya", "Walks, maps and the long way round."],
+  ["u_ben", "Ben Haddad", "ben", "Money, plumbing and spreadsheets."],
+  ["u_ines", "Ines Albright", "ines", "Books, taste and late nights."],
+  ["u_tomas", "Tomás Reyes", "tomas", "Cities, buildings and the people in them."],
+  ["u_ada", "Ada Kim", "ada", "What the new papers actually say."],
+  ["u_hana", "Hana Mori", "hana", "Cooking without hurry."],
+  ["u_sam", "Sam Whitfield", "sam", null],
+] as const;
 
-const TITLES = {
-  "field-notes": [
-    [
-      "The case for boring infrastructure",
-      "The most important systems in your life were built to be ignored. Water mains, payment rails, the DNS server your phone asked a question a few seconds ago.",
-    ],
-    ["Mountains, margins, and the long walk home", "A dispatch from three weeks on foot, and what it taught me about attention."],
-    ["What a map leaves out", "Every map is an argument. Here is the one my county has been making since 1952."],
-    ["On walking slowly", "Speed is a choice we keep making without noticing."],
-    ["Letters I never sent", "A drawer full of drafts and what they say about the person who wrote them."],
-    ["The year of small rooms", "Living in 300 square feet changed what I wanted."],
-  ],
-  "the-ledger": [
-    ["Why every startup becomes a bank", "Payments, lending, deposits: the gravity of financial services pulls every software company in."],
-    ["The spreadsheet that runs the world", "Every big institution has one file nobody is allowed to touch. I went looking for them."],
-    ["Who actually holds your money", "A tour of the plumbing between your paycheck and your balance."],
-    ["Interest rates, explained with sandwiches", "A lunch-counter model of the Federal Reserve."],
-    ["The hidden cost of free checking", "Nothing is free, and overdraft fees are not an accident."],
-    ["A short history of the credit score", "Three numbers that decide where you live."],
-  ],
-  "small-hours": [
-    ["Notes on taste, part two", "Taste is not a gift. It is a habit of paying attention, and it can be practiced."],
-    ["The books I abandoned this year", "And why quitting a book is a skill."],
-    ["Against the perfect playlist", "Shuffle is a philosophy."],
-    ["Midnight is a genre", "Why so much of what we love was made late at night."],
-    ["Rereading is the real reading", "The second time through a book is where it starts talking back."],
-    ["A defense of minor poets", "Small voices, large rooms."],
-  ],
-  concrete: [
-    ["What the city remembers", "Streets keep the shape of rivers that were buried a century ago."],
-    ["The bench is a political object", "Who a city lets sit down tells you who it is for."],
-    ["In praise of the corner window", "The most generous square foot in architecture."],
-    ["Parking lots are the new commons", "What happens when the cars leave."],
-    ["Stairs, ranked", "An unscientific survey of the public stairways of five cities."],
-    ["How a bus shelter gets built", "Nineteen approvals for four walls and a roof."],
-  ],
-  compound: [
-    ["A field guide to index funds", "Everything you need to know, and nothing you don't."],
-    ["The most boring portfolio wins", "Twenty years of data say the same thing."],
-    ["What to do when the market drops", "Mostly nothing. Here is how to do nothing well."],
-    ["Fees are a tax you choose", "One percent sounds small. It is not."],
-    ["Your first $1,000", "Where it should go, in order."],
-    ["Rebalancing without drama", "A once-a-year ritual that takes ten minutes."],
-  ],
-  "main-street-weekly": [
-    [
-      "The quiet economics of the corner store",
-      "Margins are thin, but the real business is trust, credit, and knowing which regulars will pay you back on Friday.",
-    ],
-    ["Who runs your town council", "Spoiler: whoever shows up."],
-    ["The diner index", "What the price of coffee says about a local economy."],
-    ["When the factory closed", "Ten years later, a town takes stock."],
-    ["Zoning is destiny", "The most powerful document you have never read."],
-    ["The last hardware store", "Why it survived when the others did not."],
-  ],
-  "source-code": [
-    [
-      "I tried to read only primary sources for a month",
-      "It was slower, stranger, and much better than I expected. Here is what changed about how I read the news.",
-    ],
-    ["How to read a court filing", "A ten-minute guide to the documents journalists summarize."],
-    ["The footnote that changed the story", "Always read the appendix."],
-    ["Your phone's terms of service, annotated", "We read all 40,000 words."],
-    ["Reading a budget like a novel", "Characters, plot and a twist on page 312."],
-    ["The archive is the story", "Notes from a week in a county records office."],
-  ],
-  "lab-notes": [
-    ["What the new sleep studies actually say", "Less certainty than the headlines suggest, and one finding that holds up."],
-    ["Peer review, explained", "How a paper gets from lab to journal, and where it can go wrong."],
-    ["Why replication matters", "Half of a famous field could not reproduce its results."],
-    ["The microbiome hype cycle", "Real science, inflated claims."],
-    ["How to read a chart in a paper", "Axes, error bars and what to ignore."],
-    ["Small studies, big headlines", "A field guide to sample sizes."],
-  ],
-  "second-half": [
-    ["The analytics revolution came for the bench", "How data changed who gets substituted and when."],
-    ["Why home advantage is shrinking", "Empty stadiums taught us something."],
-    ["The best pass is the one before the assist", "Hidden value in the box score."],
-    ["Scouting with spreadsheets", "A week with a minor-league data team."],
-    ["The art of the timeout", "When to stop the clock, by the numbers."],
-    ["What makes a dynasty", "Luck, money and a little genius."],
-  ],
-  "slow-kitchen": [
-    ["Braise everything this winter", "One technique, ten dinners."],
-    ["The case for a cheap knife", "Sharpness beats price."],
-    ["Bread on a weeknight", "A no-knead loaf that fits around work."],
-    ["Stock is a habit, not a recipe", "Freeze the scraps and thank yourself later."],
-    ["Learning to taste salt", "The most important skill in the kitchen."],
-    ["One pot, four ways", "Beans as a weekly ritual."],
-  ],
-};
+/** Five posts per person (demo first): [title, body]. */
+const POSTS: [string, string][] = [
+  ["My first post", "Hello! This is a sample post so the demo account has something to show. Edit it, delete it, or write your own from the New button."],
+  ["A small list of good tools", "A pencil that doesn't smudge, a notebook that lies flat, and a kitchen timer. Most good tools are boring on purpose."],
+  ["What I learned building a bookshelf", "Measure twice, cut once, then measure again because the wall is not straight. Nothing in an old house is straight."],
+  ["Weekend notes", "Long walk, short nap, one very good sandwich. Recommend all three."],
+  ["Things I'd tell myself a year ago", "Start before you feel ready. Write things down. Most decisions are reversible; treat them that way."],
 
-const USERS = [
-  ["u_demo", "Demo Reader", "demo@stxcks.local", "demo"],
-  ["u_priya", "Priya", "priya@stxcks.local", "priya"],
-  ["u_sam", "Sam", "sam@stxcks.local", "sam"],
-  ["u_jo", "Jo Martin", "jo@stxcks.local", "jo"],
-  ["u_lee", "Lee Park", "lee@stxcks.local", "lee"],
-  ["u_noor", "Noor", "noor@stxcks.local", "noor"],
+  [
+    "The case for boring infrastructure",
+    "The most important systems in your life were built to be ignored. Water mains, payment rails, the server your phone asked a question a few seconds ago.",
+  ],
+  [
+    "What a map leaves out",
+    "Every map is an argument. Here is the one my county has been making since 1952: roads matter, footpaths don't, and rivers are blue lines.",
+  ],
+  ["On walking slowly", "Speed is a choice we keep making without noticing. Try one walk a week with no destination and see what you notice."],
+  ["Letters I never sent", "A drawer full of drafts and what they say about the person who wrote them."],
+  ["The year of small rooms", "Living in three hundred square feet changed what I wanted. Fewer things, better light, a chair worth sitting in."],
+
+  ["Why every app becomes a bank", "Payments, lending, deposits: the gravity of financial services pulls every software company in, one feature at a time."],
+  [
+    "The spreadsheet that runs the world",
+    "Every big institution has one file nobody is allowed to touch. I went looking for them and found a lot of yellow cells.",
+  ],
+  ["Who actually holds your money", "A tour of the plumbing between your paycheck and your balance, with diagrams."],
+  ["Interest rates, explained with sandwiches", "A lunch-counter model of how central banks move prices."],
+  ["The hidden cost of free", "Nothing is free. Here is how to find the price tag on the services that say they are."],
+
+  ["Notes on taste", "Taste is not a gift. It is a habit of paying attention, and it can be practiced like scales on a piano."],
+  ["The books I abandoned this year", "And why quitting a book is a skill worth learning early."],
+  ["Against the perfect playlist", "Shuffle is a philosophy. Let the next song surprise you."],
+  ["Midnight is a genre", "Why so much of what we love was made late at night, by tired people with deadlines."],
+  ["Rereading is the real reading", "The second time through a book is where it starts talking back."],
+
+  [
+    "What the city remembers",
+    "Streets keep the shape of rivers that were buried a century ago. Follow a curve that makes no sense and you will often find water.",
+  ],
+  ["The bench is a political object", "Who a city lets sit down tells you who it is for."],
+  ["In praise of the corner window", "The most generous square foot in architecture: light from two sides and a view of the street."],
+  ["Parking lots are the new commons", "What happens to all that asphalt when the cars leave?"],
+  ["How a bus shelter gets built", "Nineteen approvals for four walls and a roof. I followed one from sketch to bolts."],
+
+  ["Reading a paper in fifteen minutes", "Abstract, figures, methods, then the discussion. Skip the introduction the first time."],
+  ["Why replication is boring and vital", "The least glamorous work in science is the work that tells us what is true."],
+  ["A tiny guide to error bars", "If they overlap, it does not mean what you think it means."],
+  ["Lab notebook habits", "Date everything. Write what you expected before you look at the result."],
+  ["The best figure I saw this month", "One chart, four colors, and a story you can read in five seconds."],
+
+  ["A slow Sunday soup", "Onions for forty minutes, beans from dry, and bread you did not have to buy. Recipe inside."],
+  ["Knife skills for impatient people", "Three cuts cover ninety percent of cooking. Practice those and ignore the rest."],
+  ["The pantry, ranked", "Salt, good oil, lemons, and a jar of something fermented. Everything else is optional."],
+  ["Rice, properly", "Rinse it, measure by weight, and leave the lid alone."],
+  ["Cooking for one without sadness", "Make four portions, eat one, freeze three. Future you says thanks."],
+
+  ["Primary sources for a month", "I tried reading only original documents for thirty days. Here is what changed."],
+  ["How I take notes", "One file per topic, dated entries, and a weekly review that takes ten minutes."],
+  ["The internet is a library with no librarians", "Finding things is easy. Knowing which things are good is the hard part."],
+  ["Small software, large joy", "The best tools I use were written by one person who cared a lot."],
+  ["A short defense of email", "It is slow, open, and nobody owns it. That is the point."],
 ];
 
 const NOTES = [
-  "The section on payment rails is the clearest explanation I've read.",
+  "Clearest explanation of this I've read.",
   "Great argument, a little long in the middle.",
   "Sent this to my whole team.",
-  "I disagree with the ending but loved the reporting.",
+  "I disagree with the ending but loved it.",
   "Short, sharp, and useful.",
-  "Reread it twice. Still thinking about it.",
+  "Still thinking about this one.",
   null,
   null,
 ];
@@ -147,236 +110,104 @@ function rng(seed: number) {
 
 export function buildDemo(now = Date.now()) {
   const rand = rng(42);
-  const publications = PUBS.map(([slug, name, author, category, description], i) => ({
-    id: i + 1,
-    slug,
-    name,
-    author,
-    category,
-    description,
-    url: `https://${slug.replace(/-/g, "")}.example.com`,
-  }));
-
-  const articles: {
-    id: number;
-    publication_id: number;
-    guid: string;
-    title: string;
-    subtitle: string;
-    url: string;
-    author: string;
-    published_at: number;
-    excerpt: string;
-  }[] = [];
-  // Spread posts from 2 hours ago to ~5 weeks ago; first two of the follows are fresh.
-  const ages = [30, 50, 120, 200, 260, 330, 420, 520, 640, 800, 900, 1000];
-  publications.forEach((p, pi) => {
-    TITLES[p.slug as keyof typeof TITLES].forEach(([title, excerpt], ai) => {
-      const age = ages[(pi + ai * 3) % ages.length] + ai * 24 + pi;
-      articles.push({
-        id: articles.length + 1,
-        publication_id: p.id,
-        guid: `demo-${p.slug}-${ai}`,
-        title,
-        subtitle: excerpt,
-        url: `${p.url}/p/${title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-|-$/g, "")}`,
-        author: p.author,
-        published_at: now - age * HOUR,
-        excerpt,
-      });
-    });
-  });
-  // Make the mockup's two "New" posts the freshest.
-  const fresh = (t: string, h: number) => {
-    const a = articles.find((x) => x.title === t);
-    if (a) a.published_at = now - h * HOUR;
-  };
-  fresh("The quiet economics of the corner store", 2);
-  fresh("I tried to read only primary sources for a month", 5);
-  fresh("Mountains, margins, and the long walk home", 26);
-  fresh("The spreadsheet that runs the world", 50);
-
-  const users = USERS.map(([id, name, email, handle], i) => ({
+  const users = PEOPLE.map(([id, name, handle, bio], i) => ({
     id,
     name,
-    email,
+    email: id === "u_demo" ? DEMO_EMAIL : `${handle}@example.com`,
     handle,
+    bio,
     createdAt: new Date(now - (60 - i) * 24 * HOUR).toISOString(),
   }));
-
-  // Everyone except the demo user rates a spread of articles; favourites get higher stars.
-  const favourites = new Set([1, 7, 13, 19, 25, 2, 8]);
-  const ratings: { user_id: string; article_id: number; stars: number; note: string | null; created_at: number }[] = [];
+  // Post i belongs to person floor(i / 5); spread from 2 hours to ~3 weeks old.
+  const posts = POSTS.map(([title, body], i) => ({
+    id: i + 1,
+    user_id: users[Math.floor(i / 5)]!.id,
+    title,
+    body,
+    created_at: now - (2 + ((i * 37) % 500)) * HOUR,
+  }));
+  const favourites = new Set([6, 12, 16, 21, 26, 31, 36]);
+  const ratings: { user_id: string; post_id: number; stars: number; note: string | null; created_at: number }[] = [];
   for (const u of users.slice(1)) {
-    for (const a of articles) {
-      if (rand() > 0.45 && !favourites.has(a.id)) continue;
-      const base = favourites.has(a.id) ? 4 : 3;
+    for (const p of posts) {
+      if (p.user_id === u.id || (rand() > 0.4 && !favourites.has(p.id))) continue;
+      const base = favourites.has(p.id) ? 4 : 3;
       const stars = Math.min(5, Math.max(1, Math.round(base + rand() * 1.8 - 0.4)));
       ratings.push({
         user_id: u.id,
-        article_id: a.id,
+        post_id: p.id,
         stars,
-        note: NOTES[Math.floor(rand() * NOTES.length)],
-        created_at: now - Math.floor(rand() * 6 * 24) * HOUR - HOUR,
+        note: NOTES[Math.floor(rand() * NOTES.length)]!,
+        created_at: now - Math.floor(rand() * 6 * 24 + 1) * HOUR,
       });
     }
   }
-  // The demo reader: a few ratings and shelves.
-  const demoRated = [
-    [13, 5],
-    [25, 4],
-    [3, 4],
-  ];
-  for (const [article_id, stars] of demoRated) {
-    ratings.push({ user_id: "u_demo", article_id, stars, note: null, created_at: now - 30 * HOUR });
+  // The demo user rates a few posts.
+  for (const [post_id, stars] of [
+    [6, 5],
+    [16, 4],
+    [31, 4],
+  ] as const) {
+    ratings.push({ user_id: "u_demo", post_id, stars, note: null, created_at: now - 30 * HOUR });
   }
-  const shelves = [
-    ...demoRated.map(([article_id]) => ({ user_id: "u_demo", article_id, status: "read" })),
-    { user_id: "u_demo", article_id: 2, status: "read" },
-    { user_id: "u_demo", article_id: 31, status: "want" },
-    { user_id: "u_demo", article_id: 37, status: "want" },
-    { user_id: "u_demo", article_id: 44, status: "shelved" },
-    ...ratings.filter((r) => r.user_id !== "u_demo").map((r) => ({ user_id: r.user_id, article_id: r.article_id, status: "read" })),
+  const follows = [
+    ...["u_maya", "u_ben", "u_ines", "u_hana"].map((followee_id) => ({ follower_id: "u_demo", followee_id })),
+    ...users.slice(1).map((u, i) => ({ follower_id: u.id, followee_id: users[1 + ((i + 1) % (users.length - 1))]!.id })),
+    { follower_id: "u_maya", followee_id: "u_demo" },
   ];
-  const follows = ["field-notes", "the-ledger", "main-street-weekly", "source-code", "concrete", "lab-notes"].map((slug) => ({
-    user_id: "u_demo",
-    publication_id: publications.find((p) => p.slug === slug)!.id,
-  }));
-
-  return { publications, articles, users, ratings, shelves, follows };
+  const collections = [
+    { id: 1, user_id: "u_demo", name: "Read later", items: [6, 12, 21, 26] },
+    { id: 2, user_id: "u_demo", name: "Cooking", items: [31, 33] },
+    { id: 3, user_id: "u_maya", name: "Cities and walking", items: [8, 21, 22, 23, 24] },
+    { id: 4, user_id: "u_ines", name: "On reading", items: [16, 17, 20, 36] },
+  ];
+  return { users, posts, ratings, follows, collections };
 }
 
 const q = (v: unknown) => (v == null ? "NULL" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`);
 
-/** SQL that wipes app data and inserts the fixture. */
+/** SQL that wipes app data and inserts the demo set (one statement per line). */
 export function demoSql(now = Date.now()) {
   const d = buildDemo(now);
+  const ids = d.users.map((u) => q(u.id)).join(",");
   const out = [
+    "DELETE FROM collection_item;",
+    "DELETE FROM collection;",
     "DELETE FROM follow;",
-    "DELETE FROM shelf;",
     "DELETE FROM rating;",
-    "DELETE FROM article;",
-    "DELETE FROM publication;",
-    `DELETE FROM session WHERE userId IN (${d.users.map((u) => q(u.id)).join(",")});`,
-    `DELETE FROM account WHERE userId IN (${d.users.map((u) => q(u.id)).join(",")});`,
-    `DELETE FROM "user" WHERE id IN (${d.users.map((u) => q(u.id)).join(",")});`,
-  ];
-  for (const p of d.publications) {
-    out.push(
-      `INSERT INTO publication (id, slug, name, author, description, url, category, last_polled_at) VALUES (${[p.id, p.slug, p.name, p.author, p.description, p.url, p.category, now].map(q).join(", ")});`,
-    );
-  }
-  for (const a of d.articles) {
-    out.push(
-      `INSERT INTO article (id, publication_id, guid, title, subtitle, url, author, published_at, excerpt) VALUES (${[a.id, a.publication_id, a.guid, a.title, a.subtitle, a.url, a.author, a.published_at, a.excerpt].map(q).join(", ")});`,
-    );
-  }
-  for (const u of d.users) {
-    out.push(
-      `INSERT INTO "user" (id, name, email, emailVerified, handle, createdAt, updatedAt) VALUES (${[u.id, u.name, u.email, 1, u.handle, u.createdAt, u.createdAt].map(q).join(", ")});`,
-    );
-  }
-  out.push(
-    `INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES ('acct_demo', 'u_demo', 'credential', 'u_demo', ${q(DEMO_PASSWORD_HASH)}, ${q(d.users[0].createdAt)}, ${q(d.users[0].createdAt)});`,
-  );
-  for (const r of d.ratings) {
-    out.push(
-      `INSERT INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${[r.user_id, r.article_id, r.stars, r.note, r.created_at, r.created_at].map(q).join(", ")});`,
-    );
-  }
-  for (const s of d.shelves) {
-    out.push(`INSERT OR IGNORE INTO shelf (user_id, article_id, status, updated_at) VALUES (${[s.user_id, s.article_id, s.status, now].map(q).join(", ")});`);
-  }
-  for (const f of d.follows) {
-    out.push(`INSERT INTO follow (user_id, publication_id, created_at) VALUES (${[f.user_id, f.publication_id, now].map(q).join(", ")});`);
-  }
-  out.push("UPDATE shelf SET saved_at = updated_at WHERE status = 'want' AND saved_at IS NULL;");
-  return out.join("\n");
-}
-
-/* ------------------------------------------------------------------ */
-/* Real-data demo: used by `bun run seed:demo` after `bun run seed`.   */
-/* Keeps the real catalog, removes the fixture publications, and adds  */
-/* the same demo readers following well-known real publications.      */
-/* ------------------------------------------------------------------ */
-
-export const REAL_FOLLOWS = [
-  "noahpinion",
-  "astralcodexten",
-  "construction-physics",
-  "notboring",
-  "lennysnewsletter",
-  "experimental-history",
-  "oneusefulthing",
-  "understandingai",
-];
-/** Extra well-known publications whose recent posts other readers rate. */
-export const REAL_POPULAR = [...REAL_FOLLOWS, "thefp", "paulkrugman", "theovershoot", "adamtooze", "yourlocalepidemiologist", "sinocism"];
-
-/**
- * @param {{id:number, slug:string}[]} recent recent articles (with covers) from REAL_POPULAR, newest first
- */
-export function realDemoSql(recent: { id: number; slug: string }[], now = Date.now()) {
-  const rand = rng(7);
-  const ids = USERS.map(([id]) => q(id)).join(",");
-  const out = [
-    `DELETE FROM publication WHERE url LIKE '%.example.com';`,
-    `DELETE FROM rating WHERE user_id IN (${ids});`,
-    `DELETE FROM shelf WHERE user_id IN (${ids});`,
-    `DELETE FROM follow WHERE user_id IN (${ids});`,
+    "DELETE FROM post;",
     `DELETE FROM session WHERE userId IN (${ids});`,
     `DELETE FROM account WHERE userId IN (${ids});`,
     `DELETE FROM "user" WHERE id IN (${ids});`,
+    "DELETE FROM sqlite_sequence WHERE name IN ('post', 'collection');",
   ];
-  USERS.forEach(([id, name, email, handle], i) => {
-    const created = new Date(now - (60 - i) * 24 * HOUR).toISOString();
+  for (const u of d.users) {
     out.push(
-      `INSERT INTO "user" (id, name, email, emailVerified, handle, createdAt, updatedAt) VALUES (${[id, name, email, 1, handle, created, created].map(q).join(", ")});`,
+      `INSERT INTO "user" (id, name, email, emailVerified, handle, bio, createdAt, updatedAt) VALUES (${[u.id, u.name, u.email, 1, u.handle, u.bio, u.createdAt, u.createdAt].map(q).join(", ")});`,
     );
-  });
-  const created = new Date(now - 60 * 24 * HOUR).toISOString();
+  }
   out.push(
-    `INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES ('acct_demo', 'u_demo', 'credential', 'u_demo', ${q(DEMO_PASSWORD_HASH)}, ${q(created)}, ${q(created)});`,
+    `INSERT INTO account (id, accountId, providerId, userId, password, createdAt, updatedAt) VALUES ('acct_demo', 'u_demo', 'credential', 'u_demo', ${q(DEMO_PASSWORD_HASH)}, ${q(d.users[0]!.createdAt)}, ${q(d.users[0]!.createdAt)});`,
   );
-  out.push(
-    `INSERT INTO follow (user_id, publication_id, created_at) SELECT 'u_demo', id, ${now} FROM publication WHERE slug IN (${REAL_FOLLOWS.map(q).join(",")});`,
-  );
-
-  // Other readers rate up to ~2 recent posts per publication, so "Top this week" is real.
-  const perPub = new Map<string, number>();
-  const picked = recent.filter((a) => {
-    const n = perPub.get(a.slug) ?? 0;
-    if (n >= 2) return false;
-    perPub.set(a.slug, n + 1);
-    return true;
-  });
-  picked.forEach((a, i) => {
-    for (const [uid] of USERS.slice(1)) {
-      if (rand() > 0.75) continue;
-      const base = i < 6 ? 4.4 : 3.6;
-      const stars = Math.min(5, Math.max(1, Math.round(base + rand() * 1.2 - 0.5)));
-      const note = NOTES[Math.floor(rand() * NOTES.length)];
-      const at = now - Math.floor(rand() * 5 * 24 + 1) * HOUR;
-      out.push(
-        `INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${[uid, a.id, stars, note, at, at].map(q).join(", ")});`,
-      );
-      out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${[uid, a.id, "read", at].map(q).join(", ")});`);
-    }
-  });
-  // The demo reader: a few ratings, a want list.
-  picked.slice(0, 3).forEach((a, i) => {
-    const at = now - (20 + i) * HOUR;
+  for (const p of d.posts) {
     out.push(
-      `INSERT OR REPLACE INTO rating (user_id, article_id, stars, note, created_at, updated_at) VALUES (${["u_demo", a.id, [5, 4, 4][i], null, at, at].map(q).join(", ")});`,
+      `INSERT INTO post (id, user_id, title, body, created_at, updated_at) VALUES (${[p.id, p.user_id, p.title, p.body, p.created_at, p.created_at].map(q).join(", ")});`,
     );
-    out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${["u_demo", a.id, "read", at].map(q).join(", ")});`);
-  });
-  picked.slice(3, 7).forEach((a) => {
-    out.push(`INSERT OR REPLACE INTO shelf (user_id, article_id, status, updated_at) VALUES (${["u_demo", a.id, "want", now].map(q).join(", ")});`);
-  });
-  out.push("UPDATE shelf SET saved_at = updated_at WHERE status = 'want' AND saved_at IS NULL;");
+  }
+  for (const r of d.ratings) {
+    out.push(
+      `INSERT INTO rating (user_id, post_id, stars, note, created_at, updated_at) VALUES (${[r.user_id, r.post_id, r.stars, r.note, r.created_at, r.created_at].map(q).join(", ")});`,
+    );
+  }
+  for (const f of d.follows)
+    out.push(`INSERT OR IGNORE INTO follow (follower_id, followee_id, created_at) VALUES (${[f.follower_id, f.followee_id, now].map(q).join(", ")});`);
+  for (const c of d.collections) {
+    out.push(
+      `INSERT INTO collection (id, user_id, name, created_at, updated_at) VALUES (${[c.id, c.user_id, c.name, now - 48 * HOUR, now - 48 * HOUR].map(q).join(", ")});`,
+    );
+    c.items.forEach((post_id, i) =>
+      out.push(`INSERT INTO collection_item (collection_id, post_id, added_at) VALUES (${[c.id, post_id, now - (40 - i) * HOUR].map(q).join(", ")});`),
+    );
+  }
   return out.join("\n");
 }

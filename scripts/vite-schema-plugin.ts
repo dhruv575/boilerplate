@@ -42,7 +42,7 @@ export function schemaCanvas(): Plugin {
   };
 
   return {
-    name: "stxcks-schema-canvas",
+    name: "starter-schema-canvas",
     apply: "serve",
     configureServer(server) {
       server.httpServer?.once("close", () => void proxy?.then((p) => p.dispose()));

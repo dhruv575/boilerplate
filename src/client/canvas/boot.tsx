@@ -15,7 +15,7 @@ import { isFixture } from "./fixtures";
 
 function failLoader({ request }: { request: Request }): never {
   const kind = new URL(request.url).searchParams.get("kind");
-  // The message the browser uses for a missing chunk, so RouteError shows "Stxcks was updated".
+  // The message the browser uses for a missing chunk, so RouteError shows "Starter was updated".
   if (kind === "chunk") throw new TypeError("Failed to fetch dynamically imported module: /assets/Article-old.js");
   throw new Error("Canvas fixture: forced route error");
 }

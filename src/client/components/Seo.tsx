@@ -2,13 +2,14 @@
  * Client-side head tags for SPA navigation (React 19 hoists these into <head>).
  * The Worker injects the same tags into the first HTML response (src/server/seo.ts);
  * main.tsx removes those `data-ssr` tags at boot so there's one owner. Keep the
- * title format and index rules in sync with the server.
+ * title format, names and index rules in sync with the server.
  */
-const SITE = "Stxcks";
-const DEFAULT_DESCRIPTION = "Ratings and notes from readers on the best Substack articles. See what's worth reading, then rate it yourself.";
+const SITE = "Starter";
+const TAGLINE = "Share what you make";
+const DEFAULT_DESCRIPTION = "Post what you make, rate what others share, and keep the best in collections.";
 
 export function Seo({ title, description, path, index = true }: { title: string; description?: string; path?: string; index?: boolean }) {
-  const full = title === SITE ? `${SITE} | What's worth reading on Substack` : `${title} | ${SITE}`;
+  const full = title === SITE ? `${SITE} | ${TAGLINE}` : `${title} | ${SITE}`;
   return (
     <>
       <title>{full}</title>

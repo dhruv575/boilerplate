@@ -1,22 +1,21 @@
 /*
- * Per-page Open Graph cards: /og/a/:id.png, /og/p/:slug.png, /og/u/:handle.png (1200x630).
+ * Per-page Open Graph cards: /og/p/:id.png (posts), /og/u/:handle.png (people), 1200x630.
  *
  * Rendered on first request (satori + resvg wasm, og-render.ts) and stored in R2 under a key
  * that includes a hash of the card's data, so a new rating/post/avatar makes a new card and
  * old ones are simply never asked for again. If rendering fails (e.g. the Free plan's CPU
- * limit), the route redirects to a sensible image instead: the article cover, the
- * publication logo, or the default /og.jpg.
+ * limit), the route redirects to the default /og.jpg.
  */
 import { Hono } from "hono";
 
+import { imageUrl } from "./db";
 import type { AppEnv } from "./env";
-import { USER_AGENT } from "./feeds";
-import { articleCard, type El, pubCard, userCard } from "./og-cards";
-import { resizedUrl } from "./routes/images";
+import { type El, postCard, userCard } from "./og-cards";
+import { profileCounts } from "./routes/people";
 
 export const og = new Hono<AppEnv>();
 /** Bump when a card layout changes: every card gets a new R2 key. */
-const LAYOUT = 3;
+const LAYOUT = 4;
 const CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 
 function hash(s: string) {
@@ -25,16 +24,27 @@ function hash(s: string) {
   return (h >>> 0).toString(36);
 }
 
-/** Remote image -> data URI that satori can decode (JPEG via Substack's CDN when possible). */
-async function dataUri(url: string | null | undefined, w: number, h?: number): Promise<string | null> {
-  if (!url?.startsWith("https://")) return null;
-  const sized = resizedUrl(url, w, "jpg", h);
+/** Image -> data URI that satori can decode (JPEG or PNG only; WebP uploads fall back to a generated tone). */
+async function dataUri(env: Env, ref: string | null | undefined): Promise<string | null> {
+  if (!ref) return null;
   try {
-    const res = await fetch(sized, { headers: { "user-agent": USER_AGENT }, signal: AbortSignal.timeout(4000) });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !/^image\/(jpeg|png)/.test(type)) return null;
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    if (bytes.byteLength > 1_500_000) return null;
+    let type = "";
+    let buf: ArrayBuffer;
+    if (ref.startsWith("https://")) {
+      const res = await fetch(ref, { signal: AbortSignal.timeout(4000) });
+      type = res.headers.get("content-type") ?? "";
+      if (!res.ok) return null;
+      buf = await res.arrayBuffer();
+    } else {
+      // Our own R2 objects: avatars/<uid>/<ver> or posts/<id>/<ver>.
+      const key = ref.replace(/^\/api\/avatars\//, "avatars/").replace(/^\/api\/posts\/(\d+)\/image\//, "posts/$1/");
+      const obj = await env.BUCKET.get(key);
+      if (!obj) return null;
+      type = obj.httpMetadata?.contentType ?? "";
+      buf = await obj.arrayBuffer();
+    }
+    if (!/^image\/(jpeg|png)/.test(type) || buf.byteLength > 1_500_000) return null;
+    const bytes = new Uint8Array(buf);
     let bin = "";
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return `data:${type};base64,${btoa(bin)}`;
@@ -53,68 +63,41 @@ type Plan = { key: string; fallback: string; build: () => Promise<El> } | null;
 
 async function plan(env: Env, kind: string, id: string): Promise<Plan> {
   const db = env.DB;
-  if (kind === "a" && /^\d+$/.test(id)) {
-    const a = await db
-      .prepare(
-        `SELECT a.id, a.title, a.cover_url, p.name AS pub, p.image AS logo,
-                CASE WHEN a.rating_count > 0 THEN a.rating_sum * 1.0 / a.rating_count END AS avg,
-                a.rating_count AS n
-         FROM article a JOIN publication p ON p.id = a.publication_id WHERE a.id = ?`,
-      )
-      .bind(Number(id))
-      .first<{ id: number; title: string; cover_url: string | null; pub: string; logo: string | null; avg: number | null; n: number }>();
-    if (!a) return null;
-    return {
-      key: `og/v${LAYOUT}/a/${a.id}-${hash(JSON.stringify([a.title, a.cover_url, a.n, a.avg?.toFixed(1)]))}.png`,
-      fallback: a.cover_url ? `/api/img/${a.id}?w=1456` : "/og.jpg",
-      build: async () => {
-        const [cover, pubLogo] = await Promise.all([dataUri(a.cover_url, 500, 630), dataUri(a.logo, 72, 72)]);
-        return articleCard({ title: a.title, publication: a.pub, pubLogo, cover, avg: a.avg, count: a.n });
-      },
-    };
-  }
-  if (kind === "p") {
+  const site = env.APP_NAME || "Starter";
+  if (kind === "p" && /^\d+$/.test(id)) {
     const p = await db
       .prepare(
-        `SELECT p.id, p.name, p.category, p.image, p.article_count AS n, p.last_published_at AS latest
-         FROM publication p WHERE p.slug = ?`,
+        `SELECT p.id, p.title, p.image_key, u.name AS author, u.image AS avatar,
+                CASE WHEN p.rating_count > 0 THEN p.rating_sum * 1.0 / p.rating_count END AS avg, p.rating_count AS n
+         FROM post p JOIN "user" u ON u.id = p.user_id WHERE p.id = ?`,
       )
-      .bind(id)
-      .first<{ id: number; name: string; category: string; image: string | null; n: number; latest: number | null }>();
+      .bind(Number(id))
+      .first<{ id: number; title: string; image_key: string | null; author: string; avatar: string | null; avg: number | null; n: number }>();
     if (!p) return null;
     return {
-      key: `og/v${LAYOUT}/p/${id}-${hash(JSON.stringify([p.name, p.image, p.n, p.latest]))}.png`,
-      fallback: p.image?.startsWith("https://") ? p.image : "/og.jpg",
+      key: `og/v${LAYOUT}/p/${p.id}-${hash(JSON.stringify([site, p.title, p.image_key, p.author, p.avatar, p.n, p.avg?.toFixed(1)]))}.png`,
+      fallback: "/og.jpg",
       build: async () => {
-        const { results } = await db
-          .prepare(`SELECT cover_url FROM article WHERE publication_id = ? AND cover_url IS NOT NULL ORDER BY published_at DESC LIMIT 3`)
-          .bind(p.id)
-          .all<{ cover_url: string }>();
-        const [logo, ...covers] = await Promise.all([dataUri(p.image, 224, 224), ...results.map((r) => dataUri(r.cover_url, 688, 344))]);
-        return pubCard({ name: p.name, category: p.category, logo, posts: p.n, covers });
+        const [image, avatar] = await Promise.all([dataUri(env, imageUrl(p.image_key)), dataUri(env, p.avatar)]);
+        return postCard({ site, title: p.title, author: p.author, avatar, image, avg: p.avg, count: p.n });
       },
     };
   }
   if (kind === "u") {
-    const u = await db
-      .prepare(
-        `SELECT u.id, u.name, u.handle, u.image,
-                (SELECT count(*) FROM rating r WHERE r.user_id = u.id) AS ratings,
-                (SELECT count(*) FROM rating r WHERE r.user_id = u.id AND r.note IS NOT NULL AND r.note != '') AS notes,
-                (SELECT count(*) FROM follow f WHERE f.user_id = u.id) AS following
-         FROM "user" u WHERE u.handle = ?`,
-      )
-      .bind(id.toLowerCase())
-      .first<{ id: string; name: string; handle: string; image: string | null; ratings: number; notes: number; following: number }>();
+    const u = await db.prepare(`SELECT id, name, handle, image FROM "user" WHERE handle = ?`).bind(id.toLowerCase()).first<{
+      id: string;
+      name: string;
+      handle: string;
+      image: string | null;
+    }>();
     if (!u) return null;
+    const c = await profileCounts(db, u.id);
     return {
-      key: `og/v${LAYOUT}/u/${u.handle}-${hash(JSON.stringify([u.name, u.image, u.ratings, u.notes, u.following]))}.png`,
+      key: `og/v${LAYOUT}/u/${u.handle}-${hash(JSON.stringify([site, u.name, u.image, c.posts, c.ratings, c.followers]))}.png`,
       fallback: "/og.jpg",
       build: async () => {
-        // Avatars are stored as WebP in R2, which satori can't decode: OAuth (https) images
-        // are fetched as JPEG; uploaded avatars use the initials disc.
-        const avatar = await dataUri(u.image, 336, 336);
-        return userCard({ name: u.name, handle: u.handle, avatar, ratings: u.ratings, notes: u.notes, following: u.following });
+        const avatar = await dataUri(env, u.image);
+        return userCard({ site, name: u.name, handle: u.handle, avatar, posts: c.posts, ratings: c.ratings, followers: c.followers });
       },
     };
   }

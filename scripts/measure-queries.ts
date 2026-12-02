@@ -2,13 +2,12 @@
 /**
  * bun scripts/measure-queries.ts [--json out.json] [--explain]
  *
- * Measures D1 work per endpoint against the LOCAL database (run `bun run seed` first for
- * realistic numbers). Calls the Worker in-process and wraps the D1 binding to record, for every
+ * Measures D1 work per endpoint against the LOCAL database (run `bun run setup` first). Calls the Worker in-process and wraps the D1 binding to record, for every
  * statement: rows read (meta.rows_read, what D1 bills on), rows written and time. With
  * --explain it also prints EXPLAIN QUERY PLAN for each distinct statement.
- * See .agents/skills/optimizing-queries/SKILL.md and docs/audit/queries.md.
+ * See .agents/skills/optimizing-queries/SKILL.md.
  */
-import { DB, call, cookie, dispose, endpoints, probe, rawDb, type Stat } from "./lib/probe";
+import { call, cookie, dispose, endpoints, probe, rawDb, type Stat } from "./lib/probe";
 
 const detailAt = process.argv.indexOf("--detail");
 const detail = detailAt > 0 ? process.argv[detailAt + 1] : "";
@@ -50,20 +49,6 @@ for (const [name, path, auth] of endpoints) {
     top: [...stats].sort((a, b) => b.rowsRead - a.rowsRead).slice(0, 3),
   });
 }
-
-// The cron's selection query (the feed fetches themselves are network-bound).
-probe.log = [];
-await DB.prepare(`SELECT id, url FROM publication ORDER BY coalesce(last_polled_at, 0) ASC LIMIT ?`).bind(45).all();
-results.push({
-  name: "Cron: pick stalest 45",
-  path: "(cron)",
-  status: 0,
-  queries: 1,
-  rowsRead: probe.log[0].rowsRead,
-  rowsWritten: 0,
-  ms: probe.log[0].ms,
-  top: probe.log,
-});
 
 const pad = (s: string | number, n: number) => String(s).padEnd(n);
 console.log(`${pad("Endpoint", 30)}${pad("status", 7)}${pad("queries", 8)}${pad("rows read", 11)}${pad("written", 8)}ms`);

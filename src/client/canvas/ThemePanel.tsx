@@ -5,7 +5,7 @@
 import { type CSSProperties, useState } from "react";
 
 import { Button, cx } from "../ui/primitives";
-import { PillTabs, Segmented } from "../ui/tabs";
+import { Segmented } from "../ui/tabs";
 import { TextInput } from "../ui/text-input";
 import type { Scheme } from "./channel";
 import { contrastChecks } from "./contrast";
@@ -155,11 +155,10 @@ export function ThemePanel({ theme }: { theme: CanvasTheme }) {
           <h2 id="tp-type" className="text-15 font-semibold">
             Type
           </h2>
-          <PillTabs<FontKey>
+          <Segmented<FontKey>
             label="Font family"
-            className="flex-wrap"
             value={t.font}
-            onChange={(v) => theme.setTokens((x) => ({ ...x, font: v }))}
+            onChange={(v) => v && theme.setTokens((x) => ({ ...x, font: v }))}
             options={(Object.keys(FONTS) as FontKey[]).map((k) => ({ value: k, label: FONTS[k].label }))}
           />
           {previewOnly && <p className="text-12_5 text-muted">Google font: preview only. Add its stylesheet to index.html before saving it.</p>}

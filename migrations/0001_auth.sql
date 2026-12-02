@@ -1,5 +1,5 @@
 -- Better Auth core schema (equivalent to `npx auth@latest generate` for SQLite),
--- plus a public `handle` column used for /u/:handle.
+-- plus the public profile columns: `handle` (/u/:handle) and `bio`.
 CREATE TABLE "user" (
   "id" TEXT PRIMARY KEY NOT NULL,
   "name" TEXT NOT NULL,
@@ -7,6 +7,7 @@ CREATE TABLE "user" (
   "emailVerified" INTEGER NOT NULL DEFAULT 0,
   "image" TEXT,
   "handle" TEXT UNIQUE,
+  "bio" TEXT CHECK ("bio" IS NULL OR length("bio") <= 160),
   "createdAt" DATE NOT NULL,
   "updatedAt" DATE NOT NULL
 );

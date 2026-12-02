@@ -1,6 +1,6 @@
 import { ancestors, attr, attrString, classVisitor, elName, isClient, isFn, isPage, isUiFile, jsxText, msg, norm, splitVariant, strings } from "./util.js";
 
-const SUCCESS = /^(saved|rated|added|signed (in|up|out)|followed|unfollowed|updated|done|success|created|removed|deleted|welcome|publication added|thanks)\b/i;
+const SUCCESS = /^(saved|rated|added|signed (in|up|out)|followed|unfollowed|updated|done|success|created|removed|deleted|welcome|post published|thanks)\b/i;
 /** web-responsiveness toasts / ui U25 / mobile-web M21: no toast for a result already visible. */
 export const noVisibleSuccessToast = {
   meta: { type: "problem", docs: { description: "No success toasts for visible results" } },
@@ -61,10 +61,10 @@ export const imgReserveSize = {
 
 /** web-responsiveness R8: detail links prefetch on intent. */
 export const prefetchLinks = {
-  meta: { type: "problem", docs: { description: "Article/publication links use prefetching links" } },
+  meta: { type: "problem", docs: { description: "Post/collection links use prefetching links" } },
   create(context) {
     const f = norm(context.filename);
-    if (!isClient(f) || /components\/articles\.tsx$/.test(f)) return {};
+    if (!isClient(f) || /components\/(articles|posts)\.tsx$/.test(f)) return {};
     return {
       JSXOpeningElement(node) {
         if (elName(node) !== "Link") return;
@@ -76,13 +76,13 @@ export const prefetchLinks = {
             : to.value.expression && to.value.expression.type === "TemplateLiteral"
               ? to.value.expression.quasis[0].value.cooked
               : "";
-        if (/^\/(a|p)\//.test(head))
+        if (/^\/(p|l)\//.test(head))
           context.report({
             node,
             message: msg(
               `<Link to="${head}..."> to a detail page does not prefetch.`,
-              "Article and publication links warm their data and route chunk on hover/focus/touch so the next screen is instant.",
-              "use ArticleLink / PubLink / PrefetchLink from components/articles.",
+              "Post and collection links warm their data and route chunk on hover/focus/touch so the next screen is instant.",
+              "use PostLink / PrefetchLink from components/posts.",
               "web-responsiveness",
               "R8",
             ),

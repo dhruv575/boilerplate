@@ -1,8 +1,8 @@
 import { useState } from "react";
 
 /**
- * Signature detail: articles without an image get a generated cover — one flat shape
- * on one flat color, derived from the publication name so it's stable per publication.
+ * Signature detail: posts without an image get a generated cover: one flat shape on one
+ * flat color, derived from a seed (the post title) so it's stable.
  */
 
 const PALETTES: [string, string][] = [
@@ -19,13 +19,6 @@ const PALETTES: [string, string][] = [
   ["#e9e4f2", "#2d3a8c"],
   ["#24323f", "#9cc5a1"],
 ];
-
-/** Must match WIDTHS in src/server/routes/images.ts. */
-const WIDTHS = [160, 320, 640, 960, 1456];
-const fallbackWidth = (sizes: string, w?: number) => {
-  const px = w ?? Number(/(\d+)px\s*$/.exec(sizes)?.[1] ?? 320);
-  return WIDTHS.find((x) => x >= px * 2) ?? 1456;
-};
 
 export function hash(s: string) {
   let h = 2166136261;
@@ -92,23 +85,20 @@ export function GeneratedCover({ seed, className = "" }: { seed: string; classNa
   );
 }
 
-/** Article/publication image with a generated fallback (also used when the image fails). */
+/** Post image with a generated fallback (also used when the image fails). */
 export function Cover({
   src,
   seed,
   className = "",
   alt = "",
   priority = false,
-  sizes = "160px",
-  width,
+  sizes: _sizes = "160px",
   zoom = false,
 }: {
   /** Scale up slightly on hover of the nearest `group` (category tiles). */
   zoom?: boolean;
-  /** CSS `sizes` for the rendered width; the browser picks from WIDTHS via srcset. */
+  /** CSS `sizes` for the rendered width (kept for callers; uploads are served at one size). */
   sizes?: string;
-  /** @deprecated use sizes */
-  width?: number;
   /** The page's LCP image: load eagerly at high priority. Everything else is lazy. */
   priority?: boolean;
   src: string | null | undefined;
@@ -117,7 +107,6 @@ export function Cover({
   alt?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const proxied = !!src?.startsWith("/api/img/");
   return (
     <div
       data-cover
@@ -125,20 +114,12 @@ export function Cover({
     >
       {src && !failed ? (
         <img
-          src={proxied ? `${src}?w=${fallbackWidth(sizes, width)}` : src}
-          srcSet={proxied ? WIDTHS.map((w) => `${src}?w=${w} ${w}w`).join(", ") : undefined}
-          sizes={proxied ? sizes : undefined}
+          src={src}
           alt={alt}
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding={priority ? "sync" : "async"}
           onError={() => setFailed(true)}
-          // Some feeds ship slivers/spacers (e.g. 160x7) as the cover: treat as missing.
-          onLoad={(e) => {
-            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-            // With srcset the natural size is density-corrected (a cached 1456w candidate in a 28px slot reads as 28px wide), so only the shape counts there.
-            if ((!proxied && (w < 24 || h < 24)) || w / h > 6 || h / w > 6) setFailed(true);
-          }}
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (

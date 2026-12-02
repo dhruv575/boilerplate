@@ -1,5 +1,5 @@
 /*
- * Stxcks UI primitives. Behavior comes from Vercel's UI SDK (@ui-sdk/react, pinned
+ * UI primitives. Behavior comes from Vercel's UI SDK (@ui-sdk/react, pinned
  * beta); the look comes from our tokens. Pages import from here, never from
  * @ui-sdk directly, so swapping a primitive touches one file.
  */
@@ -15,10 +15,11 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /** `danger`: the secondary outline in danger ink, for a confirm-to-remove state. */
 /** `quiet`: a muted text action (no box), e.g. "Edit note", "I'll do this later". `quiet-danger`: same, turning danger on hover ("Remove rating"). */
-type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger" | "quiet" | "quiet-danger";
+/** `row`: a full-width list row control (settings rows, collection picker). */
+type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger" | "quiet" | "quiet-danger" | "row";
 /** `sheet`: the equal-width footer pair of a card sheet (Cosign: 52px, 14px radius, not a pill). */
 /** `form`: full-width drawer submit (pill on phones). `hero`: onboarding step CTA. `action`: one button in the article action row (44px, tight padding). `icon`: square icon-only button in an action row. */
-type Size = "sm" | "md" | "lg" | "sheet" | "form" | "hero" | "action" | "icon" | "inline";
+type Size = "sm" | "md" | "lg" | "sheet" | "form" | "hero" | "action" | "icon" | "inline" | "row";
 
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-fg text-bg hover:opacity-90",
@@ -28,6 +29,7 @@ const VARIANTS: Record<Variant, string> = {
   danger: "border border-line-strong text-danger hover:bg-surface-subtle",
   quiet: "text-muted hover:text-fg",
   "quiet-danger": "text-muted hover:text-danger",
+  row: "text-fg hover:bg-surface-subtle",
 };
 const SIZES: Record<Size, string> = {
   sm: "font-medium h-30px px-3 text-13 rounded-md max-md:min-h-tap max-md:h-auto",
@@ -40,6 +42,8 @@ const SIZES: Record<Size, string> = {
   icon: "font-medium size-tap p-0 rounded-md",
   /** Text-sized action with a 44px touch lane on phones (pair with `quiet`). */
   inline: "min-h-tap px-1 text-13 rounded-sm md:min-h-8",
+  /** List row: 52px tall, content starts at the left edge. */
+  row: "min-h-52px px-2 gap-3 text-15 rounded-md justify-start",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size }>(function Button(

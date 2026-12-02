@@ -1,106 +1,109 @@
-import type { ArticleCard, PublicationSummary, ShelfStatus } from "../shared/types";
+import type { Author, CollectionSummary, PostCard } from "../shared/types";
 
 /**
- * One SELECT shape for every article list so cards look the same everywhere.
+ * One SELECT shape for every list of posts so cards look the same everywhere.
  * Bind the viewer's user id (or "") as the first parameter.
  */
-export const ARTICLE_SELECT = `
-  SELECT a.id, a.title, a.subtitle, a.excerpt, a.url, a.author, a.published_at,
-         a.cover_url, a.cover_key,
-         p.id AS pub_id, p.slug AS pub_slug, p.name AS pub_name, p.category AS pub_category, p.image AS pub_image,
-         -- Denormalized by triggers (migrations/0005_counters.sql): no per-row rating scans.
-         CASE WHEN a.rating_count > 0 THEN a.rating_sum * 1.0 / a.rating_count END AS avg,
-         a.rating_count AS rating_count,
-         s.status AS my_status,
-         s.saved_at IS NOT NULL AS my_saved,
+export const POST_SELECT = `
+  SELECT p.id, p.title, substr(p.body, 1, 240) AS body_head, p.image_key, p.created_at,
+         u.name AS author_name, u.handle AS author_handle, u.image AS author_image,
+         -- Denormalized by triggers (migrations/0002_app.sql): no per-row rating scans.
+         CASE WHEN p.rating_count > 0 THEN p.rating_sum * 1.0 / p.rating_count END AS avg,
+         p.rating_count AS rating_count,
          mr.stars AS my_stars
-  FROM article a
-  JOIN publication p ON p.id = a.publication_id
-  LEFT JOIN shelf s ON s.article_id = a.id AND s.user_id = ?1
-  LEFT JOIN rating mr ON mr.article_id = a.id AND mr.user_id = ?1
+  FROM post p
+  JOIN "user" u ON u.id = p.user_id
+  LEFT JOIN rating mr ON mr.post_id = p.id AND mr.user_id = ?1
 `;
 
-export interface ArticleRow {
+export interface PostRow {
   id: number;
   title: string;
-  subtitle: string | null;
-  excerpt: string | null;
-  url: string;
-  author: string | null;
-  published_at: number;
-  cover_url: string | null;
-  cover_key: string | null;
-  pub_id: number;
-  pub_slug: string;
-  pub_name: string;
-  pub_category: string;
-  pub_image: string | null;
+  body_head: string;
+  image_key: string | null;
+  created_at: number;
+  author_name: string;
+  author_handle: string | null;
+  author_image: string | null;
   avg: number | null;
   rating_count: number;
-  my_status: ShelfStatus | null;
-  my_saved: number | null;
   my_stars: number | null;
 }
 
-export function toCard(r: ArticleRow): ArticleCard {
+export const excerpt = (body: string, n = 200) => {
+  const flat = body.replace(/\s+/g, " ").trim();
+  return flat.length > n ? `${flat.slice(0, n - 1).trimEnd()}…` : flat;
+};
+
+/** posts/<id>/<ver> -> the public URL that serves it. */
+export const imageUrl = (key: string | null) => (key ? `/api/${key.replace(/^posts\/(\d+)\/(\w+)$/, "posts/$1/image/$2")}` : null);
+
+export function toCard(r: PostRow): PostCard {
   return {
     id: r.id,
     title: r.title,
-    subtitle: r.subtitle,
-    excerpt: r.excerpt,
-    url: r.url,
-    author: r.author,
-    publishedAt: r.published_at,
-    cover: r.cover_url ? `/api/img/${r.id}` : null,
-    publication: {
-      id: r.pub_id,
-      slug: r.pub_slug,
-      name: r.pub_name,
-      category: r.pub_category,
-      image: r.pub_image,
-    },
+    excerpt: excerpt(r.body_head ?? ""),
+    image: imageUrl(r.image_key),
+    createdAt: r.created_at,
+    author: { name: r.author_name, handle: r.author_handle, image: r.author_image },
     avg: r.avg, // full precision: views round for display; optimistic updates stay exact
     ratingCount: r.rating_count ?? 0,
-    myStatus: r.my_status ?? null,
-    saved: !!r.my_saved,
     myStars: r.my_stars ?? null,
   };
 }
 
-export async function articles(db: D1Database, userId: string | undefined, tail: string, ...params: unknown[]) {
+export async function posts(db: D1Database, userId: string | undefined, tail: string, ...params: unknown[]) {
   const { results } = await db
-    .prepare(`${ARTICLE_SELECT} ${tail}`)
+    .prepare(`${POST_SELECT} ${tail}`)
     .bind(userId ?? "", ...params)
-    .all<ArticleRow>();
+    .all<PostRow>();
   return results.map(toCard);
 }
 
-export interface PubRow {
+export const COLLECTION_SELECT = `
+  SELECT c.id, c.name, c.item_count, c.updated_at, u.name AS owner_name, u.handle AS owner_handle, u.image AS owner_image,
+         (SELECT group_concat(coalesce(top.image_key, ''), '|') FROM (
+            SELECT cp.image_key FROM collection_item ci JOIN post cp ON cp.id = ci.post_id
+            WHERE ci.collection_id = c.id ORDER BY ci.added_at DESC LIMIT 3) top) AS covers
+  FROM collection c JOIN "user" u ON u.id = c.user_id
+`;
+
+export interface CollectionRow {
   id: number;
-  slug: string;
   name: string;
-  category: string;
-  image: string | null;
+  item_count: number;
+  updated_at: number;
+  owner_name: string;
+  owner_handle: string | null;
+  owner_image: string | null;
+  covers: string | null;
 }
 
-export const toPub = (r: PubRow): PublicationSummary => ({
+export const toCollection = (r: CollectionRow): CollectionSummary => ({
   id: r.id,
-  slug: r.slug,
   name: r.name,
-  category: r.category,
-  image: r.image,
+  itemCount: r.item_count,
+  updatedAt: r.updated_at,
+  owner: { name: r.owner_name, handle: r.owner_handle, image: r.owner_image } satisfies Author,
+  covers: r.covers ? r.covers.split("|").map((k) => imageUrl(k || null)) : [],
 });
 
-export async function shelfCounts(db: D1Database, userId: string) {
+export async function collections(db: D1Database, tail: string, ...params: unknown[]) {
   const { results } = await db
-    .prepare(`SELECT status, count(*) AS n, sum(saved_at IS NOT NULL) AS saved FROM shelf WHERE user_id = ? GROUP BY status`)
-    .bind(userId)
-    .all<{ status: ShelfStatus; n: number; saved: number }>();
-  // "want" is the Saved shelf: every saved row, read or not (migrations/0007_saved.sql).
-  const counts = { want: 0, read: 0, shelved: 0 };
-  for (const r of results) {
-    if (r.status !== "want") counts[r.status] = r.n;
-    counts.want += r.saved ?? 0;
-  }
-  return counts;
+    .prepare(`${COLLECTION_SELECT} ${tail}`)
+    .bind(...params)
+    .all<CollectionRow>();
+  return results.map(toCollection);
 }
+
+/** Normalize user text: trim, collapse runs of spaces (keeps newlines when `multiline`). */
+export const clean = (v: unknown, multiline = false) =>
+  typeof v === "string"
+    ? multiline
+      ? v
+          .replace(/\r\n?/g, "\n")
+          .replace(/[ \t]+/g, " ")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim()
+      : v.trim().replace(/\s+/g, " ")
+    : "";

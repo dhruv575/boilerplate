@@ -8,24 +8,18 @@ import { recoverChunk } from "../lib/version-skew";
 import { Avatar, cx, Icon } from "../ui/primitives";
 import { SkeletonTheme } from "../ui/skeleton";
 import { Toaster } from "../ui/Toaster";
-import { Badge, useFriendBadge } from "./friends";
+import { UiContext } from "./actions";
 
 // Sheets (UI SDK Dialog/Drawer + Better Auth) load on first use, warmed on intent.
 const loadSheets = () => import("./sheets").catch(recoverChunk<typeof import("./sheets")>);
 const SignInSheet = lazy(() => loadSheets().then((m) => ({ default: m.SignInSheet })));
-const AddPublicationSheet = lazy(() => loadSheets().then((m) => ({ default: m.AddPublicationSheet })));
-
-import { UiContext } from "./shelf";
+const SaveSheet = lazy(() => import("./save-sheet").catch(recoverChunk<typeof import("./save-sheet")>).then((m) => ({ default: m.SaveSheet })));
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2 text-17 font-semibold tracking-n030" aria-label="Stxcks home">
-      <span aria-hidden="true" className="grid size-18px grid-rows-3 gap-2px">
-        <b className="rounded-r1_5 bg-fg" />
-        <b className="w-3/4 rounded-r1_5 bg-fg" />
-        <b className="w-1/2 rounded-r1_5 bg-fg" />
-      </span>
-      Stxcks
+    <Link to="/" className="flex items-center gap-2 text-17 font-semibold tracking-n030" aria-label="Starter home">
+      <span aria-hidden="true" className="size-18px rounded-full bg-fg" />
+      Starter
     </Link>
   );
 }
@@ -120,7 +114,7 @@ function SearchBox({ className, autoFocus = false }: { className?: string; autoF
           window.clearTimeout(timer.current);
           timer.current = window.setTimeout(() => go(v.trim(), onSearch), 180);
         }}
-        placeholder="Search articles, writers, publications"
+        placeholder="Search posts and people"
         aria-label="Search"
         className="h-full min-w-0 flex-1 bg-transparent text-14 text-fg outline-none placeholder:text-muted max-md:text-16 [&::-webkit-search-cancel-button]:hidden"
       />
@@ -173,7 +167,6 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
   const { user } = useSession();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
-  const friendBadge = useFriendBadge();
   return (
     <div className="relative flex items-center gap-1">
       {/* oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
@@ -190,7 +183,6 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
           {/* oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
           <button type="button" className="press relative rounded-full" aria-label="Account" aria-expanded={open} onClick={() => setOpen(!open)}>
             <Avatar name={user.name} src={user.image} />
-            <Badge n={friendBadge} className="absolute -top-1.5 -right-2" />
           </button>
           {open && (
             // oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- delegation only, to close the menu after an item (a real link/button with its own keyboard handling) is chosen.
@@ -203,14 +195,11 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
                   Public profile
                 </Link>
               )}
-              <Link to="/friends" className="flex items-center justify-between rounded-sm px-3 py-2 hover:bg-surface">
-                Friends <Badge n={friendBadge} />
-              </Link>
               <Link to="/account/edit" className="block rounded-sm px-3 py-2 hover:bg-surface">
                 Edit profile
               </Link>
-              <Link to="/me" className="block rounded-sm px-3 py-2 hover:bg-surface">
-                Shelves
+              <Link to="/new" className="block rounded-sm px-3 py-2 hover:bg-surface">
+                New post
               </Link>
               {/* oxlint-disable-next-line stxcks/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
               <button type="button" onClick={() => void signOut()} className="block w-full rounded-sm px-3 py-2 text-left hover:bg-surface">
@@ -236,7 +225,6 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
 }
 
 function TabBar() {
-  const friendBadge = useFriendBadge();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Native tab bars: tapping the tab you're on scrolls it back to the top.
@@ -264,15 +252,12 @@ function TabBar() {
         <Icon name="search" />
         Search
       </NavLink>
-      <NavLink to="/me" className={item} onClick={retap("/me")}>
-        <Icon name="shelf" />
-        Shelves
+      <NavLink to="/new" className={item}>
+        <Icon name="plus" />
+        New
       </NavLink>
       <NavLink to="/account" className={item} onClick={retap("/account")}>
-        <span className="relative">
-          <Icon name="me" />
-          <Badge n={friendBadge} className="absolute -top-1 -right-2.5" />
-        </span>
+        <Icon name="me" />
         Me
       </NavLink>
     </nav>
@@ -285,20 +270,15 @@ export function Layout() {
   const onSearchPage = layoutPath === "/search";
   const mobile = useIsMobile();
   const [signIn, setSignInState] = useState(false);
-  const [addPub, setAddPubState] = useState(false);
+  const [save, setSaveState] = useState<{ postId: number; title: string } | null>(null);
+  const [saveOpen, setSaveOpen] = useState(false);
   // Keep a sheet mounted after first open so its exit animation can run.
   const [signInMounted, setSignInMounted] = useState(false);
-  const [addPubMounted, setAddPubMounted] = useState(false);
+
   const setSignIn = useCallback((o: boolean) => {
     if (o) setSignInMounted(true);
     setSignInState(o);
   }, []);
-  const setAddPub = useCallback((o: boolean) => {
-    if (o) setAddPubMounted(true);
-    setAddPubState(o);
-  }, []);
-
-  const focused = useLocation().pathname.startsWith("/welcome");
   const [signInReason, setSignInReason] = useState<string | undefined>();
   const requireSignIn = useCallback(
     (reason?: string) => {
@@ -310,8 +290,15 @@ export function Layout() {
     [user, setSignIn],
   );
   const ui = useMemo(
-    () => ({ requireSignIn, openAddPublication: () => (requireSignIn("Sign up to add a publication") ? setAddPub(true) : undefined) }),
-    [requireSignIn, setAddPub],
+    () => ({
+      requireSignIn,
+      openSave: (postId: number, title: string) => {
+        if (!requireSignIn("Sign up to save posts")) return;
+        setSaveState({ postId, title });
+        setSaveOpen(true);
+      },
+    }),
+    [requireSignIn],
   );
 
   return (
@@ -324,11 +311,8 @@ export function Layout() {
               <NavLink to="/" end className={pill}>
                 Discover
               </NavLink>
-              <NavLink to="/me" className={pill}>
-                Shelves
-              </NavLink>
-              <NavLink to="/following" className={pill}>
-                Following
+              <NavLink to="/new" className={pill}>
+                New post
               </NavLink>
             </nav>
             {/* Desktop: landing on /search (typed URL, Back) puts the caret in the header box. */}
@@ -345,16 +329,15 @@ export function Layout() {
             never env(safe-area-inset-bottom): Chrome on iOS flips that inset between 0 and 34px as its bottom
             toolbar shows and hides at the end of the page, which changed the document height there and made
             the page jump (mobile-web skill, "Static document height"). */}
-        <main className={focused ? "" : "pb-tabbar-clear md:pb-10"}>
+        <main className="pb-tabbar-clear md:pb-10">
           <Outlet />
         </main>
-        {/* Onboarding is a focused, full-screen flow on phones. */}
-        {!focused && <TabBar />}
+        <TabBar />
         <SearchFocusProxy />
         <Toaster />
         <Suspense fallback={null}>
           {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}
-          {(addPub || addPubMounted) && <AddPublicationSheet open={addPub} onOpenChange={setAddPub} />}
+          {save && <SaveSheet open={saveOpen} onOpenChange={setSaveOpen} postId={save.postId} title={save.title} />}
         </Suspense>
         <ScrollRestoration />
       </SkeletonTheme>

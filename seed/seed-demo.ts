@@ -1,37 +1,26 @@
 #!/usr/bin/env bun
 /**
- * bun run seed:demo — demo state in the LOCAL D1 database (never remote).
+ * bun run seed:demo — demo people, posts, ratings, follows and collections in the LOCAL D1
+ * database (never remote), then the trending scores the cron would compute.
  *
- * - If the real catalog is loaded (`bun run seed`), keep it, and add demo readers who
- *   follow well-known real publications and rate their recent posts.
- * - Otherwise load the small offline fixture (10 fictional publications, 60 articles).
- *
- * Either way: sign in with demo@stxcks.local / stxcks-demo
- * Force the fixture with: bun run seed:demo -- --fixture
+ * Sign in with demo@example.com / starter-demo
  */
-import { demoSql, REAL_POPULAR, realDemoSql } from "./demo-data";
-import { query, wrangler } from "./wrangler";
+import { demoSql } from "./demo-data";
+import { wrangler } from "./wrangler";
 
 wrangler(["d1", "migrations", "apply", "DB", "--local"]);
 
-const [{ n: realPubs }] = query<{ n: number }>(`SELECT count(*) AS n FROM publication WHERE url NOT LIKE '%.example.com'`);
-const useReal = realPubs >= 50 && !process.argv.includes("--fixture");
-
-let sql: string;
-if (useReal) {
-  const slugs = REAL_POPULAR.map((s) => `'${s}'`).join(",");
-  const since = Date.now() - 21 * 24 * 3600 * 1000;
-  const recent = query<{ id: number; slug: string }>(
-    `SELECT a.id, p.slug FROM article a JOIN publication p ON p.id = a.publication_id WHERE p.slug IN (${slugs}) AND a.cover_url IS NOT NULL AND a.published_at >= ${since} ORDER BY a.published_at DESC LIMIT 200`,
-  );
-  sql = realDemoSql(recent);
-  console.log(`Real catalog found (${realPubs} publications). Demo readers will rate ${Math.min(recent.length, REAL_POPULAR.length * 2)} recent real posts.`);
-} else {
-  sql = demoSql();
-  console.log("No real catalog loaded; using the offline fixture. Run `bun run seed` first for real data.");
-}
-
 const file = "seed/.generated/demo.sql";
-await Bun.write(file, sql); // creates the directory
+await Bun.write(file, demoSql()); // creates the directory
 wrangler(["d1", "execute", "DB", "--local", "--file", file, "--yes"]);
-console.log("\nDemo data loaded. Sign in with demo@stxcks.local / stxcks-demo");
+// Same scoring as src/server/cron.ts (recomputeTrending), so Discover's trending rail is real.
+const now = Date.now();
+wrangler([
+  "d1",
+  "execute",
+  "DB",
+  "--local",
+  "--command",
+  `UPDATE post SET trending = t.score FROM (SELECT post_id, sum((stars - 2.5) * pow(0.5, (${now} - created_at) * 1.0 / 86400000)) + 0.001 * count(*) AS score FROM rating WHERE created_at >= ${now - 7 * 86400000} GROUP BY post_id) t WHERE t.post_id = post.id AND t.score > 0`,
+]);
+console.log("\nDemo data loaded. Sign in with demo@example.com / starter-demo");

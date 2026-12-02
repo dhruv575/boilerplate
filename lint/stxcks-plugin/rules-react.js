@@ -125,7 +125,7 @@ export const noNumericAnd = {
   },
 };
 
-const ARTICLE_ONLY = /src\/client\/(ui\/motion\.tsx|pages\/Article\.tsx)$/;
+const ARTICLE_ONLY = /src\/client\/(ui\/motion\.tsx|pages\/(Article|Post)\.tsx)$/;
 /** react-design D8: specific entry imports; heavy libraries out of shared chrome. */
 export const specificImports = {
   meta: { type: "problem", docs: { description: "Specific entries, no heavy libs in chrome" } },

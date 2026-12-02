@@ -1,33 +1,22 @@
 [
   {
-    "table": "publication",
-    "match": "SELECT category AS name, count(*) AS count FROM publication GROUP BY category",
-    "reason": "~1k publications, covering index, once per Discover; inside its budget (Q1)."
+    "table": "user",
+    "match": "WHERE u.handle IS NOT NULL AND (u.name LIKE ?2 OR u.handle LIKE ?2)",
+    "reason": "People search LIKE over the user table; small in a new app. Move to FTS5 past ~10k people (optimizing-queries)."
   },
   {
-    "table": "rating",
-    "match": "count(DISTINCT user_id) AS readers, sum(created_at >= ?1) AS today FROM rating",
-    "reason": "Discover activity strip; rating is small today. Move to counter rows past ~50k ratings (docs/audit/queries.md follow-ups)."
-  },
-  {
-    "table": "publication",
-    "match": "WHERE p.name LIKE ?1 OR p.author LIKE ?1 OR p.slug LIKE ?1",
-    "reason": "LIKE over ~1k publications is fine (Q17: small table, said so)."
+    "table": "post",
+    "match": "FROM post p WHERE (length(p.body) >= 80 OR p.rating_count > 0)",
+    "reason": "Sitemap and home-page indexability filter; cached 1h. Add an indexable flag column + partial index when posts grow."
   },
   {
     "table": "user",
-    "match": "FROM \"user\" u WHERE u.handle IS NOT NULL AND (u.name LIKE ?1 OR u.handle LIKE ?1)",
-    "reason": "People search LIKE over readers; small today. Move to FTS5 past ~10k readers (docs/audit/queries.md follow-ups)."
+    "match": "FROM \"user\" u WHERE u.handle IS NOT NULL AND EXISTS (SELECT 1 FROM post p WHERE p.user_id = u.id)",
+    "reason": "Sitemap user family, cached 1h; people are few in a new app."
   },
   {
-    "table": "publication",
-    "match": "FROM publication p WHERE p.article_count > 0",
-    "reason": "Sitemaps: ~1k publications, cached 1h (Q19); OFFSET pages over the small indexable set (Q11 exception)."
-  },
-  { "table": "article", "match": "FROM article a WHERE a.rating_count > 0", "reason": "Partial index article_rated_idx: only rated articles (Q10)." },
-  {
-    "table": "user",
-    "match": "FROM \"user\" u WHERE u.handle IS NOT NULL AND (SELECT COUNT(*) FROM rating r WHERE r.user_id = u.id) >= 3",
-    "reason": "Sitemap user count, cached 1h; readers are few. Follow-up: a rating_count column + partial index when readers grow."
+    "table": "collection",
+    "match": "FROM collection c WHERE c.item_count >= 3",
+    "reason": "Sitemap collection family, cached 1h; collections are few in a new app."
   }
 ]

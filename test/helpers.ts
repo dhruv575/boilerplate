@@ -26,7 +26,7 @@ export async function seedDemo() {
 }
 
 /** Sign up a fresh email/password user and return the session cookie. */
-export async function signUp(email = `t${crypto.randomUUID().slice(0, 8)}@example.com`, name = "Test Reader") {
+export async function signUp(email = `t${crypto.randomUUID().slice(0, 8)}@example.com`, name = "Test Person") {
   const res = await call("/api/auth/sign-up/email", { method: "POST", json: { email, password: "password123", name } });
   if (!res.ok) throw new Error(`sign-up failed: ${res.status} ${await res.text()}`);
   const cookie = res.headers

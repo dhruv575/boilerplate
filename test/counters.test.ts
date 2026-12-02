@@ -3,43 +3,38 @@ import { describe, expect, it } from "bun:test";
 import { env } from "./harness";
 import { call, seedDemo, signUp } from "./helpers";
 
-/** The trigger-maintained counters (migrations/0005_counters.sql) must equal the live counts. */
+/** The trigger-maintained counters (migrations/0002_app.sql) must equal the live counts. */
 async function drift() {
   const q = (sql: string) =>
     env.DB.prepare(sql)
       .first<{ n: number }>()
       .then((r) => r?.n ?? 0);
   return {
-    articleRatings: await q(`SELECT count(*) AS n FROM article a WHERE a.rating_count != (SELECT count(*) FROM rating r WHERE r.article_id = a.id)
-                             OR a.rating_sum != coalesce((SELECT sum(stars) FROM rating r WHERE r.article_id = a.id), 0)`),
-    articleCategory: await q(`SELECT count(*) AS n FROM article a JOIN publication p ON p.id = a.publication_id WHERE a.category IS NOT p.category`),
-    pubCounts: await q(`SELECT count(*) AS n FROM publication p WHERE p.article_count != (SELECT count(*) FROM article a WHERE a.publication_id = p.id)
-                        OR p.rating_count != (SELECT count(*) FROM rating r JOIN article a ON a.id = r.article_id WHERE a.publication_id = p.id)
-                        OR p.follower_count != (SELECT count(*) FROM follow f WHERE f.publication_id = p.id)`),
-    totals: await q(`SELECT count(*) AS n FROM counter WHERE (name = 'articles' AND n != (SELECT count(*) FROM article))
-                     OR (name = 'publications' AND n != (SELECT count(*) FROM publication))`),
+    postRatings: await q(`SELECT count(*) AS n FROM post p WHERE p.rating_count != (SELECT count(*) FROM rating r WHERE r.post_id = p.id)
+                          OR p.rating_sum != coalesce((SELECT sum(stars) FROM rating r WHERE r.post_id = p.id), 0)`),
+    collectionItems: await q(
+      `SELECT count(*) AS n FROM collection c WHERE c.item_count != (SELECT count(*) FROM collection_item i WHERE i.collection_id = c.id)`,
+    ),
+    totals: await q(`SELECT count(*) AS n FROM counter WHERE (name = 'posts' AND n != (SELECT count(*) FROM post))
+                     OR (name = 'people' AND n != (SELECT count(*) FROM "user"))`),
   };
 }
-const clean = { articleRatings: 0, articleCategory: 0, pubCounts: 0, totals: 0 };
+const clean = { postRatings: 0, collectionItems: 0, totals: 0 };
 
 describe("denormalized counters", () => {
-  it("match the live tables after seeding, rating, re-rating, unrating, following and unfollowing", async () => {
+  it("match the live tables after seeding, rating, re-rating, unrating, collecting and deleting", async () => {
     await seedDemo();
     expect(await drift()).toEqual(clean);
     const { cookie } = await signUp();
-    const a = await env.DB.prepare(`SELECT a.id, p.slug FROM article a JOIN publication p ON p.id = a.publication_id LIMIT 1`).first<{
-      id: number;
-      slug: string;
-    }>();
-    const put = (stars: number) => call(`/api/articles/${a!.id}/rating`, { method: "PUT", json: { stars, note: null }, cookie });
+    const put = (stars: number) => call(`/api/posts/3/rating`, { method: "PUT", json: { stars, note: null }, cookie });
     expect((await put(2)).status).toBe(200);
     expect((await put(5)).status).toBe(200);
     expect(await drift()).toEqual(clean);
-    expect((await call(`/api/articles/${a!.id}/rating`, { method: "DELETE", cookie })).status).toBe(200);
-    expect((await call(`/api/publications/${a!.slug}/follow`, { method: "PUT", cookie })).status).toBe(200);
+    expect((await call(`/api/posts/3/rating`, { method: "DELETE", cookie })).status).toBe(200);
+    const { id } = (await (await call("/api/collections", { method: "POST", cookie, json: { name: "C", postId: 3 } })).json()) as { id: number };
+    await call(`/api/collections/${id}/items/4`, { method: "PUT", cookie });
     expect(await drift()).toEqual(clean);
-    expect((await call(`/api/publications/${a!.slug}/follow`, { method: "DELETE", cookie })).status).toBe(200);
-    await env.DB.prepare(`DELETE FROM article WHERE id = ?`).bind(a!.id).run();
+    await env.DB.prepare(`DELETE FROM post WHERE id = 4`).run(); // cascades to collection_item and rating
     expect(await drift()).toEqual(clean);
     await seedDemo();
   });

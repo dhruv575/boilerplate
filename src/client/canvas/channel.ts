@@ -6,7 +6,7 @@
  */
 import { googleFontUrl, type Tokens, toCss, validateTokens } from "./tokens-model";
 
-export const CHANNEL = "stxcks-design-canvas";
+export const CHANNEL = "starter-design-canvas";
 export type Scheme = "system" | "light" | "dark";
 export interface CanvasState {
   tokens: Tokens;
@@ -23,7 +23,7 @@ export interface FrameReport {
   height: number;
 }
 
-const DRAFT_KEY = "stxcks-canvas-draft";
+const DRAFT_KEY = "starter-canvas-draft";
 
 export function loadDraft(): CanvasState | null {
   try {

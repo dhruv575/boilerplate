@@ -6,7 +6,7 @@ import { handleProblem } from "./routes/profile";
 /**
  * Better Auth for this binding/origin/secret, built once per isolate. Building it per request
  * made Better Auth re-introspect the D1 schema (sqlite_master + table_info for every table,
- * ~25 statements) on every API call; see docs/audit/queries.md.
+ * ~25 statements) on every API call.
  */
 const cache = new WeakMap<D1Database, Map<string, Auth>>();
 export function createAuth(env: Env, baseURL: string, secret: string): Auth {
@@ -37,7 +37,7 @@ function buildAuth(env: Env, baseURL: string, secret: string) {
   // Add more providers later (Google, Apple, …): see https://www.better-auth.com/docs/authentication
 
   return betterAuth({
-    appName: "Stxcks",
+    appName: env.APP_NAME || "Starter",
     database: env.DB,
     // No config needed: the secret comes from bootstrap.authSecret(), the URL from the request.
     secret,
@@ -55,7 +55,6 @@ function buildAuth(env: Env, baseURL: string, secret: string) {
       additionalFields: {
         handle: { type: "string", required: false, input: false },
         bio: { type: "string", required: false, input: false },
-        onboarding: { type: "string", required: false, input: false },
       },
     },
     databaseHooks: {
@@ -65,8 +64,6 @@ function buildAuth(env: Env, baseURL: string, secret: string) {
             data: {
               ...user,
               handle: await uniqueHandle(env.DB, user.name || user.email),
-              // New accounts start the onboarding flow (/welcome); it can be skipped.
-              onboarding: JSON.stringify({ step: 1, categories: [], done: false }),
             },
           }),
         },
@@ -91,9 +88,9 @@ export async function uniqueHandle(db: D1Database, source: string) {
       .toLowerCase()
       .normalize("NFKD")
       .replace(/[^a-z0-9]+/g, "")
-      .slice(0, 16) || "reader";
+      .slice(0, 16) || "user";
   // Same rules as profile edits (3–20 chars, not reserved), so generated handles are valid as-is.
-  const safe = base.length < 3 || handleProblem(base) ? `${base}reader`.slice(0, 16) : base;
+  const safe = base.length < 3 || handleProblem(base) ? `${base}user`.slice(0, 16) : base;
   let handle = safe;
   for (let i = 2; i < 50; i++) {
     // oxlint-disable-next-line stxcks/no-query-in-loop -- sign-up only; almost always the first probe wins (indexed point lookup).

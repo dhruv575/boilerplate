@@ -2,11 +2,11 @@
  * Schema canvas data model (dev only; never imported by production code). Produced by
  * scripts/lib/schema.ts from the real local D1 and shared with `bun run schema:docs`.
  */
-export type Domain = "auth" | "catalog" | "social" | "system";
+export type Domain = "auth" | "content" | "social" | "system";
 
 export const DOMAINS: Record<Domain, string> = {
   auth: "Better Auth",
-  catalog: "Catalog",
+  content: "Content",
   social: "Social",
   system: "System",
 };

@@ -1,27 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-import { anyArticleId, isMobile, signInDemo, signUpFresh } from "./helpers";
-
-test("new account: onboarding through to Discover", async ({ page }) => {
-  await page.goto("/");
-  await signUpFresh(page);
-  await page.goto("/welcome");
-  await page.getByRole("button", { name: "Continue" }).click(); // profile: handle is prefilled
-  for (const t of ["Technology", "Science", "Culture"]) await page.getByRole("button", { name: t, exact: true }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: /^(Skip|Follow \d+)$/ }).click();
-  await page.getByRole("button", { name: /Skip and finish|Finish/ }).click();
-  await expect(page).toHaveURL(/\/$/);
-});
+import { anyPostId, isMobile, signInDemo, signUpFresh } from "./helpers";
 
 test("rate: stars, then the note stage, then the confirmation", async ({ page, request }) => {
   await page.goto("/");
   await signUpFresh(page, "Rater");
-  await page.goto(`/a/${await anyArticleId(request)}`);
+  await page.goto(`/p/${await anyPostId(request)}`);
   await page.waitForLoadState("networkidle");
-  // Action row order: Rate, Read, Save for later, Share.
-  const row = page.getByTestId("article-head").locator("xpath=following-sibling::div[1]");
-  await expect(row.locator("> *")).toHaveText(["Rate", /^Read/, "Save for later", ""]);
+  // Action row order: Rate, Save, Share.
+  const row = page.getByTestId("post-head").locator("xpath=following-sibling::div[1]");
+  await expect(row.locator("> *")).toHaveText(["Rate", "Save", ""]);
   await page.getByRole("button", { name: "Rate", exact: true }).first().click();
   const dialog = page.getByRole("dialog");
   // Tap the 4th star where it is on screen (a real tap; Playwright's scroll-into-view would drag the snap-scrolling drawer).
@@ -30,9 +18,9 @@ test("rate: stars, then the note stage, then the confirmation", async ({ page, r
   const star = await dialog.getByRole("radio").nth(3).boundingBox();
   if (!star) throw new Error("no star");
   await page.mouse.click(star.x + star.width / 2, star.y + star.height / 2);
-  const note = page.getByPlaceholder("What made this worth reading?");
+  const note = dialog.getByRole("textbox");
   await expect(note).toBeVisible();
-  // Cosign's note sheet: "Note for <article>" title row, borderless composer, focused.
+  // Cosign's note sheet: "Note for <post>" title row, borderless composer, focused.
   await expect(dialog.getByRole("heading")).toContainText("Note for");
   await expect(note).toBeFocused();
   expect(await note.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
@@ -51,31 +39,45 @@ test("rate: stars, then the note stage, then the confirmation", async ({ page, r
   }
   const save = dialog.getByRole("button", { name: "Save" });
   await expect(save).toBeDisabled();
-  await note.fill("Clear and well argued.");
+  await note.fill("Clear and well made.");
   await save.click();
   await expect(dialog.getByRole("status")).toContainText("Rated");
-  // The action row now shows the rating; Save for later is untouched by rating (no "Read" state there).
   await expect(page.getByRole("button", { name: /Your rating: 4 stars/ }).first()).toHaveText("★ 4");
-  await expect(row.locator("> *")).toHaveText(["★ 4", /^Read/, "Save for later", ""]);
+  await expect(row.locator("> *")).toHaveText(["★ 4", "Save", ""]);
 });
 
-test("save for later: toggles and persists", async ({ page, request }) => {
+test("save to a collection: create one with the post, toggle it off and on", async ({ page, request }) => {
   await page.goto("/");
-  await signUpFresh(page, "Shelver");
-  const id = await anyArticleId(request);
-  await page.goto(`/a/${id}`);
-  // Wait for the session to load (signed-out UI would open the sign-in sheet instead of saving).
+  await signUpFresh(page, "Collector");
+  const id = await anyPostId(request);
+  await page.goto(`/p/${id}`);
+  // Wait for the session to load (signed-out UI would open the sign-in sheet instead).
   await expect(page.getByRole("button", { name: "Sign in" })).toHaveCount(0);
   await page.waitForLoadState("networkidle");
-  const want = page.locator("button[aria-pressed]").filter({ hasText: /^Save/ }).first();
-  await want.click();
-  await expect(want).toHaveText(/^Saved/);
-  await expect.poll(async () => (await (await page.request.get(`/api/articles/${id}`)).json()).saved).toBe(true);
-  // Rating it marks it Read and keeps the bookmark.
-  await page.request.put(`/api/articles/${id}/rating`, { data: { stars: 3 }, headers: { origin: new URL(page.url()).origin } });
-  await page.reload();
-  await expect(page.getByRole("button", { name: /^Saved/ }).first()).toBeVisible();
-  expect(await (await page.request.get(`/api/articles/${id}`)).json()).toMatchObject({ myStatus: "read", saved: true });
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("No collections yet")).toBeVisible();
+  await dialog.getByRole("textbox", { name: "New collection name" }).fill("Favorites");
+  await dialog.getByRole("button", { name: "Create" }).click();
+  const item = dialog.getByRole("button", { name: /Favorites/ });
+  await expect(item).toHaveAttribute("aria-pressed", "true");
+  const has = async () => (await (await page.request.get(`/api/me/collections?post=${id}`)).json()).collections[0]?.hasPost;
+  await expect.poll(has).toBe(true);
+  await item.click();
+  await expect(item).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(has).toBe(false);
+});
+
+test("compose: a new post opens on its page and shows on the profile", async ({ page }) => {
+  await page.goto("/");
+  await signUpFresh(page, "Writer");
+  await page.goto("/new");
+  await page.getByLabel("Title").fill("A tiny test post");
+  await page.getByLabel("Body").fill("Two lines.\nSecond line.");
+  await page.getByRole("button", { name: "Post", exact: true }).click();
+  await expect(page).toHaveURL(/\/p\/\d+$/);
+  await expect(page.getByRole("heading", { level: 1, name: "A tiny test post" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit", exact: true })).toBeVisible();
 });
 
 test("edit profile: the @ prefix sits beside the handle and validation shows", async ({ page }) => {

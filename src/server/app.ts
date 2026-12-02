@@ -4,13 +4,11 @@ import type { SessionUser } from "../shared/types";
 import { createAuth, enabledProviders } from "./auth";
 import { authSecret } from "./bootstrap";
 import { type AppEnv, HttpError } from "./env";
-import { articleRoutes } from "./routes/articles";
-import { discoverRoutes } from "./routes/discover";
-import { friendRoutes } from "./routes/friends";
-import { imageRoutes } from "./routes/images";
+import { collectionRoutes } from "./routes/collections";
+import { feedRoutes } from "./routes/feed";
 import { peopleRoutes } from "./routes/people";
-import { parseOnboarding, profileRoutes } from "./routes/profile";
-import { publicationRoutes } from "./routes/publications";
+import { postRoutes } from "./routes/posts";
+import { profileRoutes } from "./routes/profile";
 
 export const app = new Hono<AppEnv>().basePath("/api");
 
@@ -26,13 +24,8 @@ app.use("*", async (c, next) => {
         .api.getSession({ headers: c.req.raw.headers })
         .catch(() => null)
     : null;
-  const u = session?.user as
-    | (Omit<SessionUser, "image" | "handle" | "onboarding"> & { image?: string | null; handle?: string | null; onboarding?: string | null })
-    | undefined;
-  c.set(
-    "user",
-    u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: u.handle ?? null, onboarding: parseOnboarding(u.onboarding ?? null) } : null,
-  );
+  const u = session?.user as (Omit<SessionUser, "image" | "handle"> & { image?: string | null; handle?: string | null }) | undefined;
+  c.set("user", u ? { id: u.id, name: u.name, email: u.email, image: u.image ?? null, handle: u.handle ?? null } : null);
   await next();
 });
 
@@ -40,13 +33,11 @@ app.get("/health", (c) => c.json({ ok: true }));
 app.get("/config", (c) => c.json({ providers: enabledProviders(c.env) }));
 app.get("/session", (c) => c.json({ user: c.get("user"), providers: enabledProviders(c.env) }));
 
-app.route("/", discoverRoutes);
+app.route("/", feedRoutes);
 app.route("/", peopleRoutes);
 app.route("/", profileRoutes);
-app.route("/", friendRoutes);
-app.route("/articles", articleRoutes);
-app.route("/publications", publicationRoutes);
-app.route("/img", imageRoutes);
+app.route("/", collectionRoutes);
+app.route("/posts", postRoutes);
 
 app.notFound((c) => c.json({ error: "Not found." }, 404));
 app.onError((err, c) => {

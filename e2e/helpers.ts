@@ -3,17 +3,17 @@ import { type APIRequestContext, expect, type Page } from "@playwright/test";
 export const ORIGIN = "http://localhost:5173";
 export const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 720;
 
-/** Sign in as the seeded demo reader (the cookie lands in the page's context). */
+/** Sign in as the seeded demo user (the cookie lands in the page's context). */
 export async function signInDemo(page: Page) {
   const res = await page.request.post("/api/auth/sign-in/email", {
-    data: { email: "demo@stxcks.local", password: "stxcks-demo" },
+    data: { email: "demo@example.com", password: "starter-demo" },
     headers: { origin: ORIGIN },
   });
   expect(res.ok()).toBeTruthy();
 }
 
 /** A fresh account (the cookie lands in the page's context). */
-export async function signUpFresh(page: Page, name = "E2E Reader") {
+export async function signUpFresh(page: Page, name = "E2E Person") {
   const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 7)}@example.com`;
   const res = await page.request.post("/api/auth/sign-up/email", {
     data: { email, password: "password123", name },
@@ -23,9 +23,10 @@ export async function signUpFresh(page: Page, name = "E2E Reader") {
   return email;
 }
 
-export async function anyArticleId(request: APIRequestContext): Promise<number> {
-  const d = await (await request.get("/api/discover")).json();
-  return (d.lead ?? d.top[0]).id;
+/** A seeded post with a body and ratings (the Discover lead). */
+export async function anyPostId(request: APIRequestContext): Promise<number> {
+  const d = await (await request.get("/api/feed")).json();
+  return (d.trending[0] ?? d.latest[0]).id;
 }
 
 /** Client-side navigation (so lazy route chunks load the way they do in a live tab). */

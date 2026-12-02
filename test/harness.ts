@@ -52,11 +52,11 @@ class MemoryBucket {
   }
 }
 
-const dir = mkdtempSync(join(tmpdir(), "stxcks-test-"));
+const dir = mkdtempSync(join(tmpdir(), "starter-test-"));
 const proxy = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: { path: dir } });
 
 /** Static assets aren't built for unit tests: the HTML shell is a minimal stand-in. */
-const SHELL = `<!doctype html><html><head><meta name="description" content="Rate and shelve the Substack articles you read." data-ssr><title data-ssr>Stxcks</title></head><body><div id="root"></div></body></html>`;
+const SHELL = `<!doctype html><html><head><meta name="description" content="Post what you make." data-ssr><title data-ssr>Starter</title></head><body><div id="root"></div></body></html>`;
 
 export const env = {
   ...proxy.env,
@@ -71,8 +71,6 @@ export const env = {
     },
   },
   // Like a fresh deploy: no auth secret or URL configured (both are derived at runtime).
-  // The catalog self-seed is off; test/bootstrap.test.ts turns it on explicitly.
-  AUTO_SEED: "0",
   GITHUB_CLIENT_ID: "",
   GITHUB_CLIENT_SECRET: "",
   DEV_MODE: "",

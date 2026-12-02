@@ -16,7 +16,7 @@ export const SHEETS: Record<string, string[]> = {
   rate: ["Rate"],
   note: ["Rate", "4 stars: Really liked it"],
   signin: ["Sign in"],
-  "add-publication": ["Add a publication by URL"],
+  save: ["Save"],
 };
 
 const errors: string[] = [];
@@ -28,7 +28,7 @@ function installFetch(f: FixtureName) {
   window.fetch = (input, init) => {
     const raw = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     const url = new URL(raw, location.href);
-    if (url.origin !== location.origin || !url.pathname.startsWith("/api/") || url.pathname.startsWith("/api/img/")) return real(input, init);
+    if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return real(input, init);
     const method = (init?.method ?? (input instanceof Request ? input.method : "GET")).toUpperCase();
     const r = resolveFixture(f, method, url.pathname.slice(4) + url.search);
     if (r === "pending") {
@@ -104,7 +104,7 @@ export function startFixtureMode(f: FixtureName, params: URLSearchParams) {
   captureErrors();
   // Version-skew screen: one reload already "happened" for this build, so a chunk error shows the screen.
   try {
-    sessionStorage.setItem("stxcks-reloaded-for:dev", "1");
+    sessionStorage.setItem("starter-reloaded-for:dev", "1");
   } catch {
     /* no storage */
   }

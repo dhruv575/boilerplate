@@ -54,15 +54,15 @@ export const DB = new Proxy(rawDb, {
 const assets = {
   fetch: async () => new Response("<!doctype html><html><head><title>x</title></head><body></body></html>", { headers: { "content-type": "text/html" } }),
 };
-const env = { ...proxy.env, DB, ASSETS: assets, AUTO_SEED: "0", BETTER_AUTH_SECRET: "measure-secret-measure-secret-0123456789" } as unknown as Env;
+const env = { ...proxy.env, DB, ASSETS: assets, BETTER_AUTH_SECRET: "measure-secret-measure-secret-0123456789" } as unknown as Env;
 const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
 export const call = (path: string, init?: RequestInit) => worker.fetch(new Request(`http://localhost${path}`, init) as never, env, ctx);
 
-// Sign in as the demo reader (bun run seed:demo) for the personal endpoints.
+// Sign in as the demo user (bun run seed:demo) for the personal endpoints.
 const login = await call("/api/auth/sign-in/email", {
   method: "POST",
   headers: { "content-type": "application/json", origin: "http://localhost" },
-  body: JSON.stringify({ email: "demo@stxcks.local", password: "stxcks-demo" }),
+  body: JSON.stringify({ email: "demo@example.com", password: "starter-demo" }),
 });
 export const cookie = login.headers
   .getSetCookie()
@@ -71,35 +71,25 @@ export const cookie = login.headers
 if (!login.ok) console.warn("demo sign-in failed; personal endpoints will be signed out");
 
 export const one = async <T>(sql: string) => (await rawDb.prepare(sql).first<T>())!;
-const art = await one<{ id: number }>("SELECT id FROM article ORDER BY id DESC LIMIT 1");
-const pub = await one<{ slug: string; id: number }>(
-  "SELECT p.slug, p.id FROM publication p JOIN article a ON a.publication_id = p.id GROUP BY p.id ORDER BY count(*) DESC LIMIT 1",
-);
-const pubs = (await rawDb.prepare("SELECT id FROM publication LIMIT 3").all<{ id: number }>()).results.map((r) => r.id).join(",");
+const post = await one<{ id: number }>("SELECT id FROM post ORDER BY rating_count DESC, id LIMIT 1");
+const col = await one<{ id: number }>("SELECT id FROM collection ORDER BY item_count DESC LIMIT 1");
 
 export const endpoints: [string, string, boolean][] = [
-  ["Discover (signed out)", "/api/discover", false],
-  ["Discover (signed in)", "/api/discover", true],
-  ["Article", `/api/articles/${art.id}`, true],
-  ["Publication", `/api/publications/${pub.slug}`, true],
-  ["Category", "/api/categories/Technology", false],
-  ["Search", "/api/search?q=climate", false],
-  ["Shelves", "/api/me/shelves", true],
-  ["Following", "/api/me/following", true],
-  ["Profile", "/api/users/demo", true],
+  ["Feed (signed out)", "/api/feed", false],
+  ["Feed (signed in)", "/api/feed", true],
+  ["Post", `/api/posts/${post.id}`, true],
+  ["Search", "/api/search?q=city", false],
+  ["Profile", "/api/users/maya", true],
+  ["Followers", "/api/users/maya/followers", false],
+  ["Collection", `/api/collections/${col.id}`, true],
+  ["My collections", `/api/me/collections?post=${post.id}`, true],
   ["Me profile", "/api/me/profile", true],
-  ["Onboarding publications", "/api/onboarding/publications?topics=Technology,Science,Culture", true],
-  ["Onboarding articles", `/api/onboarding/articles?pubs=${pubs}`, true],
   ["Session", "/api/session", true],
-  ["Friends inbox", "/api/me/friends", true],
-  ["Friends badge", "/api/me/friends/badge", true],
-  ["Article page HTML (SEO)", `/a/${art.id}`, false],
-  ["Publication page HTML (SEO)", `/p/${pub.slug}`, false],
+  ["Post page HTML (SEO)", `/p/${post.id}`, false],
+  ["Profile page HTML (SEO)", "/u/maya", false],
   ["Sitemap index", "/sitemap.xml", false],
-  ["Sitemap articles", "/sitemaps/articles-1.xml", false],
-  ["Sitemap publications", "/sitemaps/publications-1.xml", false],
-  ["Publications list", "/api/publications", false],
-  ["Publications by category", "/api/publications?category=Technology", false],
+  ["Sitemap posts", "/sitemaps/posts-1.xml", false],
+  ["Sitemap users", "/sitemaps/users-1.xml", false],
 ];
 
 export const dispose = () => proxy.dispose();

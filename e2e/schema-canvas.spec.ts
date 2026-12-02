@@ -23,7 +23,7 @@ test("inspect panel shows indexes, triggers, sample rows and server queries with
   const panel = page.getByRole("complementary", { name: "Inspect" });
   await expect(panel.getByRole("heading", { name: "rating", exact: true })).toBeVisible();
   await expect(panel).toContainText("rating_counter_ai");
-  await expect(panel).toContainText("rating_article_idx");
+  await expect(panel).toContainText("rating_post_idx");
   await expect(panel.locator("table")).toBeVisible();
   await expect(panel.locator("[data-query]").first()).toContainText(/src\/server\/.+\.ts:\d+/);
   await expect(panel.getByLabel("Query plan").first()).toBeVisible();
@@ -37,5 +37,5 @@ test("migration timeline steps back to an earlier schema", async ({ page }) => {
   await page.getByRole("button", { name: "0001_auth" }).click();
   await expect(page.locator("[data-table]")).toHaveCount(4);
   await page.getByRole("button", { name: "Live database" }).click();
-  await expect(page.locator('[data-table="friendship"]')).toBeVisible();
+  await expect(page.locator('[data-table="collection_item"]')).toBeVisible();
 });

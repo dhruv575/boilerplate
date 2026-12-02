@@ -23,7 +23,7 @@ for (const el of document.querySelectorAll("[data-ssr]")) el.remove();
 /*
  * Route-level code splitting: each page is its own chunk (react-router `lazy`).
  * Layout (header, tab bar) stays in the main bundle so chrome renders immediately.
- * Hovering a link preloads the destination chunk and data (components/articles.tsx).
+ * Hovering a link preloads the destination chunk and data (components/posts.tsx).
  */
 // Preload failures (modulepreload of a deleted chunk) take the same one-time reload path.
 window.addEventListener("vite:preloadError", (e) => {
@@ -42,21 +42,6 @@ const warm =
     return null;
   };
 
-/** The article hero (LCP) URL is known from the route, so fetch it in parallel with data. */
-function preloadHero(id: string | undefined) {
-  if (!id || !/^\d+$/.test(id) || document.querySelector(`link[data-hero="${id}"]`)) return;
-  // Same srcset/sizes as the hero <img> in pages/Article.tsx, so the preload is reused.
-  const link = Object.assign(document.createElement("link"), {
-    rel: "preload",
-    as: "image",
-    imageSrcset: [160, 320, 640, 960, 1456].map((w) => `/api/img/${id}?w=${w} ${w}w`).join(", "),
-    imageSizes: "(max-width: 767px) calc(100vw - 40px), 760px",
-  });
-  link.setAttribute("fetchpriority", "high");
-  link.dataset.hero = id;
-  document.head.append(link);
-}
-
 const router = createBrowserRouter([
   ...canvasRoutes,
   {
@@ -65,29 +50,20 @@ const router = createBrowserRouter([
     // Never the raw "Unexpected Application Error!": chunk failures reload once, then explain.
     ErrorBoundary: RouteError,
     children: [
-      { path: "/", loader: warm(() => "/discover"), lazy: page(() => import("./pages/Discover"), "Discover") },
+      { path: "/", loader: warm(() => "/feed"), lazy: page(() => import("./pages/Discover"), "Discover") },
       { path: "/search", Component: Search },
-      {
-        path: "/a/:id",
-        loader: warm((p) => {
-          preloadHero(p.id);
-          return `/articles/${p.id}`;
-        }),
-        lazy: page(() => import("./pages/Article"), "Article"),
-      },
-      { path: "/p/:slug", loader: warm((p) => `/publications/${p.slug}`), lazy: page(() => import("./pages/Publication"), "Publication") },
-      { path: "/c/:name", lazy: page(() => import("./pages/Publication"), "Category") },
-      { path: "/me", lazy: page(() => import("./pages/Shelves"), "Shelves") },
-      { path: "/following", lazy: page(() => import("./pages/Shelves"), "Following") },
-      { path: "/u/:handle", lazy: page(() => import("./pages/Shelves"), "Profile") },
+      { path: "/new", lazy: page(() => import("./pages/Compose"), "Compose") },
+      { path: "/p/:id", loader: warm((p) => `/posts/${p.id}`), lazy: page(() => import("./pages/Post"), "Post") },
+      { path: "/p/:id/edit", lazy: page(() => import("./pages/Compose"), "EditPost") },
+      { path: "/u/:handle", loader: warm((p) => `/users/${p.handle}`), lazy: page(() => import("./pages/People"), "Profile") },
+      { path: "/u/:handle/followers", lazy: page(() => import("./pages/People"), "Followers") },
+      { path: "/u/:handle/following", lazy: page(() => import("./pages/People"), "Following") },
+      { path: "/l/:id", loader: warm((p) => `/collections/${p.id}`), lazy: page(() => import("./pages/People"), "Collection") },
+      { path: "/me", lazy: page(() => import("./pages/People"), "Me") },
       { path: "/account", lazy: page(() => import("./pages/Account"), "Account") },
       { path: "/account/edit", lazy: page(() => import("./pages/Account"), "EditProfile") },
-      { path: "/friends", lazy: page(() => import("./pages/Friends"), "Friends") },
-      { path: "/u/:handle/friends", lazy: page(() => import("./pages/Friends"), "UserFriends") },
-      { path: "/u/:handle/ratings", lazy: page(() => import("./pages/Friends"), "UserRatings") },
       { path: "/account/settings", lazy: page(() => import("./pages/Account"), "AccountSettings") },
-      { path: "/welcome", lazy: page(() => import("./pages/Welcome"), "Welcome") },
-      { path: "*", lazy: page(() => import("./pages/Shelves"), "NotFound") },
+      { path: "*", lazy: page(() => import("./pages/People"), "NotFound") },
     ],
   },
   // Dev-only schema canvas (scripts/vite-schema-plugin.ts). The constant-false branch is dropped

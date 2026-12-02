@@ -9,30 +9,30 @@
  */
 import { type ReactNode, useState } from "react";
 
-import type { ArticleDetail, FriendState, RatedCard } from "../../shared/types";
-import {
-  ArticleLink,
-  ArticleRow,
-  ArticleRowSkeleton,
-  ArticleTile,
-  ArticleTileSkeleton,
-  Highlight,
-  PrefetchLink,
-  PubLink,
-  PubMark,
-  PubRow,
-  PubRowSkeleton,
-  RatedRow,
-  RatedRowSkeleton,
-} from "../components/articles";
+import type { PostDetail, RatedCard } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
 import { BackHeader } from "../components/BackHeader";
 import { FollowButton } from "../components/FollowButton";
-import { Badge, FriendButton, PersonRow } from "../components/friends";
 import { Logo } from "../components/Layout";
+import {
+  AuthorName,
+  CollectionTile,
+  CollectionTileSkeleton,
+  Highlight,
+  PersonLink,
+  PersonRow,
+  PersonRowSkeleton,
+  PostLink,
+  PostRow,
+  PostRowSkeleton,
+  PostTile,
+  PrefetchLink,
+  RatedRow,
+  RatedRowSkeleton,
+} from "../components/posts";
 import { CompletenessCard, ProfileHeader, profileStats, SignUpCard } from "../components/profile";
 import { RateFlow, SheetEntityTitle } from "../components/rate-flow";
-import { AddPublicationSheet, SignInSheet } from "../components/sheets";
+import { SignInSheet } from "../components/sheets";
 import { Cover, GeneratedCover } from "../ui/Cover";
 import { DrawnCheck, EmptyAction, Spinner } from "../ui/feedback";
 import { Ticker } from "../ui/motion";
@@ -40,10 +40,10 @@ import { Avatar, AvgStars, Button, Icon, Sep, StarIcon, StarRow } from "../ui/pr
 import { Sheet } from "../ui/Sheet";
 import { MeasuredSkeleton, SkeletonBlock } from "../ui/skeleton";
 import { StarPicker } from "../ui/stars";
-import { PillTabs, Segmented } from "../ui/tabs";
+import { Segmented } from "../ui/tabs";
 import { PrefixInput, TextArea, TextInput } from "../ui/text-input";
 import { notify } from "../ui/Toaster";
-import { ARTICLES, PUBS } from "./fixtures";
+import { POSTS } from "./fixtures";
 
 export type Pseudo = "hover" | "focus" | "active";
 export interface Variant {
@@ -55,24 +55,24 @@ export type Entry =
   | { name: string; file: string; group: "ui" | "components"; variants: Variant[] }
   | { name: string; file: string; group: "ui" | "components"; skip: string };
 
-const A = ARTICLES[0]!;
-const NO_COVER = ARTICLES[1]!;
-const FRESH = { ...ARTICLES[2]!, publishedAt: Date.now() - 3_600_000 };
-const UNRATED = { ...ARTICLES[4]!, avg: null, ratingCount: 0 };
-const RATED: RatedCard = { ...A, theirStars: 4, theirNote: "Clear and specific. The second half earns the headline.", ratedAt: Date.now() };
-const DETAIL: ArticleDetail = { ...A, distribution: [1, 2, 5, 11, 7], notes: [], myNote: null, friendRatings: [] };
-const PERSON = { name: "Maya Ortiz", handle: "maya", image: null };
+const A = POSTS[0]!;
+const NO_IMAGE = POSTS[1]!;
+const FRESH = { ...POSTS[2]!, createdAt: Date.now() - 3_600_000 };
+const UNRATED = { ...POSTS[4]!, avg: null, ratingCount: 0 };
+const RATED: RatedCard = { ...A, theirStars: 4, theirNote: "Clear and specific. The second half earns the title.", ratedAt: Date.now() };
+const DETAIL: PostDetail = { ...A, body: "", distribution: [1, 2, 5, 11, 7], notes: [], myNote: null, isOwner: false };
+const PERSON = { name: "Maya Ortiz", handle: "maya", image: null, bio: null, posts: 12, following: false };
+const COLLECTION = { id: 1, name: "Read later", itemCount: 4, updatedAt: Date.now(), owner: A.author, covers: POSTS.slice(0, 3).map((p) => p.image) };
 const ME = {
-  user: { name: "Alex Reader", handle: "alex", image: null, bio: "Reads about cities, money and food." },
-  counts: { read: 41, want: 6, ratings: 37, notes: 12, following: 9, friends: 14 },
+  user: { name: "Alex Rivera", handle: "alex", image: null, bio: "Draws maps, bakes bread, writes it all down." },
+  counts: { posts: 14, ratings: 37, followers: 120, following: 9, collections: 3 },
 };
 const HUE = 200; // sample photo: flat person shape (data URI, no network)
 const PHOTO = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' fill='hsl(${HUE} 50% 45%)'/><circle cx='60' cy='48' r='22' fill='hsl(${HUE} 40% 85%)'/><rect x='24' y='78' width='72' height='40' rx='20' fill='hsl(${HUE} 40% 85%)'/></svg>`)}`;
 
-const VARIANTS = ["primary", "secondary", "ghost", "accent", "danger", "quiet", "quiet-danger"] as const;
-const SIZES = ["sm", "md", "lg", "sheet", "form", "hero", "action", "inline"] as const;
+const VARIANTS = ["primary", "secondary", "ghost", "accent", "danger", "quiet", "quiet-danger", "row"] as const;
+const SIZES = ["sm", "md", "lg", "sheet", "form", "hero", "action", "inline", "row"] as const;
 const ICONS = ["search", "home", "shelf", "me", "plus", "sun", "moon", "arrow", "check", "chevron", "back", "settings", "share", "close"] as const;
-const FRIEND_STATES: FriendState[] = ["none", "outgoing", "incoming", "friends", "self"];
 
 const row = (children: ReactNode) => <div className="flex flex-wrap items-center gap-3">{children}</div>;
 
@@ -81,32 +81,17 @@ function StarPickerDemo({ initial }: { initial: number | null }) {
   const [v, setV] = useState(initial);
   return <StarPicker value={v} onChange={setV} />;
 }
-function SegmentedDemo({ initial }: { initial: "want" | "read" | "shelved" | null }) {
+function SegmentedDemo({ initial }: { initial: "system" | "light" | "dark" | null }) {
   const [v, setV] = useState(initial);
   return (
     <Segmented
-      label="Shelf"
+      label="Theme"
       value={v}
       onChange={setV}
       options={[
-        { value: "want", label: "Want" },
-        { value: "read", label: "Read" },
-        { value: "shelved", label: "Shelved" },
-      ]}
-    />
-  );
-}
-function PillTabsDemo() {
-  const [v, setV] = useState<"all" | "read" | "want">("all");
-  return (
-    <PillTabs
-      label="Filter"
-      value={v}
-      onChange={setV}
-      options={[
-        { value: "all", label: "All" },
-        { value: "read", label: "Read" },
-        { value: "want", label: "Want" },
+        { value: "system", label: "System" },
+        { value: "light", label: "Light" },
+        { value: "dark", label: "Dark" },
       ]}
     />
   );
@@ -116,7 +101,7 @@ function SheetDemo({ card }: { card: boolean }) {
   return (
     <>
       <Button onClick={() => setOpen(true)}>{card ? "Open card sheet" : "Open drawer sheet"}</Button>
-      <Sheet open={open} onOpenChange={setOpen} card={card} title={card ? "Note" : "Add publication"}>
+      <Sheet open={open} onOpenChange={setOpen} card={card} title={card ? "Note" : "New collection"}>
         <p className="text-15 text-muted">Sheet content sits straight on the surface.</p>
       </Sheet>
     </>
@@ -152,7 +137,7 @@ export const REGISTRY: Entry[] = [
     file: "ui/primitives.tsx",
     group: "ui",
     variants: [
-      ...VARIANTS.map((v) => ({ label: `variant ${v}`, render: () => <Button variant={v}>Save for later</Button> })),
+      ...VARIANTS.map((v) => ({ label: `variant ${v}`, render: () => <Button variant={v}>Save</Button> })),
       ...SIZES.map((s) => ({ label: `size ${s}`, render: () => <Button size={s}>Rate</Button> })),
       {
         label: "size icon",
@@ -218,7 +203,7 @@ export const REGISTRY: Entry[] = [
         label: "metadata line",
         render: () => (
           <span className="text-13 text-muted">
-            The Long Read
+            Maya Ortiz
             <Sep />
             2d
             <Sep />
@@ -266,7 +251,7 @@ export const REGISTRY: Entry[] = [
     file: "ui/Cover.tsx",
     group: "ui",
     variants: [
-      { label: "image", render: () => <Cover src={A.cover} seed={A.publication.name} className="h-24 w-36 rounded-md" /> },
+      { label: "image", render: () => <Cover src={A.image} seed={A.title} className="h-24 w-36 rounded-md" /> },
       { label: "no image (generated)", render: () => <Cover src={null} seed="Margin Notes" className="h-24 w-36 rounded-md" /> },
       { label: "broken image (falls back)", render: () => <Cover src="data:image/png;base64,AAAA" seed="Field Guide" className="h-24 w-36 rounded-md" /> },
     ],
@@ -317,11 +302,7 @@ export const REGISTRY: Entry[] = [
       {
         label: "with body and action",
         render: () => (
-          <EmptyAction
-            title="Nothing saved yet"
-            body="Save articles to read later and they show up here."
-            action={<Button variant="primary">Find something to read</Button>}
-          />
+          <EmptyAction title="Nothing saved yet" body="Tap Save on any post and it shows up here." action={<Button variant="primary">Find something</Button>} />
         ),
       },
     ],
@@ -345,14 +326,13 @@ export const REGISTRY: Entry[] = [
       { label: "focus", pseudo: "focus", render: () => <StarPickerDemo initial={4} /> },
     ],
   },
-  { name: "PillTabs", file: "ui/tabs.tsx", group: "ui", variants: [{ label: "three tabs", render: () => <PillTabsDemo /> }] },
   {
     name: "Segmented",
     file: "ui/tabs.tsx",
     group: "ui",
     variants: [
       { label: "no value (no indicator)", render: () => <SegmentedDemo initial={null} /> },
-      { label: "value", render: () => <SegmentedDemo initial="read" /> },
+      { label: "value", render: () => <SegmentedDemo initial="light" /> },
     ],
   },
   {
@@ -361,9 +341,9 @@ export const REGISTRY: Entry[] = [
     group: "ui",
     variants: [
       { label: "placeholder", render: () => <TextInput aria-label="Name" placeholder="Your name" /> },
-      { label: "filled", render: () => <TextInput aria-label="Name" defaultValue="Alex Reader" /> },
-      { label: "focus", pseudo: "focus", render: () => <TextInput aria-label="Name" defaultValue="Alex Reader" /> },
-      { label: "disabled", render: () => <TextInput aria-label="Name" defaultValue="Alex Reader" disabled /> },
+      { label: "filled", render: () => <TextInput aria-label="Name" defaultValue="Alex Rivera" /> },
+      { label: "focus", pseudo: "focus", render: () => <TextInput aria-label="Name" defaultValue="Alex Rivera" /> },
+      { label: "disabled", render: () => <TextInput aria-label="Name" defaultValue="Alex Rivera" disabled /> },
     ],
   },
   {
@@ -371,7 +351,7 @@ export const REGISTRY: Entry[] = [
     file: "ui/text-input.tsx",
     group: "ui",
     variants: [
-      { label: "boxed", render: () => <TextArea aria-label="Bio" placeholder="A line about what you read" /> },
+      { label: "boxed", render: () => <TextArea aria-label="Bio" placeholder="A line about what you make" /> },
       { label: "bare (card sheet composer)", render: () => <TextArea aria-label="Note" variant="bare" placeholder="What did you think?" /> },
     ],
   },
@@ -393,7 +373,7 @@ export const REGISTRY: Entry[] = [
         label: "loading",
         render: () => (
           <MeasuredSkeleton label="Loading">
-            <ArticleRow a={A} />
+            <PostRow p={A} />
           </MeasuredSkeleton>
         ),
       },
@@ -401,7 +381,7 @@ export const REGISTRY: Entry[] = [
         label: "loaded",
         render: () => (
           <MeasuredSkeleton label="Loading" loading={false}>
-            <ArticleRow a={A} />
+            <PostRow p={A} />
           </MeasuredSkeleton>
         ),
       },
@@ -442,7 +422,7 @@ export const REGISTRY: Entry[] = [
       {
         label: "with trailing action",
         render: () => (
-          <BackHeader title="Friends">
+          <BackHeader title="Followers">
             <Button size="sm">Find people</Button>
           </BackHeader>
         ),
@@ -456,12 +436,11 @@ export const REGISTRY: Entry[] = [
     variants: [
       {
         label: "not following",
-        render: () =>
-          row([<FollowButton key="sm" slug="the-long-read" following={false} />, <FollowButton key="md" slug="the-long-read" following={false} size="md" />]),
+        render: () => row([<FollowButton key="sm" handle="maya" following={false} />, <FollowButton key="md" handle="maya" following={false} size="md" />]),
       },
       {
         label: "following",
-        render: () => row([<FollowButton key="sm" slug="margin-notes" following />, <FollowButton key="md" slug="margin-notes" following size="md" />]),
+        render: () => row([<FollowButton key="sm" handle="sam" following />, <FollowButton key="md" handle="sam" following size="md" />]),
       },
     ],
   },
@@ -480,13 +459,13 @@ export const REGISTRY: Entry[] = [
   { name: "Seo", file: "components/Seo.tsx", group: "components", skip: "Head tags only; renders nothing visible." },
   {
     name: "PrefetchLink",
-    file: "components/articles.tsx",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
       {
         label: "link",
         render: () => (
-          <PrefetchLink to="/" data="/discover" className="text-accent">
+          <PrefetchLink to="/" data="/feed" className="text-accent">
             Discover
           </PrefetchLink>
         ),
@@ -494,47 +473,56 @@ export const REGISTRY: Entry[] = [
     ],
   },
   {
-    name: "ArticleLink",
-    file: "components/articles.tsx",
+    name: "PostLink",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
       {
         label: "link",
         render: () => (
-          <ArticleLink a={A} className="text-accent">
+          <PostLink p={A} className="text-accent">
             {A.title}
-          </ArticleLink>
+          </PostLink>
         ),
       },
     ],
   },
   {
-    name: "PubLink",
-    file: "components/articles.tsx",
+    name: "PersonLink",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
       {
         label: "link",
         render: () => (
-          <PubLink slug="the-long-read" className="text-accent">
-            The Long Read
-          </PubLink>
+          <PersonLink handle="maya" className="text-accent">
+            Maya Ortiz
+          </PersonLink>
         ),
       },
     ],
   },
   {
-    name: "ArticleTile",
-    file: "components/articles.tsx",
+    name: "AuthorName",
+    file: "components/posts.tsx",
+    group: "components",
+    variants: [
+      { label: "with handle (link)", render: () => <AuthorName a={A.author} /> },
+      { label: "no handle", render: () => <AuthorName a={{ ...A.author, handle: null }} /> },
+    ],
+  },
+  {
+    name: "PostTile",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
       {
-        label: "cover, no cover, unrated",
+        label: "image, no image, unrated",
         render: () => (
           <div className="grid w-full max-w-160 grid-cols-3 gap-4">
-            <ArticleTile a={A} />
-            <ArticleTile a={NO_COVER} />
-            <ArticleTile a={UNRATED} />
+            <PostTile p={A} />
+            <PostTile p={NO_IMAGE} />
+            <PostTile p={UNRATED} />
           </div>
         ),
       },
@@ -543,123 +531,98 @@ export const REGISTRY: Entry[] = [
         pseudo: "hover",
         render: () => (
           <div className="w-52">
-            <ArticleTile a={A} />
+            <PostTile p={A} />
           </div>
         ),
       },
     ],
   },
   {
-    name: "ArticleTileSkeleton",
-    file: "components/articles.tsx",
+    name: "PostRow",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
-      {
-        label: "loading",
-        render: () => (
-          <div className="w-52">
-            <ArticleTileSkeleton />
-          </div>
-        ),
-      },
+      { label: "default", render: () => <PostRow p={A} /> },
+      { label: "no image", render: () => <PostRow p={NO_IMAGE} /> },
+      { label: "new", render: () => <PostRow p={FRESH} /> },
+      { label: "compactRow", render: () => <PostRow p={A} compactRow /> },
+      { label: "search highlight", render: () => <PostRow p={A} highlight="bus map" /> },
+      { label: "with action", render: () => <PostRow p={A} action={<Button size="sm">Remove</Button>} /> },
+      { label: "hover", pseudo: "hover", render: () => <PostRow p={A} /> },
     ],
   },
   {
-    name: "ArticleRow",
-    file: "components/articles.tsx",
+    name: "PostRowSkeleton",
+    file: "components/posts.tsx",
     group: "components",
-    variants: [
-      { label: "default", render: () => <ArticleRow a={A} /> },
-      { label: "no cover", render: () => <ArticleRow a={NO_COVER} /> },
-      { label: "new", render: () => <ArticleRow a={FRESH} /> },
-      { label: "saved", render: () => <ArticleRow a={{ ...A, saved: true, myStatus: "want" }} /> },
-      { label: "compactRow, no action", render: () => <ArticleRow a={A} compactRow action={false} /> },
-      { label: "search highlight", render: () => <ArticleRow a={A} highlight="city bus" /> },
-      { label: "hover", pseudo: "hover", render: () => <ArticleRow a={A} /> },
-    ],
-  },
-  {
-    name: "ArticleRowSkeleton",
-    file: "components/articles.tsx",
-    group: "components",
-    variants: [{ label: "loading", render: () => <ArticleRowSkeleton count={2} /> }],
+    variants: [{ label: "loading", render: () => <PostRowSkeleton count={2} /> }],
   },
   {
     name: "Highlight",
-    file: "components/articles.tsx",
+    file: "components/posts.tsx",
     group: "components",
-    variants: [{ label: "matches", render: () => <Highlight text="Why every city is rebuilding its bus network" q="city bus" /> }],
+    variants: [{ label: "matches", render: () => <Highlight text="A bus map I redrew for my city" q="bus map" /> }],
   },
   {
     name: "RatedRow",
-    file: "components/articles.tsx",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
-      { label: "with note", render: () => <RatedRow a={RATED} /> },
-      { label: "stars only", render: () => <RatedRow a={{ ...RATED, theirNote: null }} /> },
+      { label: "with note", render: () => <RatedRow p={RATED} /> },
+      { label: "stars only", render: () => <RatedRow p={{ ...RATED, theirNote: null }} /> },
     ],
   },
   {
     name: "RatedRowSkeleton",
-    file: "components/articles.tsx",
+    file: "components/posts.tsx",
     group: "components",
     variants: [{ label: "loading", render: () => <RatedRowSkeleton count={2} /> }],
   },
   {
-    name: "PubMark",
-    file: "components/articles.tsx",
-    group: "components",
-    variants: [{ label: "sizes", render: () => row([<PubMark key="a" p={PUBS[0]!} />, <PubMark key="b" p={PUBS[1]!} className="size-12 rounded-lg" />]) }],
-  },
-  {
-    name: "PubRow",
-    file: "components/articles.tsx",
+    name: "PersonRow",
+    file: "components/posts.tsx",
     group: "components",
     variants: [
-      { label: "with follow", render: () => <PubRow p={{ ...PUBS[0]!, ratingCount: 420 }} action={<FollowButton slug="the-long-read" following={false} />} /> },
-      { label: "no action", render: () => <PubRow p={PUBS[2]!} /> },
+      { label: "not following", render: () => <PersonRow p={PERSON} /> },
+      { label: "following", render: () => <PersonRow p={{ ...PERSON, following: true }} /> },
+      { label: "self (no button)", render: () => <PersonRow p={PERSON} self /> },
     ],
   },
   {
-    name: "PubRowSkeleton",
-    file: "components/articles.tsx",
+    name: "PersonRowSkeleton",
+    file: "components/posts.tsx",
     group: "components",
-    variants: [{ label: "loading", render: () => <PubRowSkeleton count={2} /> }],
+    variants: [{ label: "loading", render: () => <PersonRowSkeleton count={2} /> }],
+  },
+  {
+    name: "CollectionTile",
+    file: "components/posts.tsx",
+    group: "components",
+    variants: [
+      {
+        label: "covers, owner",
+        render: () => (
+          <div className="grid w-full max-w-160 grid-cols-3 gap-4">
+            <CollectionTile c={COLLECTION} />
+            <CollectionTile c={{ ...COLLECTION, id: 2, covers: [] }} showOwner />
+          </div>
+        ),
+      },
+    ],
+  },
+  {
+    name: "CollectionTileSkeleton",
+    file: "components/posts.tsx",
+    group: "components",
+    variants: [{ label: "loading", render: () => <CollectionTileSkeleton /> }],
   },
   {
     name: "AvatarEditor",
     file: "components/avatar-editor.tsx",
     group: "components",
     variants: [
-      { label: "no photo", render: () => <AvatarEditor name="Alex Reader" image={null} /> },
-      { label: "photo", render: () => <AvatarEditor name="Alex Reader" image={PHOTO} /> },
-    ],
-  },
-  {
-    name: "FriendButton",
-    file: "components/friends.tsx",
-    group: "components",
-    variants: [
-      { label: "states", render: () => row(FRIEND_STATES.map((s) => <FriendButton key={s} handle="maya" name="Maya" state={s} />)) },
-      { label: "compact", render: () => row(FRIEND_STATES.map((s) => <FriendButton key={s} handle="maya" name="Maya" state={s} compact />)) },
-    ],
-  },
-  {
-    name: "Badge",
-    file: "components/friends.tsx",
-    group: "components",
-    variants: [{ label: "0, 1, 12", render: () => row([0, 1, 12].map((n) => <Badge key={n} n={n} />)) }],
-  },
-  {
-    name: "PersonRow",
-    file: "components/friends.tsx",
-    group: "components",
-    variants: [
-      { label: "handle", render: () => <PersonRow p={PERSON} /> },
-      {
-        label: "sub + action",
-        render: () => <PersonRow p={PERSON} sub="Friends since March" right={<FriendButton handle="maya" name="Maya" state="friends" compact />} />,
-      },
+      { label: "no photo", render: () => <AvatarEditor name="Alex Rivera" image={null} /> },
+      { label: "photo", render: () => <AvatarEditor name="Alex Rivera" image={PHOTO} /> },
     ],
   },
   {
@@ -667,7 +630,7 @@ export const REGISTRY: Entry[] = [
     file: "components/profile.tsx",
     group: "components",
     variants: [
-      { label: "owner stats", render: () => <ProfileHeader user={ME.user} stats={profileStats(ME, true)} as="h2" /> },
+      { label: "stats", render: () => <ProfileHeader user={ME.user} stats={profileStats(ME)} as="h2" /> },
       { label: "no bio, actions", render: () => <ProfileHeader user={{ ...ME.user, bio: null }} as="h2" actions={<Button size="sm">Edit</Button>} /> },
     ],
   },
@@ -678,11 +641,11 @@ export const REGISTRY: Entry[] = [
     variants: [
       {
         label: "1 of 4",
-        render: () => <CompletenessCard c={{ photo: false, bio: false, rated: true, following: false, done: 1, total: 4 }} counts={ME.counts} />,
+        render: () => <CompletenessCard c={{ photo: false, bio: false, posted: true, following: false, done: 1, total: 4 }} counts={ME.counts} />,
       },
       {
         label: "3 of 4",
-        render: () => <CompletenessCard c={{ photo: false, bio: true, rated: true, following: true, done: 3, total: 4 }} counts={ME.counts} />,
+        render: () => <CompletenessCard c={{ photo: false, bio: true, posted: true, following: true, done: 3, total: 4 }} counts={ME.counts} />,
       },
     ],
   },
@@ -693,11 +656,11 @@ export const REGISTRY: Entry[] = [
     variants: [
       {
         label: "default",
-        render: () => <SignUpCard title="Keep track of what you read" body="Rate articles, save them for later and follow publications." onSignUp={() => {}} />,
+        render: () => <SignUpCard title="Share what you make" body="Post, rate what others share and keep collections." onSignUp={() => {}} />,
       },
       {
         label: "compactCard",
-        render: () => <SignUpCard compactCard title="Keep track of what you read" body="Rate articles and follow publications." onSignUp={() => {}} />,
+        render: () => <SignUpCard compactCard title="Share what you make" body="Post, rate and follow people." onSignUp={() => {}} />,
       },
     ],
   },
@@ -744,17 +707,12 @@ export const REGISTRY: Entry[] = [
     ],
   },
   {
-    name: "AddPublicationSheet",
-    file: "components/sheets.tsx",
+    name: "SaveSheet",
+    file: "components/save-sheet.tsx",
     group: "components",
-    variants: [
-      {
-        label: "open (also board frame add-publication)",
-        render: () => <OpenDemo label="Open add publication sheet" sheet={(o, set) => <AddPublicationSheet open={o} onOpenChange={set} />} />,
-      },
-    ],
+    skip: "Needs the viewer's collections from the API: board frame save-sheet.",
   },
-  { name: "UiContext", file: "components/shelf.ts", group: "components", skip: "React context, not a component; Layout provides it." },
+  { name: "UiContext", file: "components/actions.ts", group: "components", skip: "React context, not a component; Layout provides it." },
 ];
 
 export const COUNTS = {

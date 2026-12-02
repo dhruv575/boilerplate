@@ -1,41 +1,7 @@
 import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
-import { Tabs, TabsIndicator, TabsList, TabsTab } from "@ui-sdk/react/tabs";
 import type { CSSProperties, ReactNode } from "react";
 
 import { cx } from "./primitives";
-
-/* ---------- Pill tabs (UI SDK Tabs) with animated indicator ---------- */
-
-export function PillTabs<T extends string>({
-  value,
-  onChange,
-  options,
-  label,
-  className,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: ReactNode }[];
-  label: string;
-  className?: string;
-}) {
-  return (
-    <Tabs value={value} onValueChange={(v) => onChange(v as T)}>
-      <TabsList aria-label={label} className={cx("no-scrollbar relative isolate flex gap-1.5 overflow-x-auto", className)}>
-        <TabsIndicator className="absolute top-(--active-tab-top) left-(--active-tab-left) -z-10 h-(--active-tab-height) w-(--active-tab-width) rounded-full bg-fg transition-tab duration-200 ease-out not-data-visible:hidden" />
-        {options.map((o) => (
-          <TabsTab
-            key={o.value}
-            value={o.value}
-            className="press inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full px-3.5 text-13_5 font-medium whitespace-nowrap text-muted-strong data-selected:text-bg max-md:h-9"
-          >
-            {o.label}
-          </TabsTab>
-        ))}
-      </TabsList>
-    </Tabs>
-  );
-}
 
 /* ---------- Segmented control (UI SDK) ---------- */
 

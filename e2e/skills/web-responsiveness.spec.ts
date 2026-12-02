@@ -9,16 +9,16 @@ import { routes, settle } from "./routes";
 
 const box = (b: { x: number; width: number } | null) => (b ? { x: Math.round(b.x), w: Math.round(b.width) } : null);
 
-test("R3 / R4 the article skeleton has the loaded layout's geometry; one status; inert samples", async ({ page, request }) => {
+test("R3 / R4 the post skeleton has the loaded layout's geometry; one status; inert samples", async ({ page, request }) => {
   const r = await routes(request);
   let release!: () => void;
   const gate = new Promise<void>((ok) => (release = ok));
-  await page.route(`**/api/articles/${r.article}`, async (route) => {
+  await page.route(`**/api/posts/${r.post}`, async (route) => {
     await gate;
     await route.continue();
   });
-  await page.goto(`/a/${r.article}`);
-  const head = page.getByTestId("article-head").first();
+  await page.goto(`/p/${r.post}`);
+  const head = page.getByTestId("post-head").first();
   await expect(head).toBeAttached();
   const sk = { head: box(await head.boundingBox()), cover: box(await page.locator("main [data-cover]").first().boundingBox()) };
   expect(await page.locator("main [role=status]").count(), "one status per loading region").toBeLessThanOrEqual(2);
@@ -33,27 +33,27 @@ test("R3 / R4 the article skeleton has the loaded layout's geometry; one status;
 test("R6 / R7 / R23 Back renders from cache: no refetch, no skeleton", async ({ page }) => {
   await page.goto("/");
   await settle(page);
-  await page.locator("main a[href^='/a/']").first().click();
-  await expect(page).toHaveURL(/\/a\/\d+/);
+  await page.locator("main a[href^='/p/']").first().click();
+  await expect(page).toHaveURL(/\/p\/\d+/);
   await settle(page);
   const calls: string[] = [];
   page.on("request", (q) => {
-    if (new URL(q.url()).pathname === "/api/discover") calls.push(q.url());
+    if (new URL(q.url()).pathname === "/api/feed") calls.push(q.url());
   });
   await page.goBack();
-  await expect(page.locator("main a[href^='/a/']").first()).toBeVisible();
+  await expect(page.locator("main a[href^='/p/']").first()).toBeVisible();
   expect(await page.locator("main [inert]").count(), "no skeleton on Back").toBe(0);
   await page.waitForTimeout(300);
   expect(calls, "Back must render from the query cache (staleTime 30s)").toEqual([]);
 });
 
-test("R8 article links prefetch their data on intent", async ({ page }) => {
+test("R8 post links prefetch their data on intent", async ({ page }) => {
   test.skip(isMobile(page), "hover intent is a desktop check; touchstart is covered by the same handler");
   await page.goto("/");
   await settle(page);
-  const link = page.locator("main a[href^='/a/']").first();
+  const link = page.locator("main a[href^='/p/']").first();
   const id = (await link.getAttribute("href"))!.split("/")[2];
-  const req = page.waitForRequest((q) => new URL(q.url()).pathname === `/api/articles/${id}`);
+  const req = page.waitForRequest((q) => new URL(q.url()).pathname === `/api/posts/${id}`);
   await link.hover();
   await req;
 });
@@ -62,9 +62,9 @@ test("R9 / R21 rating is optimistic and rolls back exactly with one toast on fai
   const r = await routes(request);
   await page.goto("/");
   await signUpFresh(page, "Rollback");
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
-  await page.route(`**/api/articles/${r.article}/rating`, async (route) => {
+  await page.route(`**/api/posts/${r.post}/rating`, async (route) => {
     await new Promise((ok) => setTimeout(ok, 600));
     await route.fulfill({ status: 500, body: '{"error":"no"}', contentType: "application/json" });
   });
@@ -82,13 +82,12 @@ test("R9 / R21 rating is optimistic and rolls back exactly with one toast on fai
   await expect(page.getByRole("button", { name: "Rate", exact: true }).first()).toBeVisible();
 });
 
-test("R10 / R26 a pending action keeps its label and width, sets aria-busy only when slow", async ({ page, request }) => {
-  const r = await routes(request);
+test("R10 / R26 a pending action keeps its label and width, sets aria-busy only when slow", async ({ page }) => {
   await page.goto("/");
   await signUpFresh(page, "Pending");
-  await page.goto(`/p/${r.pubSlug}`);
+  await page.goto("/u/demo");
   await settle(page);
-  await page.route(`**/api/publications/${r.pubSlug}/follow`, async (route) => {
+  await page.route(`**/api/users/demo/follow`, async (route) => {
     await new Promise((ok) => setTimeout(ok, 800));
     await route.continue();
   });
@@ -103,9 +102,9 @@ test("R10 / R26 a pending action keeps its label and width, sets aria-busy only 
   await expect(btn).not.toHaveText(/…|Saving/);
 });
 
-test("R11 the LCP cover is eager and high priority; other images are lazy", async ({ page, request }) => {
+test("R11 the LCP image is eager and high priority; other images are lazy", async ({ page, request }) => {
   const r = await routes(request);
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
   const imgs = await page
     .locator("main img")
@@ -118,9 +117,9 @@ test("R11 the LCP cover is eager and high priority; other images are lazy", asyn
 test("R13 the byline stays on one line at 390px", async ({ page, request }) => {
   test.skip(!isMobile(page), "phone width");
   const r = await routes(request);
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
-  const byline = page.locator("main a[href^='/p/']").first().locator("xpath=ancestor::div[1]");
+  const byline = page.locator("main a[href^='/u/']").first().locator("xpath=ancestor::div[1]");
   const h = (await byline.boundingBox())!.height;
   expect(h).toBeLessThan(30);
 });

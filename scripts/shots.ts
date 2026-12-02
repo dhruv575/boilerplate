@@ -6,7 +6,7 @@
  */
 import { chromium } from "@playwright/test";
 
-const [origin = "http://localhost:5173", out = "docs/design/shots", email = "demo@stxcks.local", password = "stxcks-demo"] = process.argv.slice(2);
+const [origin = "http://localhost:5173", out = "docs/design/shots", email = "demo@example.com", password = "starter-demo"] = process.argv.slice(2);
 const browser = await chromium.launch();
 const opts = { viewport: { width: 390, height: 664 }, deviceScaleFactor: 2, colorScheme: "dark" as const, isMobile: true, hasTouch: true };
 

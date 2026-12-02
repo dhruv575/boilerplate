@@ -31,7 +31,7 @@ export const noSelectStar = {
           message: msg(
             "SELECT * in a query.",
             "Wide rows cost response size and JSON work, and the shape drifts when a column is added.",
-            "list the columns; article lists use ARTICLE_SELECT via articles() in src/server/db.ts.",
+            "list the columns; post lists use POST_SELECT via posts() in src/server/db.ts.",
             "optimizing-queries",
             "Q7",
           ),
@@ -141,7 +141,7 @@ export const noUnboundedCount = {
           message: msg(
             `COUNT(*) over the whole ${m[1]} table.`,
             "A full count reads every row, every request.",
-            "read a counter row (migrations/0005_counters.sql) or count a small indexed scope (WHERE user_id = ?).",
+            "read a counter row (the counter table, migrations/0002_app.sql) or count a small indexed scope (WHERE user_id = ?).",
             "optimizing-queries",
             "Q9",
           ),
@@ -171,9 +171,9 @@ export const noOffsetPagination = {
   },
 };
 
-/** optimizing-queries Q7 + AGENTS: article lists go through articles(); no unbound exec(). */
+/** optimizing-queries Q7 + AGENTS: post lists go through posts(); no unbound exec(). */
 export const d1ViaHelpers = {
-  meta: { type: "problem", docs: { description: "Article lists via articles(); no DB.exec" } },
+  meta: { type: "problem", docs: { description: "Post lists via posts(); no DB.exec" } },
   create(context) {
     const f = norm(context.filename);
     if (!isServer(f)) return {};
@@ -198,13 +198,17 @@ export const d1ViaHelpers = {
           });
         if (c.property.name === "prepare" && !isDbFile) {
           const a = node.arguments[0];
-          if (a && a.type === "TemplateLiteral" && a.expressions.some((e) => e.type === "Identifier" && e.name === "ARTICLE_SELECT"))
+          if (
+            a &&
+            a.type === "TemplateLiteral" &&
+            a.expressions.some((e) => e.type === "Identifier" && (e.name === "POST_SELECT" || e.name === "COLLECTION_SELECT"))
+          )
             context.report({
               node,
               message: msg(
-                "ARTICLE_SELECT prepared by hand.",
-                "Every article list must share one card shape and the toCard() mapping.",
-                "call articles(db, userId, tail, ...params) from src/server/db.ts.",
+                "POST_SELECT prepared by hand.",
+                "Every post list must share one card shape and the toCard() mapping.",
+                "call posts(db, userId, tail, ...params) from src/server/db.ts.",
                 "optimizing-queries",
                 "Q7",
               ),

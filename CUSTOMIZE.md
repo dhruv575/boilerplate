@@ -39,7 +39,7 @@ At the start of every session:
 
 > Tell me what you want to build, in your own words. Who is it for, what do they do with it, and why would they come back? Rough is fine; we'll sharpen it together over three short rounds.
 
-Before round 1, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) so you know what the template already has (accounts, profiles, ratings, lists, follows, friends, search, share cards, a background job).
+Before round 1, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) so you know what the template already has: accounts, profiles with avatars, one content type people create (`post`: title, body, optional image), 1 to 5 star ratings with short notes, collections of posts, follows between people, full-text search, a Discover feed, share cards and one background job (trending). Most ideas are this core with the content type renamed and a few fields added.
 
 **Exactly three rounds.** Each round:
 
@@ -59,7 +59,7 @@ If round 3 leaves nothing unclear, say so and write the spec. After round 3, don
 - Problem (two or three sentences) and users
 - Core flows (numbered steps from the user's point of view)
 - Screens (route, purpose, main content, main action)
-- Data model sketch **mapped onto the template**: for each existing table and feature, keep, rename or remove (e.g. "`publication` becomes `restaurant`; `rating` stays; `friendship` removed; RSS cron removed")
+- Data model sketch **mapped onto the template core**: for each table and feature, keep, rename, extend or remove. Example for a recipe app: "`post` becomes `recipe` (add `minutes`, `servings`); `rating` stays (stars + note = a review); `collection` becomes `cookbook`; `follow` stays; trending cron stays." Name new tables only for what the core cannot hold.
 - Non-goals
 - v1 scope: what ships first, what waits
 
@@ -131,7 +131,7 @@ Then:
 1. `bun run dev`, open `/canvas`. Prepare **2 or 3 theme directions** from the panel presets or by editing `src/client/styles/tokens.css` (colors light and dark, font, radius, density, type scale). For each, run `bun run shots:canvas` and copy the board into `docs/design/brand/<direction>.png`.
 2. Show them with a one-line description each and a recommendation. The user picks (or mixes: "A's colors, B's font").
 3. Save the chosen tokens (`tokens.css`). Check the theme panel shows no contrast warnings.
-4. Set the name everywhere: `package.json` (`name`, `description`), `wrangler.jsonc` (`name`, `database_name`, `bucket_name`, `APP_NAME`), `index.html` title and meta, server SEO text (`src/server/seo.ts`), share cards, `public/manifest.webmanifest`, the favicon and icons (`public/favicon.svg` as a simple lettermark or shape in the accent color, then export `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), the default OG image (`public/og.jpg`). Find the rest with a case-insensitive search for the old name; leave lint rule ids (`stxcks/…`) alone.
+4. Set the name everywhere: `package.json` (`name`, `description`), `wrangler.jsonc` (`name`, `database_name`, `bucket_name`, `APP_NAME`), `index.html` title and meta, server SEO text (`src/server/seo.ts`), share cards, `public/manifest.webmanifest`, the favicon and icons (`public/favicon.svg` as a simple lettermark or shape in the accent color, then export `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), the default OG image (`public/og.jpg`). The placeholder name is `Starter` (`starter`, `starter-db`, `starter-files`); find the rest with a case-insensitive search for it. Regenerate `public/og.jpg` with `bun seed/og-default.ts --name <Name> --tagline "<pitch>"`.
 5. Update `README.md`'s top section with the new name and pitch.
 6. `bun run verify`, then `bun run shots:canvas` again.
 

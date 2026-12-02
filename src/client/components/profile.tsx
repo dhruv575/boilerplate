@@ -23,17 +23,13 @@ export interface Stat {
   to?: string;
 }
 
-/** Stats row: read | ratings | following | friends, each linking to its view. */
-export function profileStats(
-  d: { counts: Pick<ProfileData["counts"], "read" | "ratings" | "following" | "friends">; user: { handle: string | null } },
-  owner: boolean,
-): Stat[] {
+/** Stats row: posts | followers | following, each linking to its view. */
+export function profileStats(d: { counts: Pick<ProfileData["counts"], "posts" | "followers" | "following">; user: { handle: string | null } }): Stat[] {
   const h = d.user.handle;
   return [
-    { label: "read", value: d.counts.read, to: owner ? "/me" : h ? `/u/${h}/ratings` : undefined },
-    { label: "ratings", value: d.counts.ratings, to: h ? `/u/${h}/ratings` : undefined },
-    { label: "following", value: d.counts.following, to: owner ? "/following" : undefined },
-    { label: d.counts.friends === 1 ? "friend" : "friends", value: d.counts.friends, to: owner ? "/friends" : h ? `/u/${h}/friends` : undefined },
+    { label: d.counts.posts === 1 ? "post" : "posts", value: d.counts.posts, to: h ? `/u/${h}#posts` : undefined },
+    { label: d.counts.followers === 1 ? "follower" : "followers", value: d.counts.followers, to: h ? `/u/${h}/followers` : undefined },
+    { label: "following", value: d.counts.following, to: h ? `/u/${h}/following` : undefined },
   ];
 }
 
@@ -42,7 +38,7 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
   return (
     <header>
       <div className="flex items-center gap-4">
-        <Avatar name={user.name || "Reader"} src={user.image} size={76} />
+        <Avatar name={user.name || "You"} src={user.image} size={76} />
         <div className="min-w-0">
           <H className="truncate text-26 leading-115 font-semibold tracking-n040 md:text-28">{user.name || "Your name"}</H>
           {user.handle && <p className="mt-0.5 truncate text-14 text-muted">@{user.handle}</p>}
@@ -78,10 +74,10 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
 }
 
 const STEPS: { key: keyof Omit<MeProfile["completeness"], "done" | "total">; label: string; hint: string; to: string }[] = [
-  { key: "photo", label: "Add a photo", hint: "So friends recognize you", to: "/account/edit" },
-  { key: "bio", label: "Write a short bio", hint: "What you like to read", to: "/account/edit" },
-  { key: "rated", label: "Rate your first 3 articles", hint: "Your ratings shape Discover", to: "/" },
-  { key: "following", label: "Follow 5 publications", hint: "New posts land in your feed", to: "/welcome?step=3" },
+  { key: "photo", label: "Add a photo", hint: "So people recognize you", to: "/account/edit" },
+  { key: "bio", label: "Write a short bio", hint: "What you make or care about", to: "/account/edit" },
+  { key: "posted", label: "Share your first post", hint: "It shows on your profile and Discover", to: "/new" },
+  { key: "following", label: "Follow 3 people", hint: "Their new posts land in your feed", to: "/" },
 ];
 
 /** "Finish your profile": progress plus one actionable row per missing step. */
@@ -111,12 +107,7 @@ export function CompletenessCard({ c, counts }: { c: MeProfile["completeness"]; 
       <ul className="mt-2">
         {STEPS.map((s) => {
           const ok = c[s.key];
-          const progress =
-            s.key === "rated" && counts
-              ? ` | ${Math.min(counts.ratings, 3)}/3`
-              : s.key === "following" && counts
-                ? ` | ${Math.min(counts.following, 5)}/5`
-                : "";
+          const progress = s.key === "following" && counts ? ` | ${Math.min(counts.following, 3)}/3` : "";
           return (
             <li key={s.key}>
               <Link

@@ -1,8 +1,8 @@
 /*
  * Two-stage rating in one card sheet (docs/design/rating-interaction.md).
  *
- *   1. Rate: big stars, nothing filled for an unrated article. Tapping a star saves the
- *      rating at once (optimistic; also moves the article to Read) and advances.
+ *   1. Rate: big stars, nothing filled for an unrated post. Tapping a star saves the
+ *      rating at once (optimistic) and advances.
  *   2. Note: Cosign iOS's note sheet (packages/ui/src/native/features/ListNoteEditor.tsx in a
  *      BottomSheet: inset card, "Note for <entity>" title row with a close button, a
  *      borderless composer, Cancel | Save of equal width). The 280 limit is silent; a counter
@@ -11,34 +11,34 @@
  *
  * The note field is mounted from the first stage (visually hidden) so the star tap can focus
  * it synchronously: iOS opens the keyboard only for focus() inside the gesture (mobile-web).
- * The sheet's title row follows the stage through `SheetEntityTitle` (Article.tsx).
+ * The sheet's title row follows the stage through `SheetEntityTitle` (Post.tsx).
  */
 import { useEffect, useRef, useState } from "react";
 
-import type { ArticleDetail } from "../../shared/types";
+import type { PostDetail } from "../../shared/types";
 import { Cover } from "../ui/Cover";
 import { DrawnCheck, Spinner } from "../ui/feedback";
 import { Button, cx, StarRow } from "../ui/primitives";
 import { STAR_WORDS, StarPicker } from "../ui/stars";
 import { TextArea } from "../ui/text-input";
 import { notify } from "../ui/Toaster";
-import { saveRating, useUi } from "./shelf";
+import { saveRating, useUi } from "./actions";
 
 const NOTE_MAX = 280;
 export type Stage = "stars" | "note" | "done";
 
 /** Sheet title row: "Note for [cover] Title", one line, the title truncating. */
-export function SheetEntityTitle({ prefix, a }: { prefix: string; a: ArticleDetail }) {
+export function SheetEntityTitle({ prefix, a }: { prefix: string; a: PostDetail }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="shrink-0">{prefix}</span>
-      <Cover src={a.cover} seed={a.publication.name} sizes="28px" className="size-7 shrink-0 rounded-r8" />
+      <Cover src={a.image} seed={a.title} sizes="28px" className="size-7 shrink-0 rounded-r8" />
       <span className="min-w-0 truncate">{a.title}</span>
     </span>
   );
 }
 
-export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: () => void; onStage?: (s: Stage) => void }) {
+export function RateFlow({ a, onClose, onStage }: { a: PostDetail; onClose: () => void; onStage?: (s: Stage) => void }) {
   const { requireSignIn } = useUi();
   const [stage, setStageState] = useState<Stage>("stars");
   const setStage = (s: Stage) => {
@@ -97,7 +97,7 @@ export function RateFlow({ a, onClose, onStage }: { a: ArticleDetail; onClose: (
         </span>
         <p className="mt-3 text-17 font-semibold tracking-n020">Rated</p>
         {stars != null && <StarRow value={stars} size="size-4" />}
-        <p className="mt-1.5 text-14 text-muted">{note.trim() ? "Your note is on the article" : "On your Read shelf"}</p>
+        <p className="mt-1.5 text-14 text-muted">{note.trim() ? "Your note is on the post" : "Thanks for rating"}</p>
       </div>
     );
   }

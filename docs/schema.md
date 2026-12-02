@@ -24,67 +24,48 @@ erDiagram
     TEXT key PK
     TEXT value
   }
-  article {
+  collection {
     INTEGER id PK
-    INTEGER publication_id FK
-    TEXT guid
-    TEXT title
-    TEXT subtitle
-    TEXT url
-    TEXT author
-    INTEGER published_at
-    TEXT excerpt
-    TEXT cover_url
-    TEXT cover_key
+    TEXT user_id FK
+    TEXT name
     INTEGER created_at
-    INTEGER rating_count
-    INTEGER rating_sum
-    TEXT category
+    INTEGER updated_at
+    INTEGER item_count
   }
-  article_fts {
-    ANY title
-    ANY subtitle
-    ANY author
-    ANY publication
+  collection_item {
+    INTEGER collection_id PK,FK
+    INTEGER post_id PK,FK
+    INTEGER added_at
   }
   counter {
     TEXT name PK
     INTEGER n
   }
   follow {
-    TEXT user_id PK,FK
-    INTEGER publication_id PK,FK
+    TEXT follower_id PK,FK
+    TEXT followee_id PK,FK
     INTEGER created_at
   }
-  friendship {
-    TEXT user_lo PK,FK
-    TEXT user_hi PK,FK
-    TEXT requester
-    TEXT addressee
-    TEXT status
-    INTEGER created_at
-    INTEGER accepted_at
-    INTEGER seen_at
-  }
-  publication {
+  post {
     INTEGER id PK
-    TEXT slug
-    TEXT name
-    TEXT author
-    TEXT description
-    TEXT url
-    TEXT category
-    TEXT image
-    INTEGER last_polled_at
+    TEXT user_id FK
+    TEXT title
+    TEXT body
+    TEXT image_key
     INTEGER created_at
-    INTEGER article_count
+    INTEGER updated_at
     INTEGER rating_count
-    INTEGER follower_count
-    INTEGER last_published_at
+    INTEGER rating_sum
+    REAL trending
+  }
+  post_fts {
+    ANY title
+    ANY body
+    ANY author
   }
   rating {
     TEXT user_id PK,FK
-    INTEGER article_id PK,FK
+    INTEGER post_id PK,FK
     INTEGER stars
     TEXT note
     INTEGER created_at
@@ -100,13 +81,6 @@ erDiagram
     TEXT userAgent
     TEXT userId FK
   }
-  shelf {
-    TEXT user_id PK,FK
-    INTEGER article_id PK,FK
-    TEXT status
-    INTEGER updated_at
-    INTEGER saved_at
-  }
   user {
     TEXT id PK
     TEXT name
@@ -114,10 +88,9 @@ erDiagram
     INTEGER emailVerified
     TEXT image
     TEXT handle
+    TEXT bio
     DATE createdAt
     DATE updatedAt
-    TEXT bio
-    TEXT onboarding
   }
   verification {
     TEXT id PK
@@ -128,17 +101,16 @@ erDiagram
     DATE updatedAt
   }
   user ||--o{ account : "userId"
-  publication ||--o{ article : "publication_id"
-  publication ||--o{ follow : "publication_id"
-  user ||--o{ follow : "user_id"
-  user ||--o{ friendship : "user_hi"
-  user ||--o{ friendship : "user_lo"
-  article ||--o{ rating : "article_id"
+  user ||--o{ collection : "user_id"
+  post ||--o{ collection_item : "post_id"
+  collection ||--o{ collection_item : "collection_id"
+  user ||--o{ follow : "followee_id"
+  user ||--o{ follow : "follower_id"
+  user ||--o{ post : "user_id"
+  post ||--o{ rating : "post_id"
   user ||--o{ rating : "user_id"
   user ||--o{ session : "userId"
-  article ||--o{ shelf : "article_id"
-  user ||--o{ shelf : "user_id"
-  article ||..|| article_fts : "fts"
+  post ||..|| post_fts : "fts"
 ```
 
 ## account
@@ -167,175 +139,140 @@ Table | domain: auth | created in `0001_auth.sql`
 
 ## app_meta
 
-Table | domain: system | created in `0004_app_meta.sql`
+Table | domain: system | created in `0002_app.sql`
 
-| Column | Type | Keys | Not null | Default | Added in          |
-| ------ | ---- | ---- | -------- | ------- | ----------------- |
-| key    | TEXT | PK   |          |         | 0004_app_meta.sql |
-| value  | TEXT |      | yes      |         | 0004_app_meta.sql |
+| Column | Type | Keys | Not null | Default | Added in     |
+| ------ | ---- | ---- | -------- | ------- | ------------ |
+| key    | TEXT | PK   |          |         | 0002_app.sql |
+| value  | TEXT |      | yes      |         | 0002_app.sql |
 
-## article
+## collection
 
-Table | domain: catalog | created in `0002_app.sql`
+Table | domain: content | created in `0002_app.sql`
 
-| Column         | Type    | Keys                 | Not null | Default            | Added in          |
-| -------------- | ------- | -------------------- | -------- | ------------------ | ----------------- |
-| id             | INTEGER | PK                   |          |                    | 0002_app.sql      |
-| publication_id | INTEGER | FK -> publication.id | yes      |                    | 0002_app.sql      |
-| guid           | TEXT    |                      | yes      |                    | 0002_app.sql      |
-| title          | TEXT    |                      | yes      |                    | 0002_app.sql      |
-| subtitle       | TEXT    |                      |          |                    | 0002_app.sql      |
-| url            | TEXT    |                      | yes      |                    | 0002_app.sql      |
-| author         | TEXT    |                      |          |                    | 0002_app.sql      |
-| published_at   | INTEGER |                      | yes      |                    | 0002_app.sql      |
-| excerpt        | TEXT    |                      |          |                    | 0002_app.sql      |
-| cover_url      | TEXT    |                      |          |                    | 0002_app.sql      |
-| cover_key      | TEXT    |                      |          |                    | 0002_app.sql      |
-| created_at     | INTEGER |                      | yes      | unixepoch() * 1000 | 0002_app.sql      |
-| rating_count   | INTEGER |                      | yes      | 0                  | 0005_counters.sql |
-| rating_sum     | INTEGER |                      | yes      | 0                  | 0005_counters.sql |
-| category       | TEXT    |                      |          |                    | 0005_counters.sql |
+| Column     | Type    | Keys          | Not null | Default | Added in     |
+| ---------- | ------- | ------------- | -------- | ------- | ------------ |
+| id         | INTEGER | PK            |          |         | 0002_app.sql |
+| user_id    | TEXT    | FK -> user.id | yes      |         | 0002_app.sql |
+| name       | TEXT    |               | yes      |         | 0002_app.sql |
+| created_at | INTEGER |               | yes      |         | 0002_app.sql |
+| updated_at | INTEGER |               | yes      |         | 0002_app.sql |
+| item_count | INTEGER |               | yes      | 0       | 0002_app.sql |
 
-| Index                      | Columns                      | Unique | Partial |
-| -------------------------- | ---------------------------- | ------ | ------- |
-| article_category_date_idx  | category, published_at       |        |         |
-| article_date_idx           | published_at                 |        |         |
-| article_pub_date_idx       | publication_id, published_at |        |         |
-| article_rated_idx          | id                           |        | yes     |
-| sqlite_autoindex_article_1 | guid                         | yes    |         |
+| Index               | Columns             | Unique | Partial |
+| ------------------- | ------------------- | ------ | ------- |
+| collection_user_idx | user_id, updated_at |        |         |
 
-| Trigger            | Event                                   | Writes                                                                          |
-| ------------------ | --------------------------------------- | ------------------------------------------------------------------------------- |
-| article_ad         | after delete                            | article_fts                                                                     |
-| article_ai         | after insert                            | article_fts (rowid, title, subtitle, author, publication)                       |
-| article_au         | after update of title, subtitle, author | article_fts (rowid, title, subtitle, author, publication)                       |
-| article_counter_ad | after delete                            | publication (article_count, rating_count); counter (n)                          |
-| article_counter_ai | after insert                            | article (category); publication (article_count, last_published_at); counter (n) |
+## collection_item
 
-## article_fts
+Table | domain: content | created in `0002_app.sql`
 
-FTS5 virtual table | domain: catalog | created in `0002_app.sql`
+| Column        | Type    | Keys                    | Not null | Default | Added in     |
+| ------------- | ------- | ----------------------- | -------- | ------- | ------------ |
+| collection_id | INTEGER | PK, FK -> collection.id | yes      |         | 0002_app.sql |
+| post_id       | INTEGER | PK, FK -> post.id       | yes      |         | 0002_app.sql |
+| added_at      | INTEGER |                         | yes      |         | 0002_app.sql |
 
-Kept in sync with `article` by triggers.
+| Index                     | Columns                 | Unique | Partial |
+| ------------------------- | ----------------------- | ------ | ------- |
+| collection_item_added_idx | collection_id, added_at |        |         |
+| collection_item_post_idx  | post_id                 |        |         |
 
-| Column      | Type | Keys | Not null | Default | Added in     |
-| ----------- | ---- | ---- | -------- | ------- | ------------ |
-| title       | any  |      |          |         | 0002_app.sql |
-| subtitle    | any  |      |          |         | 0002_app.sql |
-| author      | any  |      |          |         | 0002_app.sql |
-| publication | any  |      |          |         | 0002_app.sql |
+| Trigger            | Event        | Writes                              |
+| ------------------ | ------------ | ----------------------------------- |
+| collection_item_ad | after delete | collection (item_count)             |
+| collection_item_ai | after insert | collection (item_count, updated_at) |
 
 ## counter
 
-Table | domain: system | created in `0005_counters.sql`
+Table | domain: system | created in `0002_app.sql`
 
-| Column | Type    | Keys | Not null | Default | Added in          |
-| ------ | ------- | ---- | -------- | ------- | ----------------- |
-| name   | TEXT    | PK   |          |         | 0005_counters.sql |
-| n      | INTEGER |      | yes      | 0       | 0005_counters.sql |
+| Column | Type    | Keys | Not null | Default | Added in     |
+| ------ | ------- | ---- | -------- | ------- | ------------ |
+| name   | TEXT    | PK   |          |         | 0002_app.sql |
+| n      | INTEGER |      | yes      | 0       | 0002_app.sql |
 
 ## follow
 
 Table | domain: social | created in `0002_app.sql`
 
-| Column         | Type    | Keys                     | Not null | Default | Added in     |
-| -------------- | ------- | ------------------------ | -------- | ------- | ------------ |
-| user_id        | TEXT    | PK, FK -> user.id        | yes      |         | 0002_app.sql |
-| publication_id | INTEGER | PK, FK -> publication.id | yes      |         | 0002_app.sql |
-| created_at     | INTEGER |                          | yes      |         | 0002_app.sql |
+| Column      | Type    | Keys              | Not null | Default | Added in     |
+| ----------- | ------- | ----------------- | -------- | ------- | ------------ |
+| follower_id | TEXT    | PK, FK -> user.id | yes      |         | 0002_app.sql |
+| followee_id | TEXT    | PK, FK -> user.id | yes      |         | 0002_app.sql |
+| created_at  | INTEGER |                   | yes      |         | 0002_app.sql |
 
-| Index          | Columns        | Unique | Partial |
-| -------------- | -------------- | ------ | ------- |
-| follow_pub_idx | publication_id |        |         |
+| Index               | Columns                 | Unique | Partial |
+| ------------------- | ----------------------- | ------ | ------- |
+| follow_followee_idx | followee_id, created_at |        |         |
 
-| Trigger           | Event        | Writes                       |
-| ----------------- | ------------ | ---------------------------- |
-| follow_counter_ad | after delete | publication (follower_count) |
-| follow_counter_ai | after insert | publication (follower_count) |
+## post
 
-## friendship
+Table | domain: content | created in `0002_app.sql`
 
-Table | domain: social | created in `0006_friends.sql`
+| Column       | Type    | Keys          | Not null | Default | Added in     |
+| ------------ | ------- | ------------- | -------- | ------- | ------------ |
+| id           | INTEGER | PK            |          |         | 0002_app.sql |
+| user_id      | TEXT    | FK -> user.id | yes      |         | 0002_app.sql |
+| title        | TEXT    |               | yes      |         | 0002_app.sql |
+| body         | TEXT    |               | yes      | ''      | 0002_app.sql |
+| image_key    | TEXT    |               |          |         | 0002_app.sql |
+| created_at   | INTEGER |               | yes      |         | 0002_app.sql |
+| updated_at   | INTEGER |               | yes      |         | 0002_app.sql |
+| rating_count | INTEGER |               | yes      | 0       | 0002_app.sql |
+| rating_sum   | INTEGER |               | yes      | 0       | 0002_app.sql |
+| trending     | REAL    |               | yes      | 0       | 0002_app.sql |
 
-| Column      | Type    | Keys              | Not null | Default | Added in         |
-| ----------- | ------- | ----------------- | -------- | ------- | ---------------- |
-| user_lo     | TEXT    | PK, FK -> user.id | yes      |         | 0006_friends.sql |
-| user_hi     | TEXT    | PK, FK -> user.id | yes      |         | 0006_friends.sql |
-| requester   | TEXT    |                   | yes      |         | 0006_friends.sql |
-| addressee   | TEXT    |                   | yes      |         | 0006_friends.sql |
-| status      | TEXT    |                   | yes      |         | 0006_friends.sql |
-| created_at  | INTEGER |                   | yes      |         | 0006_friends.sql |
-| accepted_at | INTEGER |                   |          |         | 0006_friends.sql |
-| seen_at     | INTEGER |                   |          |         | 0006_friends.sql |
+| Index                 | Columns              | Unique | Partial |
+| --------------------- | -------------------- | ------ | ------- |
+| post_created_idx      | created_at           |        |         |
+| post_trending_idx     | trending, created_at |        |         |
+| post_user_created_idx | user_id, created_at  |        |         |
 
-| Index                    | Columns                       | Unique | Partial |
-| ------------------------ | ----------------------------- | ------ | ------- |
-| friendship_addressee_idx | addressee, status, created_at |        |         |
-| friendship_hi_idx        | user_hi, status               |        |         |
-| friendship_requester_idx | requester, status, created_at |        |         |
+| Trigger         | Event                       | Writes                                |
+| --------------- | --------------------------- | ------------------------------------- |
+| post_counter_ad | after delete                | counter (n)                           |
+| post_counter_ai | after insert                | counter (n)                           |
+| post_fts_ad     | after delete                | post_fts                              |
+| post_fts_ai     | after insert                | post_fts (rowid, title, body, author) |
+| post_fts_au     | after update of title, body | post_fts (rowid, title, body, author) |
 
-## publication
+## post_fts
 
-Table | domain: catalog | created in `0002_app.sql`
+FTS5 virtual table | domain: content | created in `0002_app.sql`
 
-| Column            | Type    | Keys | Not null | Default            | Added in          |
-| ----------------- | ------- | ---- | -------- | ------------------ | ----------------- |
-| id                | INTEGER | PK   |          |                    | 0002_app.sql      |
-| slug              | TEXT    |      | yes      |                    | 0002_app.sql      |
-| name              | TEXT    |      | yes      |                    | 0002_app.sql      |
-| author            | TEXT    |      |          |                    | 0002_app.sql      |
-| description       | TEXT    |      |          |                    | 0002_app.sql      |
-| url               | TEXT    |      | yes      |                    | 0002_app.sql      |
-| category          | TEXT    |      | yes      | 'Culture'          | 0002_app.sql      |
-| image             | TEXT    |      |          |                    | 0002_app.sql      |
-| last_polled_at    | INTEGER |      |          |                    | 0002_app.sql      |
-| created_at        | INTEGER |      | yes      | unixepoch() * 1000 | 0002_app.sql      |
-| article_count     | INTEGER |      | yes      | 0                  | 0005_counters.sql |
-| rating_count      | INTEGER |      | yes      | 0                  | 0005_counters.sql |
-| follower_count    | INTEGER |      | yes      | 0                  | 0005_counters.sql |
-| last_published_at | INTEGER |      |          |                    | 0005_counters.sql |
+Kept in sync with `post` by triggers.
 
-| Index                          | Columns                          | Unique | Partial |
-| ------------------------------ | -------------------------------- | ------ | ------- |
-| publication_category_name_idx  | category, name                   |        |         |
-| publication_category_rated_idx | category, rating_count, name     |        |         |
-| publication_name_idx           | name                             |        |         |
-| publication_polled_idx         | last_polled_at                   |        |         |
-| publication_popular_idx        | follower_count, rating_count, id |        |         |
-| publication_rated_idx          | rating_count, name               |        |         |
-| sqlite_autoindex_publication_1 | slug                             | yes    |         |
-| sqlite_autoindex_publication_2 | url                              | yes    |         |
-
-| Trigger                 | Event                    | Writes             |
-| ----------------------- | ------------------------ | ------------------ |
-| publication_category_au | after update of category | article (category) |
-| publication_counter_ad  | after delete             | counter (n)        |
-| publication_counter_ai  | after insert             | counter (n)        |
+| Column | Type | Keys | Not null | Default | Added in     |
+| ------ | ---- | ---- | -------- | ------- | ------------ |
+| title  | any  |      |          |         | 0002_app.sql |
+| body   | any  |      |          |         | 0002_app.sql |
+| author | any  |      |          |         | 0002_app.sql |
 
 ## rating
 
 Table | domain: social | created in `0002_app.sql`
 
-| Column     | Type    | Keys                 | Not null | Default | Added in     |
-| ---------- | ------- | -------------------- | -------- | ------- | ------------ |
-| user_id    | TEXT    | PK, FK -> user.id    | yes      |         | 0002_app.sql |
-| article_id | INTEGER | PK, FK -> article.id | yes      |         | 0002_app.sql |
-| stars      | INTEGER |                      | yes      |         | 0002_app.sql |
-| note       | TEXT    |                      |          |         | 0002_app.sql |
-| created_at | INTEGER |                      | yes      |         | 0002_app.sql |
-| updated_at | INTEGER |                      | yes      |         | 0002_app.sql |
+| Column     | Type    | Keys              | Not null | Default | Added in     |
+| ---------- | ------- | ----------------- | -------- | ------- | ------------ |
+| user_id    | TEXT    | PK, FK -> user.id | yes      |         | 0002_app.sql |
+| post_id    | INTEGER | PK, FK -> post.id | yes      |         | 0002_app.sql |
+| stars      | INTEGER |                   | yes      |         | 0002_app.sql |
+| note       | TEXT    |                   |          |         | 0002_app.sql |
+| created_at | INTEGER |                   | yes      |         | 0002_app.sql |
+| updated_at | INTEGER |                   | yes      |         | 0002_app.sql |
 
-| Index                   | Columns                | Unique | Partial |
-| ----------------------- | ---------------------- | ------ | ------- |
-| rating_article_idx      | article_id, created_at |        |         |
-| rating_created_idx      | created_at             |        |         |
-| rating_user_created_idx | user_id, created_at    |        |         |
+| Index                   | Columns             | Unique | Partial |
+| ----------------------- | ------------------- | ------ | ------- |
+| rating_created_idx      | created_at          |        |         |
+| rating_post_idx         | post_id, created_at |        |         |
+| rating_user_created_idx | user_id, updated_at |        |         |
 
-| Trigger           | Event                 | Writes                                                         |
-| ----------------- | --------------------- | -------------------------------------------------------------- |
-| rating_counter_ad | after delete          | article (rating_count, rating_sum); publication (rating_count) |
-| rating_counter_ai | after insert          | article (rating_count, rating_sum); publication (rating_count) |
-| rating_counter_au | after update of stars | article (rating_sum)                                           |
+| Trigger           | Event                 | Writes                          |
+| ----------------- | --------------------- | ------------------------------- |
+| rating_counter_ad | after delete          | post (rating_count, rating_sum) |
+| rating_counter_ai | after insert          | post (rating_count, rating_sum) |
+| rating_counter_au | after update of stars | post (rating_sum)               |
 
 ## session
 
@@ -357,45 +294,31 @@ Table | domain: auth | created in `0001_auth.sql`
 | session_userId_idx         | userId  |        |         |
 | sqlite_autoindex_session_2 | token   | yes    |         |
 
-## shelf
-
-Table | domain: social | created in `0002_app.sql`
-
-| Column     | Type    | Keys                 | Not null | Default | Added in       |
-| ---------- | ------- | -------------------- | -------- | ------- | -------------- |
-| user_id    | TEXT    | PK, FK -> user.id    | yes      |         | 0002_app.sql   |
-| article_id | INTEGER | PK, FK -> article.id | yes      |         | 0002_app.sql   |
-| status     | TEXT    |                      | yes      |         | 0002_app.sql   |
-| updated_at | INTEGER |                      | yes      |         | 0002_app.sql   |
-| saved_at   | INTEGER |                      |          |         | 0007_saved.sql |
-
-| Index                 | Columns                     | Unique | Partial |
-| --------------------- | --------------------------- | ------ | ------- |
-| shelf_user_saved_idx  | user_id, saved_at           |        | yes     |
-| shelf_user_status_idx | user_id, status, updated_at |        |         |
-
 ## user
 
 Table | domain: auth | created in `0001_auth.sql`
 
-| Column        | Type    | Keys | Not null | Default | Added in         |
-| ------------- | ------- | ---- | -------- | ------- | ---------------- |
-| id            | TEXT    | PK   | yes      |         | 0001_auth.sql    |
-| name          | TEXT    |      | yes      |         | 0001_auth.sql    |
-| email         | TEXT    |      | yes      |         | 0001_auth.sql    |
-| emailVerified | INTEGER |      | yes      | 0       | 0001_auth.sql    |
-| image         | TEXT    |      |          |         | 0001_auth.sql    |
-| handle        | TEXT    |      |          |         | 0001_auth.sql    |
-| createdAt     | DATE    |      | yes      |         | 0001_auth.sql    |
-| updatedAt     | DATE    |      | yes      |         | 0001_auth.sql    |
-| bio           | TEXT    |      |          |         | 0003_profile.sql |
-| onboarding    | TEXT    |      |          |         | 0003_profile.sql |
+| Column        | Type    | Keys | Not null | Default | Added in      |
+| ------------- | ------- | ---- | -------- | ------- | ------------- |
+| id            | TEXT    | PK   | yes      |         | 0001_auth.sql |
+| name          | TEXT    |      | yes      |         | 0001_auth.sql |
+| email         | TEXT    |      | yes      |         | 0001_auth.sql |
+| emailVerified | INTEGER |      | yes      | 0       | 0001_auth.sql |
+| image         | TEXT    |      |          |         | 0001_auth.sql |
+| handle        | TEXT    |      |          |         | 0001_auth.sql |
+| bio           | TEXT    |      |          |         | 0001_auth.sql |
+| createdAt     | DATE    |      | yes      |         | 0001_auth.sql |
+| updatedAt     | DATE    |      | yes      |         | 0001_auth.sql |
 
 | Index                   | Columns | Unique | Partial |
 | ----------------------- | ------- | ------ | ------- |
 | sqlite_autoindex_user_2 | email   | yes    |         |
 | sqlite_autoindex_user_3 | handle  | yes    |         |
-| user_handle_unique      | handle  | yes    |         |
+
+| Trigger         | Event        | Writes      |
+| --------------- | ------------ | ----------- |
+| user_counter_ad | after delete | counter (n) |
+| user_counter_ai | after insert | counter (n) |
 
 ## verification
 

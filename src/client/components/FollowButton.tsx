@@ -1,34 +1,25 @@
-import { useState } from "react";
-
-import { api, invalidate } from "../lib/api";
 import { Button } from "../ui/primitives";
 import { notify } from "../ui/Toaster";
-import { useUi } from "./shelf";
+import { setFollow, useUi } from "./actions";
 
-export function FollowButton({ slug, following, size = "sm" }: { slug: string; following: boolean; size?: "sm" | "md" }) {
+/** Follow / Following toggle. State comes from the cache, so every copy on screen flips together. */
+export function FollowButton({ handle, following, size = "sm" }: { handle: string; following: boolean; size?: "sm" | "md" }) {
   const { requireSignIn } = useUi();
-  const [on, setOn] = useState(following);
   return (
     <Button
       size={size}
-      variant={on ? "secondary" : size === "md" ? "primary" : "secondary"}
-      aria-pressed={on}
+      variant={following ? "secondary" : size === "md" ? "primary" : "secondary"}
+      aria-pressed={following}
       onClick={async () => {
-        if (!requireSignIn("Sign up to follow publications")) return;
-        const next = !on;
-        setOn(next);
+        if (!requireSignIn("Sign up to follow people")) return;
         try {
-          await api(`/publications/${slug}/follow`, { method: next ? "PUT" : "DELETE" });
-          // Lists elsewhere (Discover follows, Following) refresh on their next visit; the page
-          // the reader is on doesn't reshuffle under their finger.
-          invalidate("/", { refetch: false });
+          await setFollow(handle, !following);
         } catch {
-          setOn(!next);
-          notify("Couldn't update follow");
+          notify("Couldn't update follow", "Your change was undone.");
         }
       }}
     >
-      {on ? "Following" : "Follow"}
+      {following ? "Following" : "Follow"}
     </Button>
   );
 }

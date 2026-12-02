@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 
-import type { MeProfile, ProfileData, UserRatings } from "../src/shared/types";
+import type { MeProfile, ProfileData } from "../src/shared/types";
 import { call, seedDemo, signUp } from "./helpers";
 
 beforeAll(async () => {
@@ -22,12 +22,11 @@ describe("profile", () => {
     expect((await call("/api/me/profile", { method: "PATCH", json: { bio: "x" } })).status).toBe(401);
   });
 
-  it("new accounts start onboarding and get a valid generated handle", async () => {
+  it("new accounts get a valid generated handle and an empty completeness checklist", async () => {
     const { cookie } = await signUp(undefined, "Al");
     const m = await me(cookie);
-    expect(m.onboarding).toEqual({ step: 1, categories: [], done: false });
     expect(m.user.handle).toMatch(/^[a-z0-9_]{3,20}$/);
-    expect(m.completeness).toMatchObject({ photo: false, bio: false, rated: false, following: false, done: 0, total: 4 });
+    expect(m.completeness).toMatchObject({ photo: false, bio: false, posted: false, following: false, done: 0, total: 4 });
   });
 
   it("updates name, handle and bio with validation", async () => {
@@ -36,11 +35,11 @@ describe("profile", () => {
     const ok = await call("/api/me/profile", {
       method: "PATCH",
       cookie,
-      json: { name: "  Edited   Name ", handle: `@${h.toUpperCase()}`, bio: "Reads economics." },
+      json: { name: "  Edited   Name ", handle: `@${h.toUpperCase()}`, bio: "Makes things." },
     });
     expect(ok.status).toBe(200);
     const m = await me(cookie);
-    expect(m.user).toMatchObject({ name: "Edited Name", handle: h, bio: "Reads economics." });
+    expect(m.user).toMatchObject({ name: "Edited Name", handle: h, bio: "Makes things." });
     expect(m.completeness.bio).toBe(true);
 
     const cases: [Record<string, unknown>, number][] = [
@@ -75,7 +74,7 @@ describe("profile", () => {
     expect(mine).toMatchObject({ isOwner: true, user: { bio: "Hi" } });
     const anon = (await (await call(`/api/users/${h}`)).json()) as ProfileData;
     expect(anon.isOwner).toBe(false);
-    expect(anon.counts).toMatchObject({ ratings: 0, notes: 0, following: 0 });
+    expect(anon.counts).toEqual({ posts: 0, ratings: 0, followers: 0, following: 0, collections: 0 });
   });
 });
 
@@ -106,48 +105,5 @@ describe("avatar upload", () => {
     big.set(webp().slice(0, 12));
     expect((await put(big, "image/webp")).status).toBe(422);
     expect((await call("/api/me/avatar", { method: "PUT", headers: { "content-type": "image/webp" }, body: webp() })).status).toBe(401);
-  });
-});
-
-describe("onboarding", () => {
-  it("persists progress and categories, drops unknown categories, and finishes", async () => {
-    const { cookie } = await signUp();
-    const put = async (json: unknown) => (await (await call("/api/me/onboarding", { method: "PUT", cookie, json })).json()) as MeProfile["onboarding"];
-    expect(await put({ step: 2 })).toEqual({ step: 2, categories: [], done: false });
-    expect(await put({ step: 3, categories: ["Politics", "Technology", "Nope"] })).toEqual({ step: 3, categories: ["Politics", "Technology"], done: false });
-    expect((await me(cookie)).onboarding).toMatchObject({ step: 3 }); // resume
-    expect(await put({ step: 99, done: true })).toMatchObject({ step: 5, done: true });
-  });
-
-  it("suggests publications in chosen categories and recent articles from them", async () => {
-    const pubs = (await (await call("/api/onboarding/publications")).json()) as { publications: { slug: string; category: string }[] };
-    expect(pubs.publications.length).toBeGreaterThan(0);
-    const cat = pubs.publications[0].category;
-    const inCat = (await (await call(`/api/onboarding/publications?categories=${encodeURIComponent(cat)}`)).json()) as typeof pubs;
-    expect(inCat.publications.every((p) => p.category === cat)).toBe(true);
-    const slugs = inCat.publications.slice(0, 3).map((p) => p.slug);
-    const arts = (await (await call(`/api/onboarding/articles?pubs=${slugs.join(",")}`)).json()) as { articles: { publication: { slug: string } }[] };
-    expect(arts.articles.length).toBeGreaterThan(0);
-    expect(arts.articles.every((a) => slugs.includes(a.publication.slug))).toBe(true);
-  });
-});
-
-describe("ratings view and friends count", () => {
-  it("lists a reader's ratings with their stars and note, newest first; /me/profile counts friends", async () => {
-    const { cookie } = await signUp(undefined, "Rater View");
-    const handle = (await me(cookie)).user.handle!;
-    const d = (await (await call("/api/discover")).json()) as { lead?: { id: number }; top: { id: number }[] };
-    const ids = [d.lead?.id, ...d.top.map((a) => a.id)].filter((x): x is number => !!x).slice(0, 2);
-    await call(`/api/articles/${ids[0]}/rating`, { method: "PUT", cookie, json: { stars: 4, note: "Sharp." } });
-    await Bun.sleep(5);
-    await call(`/api/articles/${ids[1]}/rating`, { method: "PUT", cookie, json: { stars: 2 } });
-    const r = (await (await call(`/api/users/${handle}/ratings`)).json()) as UserRatings;
-    expect(r.items.map((i) => i.id)).toEqual([ids[1], ids[0]]);
-    expect(r.items[1]).toMatchObject({ theirStars: 4, theirNote: "Sharp." });
-    expect(r.items[0]).toMatchObject({ theirStars: 2, theirNote: null });
-    expect((await call("/api/users/nobody_here_xyz/ratings")).status).toBe(404);
-    const m = await me(cookie);
-    expect(m.counts.friends).toBe(0);
-    expect(m.counts.ratings).toBe(2);
   });
 });

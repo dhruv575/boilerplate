@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { CATEGORIES } from "../../shared/types";
-import { ApiError, api, invalidate } from "../lib/api";
+import { invalidate } from "../lib/api";
 import { getAuthClient, useAuthConfig } from "../lib/auth";
 import { Button } from "../ui/primitives";
 import { Sheet } from "../ui/Sheet";
@@ -51,15 +50,15 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
     }
     invalidate("/");
     onOpenChange(false);
-    // New accounts go through onboarding (skippable, resumable) instead of a toast.
-    if (mode === "up") navigate("/welcome");
+    // New accounts land on their profile setup.
+    if (mode === "up") navigate("/account/edit");
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Stxcks"}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Starter"}>
       {mode === "up" && (
         <p className="mt-1.5 text-center text-14 leading-150 text-muted md:text-left">
-          Rate what you read on Substack, keep a shelf, and see what other readers think. Free.
+          Post what you make, rate what others share, and keep the best in collections. Free.
         </p>
       )}
       <div className="mt-5 flex flex-col gap-2.5">
@@ -114,75 +113,6 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
           {mode === "up" ? "Have an account? Sign in" : "New here? Create an account"}
         </Button>
       </div>
-    </Sheet>
-  );
-}
-
-export function AddPublicationSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
-  const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function submit(form: FormData) {
-    setPending(true);
-    setError(null);
-    try {
-      const res = await api<{ slug: string; added: number; existed: boolean }>("/publications", {
-        method: "POST",
-        json: { url: form.get("url"), category: form.get("category") },
-      });
-      invalidate("/");
-      onOpenChange(false);
-      navigate(`/p/${res.slug}`);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Something went wrong.");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Add a publication">
-      <form
-        className="mt-4 flex flex-col gap-2.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit(new FormData(e.currentTarget));
-        }}
-      >
-        <TextInput
-          name="url"
-          type="url"
-          inputMode="url"
-          autoCapitalize="none"
-          autoCorrect="off"
-          enterKeyHint="go"
-          required
-          placeholder="https://example.substack.com"
-          aria-label="Substack URL"
-          autoFocus
-        />
-        {/* oxlint-disable-next-line stxcks/no-raw-controls -- long list of categories (Segmented is for short choices, mobile-web §7); native picker on phones */}
-        <select
-          name="category"
-          aria-label="Category"
-          defaultValue="Culture"
-          className="h-10 rounded-sm border border-line-strong bg-bg px-3 text-14 max-md:h-12 max-md:rounded-r18 max-md:text-16"
-        >
-          {CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <p className="text-13 text-muted">We read its public RSS feed and link every post back to Substack.</p>
-        {error && (
-          <p role="alert" className="text-13 text-danger">
-            {error}
-          </p>
-        )}
-        <Button type="submit" variant="primary" size="form" className="w-full" disabled={pending}>
-          {pending ? "Adding…" : "Add publication"}
-        </Button>
-      </form>
     </Sheet>
   );
 }

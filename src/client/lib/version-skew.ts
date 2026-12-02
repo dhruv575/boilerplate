@@ -1,7 +1,7 @@
 /*
  * Version skew: after a deploy, a tab running the old build asks for hashed chunks that no
  * longer exist (Workers static assets only serve the current version). We reload once,
- * keyed by the running build, and otherwise show the "Stxcks was updated" screen.
+ * keyed by the running build, and otherwise show the "Starter was updated" screen.
  */
 
 /** The running build's id: the hash in the entry script name (index-<hash>.js). */
@@ -19,7 +19,7 @@ export { isChunkError };
  * nothing and wait), false if we already tried for this build (show the update screen).
  */
 export function reloadOnce(): boolean {
-  const key = `stxcks-reloaded-for:${buildId()}`;
+  const key = `starter-reloaded-for:${buildId()}`;
   try {
     if (sessionStorage.getItem(key)) return false;
     sessionStorage.setItem(key, "1");

@@ -87,7 +87,7 @@ test("M14 re-tapping the active tab scrolls to the top", async ({ page }) => {
 
 test("M15 the sticky Rate bar clears the tab bar and the home indicator", async ({ page, request }) => {
   const r = await routes(request);
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
   await page.mouse.wheel(0, 1600);
   await page.waitForTimeout(400);
@@ -125,7 +125,7 @@ test("M17 horizontal shelves snap and their images are lazy with sizes", async (
 test("M21 toasts: invisible effects only, centered, at most 360px, auto-dismiss", async ({ page, context, request }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const r = await routes(request);
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
   await page.evaluate(() => Object.defineProperty(navigator, "share", { value: undefined }));
   await page.getByRole("button", { name: "Share" }).first().click();
@@ -140,7 +140,7 @@ test("M21 toasts: invisible effects only, centered, at most 360px, auto-dismiss"
 
 test("M22 / U26 sheets slide up from the bottom edge (not spawn in place)", async ({ page, request }) => {
   const r = await routes(request);
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
   await page.evaluate(() => {
     const w = window as unknown as { ys: number[] };
@@ -163,7 +163,7 @@ test("U28 / M9 the rate sheet's Save stays inside the viewport", async ({ page, 
   const r = await routes(request);
   await page.goto("/");
   await signInDemo(page);
-  await page.goto(`/a/${r.article}`);
+  await page.goto(`/p/${r.post}`);
   await settle(page);
   await page
     .getByRole("button", { name: /^(Rate$|Your rating)/ })

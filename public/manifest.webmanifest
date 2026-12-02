@@ -1,7 +1,7 @@
 {
-  "name": "Stxcks",
-  "short_name": "Stxcks",
-  "description": "Rate and shelve the Substack articles you read.",
+  "name": "Starter",
+  "short_name": "Starter",
+  "description": "Post what you make, rate what others share, and keep the best in collections.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

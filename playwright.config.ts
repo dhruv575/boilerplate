@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * E2E against the production build served by `vite preview` (the real Worker in workerd,
- * local D1). Needs demo data: `bun run setup` (CI uses the offline fixture).
+ * local D1). Needs demo data: `bun run setup`.
  * Two projects: an iPhone-sized dark phone (Safari's toolbars eat ~180px, so 390x664) and
  * a light desktop.
  */

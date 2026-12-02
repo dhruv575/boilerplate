@@ -148,7 +148,7 @@ export const noDashedEmpty = {
 };
 
 // Proper nouns and product names keep their capital.
-const PROPER = /^(Stxcks|Substack|Discover|Shelves|Friends|GitHub|Google|Apple|RSS|URL|OK|I)$/;
+const PROPER = /^(Starter|Discover|GitHub|Google|Apple|RSS|URL|OK|I)$/;
 const SMALL = new Set(["a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "up", "with", "on", "your", "my"]);
 /** ui U13 / react-design D10: button labels are sentence case. */
 export const sentenceCaseLabels = {
@@ -190,7 +190,7 @@ export const noEyebrow = {
           node,
           message: msg(
             `"${t}" makes an eyebrow/overline label.`,
-            "Stxcks uses sentence case; tracked uppercase labels read as marketing chrome.",
+            "The app uses sentence case; tracked uppercase labels read as marketing chrome.",
             "drop it; use the type scale (text-13 text-muted) and sentence case.",
             "react-design",
             "D10",

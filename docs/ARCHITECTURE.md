@@ -1,65 +1,74 @@
-# Architecture (reference app: Stxcks)
+# Architecture (template core: Starter)
 
-Project-specific detail moved out of [AGENTS.md](../AGENTS.md). It describes the app as it ships in the template (Stxcks). When you turn this into your own app, update this file as the architecture changes; AGENTS.md stays general.
+Project-specific detail moved out of [AGENTS.md](../AGENTS.md). It describes the app as it ships in the template: **Starter**, a small, general social app core. When you turn this into your own app, update this file as the architecture changes; AGENTS.md stays general.
+
+For a full app built from an earlier version of this template, see [Stxcks](https://stxcks.cc) ([source](https://github.com/dhruv575/stxcks)): Goodreads for Substack, with RSS ingestion, a 1,000-publication catalog, shelves and friends.
 
 ## What this is
 
-**Stxcks** is Goodreads for Substack articles: people rate articles 1–5, put them on a Want, Read or Shelved shelf, follow publications, and read everything on Substack itself. It is a boilerplate. The whole app is **one Cloudflare Worker** that serves the React SPA as static assets and the Hono API under `/api/*`.
+People sign up, write **posts** (title, body, optional image), **rate** posts 1 to 5 with an optional short note, keep posts in named **collections**, **follow** each other, and **search** everything. Discover shows trending posts (ranked by an hourly background job), the latest posts, posts from people you follow, recent notes and people to follow. Every post and profile has a share card.
 
-We store **metadata only** (title, subtitle, link, date, an excerpt of up to 300 characters, cover URL, author). Never store article bodies and never scrape substack.com pages or internal APIs. The only way in is a publication's official RSS feed at `https://<publication>/feed`.
+It is deliberately the smallest core that most social ideas map onto: rename `post` to your content type (recipe, trip, review, project), add its fields, and keep the rest. The whole app is **one Cloudflare Worker** that serves the React SPA as static assets and the Hono API under `/api/*`.
 
 ## Architecture
 
 ```
 browser ──> Worker (wrangler.jsonc)
-            ├─ assets (dist/client, SPA fallback)     ← src/client (React 19 + React Router + Tailwind v4 + UI SDK)
+            ├─ assets (dist/client)                    ← src/client (React 19 + React Router + Tailwind v4 + UI SDK)
             └─ run_worker_first: /api/*  → Hono app   ← src/server/app.ts
                  ├─ /api/auth/*   Better Auth 1.7 (D1 passed directly)
-                 ├─ /api/discover, /api/search, /api/categories/:name
-                 ├─ /api/articles/:id (+ /rating, /shelf)
-                 ├─ /api/publications (+ /:slug, /:slug/follow, POST add-by-URL)
-                 ├─ /api/me/shelves, /api/me/following, /api/users/:handle
-                 └─ /api/img/:articleId?w=   display-sized cover, cached in R2 per width
-  everything else → src/server/seo.ts: HTML shell + injected meta/JSON-LD, robots.txt, sitemaps, llms.txt
-            scheduled() every 6h → src/server/cron.ts → re-poll the stalest feeds
+                 ├─ /api/feed, /api/search
+                 ├─ /api/posts (+ /:id, /:id/image, /:id/rating)
+                 ├─ /api/collections (+ /:id, /:id/items/:postId), /api/me/collections
+                 ├─ /api/users/:handle (+ /follow, /followers, /following)
+                 └─ /api/me/profile, /api/me/avatar, /api/avatars/:uid/:ver, /api/handles/:handle
+  everything else → src/server/seo.ts: HTML shell + injected meta/JSON-LD, robots.txt, sitemaps, llms.txt, /og/* share cards
+            scheduled() hourly → src/server/cron.ts → recompute post.trending
 Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 ```
 
-| Path                           | Purpose                                                                                                                                                                                                  |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/server/app.ts`            | Hono app: session middleware, route mounting, error handling                                                                                                                                             |
-| `src/server/auth.ts`           | `createAuth(env)`: Better Auth with email/password (zero setup) and optional GitHub, plus the `handle` field                                                                                             |
-| `src/server/feeds.ts`          | RSS parsing (no dependencies), URL normalization, `storeItems`, `refreshPublication`                                                                                                                     |
-| `src/server/cron.ts`           | `refreshFeeds(env)`, called by `scheduled()`                                                                                                                                                             |
-| `src/server/db.ts`             | `ARTICLE_SELECT` + `articles()` helper: every list of articles has the same shape                                                                                                                        |
-| `src/server/routes/*`          | One file per area. Throw `HttpError`, call `requireUser(c)` for anything that needs auth                                                                                                                 |
-| `src/shared/types.ts`          | API response types, shared by the server and the client. Change these first                                                                                                                              |
-| `src/client/lib/api.ts`        | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback)                                                    |
-| `src/client/ui/`               | Our primitives. Pages import from here, never from `@ui-sdk/*` directly                                                                                                                                  |
-| `src/client/components/`       | App components: Layout (header, tab bar, sheets), article rows and tiles, follow button                                                                                                                  |
-| `src/client/pages/`            | One file per route; routes are registered in `src/client/main.tsx`                                                                                                                                       |
-| `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables                                                                                                                     |
-| `migrations/`                  | D1 SQL. `0001_auth.sql` is the Better Auth schema; `0002_app.sql` holds the app tables, FTS5 and triggers                                                                                                |
-| `seed/`                        | `publications.json` (validated, active feeds), `seed.ts`, `validate.ts` + `match.ts`, `discover.ts`, `prune.ts`, `demo-data.ts` (fixture + real-data demo), `og-default.ts`, `wrangler.ts` (Bun scripts) |
-| `test/`                        | `bun test`. `harness.ts` provides a real Miniflare D1 (getPlatformProxy), applies migrations, stands in for R2 and exposes `dispatch()` into the Worker                                                  |
-| `e2e/`                         | Playwright specs; projects `mobile` (390x664 dark) and `desktop` (light) against `vite preview`                                                                                                          |
+| Path                           | Purpose                                                                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/server/app.ts`            | Hono app: session middleware, route mounting, error handling                                                                                            |
+| `src/server/auth.ts`           | `createAuth(env)`: Better Auth with email/password (zero setup) and optional GitHub, plus the `handle` and `bio` fields                                 |
+| `src/server/db.ts`             | `POST_SELECT` + `posts()` and `COLLECTION_SELECT` + `collections()`: every list has the same card shape                                                 |
+| `src/server/routes/*`          | One file per area (`posts`, `collections`, `feed`, `people`, `profile`). Throw `HttpError`, call `requireUser(c)` for anything that needs auth          |
+| `src/server/cron.ts`           | `recomputeTrending(env)`, the example background job, called by `scheduled()`                                                                           |
+| `src/server/og*.ts`            | Share cards: layouts (`og-cards.ts`), satori + resvg rendering (`og-render.ts`), routes and R2 caching (`og.ts`)                                        |
+| `src/shared/types.ts`          | API response types, shared by the server and the client. Change these first                                                                             |
+| `src/client/lib/api.ts`        | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback)   |
+| `src/client/ui/`               | Our primitives. Pages import from here, never from `@ui-sdk/*` directly                                                                                 |
+| `src/client/components/`       | App components: Layout (header, tab bar, sheets), post rows and tiles, follow button, rate flow, collections sheet                                      |
+| `src/client/pages/`            | One file per route; routes are registered in `src/client/main.tsx`                                                                                      |
+| `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables                                                                    |
+| `migrations/`                  | D1 SQL. `0001_auth.sql` is the Better Auth schema (+ `handle`, `bio`); `0002_app.sql` holds the app tables, FTS5, counters and triggers                 |
+| `seed/`                        | `demo-data.ts` (deterministic demo people, posts, ratings, follows, collections), `seed-demo.ts`, `setup.ts`, `og-default.ts` (Bun scripts)             |
+| `test/`                        | `bun test`. `harness.ts` provides a real Miniflare D1 (getPlatformProxy), applies migrations, stands in for R2 and exposes `dispatch()` into the Worker |
+| `e2e/`                         | Playwright specs; projects `mobile` (390x664 dark) and `desktop` (light) against `vite preview`                                                         |
+
+### Data model
+
+See [schema.md](schema.md) (generated) for every column. In short:
+
+- `user` (Better Auth) + `handle`, `bio`. Avatars live in R2 under `avatars/<userId>/<ver>`.
+- `post`: `user_id`, `title` (1 to 120), `body` (up to 5,000), `image_key` (R2 `posts/<id>/<ver>`), `rating_count`/`rating_sum` (kept by triggers), `trending` (set by the cron). `post_fts` (FTS5) indexes title, body and author name.
+- `rating`: one per person per post, `stars` 1 to 5, optional `note` (up to 280).
+- `follow`: person follows person.
+- `collection` + `collection_item`: named public lists of posts; `item_count` kept by triggers.
+- `counter`: global totals (`posts`, `people`) so the feed never counts whole tables. `app_meta`: the generated auth secret and the last trending run.
 
 ## Local data
 
-App-specific commands:
-
 ```bash
-bun run seed:demo    # demo readers (real catalog) or the offline fixture (--fixture)
-bun run seed         # fetch every feed in seed/publications.json into local D1 (takes several minutes)
-bun run seed:remote  # optional: load the full catalog into the deployed database (refuses if it already has ratings)
-bun seed/validate.ts candidates.json   # check new candidate feeds, then merge them into publications.json
+bun run setup        # .dev.vars, local migrations, demo data
+bun run seed:demo    # reload the demo data (wipes app tables)
 ```
 
-Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to Web/Workers APIs (no `Bun.*` in `src/`). Vite dev/preview and Wrangler run on Node via `bunx` (see README › Bun compatibility).
+Demo login: `demo@example.com` / `starter-demo` (handle `demo`). The demo data is small and fictional; it exists so every screen has content in development, tests and screenshots. Production starts empty.
 
-Demo login after `seed:demo`: `demo@stxcks.local` / `stxcks-demo`.
+Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to Web/Workers APIs (no `Bun.*` in `src/`).
 
-Never run commands with `--remote`, `wrangler deploy` or `bun run deploy` unless the human asks you to deploy. Then follow **Deploying** below exactly.
+Never run commands with `--remote`, `wrangler deploy` or `bun run deploy` unless the human asks you to deploy. Then follow **Deploying** in AGENTS.md exactly.
 
 **Zero-config rule.** A fresh deploy (`bun run deploy` on a new copy, or the Deploy to Cloudflare button) must work with no variables, secrets or manual steps. Never add a required env var or secret: derive it (request origin), generate and store it (`src/server/bootstrap.ts`, `app_meta`), or make it optional. Keep `wrangler.jsonc` free of account-specific values (no `database_id`, no URLs). New tables go in a migration; `bun run deploy` applies migrations remotely.
 
@@ -68,13 +77,10 @@ Never run commands with `--remote`, `wrangler deploy` or `bun run deploy` unless
 After `bun run deploy`, verify with the URL Wrangler printed:
 
 - `curl -s <url>/api/health` returns ok
-- `curl -s <url>/api/discover` returns JSON; on a brand-new database `stats.publications` is 1,000+ after the first request and `stats.articles` grows within a minute or two (the library loads itself)
-- `curl -s <url>/a/1 | grep canonical` shows the deployed origin
-- sign up with a throwaway email (`POST /api/auth/sign-up/email` with an `origin` header equal to the URL), then delete that user (`bunx wrangler d1 execute DB --remote --command "DELETE FROM user WHERE email = '…'"`)
+- `curl -s <url>/api/feed` returns JSON (empty lists on a brand-new database)
+- sign up with a throwaway email (`POST /api/auth/sign-up/email` with an `origin` header equal to the URL), create a post (`POST /api/posts`), check `curl -s <url>/p/<id> | grep canonical` shows the deployed origin, then delete that user (`bunx wrangler d1 execute DB --remote --command "DELETE FROM user WHERE email = '…'"`; their posts cascade)
 
-6. **Optional, full catalog now:** `bun run seed:remote` fetches every feed locally (a few minutes) and imports it. It refuses if the deployed database already has ratings.
-
-On the very first deploy Wrangler creates the D1 database and R2 bucket (you'll see "DB provisioned"); the script then migrates right after. If `whoami` lists several accounts, ask which one, then set `"account_id"` in `wrangler.jsonc` (or export `CLOUDFLARE_ACCOUNT_ID`). In `wrangler.jsonc`, `name` becomes `https://<name>.<subdomain>.workers.dev`; rename `name`, `database_name` and `bucket_name` from the template defaults (`stxcks`, `stxcks-db`, `stxcks-covers`) on a new copy. Never add a `database_id`.
+On the very first deploy Wrangler creates the D1 database and R2 bucket (you'll see "DB provisioned"); the script then migrates right after. If `whoami` lists several accounts, ask which one, then set `"account_id"` in `wrangler.jsonc` (or export `CLOUDFLARE_ACCOUNT_ID`). In `wrangler.jsonc`, `name` becomes `https://<name>.<subdomain>.workers.dev`; rename `name`, `database_name` and `bucket_name` from the template defaults (`starter`, `starter-db`, `starter-files`) on a new copy. Never add a `database_id`.
 
 ### Custom domain
 
@@ -90,81 +96,68 @@ The domain must be a zone on the same Cloudflare account. Add to `wrangler.jsonc
 
 then `bun run format` (oxfmt formats `wrangler.jsonc` too; CI fails otherwise) and `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`; if your machine cached "not found" for a brand-new hostname, check through Cloudflare DNS instead: `curl -sI --doh-url https://1.1.1.1/dns-query https://www.example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
 
-## Friends
-
-Request -> accept, mutual (Cosign's connect flow). One `friendship` row per unordered pair (`user_lo < user_hi`, enforced); decline, cancel and remove delete the row; asking someone who already asked you accepts. Sends are rate-limited (`FRIEND_REQUESTS_PER_DAY`). The badge counts pending incoming requests not yet seen; opening `/friends` marks them seen.
-
-**Privacy choice:** ratings, notes and shelves are public (as before). A reader's friend **count and list are public** (`/u/:handle/friends`, noindex); requests (incoming/sent) are visible only to the people in them. Friend pages are never indexed.
-
 ## Auth
 
-Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`.
+Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`. New accounts get a unique generated `handle` (editable in Account › Edit profile).
+
+## Background job
+
+`wrangler.jsonc` `triggers.crons` runs `scheduled()` hourly, which calls `recomputeTrending(env)` (`src/server/cron.ts`): every post rated in the last 7 days gets `trending = Σ (stars − 2.5) × 0.5^(age / 1 day)`, everything else 0. It is two statements whatever the table size. Discover's trending rail reads `ORDER BY trending DESC` (index `post_trending_idx`) and falls back to the newest posts before anything is rated. Copy this shape for your own jobs: idempotent, bounded, and safe to run twice.
+
+## Images
+
+Avatars and post images are uploaded as raw bodies (`PUT /api/me/avatar`, `PUT /api/posts/:id/image`; WebP, JPEG or PNG up to 2 MB, magic bytes checked), stored in R2 under a versioned key and served from our origin with an immutable cache (`/api/avatars/:uid/:ver`, `/api/posts/:id/image/:ver`). A new upload gets a new key; the old object is deleted in the background. Posts without an image show a generated cover (flat shape and color from a hash of the title).
+
+**Share cards (Open Graph).** Every post and profile has a 1200x630 card at `/og/p/:id.png` and `/og/u/:handle.png`, rendered on first request with satori + resvg (WebAssembly; Geist from `public/og-fonts/`) and stored in R2 under a key that hashes the card's data, so a new rating or avatar gives a new key. JPEG/PNG images are drawn into the card; WebP uploads (satori can't decode them) fall back to a generated tone. If a render fails (for example on the Free plan's CPU limit), the route redirects to `/og.jpg` (regenerate it with `bun seed/og-default.ts`).
 
 ## Conventions
 
-- TypeScript strict. No new runtime dependencies without a reason; the RSS parser is deliberately dependency-free.
+- TypeScript strict. No new runtime dependencies without a reason.
 - SQL is written by hand with `prepare().bind()`. Always bind values, never interpolate them. Time is stored as milliseconds since the epoch (`INTEGER`).
 - New tables or columns go in a **new** migration file (`migrations/000N_name.sql`). Never edit an applied migration.
-- API errors: `throw new HttpError(status, "Sentence-case message.")`. Validate input by hand at the top of the handler and return 422 for bad input.
+- API errors: `throw new HttpError(status, "Sentence-case message.")`. Validate input by hand at the top of the handler and return 422 for bad input; 403 when someone else owns the thing.
 - Auth: `c.get("user")` is `SessionUser | null`; `requireUser(c)` throws 401.
-- Client data: `useQuery<T>("/path")` to read, `api()` to write, then `invalidate("/prefix")`. Update optimistically with `patchCache` and call its returned rollback on failure (see `components/shelf.ts`).
+- Client data: `useQuery<T>("/path")` to read, `api()` to write, then `invalidate("/prefix")`. Update optimistically with `patchCache` and call its returned rollback on failure.
 - Every page has a loading skeleton shaped like its loaded layout, plus an empty state.
 
 ## Tooling and lint
 
 - **Oxc toolchain.** `oxlint` lints (`.oxlintrc.json`: correctness + suspicious, react, react-hooks, jsx-a11y, typescript, import, unicorn), `oxfmt` formats (`.oxfmtrc.json`, import sorting). No Biome, no Prettier, no ESLint.
-- **Two JS plugins.** `@shadcn/lint` keeps the design system honest (no restyling primitives, tokens only, no arbitrary values or inline styles; dynamic values go through CSS custom properties: `style={{ "--pct": `${n}%` } as CSSProperties}` + `w-(--pct)`). `lint/stxcks-plugin` encodes the skill rules (35 rules, tests in `test/skills/lint-rules.test.ts`).
-- **Lint errors cite skill rules: follow the message.** Each says what is wrong, why, the fix and the checklist id (e.g. `(mobile-web M5: .agents/skills/mobile-web/SKILL.md)`). Fix the code; do not disable. A disable is only for a deliberate exception and must carry its reason: `// oxlint-disable-next-line stxcks/<rule> -- <why this case is fine>`.
-- **Coverage.** `lint/coverage.json` maps every skill checklist id to the lint rule, test (`test/skills/*.test.ts`, `e2e/skills/*.spec.ts`) or check script that enforces it; `scripts/check-skills.ts` (in `bun run check`) fails on an untagged or dangling item and prints the % automated per skill. A new checklist item needs a tag in the same change.
+- **Two JS plugins.** `@shadcn/lint` keeps the design system honest (no restyling primitives, tokens only, no arbitrary values or inline styles; dynamic values go through CSS custom properties: `style={{ "--pct": `${n}%` } as CSSProperties}` + `w-(--pct)`). `lint/stxcks-plugin` encodes the skill rules (tests in `test/skills/lint-rules.test.ts`).
+- **Lint errors cite skill rules: follow the message.** Each says what is wrong, why, the fix and the checklist id. Fix the code; do not disable. A disable is only for a deliberate exception and must carry its reason: `// oxlint-disable-next-line <rule> -- <why this case is fine>`.
 - **Queries.** `scripts/check-queries.ts` EXPLAINs every statement the endpoints run on the seeded local D1 and enforces `lint/query-budgets.json`; a new full scan of a large table must be fixed with an index or listed in `lint/query-allowlist.json` with a reason.
-- Details and the Biome mapping: `docs/audit/lint.md`.
-
-Latest skill audits: `docs/audit/ui.md`, `docs/audit/responsiveness-and-react.md`, `docs/audit/mobile-web.md`, `docs/audit/seo.md`, `docs/audit/queries.md`.
 
 ## Design canvas
 
 A dev-only board at **`/canvas`** (`bun run dev`): every screen and state rendered as real routes in phone (390x844) and desktop (1280x800) iframes, grouped in sections, plus the component sheet (`/canvas/components`). It is never in the production bundle: `main.tsx` imports `src/client/canvas/boot.tsx` behind `import.meta.env.DEV`, the Worker 404s `/canvas`, and `e2e/canvas-prod.spec.ts` checks the built assets.
 
-- **Fixtures.** A frame loads its route with `?fixture=<name>` (`signed-out`, `signed-in`, `new-reader`, `rated`, `followed`, `no-results`, `onboarding`, `loading`, `error`). Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=rate|note|signin|add-publication` opens a sheet by clicking its real trigger. `scripts/canvas-plugin.ts` (Vite, serve only) serves the SPA shell for canvas and fixture URLs and the tokens endpoint.
-- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun run check` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
+- **Fixtures.** A frame loads its route with `?fixture=<name>`. Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=…` opens a sheet by clicking its real trigger. `scripts/canvas-plugin.ts` (Vite, serve only) serves the SPA shell for canvas and fixture URLs and the tokens endpoint.
+- **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun scripts/check-canvas.ts` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
 - **Theme panel.** Colors (bg, ink, muted, surface, hairline, accent; light and dark), font, radius, density and type scale, four presets, light/dark/system, AA contrast warnings. Changes are broadcast to every frame (BroadcastChannel). **Save** validates and rewrites only `src/client/styles/tokens.css`; **Reset** reloads it; **Copy CSS** copies the override block.
 
 **How agents use it** for any visual or theming change:
 
 1. Change tokens (panel + Save, or edit `tokens.css` directly). Prefer a token over a component change.
 2. `bun run shots:canvas` writes `docs/design/canvas/` (`board.png`, `section-<id>.png`, `theme-panel.png`, `preset-<id>.png`). It reuses a dev server on :5174 or starts one.
-3. Look at the images against the ui skill checklist (U1–U31) at both widths and in light and dark, fix, repeat.
+3. Look at the images against the ui skill checklist at both widths and in light and dark, fix, repeat.
 4. `bun run e2e:canvas` (part of `verify`) fails on a frame with console errors or horizontal overflow, if a theme change doesn't reach the frames, or if Save doesn't round-trip.
 
-## Images
-
-`<Cover sizes=…>` renders `srcset` over `/api/img/:id?w=160|320|640|960|1456`. The proxy asks Substack's public image CDN for that width as WebP (free, no quota) and stores each size in R2. Pass `priority` only on the page's LCP image.
-
-We keep R2 because:
-
-- Substack's CDN is hit once per id and width, not per view, so we don't hotlink.
-- Covers survive upstream deletions.
-- Responses come from our own origin with an immutable cache.
-
-Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Free plan has 5,000 unique transformations a month, so it's used only for non-Substack hosts when enabled. Details are in README.
-
-## Design rules (condensed from Cosign `design.md` and tokens)
+## Design rules
 
 - **Tokens only.** Use `bg-bg`, `text-fg`, `text-muted`, `border-line`, `bg-surface`, `text-accent`, `text-new` and so on. Never hard-code colors in components; the generated-cover palette in `ui/Cover.tsx` is the one exception.
 - **Light theme** (default): white, `#171717` ink, `#737373` muted, `#e5e5e5` hairlines. Blue `#2563eb` is the only accent, for links and primary actions.
-- **Dark theme**: warm charcoal `#101012` background, `#242428` surface, `#F2F2EF` ink, `#A4A4A0` muted, `#343434` lines. Amber `#E3BC80` is used **only** for "New".
+- **Dark theme**: warm charcoal `#101012` background, `#242428` surface, `#F2F2EF` ink, `#A4A4A0` muted, `#343434` lines.
 - The theme follows the system; the header toggle forces one (`data-theme` on `<html>`).
-- **Typography**: Geist. Tight negative tracking on large text (`tracking-[-0.04em]` on h1). Tabular numbers (`.num`) for ratings and counts.
-- **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Save for later", "Follow", "Add publication".
-- **Rows, not heavy cards**: cover thumbnail, title, then publication | date | ★ 4.2, with a hairline between rows.
-- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`: muted, even spacing, `aria-hidden`); in plain strings (titles, OG cards, server SEO text, llms.txt) use `" | "` ("Stxcks | What's worth reading"). The `stxcks/no-dot-separator` lint rule fails on `·`/`•` in code; `test/skills/static-skills.test.ts` covers CSS, HTML and `public/`.
+- **Typography**: Geist. Tight negative tracking on large text. Tabular numbers (`.num`) for ratings and counts.
+- **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Save", "Follow", "Publish".
+- **Rows, not heavy cards**: image thumbnail, title, then author | date | ★ 4.2, with a hairline between rows.
+- **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`); in plain strings (titles, OG cards, server SEO text) use `" | "`. The `no-dot-separator` lint rule fails on `·`/`•` in code; `test/skills/static-skills.test.ts` covers CSS, HTML and `public/`.
 - **Toasts** (`ui/Toaster.tsx`, `notify()`) only for errors, undo and effects the user can't see ("Link copied"). If the result of an action is visible on screen, don't toast it.
-- **Sheets** for short tasks (rate, note) are **inset floating cards** on phones (`Sheet card`: 10px from the edges, 30px corners, title row with a close X, above the keyboard); longer forms use the full-width drawer. Both slide up from the bottom on phones (UI SDK Drawer spring, backdrop fades) and slide down on dismiss; desktop dialogs scale 0.97 to 1 with a fade (200ms) and close instantly. `ui/Sheet.tsx` mounts closed and opens on the next frame, because the SDK skips the entrance for a popup that is open on its first render.
+- **Sheets** for short tasks (rate, note, save to a collection) are **inset floating cards** on phones; longer forms use the full-width drawer. Desktop dialogs scale 0.97 to 1 with a fade (200ms).
 - **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
-- **Motion**: one easing, `cubic-bezier(0.2,0,0,1)` (`ease-out` in Tailwind, `--ease` in CSS), 150–250ms, press scale 0.96 (`.press`). Respect `prefers-reduced-motion`. No decorative entrance animations.
-- **Layout**: 1120px content shell (`.shell`); the header aligns to the same shell. On mobile there is a bottom tab bar (Discover / Search / Shelves / Me), touch targets are at least 44px, and the rating UI opens in a card sheet. Article action row: Rate, Read, Save for later, Share. Save for later is a bookmark independent of Read (`shelf.saved_at`); rating marks Read.
-- **Rating feel** mirrors Cosign's cosign and connect flow: labels stay put while busy, optimistic updates roll back on failure, a drawn check confirms, stars pop, and numbers tick. The sheet confirms, then closes after 1.2s. See `docs/design/rating-interaction.md` and `src/client/ui/motion.tsx` (`motion` library). Green `--success` is used only for confirmations.
-- **Generated covers**: an article without an image gets a flat shape and color derived from a hash of its publication name (`GeneratedCover`), so it stays consistent per publication.
+- **Motion**: one easing, `cubic-bezier(0.2,0,0,1)`, 150–250ms, press scale 0.96 (`.press`). Respect `prefers-reduced-motion`. No decorative entrance animations.
+- **Layout**: 1120px content shell (`.shell`). On mobile there is a bottom tab bar (Discover / Search / New / Me), touch targets are at least 44px.
+- **Rating feel**: labels stay put while busy, optimistic updates roll back on failure, a drawn check confirms, stars pop, and numbers tick (`src/client/ui/motion.tsx`). Green `--success` is used only for confirmations.
 
 ## UI SDK notes
 
@@ -172,22 +165,18 @@ Cloudflare Images (`cf.image`) is wired up but off (`IMAGE_TRANSFORMS`). The Fre
 
 ## How to add a feature (recipe)
 
-Example: "reading lists" that readers can name and share.
+Example: comments on posts.
 
-1. **Schema**: add `migrations/0003_lists.sql` (`CREATE TABLE list (...)`, indexes). Run `bun run db:migrate`.
+1. **Schema**: add `migrations/0003_comments.sql` (`CREATE TABLE comment (...)`, indexes, a `comment_count` trigger on `post` if lists show it). Run `bun run db:migrate`, then `bun run schema:docs`.
 2. **Types**: add the response shapes to `src/shared/types.ts`.
-3. **API**: create `src/server/routes/lists.ts` with a `new Hono<AppEnv>()`, use `requireUser`, `HttpError` and `articles(db, userId, tail, ...params)` for article lists. Mount it in `src/server/app.ts` (`app.route("/lists", listRoutes)`).
-4. **Tests**: add `test/lists.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 422 validation and the happy path. Then `bun run test`.
-5. **UI**: add `src/client/pages/Lists.tsx` using `useQuery`, a `MeasuredSkeleton` over the real rows with samples, and an empty state. Register it as a `lazy` route in `src/client/main.tsx` and link to it from `components/Layout.tsx` (both the header pills and the mobile tab bar, if it's primary).
-6. **Primitives**: if you need a new control, wrap the UI SDK component in `src/client/ui/` and style it with tokens.
-7. **Verify**: run `bun run verify` (typecheck, check, tests, build, E2E), then check it in `bun run dev` at desktop width and at 390px in dark mode.
+3. **API**: create `src/server/routes/comments.ts` with a `new Hono<AppEnv>()`, use `requireUser`, `HttpError` and bound SQL. Mount it in `src/server/app.ts`.
+4. **Tests**: add `test/comments.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 403 for someone else's comment, 422 validation and the happy path. Then `bun run test`.
+5. **UI**: add the section to the post page with `useQuery`, a `MeasuredSkeleton` over the real rows with samples, an empty state, and an optimistic `patchCache` write. New routes are registered in `src/client/main.tsx` and linked from `components/Layout.tsx` if primary.
+6. **Canvas and queries**: add fixtures and a scenario (`src/client/canvas/`), and the endpoint to `scripts/lib/probe.ts` with a budget in `lint/query-budgets.json`.
+7. **Verify**: `bun run verify`, then check it in `bun run dev` at desktop width and at 390px in dark mode.
 
 ## Schema canvas
 
 Dev only: `/schema` in `bun run dev` (never in the production bundle; the Worker 404s it). A pannable ERD of the **real local D1**: tables grouped by domain, FK edges with cardinality, triggers and FTS5 links as dashed edges, row counts and sizes. Click a table or column for indexes, triggers, 20 sample rows and the server queries touching it (`file:line`, `EXPLAIN QUERY PLAN`, scans flagged, rows read from the last `bun run check:queries`). The timeline steps through `migrations/`, highlighting what each added. Drag cards to arrange; positions save to `src/client/schema/layout.json` (commit it). Code: `src/client/schema/`, `scripts/vite-schema-plugin.ts`, `scripts/lib/schema.ts`.
 
-Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; `bun run check` fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.
-
-## Freshness and limits
-
-The cron polls `REFRESH_LIMIT` (45) of the stalest publications every 6 hours, which stays inside the Workers Free plan's subrequest budget. For the full catalog, raise the limit on the Paid plan or run the cron more often. Cover images are fetched lazily on first view and cached in R2 under `covers/<articleId>`.
+Schema change: write the migration, `bun run db:migrate`, check `/schema`, then `bun run schema:docs` (regenerates `docs/schema.md`; the docs check fails while it is stale) and commit. `bun run shots:schema` refreshes `docs/design/schema/`.

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 // Strings only the canvas modules contain (channel name, endpoint, fixture params).
-const MARKERS = ["stxcks-design-canvas", "__canvas/tokens", "stxcks-canvas-draft", "Canvas fixture", "data-pseudo"];
+const MARKERS = ["starter-design-canvas", "__canvas/tokens", "starter-canvas-draft", "Canvas fixture", "data-pseudo"];
 
 test("/canvas is a 404 and no canvas code is in the production bundle", async ({ request }, info) => {
   test.skip(info.project.name !== "desktop", "one project is enough");

@@ -29,13 +29,12 @@ const DOMAIN_OF: Record<string, Domain> = {
   session: "auth",
   account: "auth",
   verification: "auth",
-  publication: "catalog",
-  article: "catalog",
-  article_fts: "catalog",
+  post: "content",
+  post_fts: "content",
+  collection: "content",
+  collection_item: "content",
   rating: "social",
-  shelf: "social",
   follow: "social",
-  friendship: "social",
 };
 export const domainOf = (table: string): Domain => DOMAIN_OF[table] ?? "system";
 
@@ -162,7 +161,7 @@ export const migrationFiles = (dir = "migrations") =>
 /** Apply migrations one at a time to a fresh, throwaway D1 and snapshot the schema after each. */
 export async function migrationTimeline(dir = "migrations"): Promise<Migration[]> {
   const { getPlatformProxy } = await import("wrangler");
-  const tmp = mkdtempSync(join(tmpdir(), "stxcks-schema-"));
+  const tmp = mkdtempSync(join(tmpdir(), "starter-schema-"));
   const proxy = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: { path: tmp } });
   try {
     const db = proxy.env.DB;
@@ -322,7 +321,7 @@ export const norm = (sql: string) => sql.replace(/\s+/g, " ").trim();
 /* ---------- Plans (shared with scripts/check-queries.ts) ---------- */
 
 /** Tables large enough that a full SCAN is a finding (optimizing-queries Q3). */
-export const LARGE = new Set(["article", "rating", "shelf", "follow", "friendship", "user", "session", "account", "publication", "article_fts"]);
+export const LARGE = new Set(["post", "rating", "follow", "collection", "collection_item", "user", "session", "account", "post_fts"]);
 export type AllowEntry = { match: string; table: string; reason: string };
 
 /** alias -> table, from FROM/JOIN clauses. */
@@ -375,7 +374,7 @@ export function scansIn(sql: string, plan: Plan, allowlist: AllowEntry[]) {
 
 /* ---------- Query report (written by scripts/check-queries.ts) ---------- */
 
-export const REPORT = "node_modules/.cache/stxcks/query-report.json";
+export const REPORT = "node_modules/.cache/starter/query-report.json";
 export type QueryReport = {
   at: string;
   endpoints: { name: string; path: string; rows: number; budget: number | null }[];

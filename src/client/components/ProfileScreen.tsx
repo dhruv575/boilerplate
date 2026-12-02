@@ -13,28 +13,32 @@ import { shareLink } from "../lib/share";
 import { EmptyAction } from "../ui/feedback";
 import { buttonClass, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
-import { ArticleRow, ArticleRowSkeleton, RatedRow, RatedRowSkeleton } from "./articles";
-import { Badge, FriendButton, useFriendBadge } from "./friends";
+import { useUi } from "./actions";
+import { FollowButton } from "./FollowButton";
+import { CollectionTile, CollectionTileSkeleton, PostRow, PostRowSkeleton, RatedRow, RatedRowSkeleton } from "./posts";
 import { CompletenessCard, ProfileHeader, profileStats, SignUpCard } from "./profile";
 import { SAMPLE_PROFILE } from "./samples";
 import { Seo } from "./Seo";
-import { useUi } from "./shelf";
 
 const firstName = (n: string) => n.split(/\s+/)[0] || n;
 
 function OwnerActions({ name, handle }: { name: string; handle: string }) {
-  const badge = useFriendBadge();
   return (
     <>
-      <button type="button" className={buttonClass("primary", "md")} onClick={() => shareLink(`${name} on Stxcks`, `/u/${handle}`)}>
-        <Icon name="share" className="size-4" /> Share
-      </button>
+      <Link to="/new" className={buttonClass("primary", "md")}>
+        <Icon name="plus" className="size-4" /> New post
+      </Link>
       <Link to="/account/edit" className={buttonClass("secondary", "md")}>
-        Edit
+        Edit profile
       </Link>
-      <Link to="/friends" aria-label={badge ? `Requests, ${badge} new` : "Requests"} className={buttonClass("secondary", "md", "gap-1.5")}>
-        Requests <Badge n={badge} />
-      </Link>
+      <button
+        type="button"
+        aria-label="Share profile"
+        className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}
+        onClick={() => shareLink(`${name} on Starter`, `/u/${handle}`)}
+      >
+        <Icon name="share" className="size-4" />
+      </button>
       <Link to="/account/settings" aria-label="Settings" className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}>
         <Icon name="settings" className="size-5" />
       </Link>
@@ -45,12 +49,12 @@ function OwnerActions({ name, handle }: { name: string; handle: string }) {
 function VisitorActions({ d }: { d: ProfileData }) {
   return (
     <>
-      <FriendButton handle={d.user.handle} name={firstName(d.user.name)} state={d.friend} />
+      <FollowButton handle={d.user.handle} following={d.following} size="md" />
       <button
         type="button"
         aria-label="Share profile"
         className={buttonClass("secondary", "md", "aspect-square shrink-0 px-0")}
-        onClick={() => shareLink(`${d.user.name} on Stxcks`, `/u/${d.user.handle}`)}
+        onClick={() => shareLink(`${d.user.name} on Starter`, `/u/${d.user.handle}`)}
       >
         <Icon name="share" className="size-4" />
       </button>
@@ -58,37 +62,21 @@ function VisitorActions({ d }: { d: ProfileData }) {
   );
 }
 
-/** A titled profile section; `more` is an optional "See all" link. */
-function Section({ id, title, more, children }: { id: string; title: string; more?: ReactNode; children: ReactNode }) {
+/** A titled profile section. */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} data-profile-section={id}>
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id={id} className="text-16 font-semibold tracking-n020">
-          {title}
-        </h2>
-        {more}
-      </div>
+    <section aria-labelledby={`${id}-title`} id={id} data-profile-section={id}>
+      <h2 id={`${id}-title`} className="text-16 font-semibold tracking-n020">
+        {title}
+      </h2>
       <div className="mt-1">{children}</div>
     </section>
   );
 }
 
-const SeeAll = ({ to }: { to: string }) => (
-  <Link to={to} className="text-13_5 text-accent">
-    See all
-  </Link>
-);
-
-const ToDiscover = ({ label, variant }: { label: string; variant: "primary" | "secondary" }) => (
-  <Link to="/" className={buttonClass(variant, "md")}>
-    {label}
-  </Link>
-);
-
 /**
- * Owner extras: action row [Share][Edit][Requests][gear], onboarding resume, "Finish your
- * profile", empty-state CTAs, "See all" saved. Visitor extras: Add friend, signed-out
- * sign-up card at the very bottom. Everything else is identical.
+ * Owner extras: [New post][Edit profile][Share][gear], "Finish your profile", empty-state CTAs.
+ * Visitor extras: Follow, signed-out sign-up card at the very bottom. Everything else is identical.
  */
 export function ProfileScreen({ handle }: { handle: string }) {
   const { user } = useSession();
@@ -99,18 +87,21 @@ export function ProfileScreen({ handle }: { handle: string }) {
   if (error) {
     return (
       <div className="shell pt-12">
-        <Seo title="Reader not found" index={false} />
+        <Seo title="Person not found" index={false} />
         <EmptyAction
-          title="Reader not found"
+          title="Person not found"
           body="That handle doesn't belong to anyone yet."
-          action={<ToDiscover label="Back to Discover" variant="primary" />}
+          action={
+            <Link to="/" className={buttonClass("primary", "md")}>
+              Back to Discover
+            </Link>
+          }
         />
       </div>
     );
   }
   const d = data ?? SAMPLE_PROFILE;
   const name = firstName(d.user.name);
-  const resume = owner && me?.onboarding && !me.onboarding.done ? me.onboarding : null;
   return (
     <div className="shell max-w-shell-720 pt-safe-20 pb-10 md:pt-10">
       {data && (
@@ -118,65 +109,65 @@ export function ProfileScreen({ handle }: { handle: string }) {
           title={`${data.user.name} (@${data.user.handle})`}
           description={data.user.bio ?? undefined}
           path={`/u/${data.user.handle}`}
-          index={data.counts.ratings >= 3}
+          index={data.counts.posts >= 1}
         />
       )}
       <MeasuredSkeleton label="Loading profile" loading={loading || !data}>
         <ProfileHeader
           user={d.user}
-          stats={profileStats(d, owner)}
+          stats={profileStats(d)}
           actions={owner ? <OwnerActions name={d.user.name} handle={d.user.handle} /> : <VisitorActions d={d} />}
         />
       </MeasuredSkeleton>
 
       <div className="mt-8 flex flex-col gap-8">
-        {resume && (
-          <section className="flex items-center gap-4 rounded-lg bg-surface p-4">
-            <div className="min-w-0 flex-1">
-              <h2 className="text-15 font-semibold">Finish setting up</h2>
-              <p className="text-13_5 text-muted">Step {Math.min(resume.step, 4)} of 4: pick topics and follow a few publications.</p>
-            </div>
-            <Link to="/welcome" className={buttonClass("primary", "sm")}>
-              Continue
-            </Link>
-          </section>
-        )}
-        <Section id="recent" title="Recent activity" more={d.counts.ratings > d.recent.length && <SeeAll to={`/u/${d.user.handle}/ratings`} />}>
+        <Section id="posts" title="Posts">
           {!data ? (
-            <RatedRowSkeleton count={3} announce={false} />
-          ) : data.recent.length ? (
-            data.recent.map((a) => <RatedRow key={a.id} a={a} />)
+            <PostRowSkeleton count={3} announce={false} />
+          ) : data.posts.length ? (
+            data.posts.map((p) => <PostRow key={p.id} p={p} />)
           ) : owner ? (
             <EmptyAction
-              title="Nothing rated yet"
-              body="Your ratings and notes show up here, for you and anyone who visits your profile."
-              action={<ToDiscover label="Rate your first article" variant="primary" />}
+              title="No posts yet"
+              body="What you share shows up here, for you and anyone who visits your profile."
+              action={
+                <Link to="/new" className={buttonClass("primary", "md")}>
+                  Write your first post
+                </Link>
+              }
             />
           ) : (
-            <EmptyAction title={`${name} hasn't rated anything yet`} body="Check back soon, or find something good on Discover." />
+            <EmptyAction title={`${name} hasn't posted yet`} body="Check back soon, or find something good on Discover." />
           )}
         </Section>
-        <Section id="saved" title="Saved for later" more={owner && d.counts.want > d.want.length && <SeeAll to="/me" />}>
+        <Section id="collections" title="Collections">
           {!data ? (
-            <ArticleRowSkeleton count={2} announce={false} />
-          ) : data.want.length ? (
-            data.want.map((a) => <ArticleRow key={a.id} a={a} action={false} />)
-          ) : owner ? (
-            <EmptyAction
-              title="Save something for later"
-              body="Tap Save for later on any article and it waits here."
-              action={<ToDiscover label="Find something to read" variant="secondary" />}
-            />
+            <CollectionTileSkeleton />
+          ) : data.collections.length ? (
+            <div className="mt-2 grid grid-cols-2 gap-4 md:grid-cols-3">
+              {data.collections.map((c) => (
+                <CollectionTile key={c.id} c={c} />
+              ))}
+            </div>
           ) : (
-            <EmptyAction title="Nothing saved yet" />
+            <EmptyAction title="No collections yet" body={owner ? "Tap Save on any post to start one." : undefined} />
+          )}
+        </Section>
+        <Section id="ratings" title="Recent ratings">
+          {!data ? (
+            <RatedRowSkeleton count={2} announce={false} />
+          ) : data.recent.length ? (
+            data.recent.map((p) => <RatedRow key={p.id} p={p} />)
+          ) : (
+            <EmptyAction title="Nothing rated yet" />
           )}
         </Section>
         {owner && me && <CompletenessCard c={me.completeness} counts={me.counts} />}
         {/* Signed-out visitors: the invitation comes after the profile's content, not before it. */}
         {!user && data && (
           <SignUpCard
-            title={`Follow what ${name} reads`}
-            body="Make your own shelf of Substack articles, rate what you read and see what other readers think."
+            title={`Follow ${name}`}
+            body="Make an account to follow people, rate posts and keep the best in collections."
             onSignUp={() => requireSignIn("Create your account")}
             compactCard
           />

@@ -16,11 +16,10 @@ const h = (type: string, style: Record<string, unknown>, children?: unknown, ext
 const C = { bg: "#ffffff", fg: "#171717", muted: "#6b6b6b", line: "#e7e5e4", surface: "#f5f5f4", star: "#171717" };
 
 function Mark(size = 26) {
-  const bar = (w: string) => h("div", { width: w, height: Math.round(size / 4.5), background: C.fg, borderRadius: 3 });
-  return h("div", { flexDirection: "column", justifyContent: "space-between", width: size, height: size }, [bar("100%"), bar("75%"), bar("50%")]);
+  return h("div", { width: size, height: size, borderRadius: size / 2, background: C.fg });
 }
-function Brand() {
-  return h("div", { alignItems: "center", gap: 12, fontSize: 28, fontWeight: 600, letterSpacing: -0.8, color: C.fg }, [Mark(), "Stxcks"]);
+function Brand(site: string) {
+  return h("div", { alignItems: "center", gap: 12, fontSize: 28, fontWeight: 600, letterSpacing: -0.8, color: C.fg }, [Mark(), site]);
 }
 function Img(src: string | null, style: Record<string, unknown>, fallbackSeed = "") {
   if (src) return { type: "img", props: { src, style: { objectFit: "cover", ...style } } };
@@ -59,15 +58,16 @@ function Stars(value: number, size = 26) {
   );
 }
 
-export interface ArticleCardData {
+export interface PostCardData {
+  site: string;
   title: string;
-  publication: string;
-  pubLogo: string | null;
-  cover: string | null;
+  author: string;
+  avatar: string | null;
+  image: string | null;
   avg: number | null;
   count: number;
 }
-export function articleCard(d: ArticleCardData): El {
+export function postCard(d: PostCardData): El {
   const rating =
     d.count > 0
       ? h("div", { alignItems: "center", gap: 16 }, [
@@ -75,55 +75,31 @@ export function articleCard(d: ArticleCardData): El {
           Stars(d.avg ?? 0),
           h("div", { fontSize: 24, color: C.muted }, `${d.count} ${d.count === 1 ? "rating" : "ratings"}`),
         ])
-      : h("div", { fontSize: 24, color: C.muted }, "Rate it on Stxcks");
+      : h("div", { fontSize: 24, color: C.muted }, `Rate it on ${d.site}`);
   return h("div", { width: W, height: H, background: C.bg, color: C.fg, fontFamily: "Geist" }, [
     h("div", { flexDirection: "column", justifyContent: "space-between", width: 700, padding: "56px 56px 52px 64px" }, [
-      Brand(),
+      Brand(d.site),
       h("div", { flexDirection: "column", gap: 20 }, [
         h("div", { alignItems: "center", gap: 12, fontSize: 24, color: C.muted }, [
-          Img(d.pubLogo, { width: 36, height: 36, borderRadius: 8 }, d.publication),
-          h("div", { display: "block", maxWidth: 560, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, d.publication),
+          Img(d.avatar, { width: 36, height: 36, borderRadius: 18 }, d.author),
+          h("div", { display: "block", maxWidth: 560, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, d.author),
         ]),
         h("div", { display: "block", fontSize: d.title.length > 70 ? 48 : 58, fontWeight: 600, letterSpacing: -2, lineHeight: 1.08, lineClamp: 4 }, d.title),
       ]),
       rating,
     ]),
-    Img(d.cover, { width: 500, height: H }, d.publication),
-  ]);
-}
-
-export interface PubCardData {
-  name: string;
-  category: string;
-  logo: string | null;
-  posts: number;
-  covers: (string | null)[];
-}
-export function pubCard(d: PubCardData): El {
-  return h("div", { width: W, height: H, background: C.bg, color: C.fg, fontFamily: "Geist", flexDirection: "column", padding: "56px 64px" }, [
-    Brand(),
-    h("div", { alignItems: "center", gap: 28, marginTop: 52 }, [
-      Img(d.logo, { width: 112, height: 112, borderRadius: 22 }, d.name),
-      h("div", { flexDirection: "column", gap: 8 }, [
-        h("div", { display: "block", fontSize: 60, fontWeight: 600, letterSpacing: -2, lineHeight: 1.05, maxWidth: 900, lineClamp: 2 }, d.name),
-        h("div", { fontSize: 26, color: C.muted }, `${d.category} | ${d.posts.toLocaleString("en-US")} posts on Stxcks`),
-      ]),
-    ]),
-    h(
-      "div",
-      { gap: 20, marginTop: "auto" },
-      [0, 1, 2].map((i) => Img(d.covers[i] ?? null, { width: 344, height: 172, borderRadius: 14 }, `${d.name}${i}`)),
-    ),
+    Img(d.image, { width: 500, height: H }, d.title),
   ]);
 }
 
 export interface UserCardData {
+  site: string;
   name: string;
   handle: string;
   avatar: string | null;
+  posts: number;
   ratings: number;
-  notes: number;
-  following: number;
+  followers: number;
 }
 export function userCard(d: UserCardData): El {
   const stat = (n: number, label: string) =>
@@ -132,7 +108,7 @@ export function userCard(d: UserCardData): El {
       h("div", { fontSize: 22, color: C.muted }, label),
     ]);
   return h("div", { width: W, height: H, background: C.bg, color: C.fg, fontFamily: "Geist", flexDirection: "column", padding: "56px 64px" }, [
-    Brand(),
+    Brand(d.site),
     h("div", { alignItems: "center", gap: 36, marginTop: 64 }, [
       d.avatar
         ? Img(d.avatar, { width: 168, height: 168, borderRadius: 84 })
@@ -157,9 +133,9 @@ export function userCard(d: UserCardData): El {
       ]),
     ]),
     h("div", { gap: 72, marginTop: "auto", paddingTop: 28, borderTop: `2px solid ${C.line}` }, [
+      stat(d.posts, "posts"),
       stat(d.ratings, "ratings"),
-      stat(d.notes, "notes"),
-      stat(d.following, "following"),
+      stat(d.followers, "followers"),
     ]),
   ]);
 }

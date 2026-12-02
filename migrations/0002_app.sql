@@ -1,80 +1,122 @@
--- Stacks catalog + reader state. Metadata only: never store article bodies.
-CREATE TABLE publication (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  slug TEXT NOT NULL UNIQUE,
-  name TEXT NOT NULL,
-  author TEXT,
-  description TEXT,
-  url TEXT NOT NULL UNIQUE,          -- canonical base URL, e.g. https://www.noahpinion.blog
-  category TEXT NOT NULL DEFAULT 'Culture',
-  image TEXT,
-  last_polled_at INTEGER,            -- ms epoch
-  created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
-);
-CREATE INDEX publication_category_idx ON publication (category);
+-- The social core: posts people write, ratings (1-5 stars + optional note), collections of
+-- posts, follows between people, and full-text search. Times are ms since the epoch.
 
-CREATE TABLE article (
+CREATE TABLE post (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  publication_id INTEGER NOT NULL REFERENCES publication (id) ON DELETE CASCADE,
-  guid TEXT NOT NULL UNIQUE,
-  title TEXT NOT NULL,
-  subtitle TEXT,
-  url TEXT NOT NULL,
-  author TEXT,
-  published_at INTEGER NOT NULL,     -- ms epoch
-  excerpt TEXT,                      -- <= 300 chars
-  cover_url TEXT,                    -- original image URL from the feed
-  cover_key TEXT,                    -- R2 key once cached
-  created_at INTEGER NOT NULL DEFAULT (unixepoch() * 1000)
+  user_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
+  title TEXT NOT NULL CHECK (length(title) BETWEEN 1 AND 120),
+  body TEXT NOT NULL DEFAULT '' CHECK (length(body) <= 5000),
+  image_key TEXT,                     -- R2 key under posts/<id>/<ver>, or NULL
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  -- Kept exact by triggers below (D1 bills rows read; no per-row COUNT(*)s on hot paths).
+  rating_count INTEGER NOT NULL DEFAULT 0,
+  rating_sum INTEGER NOT NULL DEFAULT 0,
+  -- Recomputed by the cron (src/server/cron.ts): recent ratings, decayed by age.
+  trending REAL NOT NULL DEFAULT 0
 );
-CREATE INDEX article_pub_date_idx ON article (publication_id, published_at DESC);
-CREATE INDEX article_date_idx ON article (published_at DESC);
+CREATE INDEX post_created_idx ON post (created_at DESC);
+CREATE INDEX post_user_created_idx ON post (user_id, created_at DESC);
+CREATE INDEX post_trending_idx ON post (trending DESC, created_at DESC);
 
-CREATE VIRTUAL TABLE article_fts USING fts5 (
-  title, subtitle, author, publication,
+CREATE VIRTUAL TABLE post_fts USING fts5 (
+  title, body, author,
   tokenize = 'unicode61 remove_diacritics 2'
 );
-
-CREATE TRIGGER article_ai AFTER INSERT ON article BEGIN
-  INSERT INTO article_fts (rowid, title, subtitle, author, publication)
-  VALUES (new.id, new.title, coalesce(new.subtitle, ''), coalesce(new.author, ''),
-          (SELECT name FROM publication WHERE id = new.publication_id));
+CREATE TRIGGER post_fts_ai AFTER INSERT ON post BEGIN
+  INSERT INTO post_fts (rowid, title, body, author)
+  VALUES (new.id, new.title, new.body, (SELECT name FROM "user" WHERE id = new.user_id));
 END;
-CREATE TRIGGER article_ad AFTER DELETE ON article BEGIN
-  DELETE FROM article_fts WHERE rowid = old.id;
+CREATE TRIGGER post_fts_ad AFTER DELETE ON post BEGIN
+  DELETE FROM post_fts WHERE rowid = old.id;
 END;
-CREATE TRIGGER article_au AFTER UPDATE OF title, subtitle, author ON article BEGIN
-  DELETE FROM article_fts WHERE rowid = old.id;
-  INSERT INTO article_fts (rowid, title, subtitle, author, publication)
-  VALUES (new.id, new.title, coalesce(new.subtitle, ''), coalesce(new.author, ''),
-          (SELECT name FROM publication WHERE id = new.publication_id));
+CREATE TRIGGER post_fts_au AFTER UPDATE OF title, body ON post BEGIN
+  DELETE FROM post_fts WHERE rowid = old.id;
+  INSERT INTO post_fts (rowid, title, body, author)
+  VALUES (new.id, new.title, new.body, (SELECT name FROM "user" WHERE id = new.user_id));
 END;
 
 CREATE TABLE rating (
   user_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  article_id INTEGER NOT NULL REFERENCES article (id) ON DELETE CASCADE,
+  post_id INTEGER NOT NULL REFERENCES post (id) ON DELETE CASCADE,
   stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
   note TEXT CHECK (note IS NULL OR length(note) <= 280),
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
-  PRIMARY KEY (user_id, article_id)
+  PRIMARY KEY (user_id, post_id)
 );
-CREATE INDEX rating_article_idx ON rating (article_id, created_at DESC);
+CREATE INDEX rating_post_idx ON rating (post_id, created_at DESC);
 CREATE INDEX rating_created_idx ON rating (created_at DESC);
+CREATE INDEX rating_user_created_idx ON rating (user_id, updated_at DESC);
 
-CREATE TABLE shelf (
-  user_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  article_id INTEGER NOT NULL REFERENCES article (id) ON DELETE CASCADE,
-  status TEXT NOT NULL CHECK (status IN ('want', 'read', 'shelved')),
-  updated_at INTEGER NOT NULL,
-  PRIMARY KEY (user_id, article_id)
-);
-CREATE INDEX shelf_user_status_idx ON shelf (user_id, status, updated_at DESC);
+CREATE TRIGGER rating_counter_ai AFTER INSERT ON rating BEGIN
+  UPDATE post SET rating_count = rating_count + 1, rating_sum = rating_sum + NEW.stars WHERE id = NEW.post_id;
+END;
+CREATE TRIGGER rating_counter_ad AFTER DELETE ON rating BEGIN
+  UPDATE post SET rating_count = rating_count - 1, rating_sum = rating_sum - OLD.stars WHERE id = OLD.post_id;
+END;
+CREATE TRIGGER rating_counter_au AFTER UPDATE OF stars ON rating BEGIN
+  UPDATE post SET rating_sum = rating_sum - OLD.stars + NEW.stars WHERE id = NEW.post_id;
+END;
 
+-- People follow people.
 CREATE TABLE follow (
-  user_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
-  publication_id INTEGER NOT NULL REFERENCES publication (id) ON DELETE CASCADE,
+  follower_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
+  followee_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
   created_at INTEGER NOT NULL,
-  PRIMARY KEY (user_id, publication_id)
+  PRIMARY KEY (follower_id, followee_id),
+  CHECK (follower_id != followee_id)
 );
-CREATE INDEX follow_pub_idx ON follow (publication_id);
+CREATE INDEX follow_followee_idx ON follow (followee_id, created_at DESC);
+
+-- Named, public collections of posts.
+CREATE TABLE collection (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id TEXT NOT NULL REFERENCES "user" (id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  item_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX collection_user_idx ON collection (user_id, updated_at DESC);
+
+CREATE TABLE collection_item (
+  collection_id INTEGER NOT NULL REFERENCES collection (id) ON DELETE CASCADE,
+  post_id INTEGER NOT NULL REFERENCES post (id) ON DELETE CASCADE,
+  added_at INTEGER NOT NULL,
+  PRIMARY KEY (collection_id, post_id)
+);
+CREATE INDEX collection_item_added_idx ON collection_item (collection_id, added_at DESC);
+CREATE INDEX collection_item_post_idx ON collection_item (post_id);
+
+CREATE TRIGGER collection_item_ai AFTER INSERT ON collection_item BEGIN
+  UPDATE collection SET item_count = item_count + 1, updated_at = NEW.added_at WHERE id = NEW.collection_id;
+END;
+CREATE TRIGGER collection_item_ad AFTER DELETE ON collection_item BEGIN
+  UPDATE collection SET item_count = item_count - 1 WHERE id = OLD.collection_id;
+END;
+
+-- Global totals for the feed header (no COUNT(*) over whole tables per view).
+CREATE TABLE counter (
+  name TEXT PRIMARY KEY,
+  n INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO counter (name, n) VALUES ('posts', 0), ('people', 0);
+CREATE TRIGGER post_counter_ai AFTER INSERT ON post BEGIN
+  UPDATE counter SET n = n + 1 WHERE name = 'posts';
+END;
+CREATE TRIGGER post_counter_ad AFTER DELETE ON post BEGIN
+  UPDATE counter SET n = n - 1 WHERE name = 'posts';
+END;
+CREATE TRIGGER user_counter_ai AFTER INSERT ON "user" BEGIN
+  UPDATE counter SET n = n + 1 WHERE name = 'people';
+END;
+CREATE TRIGGER user_counter_ad AFTER DELETE ON "user" BEGIN
+  UPDATE counter SET n = n - 1 WHERE name = 'people';
+END;
+
+-- Key/value app state: the generated auth secret, the last trending run.
+CREATE TABLE app_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

@@ -2,13 +2,12 @@ import { expect, test } from "@playwright/test";
 
 import { isMobile } from "./helpers";
 
-test("signed-out home: lead story inside the content gutters, no sign-up block under it", async ({ page }) => {
+test("signed-out home: lead post inside the content gutters, no sign-up block under it", async ({ page }) => {
   await page.goto("/");
   const lead = page.locator("article").first();
   await expect(lead).toBeVisible();
-  if (isMobile(page)) await expect(page.getByRole("heading", { level: 1, name: "Stxcks" })).toBeVisible();
-  await expect(page.getByText("Rate what you read, keep a shelf")).toHaveCount(0);
-  // The lead cover stays inside the shell (same gutters as everything else), never edge to edge.
+  if (isMobile(page)) await expect(page.getByRole("heading", { level: 1, name: "Starter" })).toBeVisible();
+  // The lead image stays inside the shell (same gutters as everything else), never edge to edge.
   const cover = await lead.locator("[data-cover]").first().boundingBox();
   const width = page.viewportSize()?.width ?? 0;
   expect(cover?.x ?? 0).toBeGreaterThanOrEqual(16);

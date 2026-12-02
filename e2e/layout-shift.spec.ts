@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { anyArticleId, signInDemo } from "./helpers";
+import { anyPostId, signInDemo } from "./helpers";
 
 /**
  * Scrolling to the end of a long page must not move anything (mobile-web: static document height).
@@ -46,8 +46,8 @@ test("Discover: no layout shift scrolling to the bottom (signed in)", async ({ p
   await scrollToEndWatchingShifts(page);
 });
 
-test("Article: no layout shift scrolling to the bottom", async ({ page, request }) => {
-  await page.goto(`/a/${await anyArticleId(request)}`);
+test("Post: no layout shift scrolling to the bottom", async ({ page, request }) => {
+  await page.goto(`/p/${await anyPostId(request)}`);
   await scrollToEndWatchingShifts(page);
 });
 

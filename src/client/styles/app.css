@@ -191,8 +191,8 @@
 @utility grid-cols-histogram {
   grid-template-columns: 14px 1fr 30px;
 }
-@utility grid-cols-tabbar {
-  grid-template-columns: 1fr 1fr 1fr 44px;
+@utility grid-cols-action-row {
+  grid-template-columns: 1fr 1fr 44px;
 }
 @utility content-quote-open {
   --tw-content: "“";

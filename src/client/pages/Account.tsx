@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 
 import type { MeProfile } from "../../shared/types";
+import { useUi } from "../components/actions";
 import { AvatarEditor } from "../components/avatar-editor";
 import { BackHeader } from "../components/BackHeader";
 import { ProfileHeader, profileStats } from "../components/profile";
 import { ProfileScreen } from "../components/ProfileScreen";
 import { Seo } from "../components/Seo";
-import { useUi } from "../components/shelf";
 import { ApiError, api, invalidate, useQuery } from "../lib/api";
 import { signOut, useSession } from "../lib/auth";
 import { setTheme, type ThemePref, useTheme } from "../lib/theme";
@@ -18,10 +18,9 @@ import { Segmented } from "../ui/tabs";
 import { PrefixInput, TextArea, TextInput } from "../ui/text-input";
 
 const SAMPLE_ME: MeProfile = {
-  user: { name: "Sample Reader", handle: "reader", image: null, bio: "A short line about what they like to read.", joinedAt: 0 },
-  counts: { read: 12, want: 4, ratings: 8, notes: 3, following: 6, friends: 2 },
-  completeness: { photo: false, bio: true, rated: true, following: true, done: 3, total: 4 },
-  onboarding: null,
+  user: { name: "Sample Person", handle: "sample", image: null, bio: "A short line about what they make.", joinedAt: 0 },
+  counts: { posts: 4, ratings: 8, followers: 6, following: 5, collections: 2 },
+  completeness: { photo: false, bio: true, posted: true, following: true, done: 3, total: 4 },
 };
 
 /** The Me tab: signed out, an invitation; signed in, your profile (the same screen visitors see at /u/:handle). */
@@ -34,10 +33,8 @@ export function Account() {
     return (
       <div className="shell max-w-shell-640 pt-safe-20 pb-10 md:pt-12">
         <Seo title="Account" index={false} />
-        <h1 className="text-30 leading-110 font-semibold tracking-n040">Your reading, in one place</h1>
-        <p className="mt-2 text-15 leading-155 text-muted">
-          Rate the Substack articles you read, keep a shelf, follow publications and see what other readers think.
-        </p>
+        <h1 className="text-30 leading-110 font-semibold tracking-n040">Share what you make</h1>
+        <p className="mt-2 text-15 leading-155 text-muted">Post what you make, rate what others share, follow people and keep the best in collections.</p>
         <div className="mt-6 grid grid-cols-2 gap-2.5 md:flex">
           <button type="button" className={buttonClass("primary", "md")} onClick={() => requireSignIn("Create your account")}>
             Create free account
@@ -57,7 +54,7 @@ export function Account() {
     <div className="shell max-w-shell-720 pt-safe-20 pb-10 md:pt-10">
       <Seo title="Your account" index={false} />
       <MeasuredSkeleton label="Loading your account" loading={loading || sessionLoading || !data}>
-        <ProfileHeader user={SAMPLE_ME.user} stats={profileStats(SAMPLE_ME, true)} />
+        <ProfileHeader user={SAMPLE_ME.user} stats={profileStats(SAMPLE_ME)} />
       </MeasuredSkeleton>
     </div>
   );
@@ -84,7 +81,6 @@ const THEMES: { value: ThemePref; label: string }[] = [
 
 /** Settings, grouped and quiet (Cosign's account sections). */
 function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolean; className?: string }) {
-  const { openAddPublication } = useUi();
   const theme = useTheme();
   const row = "flex min-h-52px w-full items-center justify-between gap-3 px-4 text-left text-15 hover:bg-surface-subtle";
   return (
@@ -101,13 +97,9 @@ function Settings({ signedIn = false, className = "mt-10" }: { signedIn?: boolea
             Account
           </h2>
           <div className="overflow-hidden rounded-lg border border-line [&>*+*]:border-t [&>*+*]:border-line">
-            <Link to="/following" className={row}>
-              Publications you follow <Icon name="chevron" className="size-4 text-muted" />
+            <Link to="/account/edit" className={row}>
+              Edit profile <Icon name="chevron" className="size-4 text-muted" />
             </Link>
-            {/* oxlint-disable-next-line stxcks/no-raw-controls -- settings list row (full-width row control, ui U20), styled by the shared `row` class */}
-            <button type="button" onClick={openAddPublication} className={row}>
-              Add a publication by URL <Icon name="plus" className="size-4 text-muted" />
-            </button>
             {/* oxlint-disable-next-line stxcks/no-raw-controls -- settings list row (full-width row control, ui U20), styled by the shared `row` class */}
             <button type="button" onClick={() => void signOut()} className={cx(row, "text-danger")}>
               Sign out
@@ -226,7 +218,7 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
               value={bio}
               maxLength={160}
               rows={3}
-              placeholder="What do you like to read?"
+              placeholder="What do you make or care about?"
               onChange={(e) => setBio(e.currentTarget.value)}
               className="min-h-96px"
             />
@@ -252,7 +244,7 @@ function EditForm({ me, onDone }: { me: MeProfile; onDone: () => void }) {
             <ProfileHeader
               as="h2"
               user={{ name: name.trim(), handle: h.value || null, bio: bio.trim() || null, image }}
-              stats={profileStats(me, true)
+              stats={profileStats(me)
                 .slice(0, 2)
                 .map(({ to: _to, ...s }) => s)}
             />

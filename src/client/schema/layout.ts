@@ -29,7 +29,7 @@ export const cardHeight = (t: Table) => {
 /** Vertical centre of column `i`, relative to the card's top. */
 export const columnY = (i: number) => 1 + HEADER + ROW * i + ROW / 2;
 
-const ORDER: Domain[] = ["auth", "catalog", "social", "system"];
+const ORDER: Domain[] = ["auth", "content", "social", "system"];
 
 /** `heights`: measured card heights (the Auto layout button passes the rendered ones); estimates otherwise. */
 export function autoLayout(s: Snapshot, heights: Record<string, number> = {}): Record<string, Pos> {

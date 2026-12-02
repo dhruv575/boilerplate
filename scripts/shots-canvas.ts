@@ -33,7 +33,7 @@ const page = await browser.newPage({ viewport: { width: 2400, height: 1500 }, co
 
 async function board(query: string) {
   await page.goto(`${ORIGIN}/canvas${query}`);
-  await page.evaluate(() => localStorage.removeItem("stxcks-canvas-draft"));
+  await page.evaluate(() => localStorage.removeItem("starter-canvas-draft"));
   await page.reload();
   await page.locator('[data-board-ready="true"]').waitFor({ timeout: 600_000 });
   await fit(page);
@@ -53,13 +53,13 @@ for (const s of SECTIONS) {
 await board("?section=components&device=desktop");
 await page.screenshot({ path: `${OUT}/section-components.png` });
 
-await board("?section=article");
+await board(`?section=${(SECTIONS.find((s) => s.id === "post") ?? SECTIONS[0]!).id}`);
 for (const id of ["warm", "mono", "playful"]) {
   await page.locator(`[data-preset="${id}"]`).click();
   await page.waitForTimeout(1500); // fonts
   await page.screenshot({ path: `${OUT}/preset-${id}.png` });
 }
-await page.evaluate(() => localStorage.removeItem("stxcks-canvas-draft"));
+await page.evaluate(() => localStorage.removeItem("starter-canvas-draft"));
 await browser.close();
 server?.kill();
 console.log(`saved to ${OUT}`);

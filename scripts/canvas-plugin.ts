@@ -61,7 +61,7 @@ export function saveTokens(raw: string, file = tokensFile()): [number, unknown] 
 
 export function canvasPlugin(): Plugin {
   return {
-    name: "stxcks-design-canvas",
+    name: "starter-design-canvas",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -84,9 +84,9 @@ export function canvasPlugin(): Plugin {
             return send(res, 500, { error: (err as Error).message });
           }
         }
-        // Fixture frames preload /api/img/:id heroes (main.tsx) for articles that aren't in the
-        // local database: answer with a flat placeholder instead of a 404.
-        if (url.pathname.startsWith("/api/img/") && String(req.headers.referer).includes("fixture=")) {
+        // Fixture frames show post images that aren't in the local R2: answer with a flat
+        // placeholder instead of a 404.
+        if (/^\/api\/posts\/\d+\/image\//.test(url.pathname) && String(req.headers.referer).includes("fixture=")) {
           res.setHeader("content-type", "image/svg+xml");
           res.setHeader("cache-control", "no-store");
           return res.end("<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='600' height='400' fill='gray'/></svg>");

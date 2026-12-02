@@ -134,10 +134,6 @@ describe("mobile-web", () => {
     for (const f of ["manifest.webmanifest", "apple-touch-icon.png", "favicon.svg"]) expect(wrangler).toContain(`"!/${f}"`);
   });
 
-  it("M18 hardware-only checks are listed as needing a device in the audit", () => {
-    expect(read("docs/audit/mobile-web.md")).toMatch(/needs device/i);
-  });
-
   it("M19 missing assets are 404s, never the HTML shell", () => {
     expect(read("wrangler.jsonc")).toMatch(/"not_found_handling":\s*"none"/);
   });

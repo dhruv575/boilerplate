@@ -4,7 +4,7 @@
  */
 import { beforeAll, describe, expect, it } from "bun:test";
 
-import { ARTICLE_INDEXABLE, PUB_INDEXABLE, USER_INDEXABLE } from "../../src/server/seo";
+import { COLLECTION_INDEXABLE, POST_INDEXABLE, USER_INDEXABLE } from "../../src/server/seo";
 import { env } from "../harness";
 import { BASE, call, seedDemo } from "../helpers";
 
@@ -20,10 +20,10 @@ const types = (html: string) => jsonLds(html).flatMap((d) => (Array.isArray(d["@
 beforeAll(async () => {
   await seedDemo();
   const one = async <T>(sql: string) => (await env.DB.prepare(sql).first<T>())!;
-  const a = await one<{ id: number }>(`SELECT a.id FROM article a WHERE ${ARTICLE_INDEXABLE} LIMIT 1`);
-  const p = await one<{ slug: string; category: string }>(`SELECT p.slug, p.category FROM publication p WHERE ${PUB_INDEXABLE} LIMIT 1`);
+  const p = await one<{ id: number }>(`SELECT p.id FROM post p WHERE ${POST_INDEXABLE} LIMIT 1`);
+  const c = await one<{ id: number }>(`SELECT c.id FROM collection c WHERE ${COLLECTION_INDEXABLE} LIMIT 1`);
   const u = await one<{ handle: string }>(`SELECT u.handle FROM "user" u WHERE ${USER_INDEXABLE} LIMIT 1`);
-  for (const path of ["/", `/a/${a.id}`, `/p/${p.slug}`, `/c/${encodeURIComponent(p.category)}`, `/u/${u.handle}`]) {
+  for (const path of ["/", `/p/${p.id}`, `/l/${c.id}`, `/u/${u.handle}`]) {
     const res = await call(path);
     pages.push({ path, res, html: await res.text() });
   }
@@ -47,7 +47,7 @@ describe("seo coverage of public routes", () => {
       const d = meta(html, "name", "description")!;
       expect(d.length, `${path} description length`).toBeGreaterThanOrEqual(20);
       expect(d.length, `${path} description length`).toBeLessThanOrEqual(160);
-      expect(html.match(/<title[^>]*>([^<]+)<\/title>/)![1], path).toMatch(path === "/" ? /^Stxcks/ : /\| Stxcks$/);
+      expect(html.match(/<title[^>]*>([^<]+)<\/title>/)![1], path).toMatch(path === "/" ? /^Starter/ : /\| Starter$/);
     }
   });
 
@@ -69,9 +69,8 @@ describe("seo coverage of public routes", () => {
   it("S15 JSON-LD parses and uses the type that matches the page", () => {
     const want: Record<string, string[]> = {
       "/": ["WebSite"],
-      "/a/": ["Article", "BreadcrumbList"],
-      "/p/": ["CollectionPage"],
-      "/c/": ["CollectionPage"],
+      "/p/": ["Article", "BreadcrumbList"],
+      "/l/": ["CollectionPage"],
       "/u/": ["ProfilePage"],
     };
     for (const { path, html } of pages) {
@@ -103,13 +102,13 @@ describe("seo coverage of public routes", () => {
   it("S18 server bodies link internally with real <a href>", () => {
     for (const { path, html } of pages) {
       const root = html.slice(html.indexOf('<div id="root"'));
-      expect(root, path).toMatch(/<a href="\/(a|p|c|u)\//);
+      expect(root, path).toMatch(/<a href="\/(p|l|u)\//);
     }
   });
 
   it("S10 private pages are noindex in meta, header and robots.txt", async () => {
     const robots = await (await call("/robots.txt")).text();
-    for (const path of ["/search", "/me", "/following", "/account"]) {
+    for (const path of ["/search", "/me", "/new", "/account"]) {
       const res = await call(path);
       const html = await res.text();
       expect(meta(html, "name", "robots"), path).toMatch(/noindex/);
@@ -128,13 +127,6 @@ describe("seo coverage of public routes", () => {
 });
 
 describe("seo rules beyond the head tags", () => {
-  it("S7 category names match case-insensitively and canonicalize to the CATEGORIES spelling", async () => {
-    const p = pages.find((x) => x.path.startsWith("/c/"))!;
-    const lower = await call(p.path.toLowerCase());
-    expect(lower.status).toBe(200);
-    expect(canonical(await lower.text())).toBe(canonical(p.html));
-  });
-
   it("S12 a sitemap error is a 503 with Retry-After and no-store, never an empty 200", async () => {
     const worker = (await import("../../src/server/index")).default;
     const broken = {

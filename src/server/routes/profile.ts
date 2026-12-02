@@ -1,22 +1,18 @@
 /*
- * Account home, profile editing, avatars and onboarding progress.
+ * Account home, profile editing and avatars.
  *
- *   GET    /api/me/profile             header, stats, completeness, onboarding
+ *   GET    /api/me/profile             header, stats, completeness
  *   PATCH  /api/me/profile             { name?, handle?, bio? }  (validated, handle unique)
  *   GET    /api/handles/:handle        { available, reason? }
  *   PUT    /api/me/avatar              raw image body (webp/jpeg/png, <= 2 MB) → R2
  *   DELETE /api/me/avatar
  *   GET    /api/avatars/:userId/:ver   public avatar bytes (immutable)
- *   PUT    /api/me/onboarding          { step?, categories?, done? }
- *   GET    /api/onboarding/publications?categories=A,B
- *   GET    /api/onboarding/articles?pubs=slug1,slug2
  */
 import { Hono } from "hono";
 
-import { CATEGORIES, type MeProfile, type Onboarding } from "../../shared/types";
-import { articles, type PubRow, toPub } from "../db";
-import { type AppEnv, HttpError, requireUser } from "../env";
-import { friendCount } from "./friends";
+import type { MeProfile } from "../../shared/types";
+import { type AppContext, type AppEnv, HttpError, requireUser } from "../env";
+import { profileCounts } from "./people";
 
 export const profileRoutes = new Hono<AppEnv>();
 
@@ -30,7 +26,9 @@ const RESERVED = new Set([
   "search",
   "settings",
   "welcome",
-  "stxcks",
+  "collections",
+  "posts",
+  "new",
   "support",
   "help",
   "login",
@@ -46,58 +44,25 @@ export function handleProblem(h: string): string | null {
   return null;
 }
 
-const DEFAULT_ONBOARDING: Onboarding = { step: 1, categories: [], done: false };
-export function parseOnboarding(raw: string | null): Onboarding | null {
-  if (!raw) return null;
-  try {
-    const o = JSON.parse(raw) as Partial<Onboarding>;
-    return {
-      step: Math.min(5, Math.max(1, Number(o.step) || 1)),
-      categories: Array.isArray(o.categories) ? o.categories.filter((c): c is string => (CATEGORIES as readonly string[]).includes(c)) : [],
-      done: !!o.done,
-    };
-  } catch {
-    return null;
-  }
-}
-
 profileRoutes.get("/me/profile", async (c) => {
   const user = requireUser(c);
   const db = c.env.DB;
-  const [row, stats, friends] = await Promise.all([
-    db.prepare(`SELECT name, handle, image, bio, onboarding, createdAt FROM "user" WHERE id = ?`).bind(user.id).first<{
+  const [row, counts] = await Promise.all([
+    db.prepare(`SELECT name, handle, image, bio, createdAt FROM "user" WHERE id = ?`).bind(user.id).first<{
       name: string;
       handle: string | null;
       image: string | null;
       bio: string | null;
-      onboarding: string | null;
       createdAt: string | number;
     }>(),
-    db
-      .prepare(
-        `SELECT (SELECT COUNT(*) FROM shelf WHERE user_id = ?1 AND status = 'read') AS read,
-                (SELECT COUNT(*) FROM shelf WHERE user_id = ?1 AND saved_at IS NOT NULL) AS want,
-                (SELECT COUNT(*) FROM rating WHERE user_id = ?1) AS ratings,
-                (SELECT COUNT(*) FROM rating WHERE user_id = ?1 AND note IS NOT NULL AND note != '') AS notes,
-                (SELECT COUNT(*) FROM follow WHERE user_id = ?1) AS following`,
-      )
-      .bind(user.id)
-      .first<Omit<MeProfile["counts"], "friends">>(),
-    friendCount(db, user.id),
+    profileCounts(db, user.id),
   ]);
   if (!row) throw new HttpError(404, "Account not found.");
-  const counts = { ...(stats ?? { read: 0, want: 0, ratings: 0, notes: 0, following: 0 }), friends };
-  const steps = {
-    photo: !!row.image,
-    bio: !!row.bio,
-    rated: counts.ratings >= 3,
-    following: counts.following >= 5,
-  };
+  const steps = { photo: !!row.image, bio: !!row.bio, posted: counts.posts >= 1, following: counts.following >= 3 };
   return c.json({
     user: { name: row.name, handle: row.handle, image: row.image, bio: row.bio, joinedAt: new Date(row.createdAt).getTime() },
     counts,
     completeness: { ...steps, done: Object.values(steps).filter(Boolean).length, total: 4 },
-    onboarding: parseOnboarding(row.onboarding),
   } satisfies MeProfile);
 });
 
@@ -156,15 +121,7 @@ profileRoutes.patch("/me/profile", async (c) => {
 
 profileRoutes.put("/me/avatar", async (c) => {
   const user = requireUser(c);
-  const type = (c.req.header("content-type") ?? "").split(";")[0].trim();
-  if (!AVATAR_TYPES.includes(type)) throw new HttpError(422, "Use a WebP, JPEG or PNG image.");
-  const len = Number(c.req.header("content-length") ?? 0);
-  if (len > AVATAR_MAX_BYTES) throw new HttpError(422, "Images must be 2 MB or smaller.");
-  const bytes = await c.req.arrayBuffer();
-  if (!bytes.byteLength) throw new HttpError(422, "Empty image.");
-  if (bytes.byteLength > AVATAR_MAX_BYTES) throw new HttpError(422, "Images must be 2 MB or smaller.");
-  if (!looksLikeImage(new Uint8Array(bytes), type)) throw new HttpError(422, "That file isn't a valid image.");
-
+  const { bytes, type } = await readImage(c);
   const prev = await c.env.DB.prepare(`SELECT image FROM "user" WHERE id = ?`).bind(user.id).first<{ image: string | null }>();
   const ver = Date.now().toString(36);
   await c.env.BUCKET.put(`avatars/${user.id}/${ver}`, bytes, { httpMetadata: { contentType: type } });
@@ -192,6 +149,19 @@ profileRoutes.get("/avatars/:uid/:ver", async (c) => {
   });
 });
 
+/** Read and validate a raw image upload body (avatars, post images). */
+export async function readImage(c: AppContext): Promise<{ bytes: ArrayBuffer; type: string }> {
+  const type = (c.req.header("content-type") ?? "").split(";")[0].trim();
+  if (!AVATAR_TYPES.includes(type)) throw new HttpError(422, "Use a WebP, JPEG or PNG image.");
+  const len = Number(c.req.header("content-length") ?? 0);
+  if (len > AVATAR_MAX_BYTES) throw new HttpError(422, "Images must be 2 MB or smaller.");
+  const bytes = await c.req.arrayBuffer();
+  if (!bytes.byteLength) throw new HttpError(422, "Empty image.");
+  if (bytes.byteLength > AVATAR_MAX_BYTES) throw new HttpError(422, "Images must be 2 MB or smaller.");
+  if (!looksLikeImage(new Uint8Array(bytes), type)) throw new HttpError(422, "That file isn't a valid image.");
+  return { bytes, type };
+}
+
 /** Magic-byte check so arbitrary files can't be served with an image content type. */
 export function looksLikeImage(b: Uint8Array, type: string) {
   if (type === "image/png") return b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
@@ -199,46 +169,3 @@ export function looksLikeImage(b: Uint8Array, type: string) {
   if (type === "image/webp") return String.fromCharCode(...b.slice(0, 4)) === "RIFF" && String.fromCharCode(...b.slice(8, 12)) === "WEBP";
   return false;
 }
-
-/* ---------- Onboarding ---------- */
-
-profileRoutes.put("/me/onboarding", async (c) => {
-  const user = requireUser(c);
-  const body = (await c.req.json().catch(() => ({}))) as Partial<Onboarding>;
-  const row = await c.env.DB.prepare(`SELECT onboarding FROM "user" WHERE id = ?`).bind(user.id).first<{ onboarding: string | null }>();
-  const cur = parseOnboarding(row?.onboarding ?? null) ?? DEFAULT_ONBOARDING;
-  const next = parseOnboarding(JSON.stringify({ ...cur, ...body }))!;
-  await c.env.DB.prepare(`UPDATE "user" SET onboarding = ? WHERE id = ?`).bind(JSON.stringify(next), user.id).run();
-  return c.json(next);
-});
-
-profileRoutes.get("/onboarding/publications", async (c) => {
-  const user = c.get("user");
-  const cats = (c.req.query("categories") ?? "").split(",").filter((x) => (CATEGORIES as readonly string[]).includes(x));
-  const list = cats.length ? cats : [...CATEGORIES];
-  const { results } = await c.env.DB.prepare(
-    `SELECT p.id, p.slug, p.name, p.category, p.image,
-            p.rating_count AS ratingCount, p.article_count AS n,
-            EXISTS (SELECT 1 FROM follow f WHERE f.user_id = ?1 AND f.publication_id = p.id) AS following
-     FROM publication p WHERE p.category IN (${list.map(() => "?").join(",")})
-     ORDER BY ratingCount DESC, n DESC, p.name LIMIT 18`,
-  )
-    .bind(user?.id ?? "", ...list)
-    .all<PubRow & { ratingCount: number; n: number; following: number }>();
-  return c.json({ publications: results.map((r) => ({ ...toPub(r), ratingCount: r.ratingCount, following: !!r.following })) });
-});
-
-profileRoutes.get("/onboarding/articles", async (c) => {
-  const user = c.get("user");
-  const slugs = (c.req.query("pubs") ?? "").split(",").filter(Boolean).slice(0, 20);
-  if (!slugs.length) return c.json({ articles: [] });
-  const items = await articles(
-    c.env.DB,
-    user?.id,
-    `WHERE p.slug IN (${slugs.map((_, i) => `?${i + 2}`).join(",")})
-       AND a.id IN (SELECT id FROM (SELECT x.id, ROW_NUMBER() OVER (PARTITION BY x.publication_id ORDER BY x.published_at DESC) AS rn FROM article x) WHERE rn <= 2)
-     ORDER BY a.published_at DESC LIMIT 8`,
-    ...slugs,
-  );
-  return c.json({ articles: items });
-});

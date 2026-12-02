@@ -124,7 +124,7 @@ run("no-document-title", [{ code: "document.title = 'x';", filename: "src/client
 run(
   "no-visible-success-toast",
   ["notify(\"Couldn't save your rating\", 'Your change was undone.');", "notify('Link copied');"],
-  ["notify('Saved');", "notify('Rated 4 stars');", "notify('Publication added');", "toast('Signed in');"],
+  ["notify('Saved');", "notify('Rated 4 stars');", "notify('Post published');", "toast('Signed in');"],
 );
 run(
   "img-reserve-size",
@@ -137,7 +137,7 @@ run(
 run(
   "prefetch-links",
   ["const C = () => <Link to='/account'>A</Link>;"],
-  ["const C = ({ id }) => <Link to={`/a/${id}`}>A</Link>;", "const C = () => <Link to='/p/x'>P</Link>;"],
+  ["const C = ({ id }) => <Link to={`/p/${id}`}>A</Link>;", "const C = () => <Link to='/l/x'>P</Link>;"],
 );
 run(
   "no-onclick-navigate",
@@ -197,7 +197,7 @@ run(
 run(
   "no-sql-interpolation",
   [
-    { code: "db.prepare(`${ARTICLE_SELECT} WHERE a.id = ?2`);", filename: SERVER },
+    { code: "db.prepare(`${POST_SELECT} WHERE p.id = ?2`);", filename: SERVER },
     { code: "db.prepare(`SELECT id FROM t WHERE id IN (${ids.map(() => '?').join(',')})`);", filename: SERVER },
     { code: "db.prepare(`SELECT id FROM t WHERE a = ?${n}`);", filename: SERVER },
     { code: "db.prepare(`SELECT 1 FROM t WHERE x IN (${FRIEND_IDS(1)})`);", filename: SERVER },
@@ -225,11 +225,11 @@ run(
 run(
   "d1-via-helpers",
   [
-    { code: "articles(db, uid, 'ORDER BY a.published_at DESC LIMIT 8');", filename: SERVER },
-    { code: "db.prepare(`${ARTICLE_SELECT} ${tail}`);", filename: "src/server/db.ts" },
+    { code: "posts(db, uid, 'ORDER BY p.created_at DESC LIMIT 8');", filename: SERVER },
+    { code: "db.prepare(`${POST_SELECT} ${tail}`);", filename: "src/server/db.ts" },
   ],
   [
-    { code: "db.prepare(`${ARTICLE_SELECT} LIMIT 5`);", filename: SERVER },
+    { code: "db.prepare(`${POST_SELECT} LIMIT 5`);", filename: SERVER },
     { code: "env.DB.exec('DELETE FROM t');", filename: SERVER },
   ],
 );

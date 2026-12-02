@@ -1,5 +1,5 @@
 /*
- * Stxcks design tokens. Components consume these roles, never raw colors.
+ * Design tokens. Components consume these roles, never raw colors.
  * Light = Cosign (white, #171717 ink, hairlines, one blue accent).
  * Dark  = agentComms warm charcoal, amber only for "New".
  * Theme follows the system; [data-theme] on <html> forces one.

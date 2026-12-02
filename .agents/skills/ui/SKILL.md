@@ -36,27 +36,26 @@ bun run ui:find --all              # the whole inventory, most-used first
 | Icon                                  | `Icon name=…` (add a path to the union)                                               | inline `<svg>` in a page               |
 | Inline metadata separator             | `Sep`                                                                                 | literal glyphs                         |
 | Stars                                 | `StarRow` (a given rating), `AvgStars` (average), `StarPicker` (input)                | custom star loops                      |
-| Avatar / cover image                  | `Avatar`, `Cover` (generated fallback built in), `PubMark` (a publication's logo)     | `<img>` with a grey box                |
+| Avatar / cover image                  | `Avatar`, `Cover` (generated fallback built in)                                       | `<img>` with a grey box                |
 | Change a profile photo                | `AvatarEditor` (`components/avatar-editor`)                                           | a second file picker                   |
 | Text input / prefix / multi-line      | `TextInput`, `PrefixInput`, `TextArea` (`ui/text-input`)                              | raw `<input>`/`<textarea>`             |
-| Tabs / segmented choice               | `PillTabs`, `Segmented` (`ui/tabs`)                                                   | a hand-rolled radiogroup               |
+| Segmented choice                      | `Segmented` (`ui/tabs`)                                                               | a hand-rolled radiogroup               |
 | Sheet / dialog                        | `Sheet` (`ui/Sheet`); `card` for short tasks                                          | SDK Drawer/Dialog directly             |
 | Sheet title with an entity            | `SheetEntityTitle` ("Note for [cover] Title", `components/rate-flow`)                 | centered title + a preview block       |
 | Composer in a card sheet              | `TextArea variant="bare"` + `Button size="sheet"` pair                                | a boxed textarea in a short-task sheet |
 | Toast                                 | `notify()` (`ui/Toaster`)                                                             | custom banners                         |
 | Spinner, drawn check, empty state     | `Spinner`, `DrawnCheck`, `EmptyAction` (`ui/feedback`)                                | dashed "nothing here" boxes            |
 | Loading                               | `MeasuredSkeleton` over the real component + `components/samples.ts`                  | grey divs, spinners                    |
-| Animated number                       | `Ticker` (`ui/motion`, article chunk only)                                            | —                                      |
-| Article in a list / rail              | `ArticleRow`, `ArticleTile` (+ `…Skeleton`)                                           | per-page row markup                    |
-| One reader's rating of an article     | `RatedRow` (+ `RatedRowSkeleton`)                                                     | row + extra stars markup               |
-| Publication / person in a list        | `PubRow`, `PersonRow` with an `action` slot                                           | per-page rows                          |
-| Prefetching link                      | `ArticleLink`, `PubLink`, `PrefetchLink`                                              | bare `Link` to detail pages            |
+| Animated number                       | `Ticker` (`ui/motion`, post chunk only)                                               | —                                      |
+| Post in a list / rail                 | `PostRow`, `PostTile` (+ `PostRowSkeleton`)                                           | per-page row markup                    |
+| One person's rating of a post         | `RatedRow` (+ `RatedRowSkeleton`)                                                     | row + extra stars markup               |
+| Person / collection in a list         | `PersonRow` (+ skeleton), `CollectionTile` (+ skeleton)                               | per-page rows                          |
+| Prefetching link                      | `PostLink`, `PersonLink`, `PrefetchLink`, `AuthorName`                                | bare `Link` to detail pages            |
 | Profile header / stats                | `ProfileHeader`, `profileStats`                                                       | —                                      |
 | A person's profile (owner or visitor) | `ProfileScreen`                                                                       | a second "my page" layout              |
 | Pushed screen header                  | `BackHeader` (Back + h1 + optional trailing slot)                                     | per-page back buttons                  |
-| Follow / friend action                | `FollowButton`, `FriendButton`                                                        | inline API calls in pages              |
+| Follow action                         | `FollowButton`                                                                        | inline API calls in pages              |
 | Signed-out invitation                 | `SignUpCard` (after content)                                                          | hero banners                           |
-| Count badge (pending requests)        | `Badge` (`components/friends`)                                                        | a red dot per page                     |
 | Page head tags on SPA navigation      | `Seo` (`components/Seo`)                                                              | `document.title` in an effect          |
 
 Keep this table current: a new shared component adds a row in the same change. It also needs an entry in the design canvas registry (`src/client/canvas/registry.tsx`: its variants, sizes and forced states), or `bun run check` fails (U31).
