@@ -85,6 +85,8 @@ Check each tool yourself first and only ask the user to install what's missing.
 | Git        | `brew install git`                                                                                | `winget install Git.Git`                        | `git --version`  |
 | GitHub CLI | `brew install gh`                                                                                 | `winget install GitHub.cli`                     | `gh --version`   |
 
+Node is only for the local dev server (`vite dev` and `vite preview` need it to talk to the local Cloudflare runtime); everything else runs on Bun.
+
 After installing on Windows, close and reopen PowerShell so the new commands are found. Then:
 
 1. **GitHub.** Ask the user to run `gh auth login` (GitHub.com, HTTPS, log in with a web browser) and follow the browser steps. You verify: `gh auth status`.

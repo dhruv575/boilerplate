@@ -31,7 +31,7 @@ There is one deploy, and there is no CORS or second host to manage.
 
 ## Quickstart
 
-Requires [Bun](https://bun.sh) 1.4.5+ (`packageManager` pins it). Node 22+ must also be installed, because Vite's dev server, preview and Wrangler run on Node (see Bun compatibility below).
+Requires [Bun](https://bun.sh) 1.4.5+ (`packageManager` pins it) and Node 22+. Node is needed for one thing only: `vite dev`/`vite preview` (and the Playwright web servers that start them), because under Bun the Cloudflare Vite plugin cannot reach Miniflare's workerd loopback (`ECONNREFUSED`, re-checked with Bun 1.4.5 and `@cloudflare/vite-plugin` 1.70.2). Everything else (install, build, typecheck, lint, format, tests, Wrangler) runs on Bun alone. Every dependency is pinned to an exact version.
 
 ```bash
 git clone https://github.com/<you>/<your-repo> stxcks && cd stxcks
@@ -77,14 +77,14 @@ E2E needs demo data (`bun run seed:demo`) and a browser: `bunx playwright instal
 
 ### Bun compatibility (checked with Bun 1.4.5 on Windows; CI on Linux)
 
-| Tool                                       | Runs on                | Why                                                                                                                                                                                |
-| ------------------------------------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| install, scripts, seed scripts, `bun test` | Bun                    | Works natively.                                                                                                                                                                    |
-| `vite build`                               | Bun (`bunx --bun`)     | Works.                                                                                                                                                                             |
-| `vite dev` and `vite preview`              | Node (`bunx vite`)     | With `--bun`, the Cloudflare Vite plugin can't reach Miniflare's workerd over its loopback (`ECONNREFUSED` at `__vite_plugin_cloudflare_get_export_types__`).                      |
-| `wrangler`                                 | Node (`bunx wrangler`) | Wrangler ships for Node. Seed scripts run `wrangler.js` with the current Bun binary instead, because on Windows `bunx` resolves to a `.cmd` shim that refuses SQL containing `%`.  |
-| R2 in `bun test`                           | in-memory stand-in     | Miniflare's proxy can't stream an R2 object body back into Bun (it hangs), so tests use a small map with the same `put/get/head/delete` surface. D1 is the real Miniflare binding. |
-| Playwright runner                          | `bunx playwright`      | Works.                                                                                                                                                                             |
+| Tool                                       | Runs on            | Why                                                                                                                                                                                  |
+| ------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| install, scripts, seed scripts, `bun test` | Bun                | Works natively.                                                                                                                                                                      |
+| `vite build`                               | Bun (`bunx --bun`) | Works.                                                                                                                                                                               |
+| `vite dev` and `vite preview`              | Node (`bunx vite`) | With `--bun`, the Cloudflare Vite plugin can't reach Miniflare's workerd over its loopback (`ECONNREFUSED` at `__vite_plugin_cloudflare_get_export_types__`).                        |
+| `wrangler`                                 | Bun or Node        | `bun --bun wrangler` works. Seed scripts run `wrangler.js` with the current Bun binary instead, because on Windows `bunx` resolves to a `.cmd` shim that refuses SQL containing `%`. |
+| R2 in `bun test`                           | in-memory stand-in | Miniflare's proxy can't stream an R2 object body back into Bun (it hangs), so tests use a small map with the same `put/get/head/delete` surface. D1 is the real Miniflare binding.   |
+| Playwright runner                          | `bunx playwright`  | Works.                                                                                                                                                                               |
 
 ## Project layout
 
