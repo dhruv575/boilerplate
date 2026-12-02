@@ -167,13 +167,20 @@ Record `build.milestone` after each one. **Exit:** every v1 milestone is ticked 
 Then:
 
 1. `bun run deploy`. Record `ship.url` and `ship.lastDeploy`.
-2. Smoke-test the live URL with browser automation at phone and desktop width: sign up, the core flow from the spec, sign out. Fix anything and redeploy.
-3. Custom domain, if chosen: see [docs/ARCHITECTURE.md › Custom domain](docs/ARCHITECTURE.md#custom-domain).
-4. Share the URL and ask for structured feedback:
+2. **Auto-deploy on push (Workers Builds).** After the first CLI deploy succeeds, walk the user through connecting the repo so every push to `main` deploys by itself. The user clicks; you give one step at a time:
+   1. In the Cloudflare dashboard open **Workers & Pages**, pick this worker, then **Settings > Builds > Connect**.
+   2. Choose GitHub, authorize Cloudflare if asked, and select this repository.
+   3. Production branch `main` (or the repo's default branch); build command `bun run build`; deploy command `bun scripts/deploy.ts` (it migrates the remote D1, then deploys). Save.
+
+   You verify: push a trivial commit (for example a `PROGRESS.md` line), then confirm a new build appears under the worker's **Deployments** (ask the user, or `bunx wrangler deployments list`) and the live URL still answers `/api/health`. Record `ship.autoDeploy: true`.
+
+3. Smoke-test the live URL with browser automation at phone and desktop width: sign up, the core flow from the spec, sign out. Fix anything and redeploy.
+4. Custom domain, if chosen: see [docs/ARCHITECTURE.md › Custom domain](docs/ARCHITECTURE.md#custom-domain).
+5. Share the URL and ask for structured feedback:
 
    > It's live: <url>. Try it on your phone and computer, maybe send it to a friend. Then tell me: (1) What was confusing? (2) What's missing that you expected? (3) What would you cut?
 
-5. Triage the answers into a new milestone in `docs/PLAN.md`, build it through the same loop, redeploy, increment `ship.feedbackRounds`.
-6. Template updates later: the recipe in [AGENTS.md › Pulling template updates](AGENTS.md#pulling-template-updates).
+6. Triage the answers into a new milestone in `docs/PLAN.md`, build it through the same loop, redeploy, increment `ship.feedbackRounds`.
+7. Template updates later: the recipe in [AGENTS.md › Pulling template updates](AGENTS.md#pulling-template-updates).
 
 **Exit:** the user is happy with v1. Set `phase: "complete"`, commit. From now on, work from AGENTS.md.

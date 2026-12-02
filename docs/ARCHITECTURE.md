@@ -90,6 +90,10 @@ The domain must be a zone on the same Cloudflare account. Add to `wrangler.jsonc
 
 then `bun run format` (oxfmt formats `wrangler.jsonc` too; CI fails otherwise) and `bun run deploy`. Cloudflare creates the DNS records and certificates (can take a minute). Verify with `curl -sI https://example.com`; if your machine cached "not found" for a brand-new hostname, check through Cloudflare DNS instead: `curl -sI --doh-url https://1.1.1.1/dns-query https://www.example.com`. If a record for that hostname already exists in DNS, the deploy fails with a conflict: ask the human before deleting it.
 
+### Staging (later, not built)
+
+A staging copy is possible when the project needs one: an `env.staging` block in `wrangler.jsonc` with its own `name`, D1 database and R2 bucket (bindings are not inherited across environments), deployed with `wrangler deploy --env staging` and migrated with `--env staging --remote`. Not set up in this template; add it only when there is a reason to.
+
 ## Friends
 
 Request -> accept, mutual (Cosign's connect flow). One `friendship` row per unordered pair (`user_lo < user_hi`, enforced); decline, cancel and remove delete the row; asking someone who already asked you accepts. Sends are rate-limited (`FRIEND_REQUESTS_PER_DAY`). The badge counts pending incoming requests not yet seen; opening `/friends` marks them seen.
@@ -98,7 +102,7 @@ Request -> accept, mutual (Cosign's connect flow). One `friendship` row per unor
 
 ## Auth
 
-Email + password works with no setup. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`.
+Email + password works with no setup. Sign-up (5/min) and sign-in (10/min) are rate limited per IP by Workers Rate Limiting bindings (`ratelimits` in `wrangler.jsonc`, `src/server/rate-limit.ts`); a 429's `message` shows in the sign-in sheet. GitHub is the one optional provider, enabled only when `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` are set; the client reads `/api/config` to decide whether to show its button. Add more providers later (Google etc.) in `src/server/auth.ts` and `enabledProviders`. Password reset needs an email sender: add it later via `emailAndPassword.sendResetPassword`.
 
 ## Conventions
 
