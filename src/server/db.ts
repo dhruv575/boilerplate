@@ -1,54 +1,63 @@
-import type { Author, CollectionSummary, PostCard } from "../shared/types";
+import { plainText } from "../shared/markdown";
+import type { PostCard, PostStatus } from "../shared/types";
 
 /**
  * One SELECT shape for every list of posts so cards look the same everywhere.
  * Bind the viewer's user id (or "") as the first parameter.
  */
 export const POST_SELECT = `
-  SELECT p.id, p.title, substr(p.body, 1, 240) AS body_head, p.image_key, p.created_at,
+  SELECT p.id, p.title, p.subtitle, substr(p.body, 1, 600) AS body_head, p.cover_key, p.status, p.published_at,
+         p.updated_at, p.reading_minutes, p.like_count, p.comment_count,
          u.name AS author_name, u.handle AS author_handle, u.image AS author_image,
-         -- Denormalized by triggers (migrations/0002_app.sql): no per-row rating scans.
-         CASE WHEN p.rating_count > 0 THEN p.rating_sum * 1.0 / p.rating_count END AS avg,
-         p.rating_count AS rating_count,
-         mr.stars AS my_stars
+         EXISTS (SELECT 1 FROM post_like l WHERE l.post_id = p.id AND l.user_id = ?1) AS liked
   FROM post p
   JOIN "user" u ON u.id = p.user_id
-  LEFT JOIN rating mr ON mr.post_id = p.id AND mr.user_id = ?1
 `;
+
+/** Public posts only (lists, search, sitemaps, RSS). */
+export const PUBLISHED = `p.status = 'published'`;
 
 export interface PostRow {
   id: number;
   title: string;
+  subtitle: string;
   body_head: string;
-  image_key: string | null;
-  created_at: number;
+  cover_key: string | null;
+  status: PostStatus;
+  published_at: number | null;
+  updated_at: number;
+  reading_minutes: number;
+  like_count: number;
+  comment_count: number;
   author_name: string;
   author_handle: string | null;
   author_image: string | null;
-  avg: number | null;
-  rating_count: number;
-  my_stars: number | null;
+  liked: number;
 }
 
-export const excerpt = (body: string, n = 200) => {
-  const flat = body.replace(/\s+/g, " ").trim();
-  return flat.length > n ? `${flat.slice(0, n - 1).trimEnd()}…` : flat;
-};
+export const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+
+/** Plain-text excerpt of a Markdown body. */
+export const excerpt = (body: string, n = 200) => clip(plainText(body), n);
 
 /** posts/<id>/<ver> -> the public URL that serves it. */
-export const imageUrl = (key: string | null) => (key ? `/api/${key.replace(/^posts\/(\d+)\/(\w+)$/, "posts/$1/image/$2")}` : null);
+export const coverUrl = (key: string | null) => (key ? `/api/${key.replace(/^posts\/(\d+)\/(\w+)$/, "posts/$1/cover/$2")}` : null);
 
 export function toCard(r: PostRow): PostCard {
   return {
     id: r.id,
     title: r.title,
+    subtitle: r.subtitle ?? "",
     excerpt: excerpt(r.body_head ?? ""),
-    image: imageUrl(r.image_key),
-    createdAt: r.created_at,
+    cover: coverUrl(r.cover_key),
+    status: r.status,
+    publishedAt: r.published_at,
+    updatedAt: r.updated_at,
+    readingMinutes: r.reading_minutes,
     author: { name: r.author_name, handle: r.author_handle, image: r.author_image },
-    avg: r.avg, // full precision: views round for display; optimistic updates stay exact
-    ratingCount: r.rating_count ?? 0,
-    myStars: r.my_stars ?? null,
+    likeCount: r.like_count ?? 0,
+    commentCount: r.comment_count ?? 0,
+    liked: !!r.liked,
   };
 }
 
@@ -60,49 +69,12 @@ export async function posts(db: D1Database, userId: string | undefined, tail: st
   return results.map(toCard);
 }
 
-export const COLLECTION_SELECT = `
-  SELECT c.id, c.name, c.item_count, c.updated_at, u.name AS owner_name, u.handle AS owner_handle, u.image AS owner_image,
-         (SELECT group_concat(coalesce(top.image_key, ''), '|') FROM (
-            SELECT cp.image_key FROM collection_item ci JOIN post cp ON cp.id = ci.post_id
-            WHERE ci.collection_id = c.id ORDER BY ci.added_at DESC LIMIT 3) top) AS covers
-  FROM collection c JOIN "user" u ON u.id = c.user_id
-`;
-
-export interface CollectionRow {
-  id: number;
-  name: string;
-  item_count: number;
-  updated_at: number;
-  owner_name: string;
-  owner_handle: string | null;
-  owner_image: string | null;
-  covers: string | null;
-}
-
-export const toCollection = (r: CollectionRow): CollectionSummary => ({
-  id: r.id,
-  name: r.name,
-  itemCount: r.item_count,
-  updatedAt: r.updated_at,
-  owner: { name: r.owner_name, handle: r.owner_handle, image: r.owner_image } satisfies Author,
-  covers: r.covers ? r.covers.split("|").map((k) => imageUrl(k || null)) : [],
-});
-
-export async function collections(db: D1Database, tail: string, ...params: unknown[]) {
-  const { results } = await db
-    .prepare(`${COLLECTION_SELECT} ${tail}`)
-    .bind(...params)
-    .all<CollectionRow>();
-  return results.map(toCollection);
-}
-
 /** Normalize user text: trim, collapse runs of spaces (keeps newlines when `multiline`). */
 export const clean = (v: unknown, multiline = false) =>
   typeof v === "string"
     ? multiline
       ? v
           .replace(/\r\n?/g, "\n")
-          .replace(/[ \t]+/g, " ")
           .replace(/\n{3,}/g, "\n\n")
           .trim()
       : v.trim().replace(/\s+/g, " ")

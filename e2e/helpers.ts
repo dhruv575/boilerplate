@@ -24,10 +24,10 @@ export async function signUpFresh(page: Page, name = "E2E Person") {
   return email;
 }
 
-/** A seeded post with a body and ratings (the Discover lead). */
+/** A seeded published post (the Home lead). */
 export async function anyPostId(request: APIRequestContext): Promise<number> {
   const d = await (await request.get("/api/feed")).json();
-  return (d.trending[0] ?? d.latest[0]).id;
+  return d.latest[0].id;
 }
 
 /** Client-side navigation (so lazy route chunks load the way they do in a live tab). */

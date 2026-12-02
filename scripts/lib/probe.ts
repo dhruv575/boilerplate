@@ -86,8 +86,7 @@ export const cookie = login.headers
 if (!login.ok) console.warn("demo sign-in failed; personal endpoints will be signed out");
 
 export const one = async <T>(sql: string) => (await rawDb.prepare(sql).first<T>())!;
-const post = await one<{ id: number }>("SELECT id FROM post ORDER BY rating_count DESC, id LIMIT 1");
-const col = await one<{ id: number }>("SELECT id FROM collection ORDER BY item_count DESC LIMIT 1");
+const post = await one<{ id: number }>("SELECT id FROM post WHERE status = 'published' ORDER BY comment_count DESC, id LIMIT 1");
 
 export const endpoints: [string, string, boolean][] = [
   ["Feed (signed out)", "/api/feed", false],
@@ -96,8 +95,7 @@ export const endpoints: [string, string, boolean][] = [
   ["Search", "/api/search?q=city", false],
   ["Profile", "/api/users/maya", true],
   ["Followers", "/api/users/maya/followers", false],
-  ["Collection", `/api/collections/${col.id}`, true],
-  ["My collections", `/api/me/collections?post=${post.id}`, true],
+  ["My posts", "/api/me/posts", true],
   ["Me profile", "/api/me/profile", true],
   ["Session", "/api/session", true],
   ["Post page SSR (SEO + data)", `/p/${post.id}`, false],
@@ -105,6 +103,8 @@ export const endpoints: [string, string, boolean][] = [
   ["Sitemap index", "/sitemap.xml", false],
   ["Sitemap posts", "/sitemaps/posts-1.xml", false],
   ["Sitemap users", "/sitemaps/users-1.xml", false],
+  ["RSS (sitewide)", "/rss.xml", false],
+  ["RSS (author)", "/u/maya/rss.xml", false],
 ];
 
 export const dispose = () => proxy.dispose();

@@ -106,7 +106,7 @@ function Suggestions({ short }: { short: boolean }) {
         </section>
       )}
       <section>
-        <h2 className="mb-1 text-14 font-medium">People to follow</h2>
+        <h2 className="mb-1 text-14 font-medium">Writers to follow</h2>
         {data ? data.people.map((p) => <PersonRow key={p.handle} p={p} />) : <PersonRowSkeleton count={3} />}
       </section>
     </div>

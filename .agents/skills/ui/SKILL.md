@@ -11,7 +11,7 @@ Visual language lives in `react-design`, touch/sheet/toast mechanics in `mobile-
 
 Run `bun run ui:find "<term>"` with two or three phrasings (`--all` for the whole inventory). Read the owner and its callers, extend it with a prop, slot or named variant instead of copying it, and say in your summary which owner you reused.
 
-- Do: `<RatedRow a={a} />` on both screens. Don't: a hand-built "title + stars + note" `<li>` on one screen.
+- Do: `<PostRow p={p} />` on both screens. Don't: a hand-built "title + subtitle + meta" `<li>` on one screen.
 
 ## 2. Inventory (where things live)
 
@@ -22,7 +22,7 @@ Run `bun run ui:find "<term>"` with two or three phrasings (`--all` for the whol
 | Button / link styled as button        | `Button`, or `buttonClass(variant, size, extra)` on `Link`/`button` (`ui/primitives`) | ad-hoc `rounded border px-3 …` classes |
 | Icon                                  | `Icon name=…` (add a path to the union)                                               | inline `<svg>` in a page               |
 | Inline metadata separator             | `Sep`                                                                                 | literal glyphs                         |
-| Stars                                 | `StarRow` (a given rating), `AvgStars` (average), `StarPicker` (input)                | custom star loops                      |
+| Like heart                            | `HeartIcon` (outline / filled)                                                        | inline heart SVGs                      |
 | Avatar / cover image                  | `Avatar`, `Cover` (generated fallback built in)                                       | `<img>` with a grey box                |
 | Change a profile photo                | `AvatarEditor` (`components/avatar-editor`)                                           | a second file picker                   |
 | Text input / prefix / multi-line      | `TextInput`, `PrefixInput`, `TextArea` (`ui/text-input`)                              | raw `<input>`/`<textarea>`             |
@@ -34,9 +34,8 @@ Run `bun run ui:find "<term>"` with two or three phrasings (`--all` for the whol
 | Spinner, drawn check, empty state     | `Spinner`, `DrawnCheck`, `EmptyAction` (`ui/feedback`)                                | dashed "nothing here" boxes            |
 | Loading                               | `MeasuredSkeleton` over the real component + `components/samples.ts`                  | grey divs, spinners                    |
 | Animated number                       | `Ticker` (`ui/motion`, post chunk only)                                               | —                                      |
-| Post in a list / rail                 | `PostRow`, `PostTile` (+ `PostRowSkeleton`)                                           | per-page row markup                    |
-| One person's rating of a post         | `RatedRow` (+ `RatedRowSkeleton`)                                                     | row + extra stars markup               |
-| Person / collection in a list         | `PersonRow` (+ skeleton), `CollectionTile` (+ skeleton)                               | per-page rows                          |
+| Post in a list / the lead post        | `PostRow`, `LeadPost`, `PostMeta` (+ `PostRowSkeleton`)                               | per-page row markup                    |
+| Person in a list                      | `PersonRow` (+ skeleton)                                                              | per-page rows                          |
 | Prefetching link                      | `PostLink`, `PersonLink`, `PrefetchLink`, `AuthorName`                                | bare `Link` to detail pages            |
 | Profile header / stats                | `ProfileHeader`, `profileStats`                                                       | —                                      |
 | A person's profile (owner or visitor) | `ProfileScreen`                                                                       | a second "my page" layout              |

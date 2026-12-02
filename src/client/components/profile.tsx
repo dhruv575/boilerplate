@@ -75,9 +75,9 @@ export function ProfileHeader({ user, stats, actions, as: H = "h1" }: { user: He
 
 const STEPS: { key: keyof Omit<MeProfile["completeness"], "done" | "total">; label: string; hint: string; to: string }[] = [
   { key: "photo", label: "Add a photo", hint: "So people recognize you", to: "/account/edit" },
-  { key: "bio", label: "Write a short bio", hint: "What you make or care about", to: "/account/edit" },
-  { key: "posted", label: "Share your first post", hint: "It shows on your profile and Discover", to: "/new" },
-  { key: "following", label: "Follow 3 people", hint: "Their new posts land in your feed", to: "/" },
+  { key: "bio", label: "Write a short bio", hint: "What you write about", to: "/account/edit" },
+  { key: "posted", label: "Publish your first post", hint: "It shows on your page and Home", to: "/new" },
+  { key: "following", label: "Follow 3 writers", hint: "Their new posts land in your Following feed", to: "/" },
 ];
 
 /** "Finish your profile": progress plus one actionable row per missing step. */

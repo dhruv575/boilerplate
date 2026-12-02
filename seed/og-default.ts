@@ -3,7 +3,7 @@
  * bun seed/og-default.ts — regenerate public/og.jpg (the site-wide 1200x630 share card) from the
  * app name and tagline. Needs Chrome/Chromium (PLAYWRIGHT_CHROMIUM or the system Chrome).
  *
- *   bun seed/og-default.ts [--name Starter] [--tagline "Share what you make"]
+ *   bun seed/og-default.ts [--name Starter] [--tagline "A simple place to write"]
  *
  * Run it again after renaming the app (CUSTOMIZE.md phase 3).
  */
@@ -12,7 +12,7 @@ import { chromium } from "@playwright/test";
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => (args.includes(k) ? args[args.indexOf(k) + 1]! : d);
 const name = opt("--name", "Starter");
-const tagline = opt("--tagline", "Share what you make");
+const tagline = opt("--tagline", "A simple place to write");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 const fontB64 = async (w: string) => Buffer.from(await Bun.file(`public/og-fonts/Geist-${w}.ttf`).arrayBuffer()).toString("base64");
@@ -29,7 +29,7 @@ h1{font-size:88px;line-height:1;font-weight:600;letter-spacing:-3.5px;max-width:
 p{margin-top:24px;font-size:30px;color:#6b6b6b}
 </style></head><body>
 <div class="brand"><div class="mark"></div>${esc(name)}</div>
-<div><h1>${esc(tagline)}</h1><p>Post, rate and collect.</p></div>
+<div><h1>${esc(tagline)}</h1><p>Write, publish, follow the writers you like.</p></div>
 </body></html>`;
 
 const browser = await chromium.launch({

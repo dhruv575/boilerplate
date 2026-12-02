@@ -14,21 +14,21 @@ The app it starts from, Starter, is described below and in [docs/ARCHITECTURE.md
 
 ## What ships in the template
 
-A small, general social app core you can deploy with one click and then turn into your own idea. It is not tiny on purpose: most ideas need accounts, something people create, a way to react to it, lists, follows and search, so those are here and working.
+**A simple place to write.** Starter is a small blogging app you can deploy with one click and then turn into your own idea: people write long-form posts, publish them, and follow the writers they like. Accounts, an editor, drafts, a reading view, likes, comments, follows, search, RSS and share cards are here and working.
 
-- **Accounts** with email + password (no setup) and optional GitHub; public **profiles** at `/u/:handle` with avatars (uploaded to R2), bio, followers and following.
-- **Posts**, the one content type: title, body and an optional image. Rename it to whatever your app is about (recipes, trips, reviews, projects).
-- **Ratings**: 1 to 5 stars with an optional short note, with an optimistic, animated rate flow.
-- **Collections**: named public lists of posts (`/l/:id`), with a "Save" sheet on every post.
-- **Follows** between people; **Discover** shows trending posts, the latest, posts from people you follow, recent notes and people to follow.
-- **Search** over posts and people (D1 full-text search, FTS5).
-- **Share cards** for every post and profile, and server-rendered SEO (titles, canonical URLs, JSON-LD, sitemaps).
-- **One example background job**: an hourly Cron Trigger that recomputes trending scores.
+- **Accounts** with email + password (no setup) and optional GitHub; **author pages** at `/u/:handle` with avatars (uploaded to R2), bio, followers and following, and their published posts.
+- **Posts**: title, subtitle, cover image (R2) and a Markdown body. A writing **editor** with live preview (side by side on desktop, Write | Preview on phones). **Drafts**, **publish now** or **schedule** for later; `/me` lists your drafts, scheduled and published posts.
+- **Reading view** with serif long-form typography, author byline, published date and reading time. Markdown is rendered and sanitized on the server.
+- **Likes** (a heart and a count) and flat **comments**.
+- **Follows**; **Home** shows the newest post large, the latest posts, a "Following" tab for writers you follow, and writers to follow.
+- **Search** over published posts (title, subtitle, body) and people (D1 full-text search, FTS5).
+- **RSS** for the whole site (`/rss.xml`) and per author (`/u/:handle/rss.xml`), **share cards** for every post and author, and server-rendered SEO (titles, canonical URLs, JSON-LD, sitemaps).
+- **One background job**: a Cron Trigger every 10 minutes that publishes scheduled posts.
 - Dev-only **design canvas** (`/canvas`) and **schema canvas** (`/schema`).
 
-**Full worked example:** [Stxcks](https://stxcks.cc) ([source](https://github.com/dhruv575/stxcks)), Goodreads for Substack, was built from an earlier version of this template. It adds RSS ingestion, a 1,000-publication catalog, shelves and friends on top of the same core.
+**Full worked example:** [Stxcks](https://stxcks.cc) ([source](https://github.com/dhruv575/stxcks)), Goodreads for Substack, was built from an earlier, social-app version of this template.
 
-**Stack:** one Cloudflare Worker serves server-rendered React 19 pages (React Router 8 framework mode via `@cloudflare/vite-plugin`, Vite 8) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for avatars, post images and share cards, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives.
+**Stack:** one Cloudflare Worker serves server-rendered React 19 pages (React Router 8 framework mode via `@cloudflare/vite-plugin`, Vite 8) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for avatars, cover images and share cards, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives.
 
 **Bun runs your tooling; Cloudflare runs your app.** Installs, scripts, demo data, unit tests (`bun test`), lint (oxlint), formatting (oxfmt) and E2E (Playwright) all go through Bun. In production the Worker runs on Cloudflare's workerd runtime, not Bun, so server code sticks to Web/Workers APIs.
 
@@ -65,7 +65,7 @@ Add more providers later (Google, Apple, …) in `src/server/auth.ts`. Password 
 | `bun run shots:canvas` | Screenshots of the whole canvas into `docs/design/canvas/`                         |
 | `bun run verify`       | check + docs/canvas/query/schema checks, build, e2e. Before a milestone or deploy  |
 | `bun run setup`        | First run: `.dev.vars`, local migrations, demo data                                |
-| `bun run seed:demo`    | Reload the demo people, posts, ratings, follows and collections                    |
+| `bun run seed:demo`    | Reload the demo writers, posts, likes, comments and follows                        |
 | `bun run db:migrate`   | Apply migrations locally                                                           |
 | `bun run schema:docs`  | Regenerate `docs/schema.md` (Mermaid ERD); explore live at `/schema` in dev        |
 | `bun run deploy`       | Build, apply migrations remotely, `wrangler deploy` (creates D1 + R2 on first run) |
@@ -123,13 +123,13 @@ That's the whole setup. There are no API tokens, secrets or environment variable
 
 **GitHub sign-in (optional).** Create a GitHub OAuth app with callback `https://<your app>/api/auth/callback/github`; for local dev, a second app pointing at `http://localhost:5173`.
 
-**Share cards (Open Graph).** Every post and profile has a 1200x630 card at `/og/p/:id.png` and `/og/u/:handle.png`. The Worker renders it on first request with satori + resvg (WebAssembly; Geist from `public/og-fonts/`) and stores it in R2 under a key that hashes the card's data, so a new rating or avatar gives a new key. It is served with a day of caching. If a render fails (for example on the Free plan's CPU limit), the route redirects to `/og.jpg`. Regenerate the default card with `bun seed/og-default.ts --name <Name> --tagline "<pitch>"`.
+**Share cards (Open Graph).** Every post and profile has a 1200x630 card at `/og/p/:id.png` and `/og/u/:handle.png`. The Worker renders it on first request with satori + resvg (WebAssembly; Geist from `public/og-fonts/`) and stores it in R2 under a key that hashes the card's data, so an edited post or a new avatar gives a new key. It is served with a day of caching. If a render fails (for example on the Free plan's CPU limit), the route redirects to `/og.jpg`. Regenerate the default card with `bun seed/og-default.ts --name <Name> --tagline "<pitch>"`.
 
 Social apps cache cards. To refresh: Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/) and LinkedIn's [Post Inspector](https://www.linkedin.com/post-inspector/) re-scrape on demand. X, Slack and iMessage cache per URL for days, so share the link with a throwaway query (`?v=2`) to get a fresh card.
 
-**SEO.** Canonical URLs, OG tags, robots.txt and the sitemap use the request origin (or the optional `PUBLIC_URL`). The origin drives canonical URLs, OG tags, robots.txt and the sitemap. The Worker serves `/robots.txt`, `/sitemap.xml`, `/sitemaps/*.xml` and `/llms.txt`; every page is server-rendered by React Router with its title, canonical, OG tags and JSON-LD from the route's `meta` export (see `.agents/skills/seo/SKILL.md`).
+**SEO.** Canonical URLs, OG tags, robots.txt and the sitemap use the request origin (or the optional `PUBLIC_URL`). The origin drives canonical URLs, OG tags, robots.txt and the sitemap. The Worker serves `/robots.txt`, `/sitemap.xml`, `/sitemaps/*.xml`, `/llms.txt` and the RSS feeds (`/rss.xml`, `/u/:handle/rss.xml`); every page is server-rendered by React Router with its title, canonical, OG tags and JSON-LD from the route's `meta` export (see `.agents/skills/seo/SKILL.md`).
 
-**Background job.** An hourly Cron Trigger recomputes trending scores (`src/server/cron.ts`): two statements, well inside the Free plan's limits.
+**Background job.** A Cron Trigger every 10 minutes publishes scheduled posts whose time has come (`src/server/cron.ts`): one indexed statement, well inside the Free plan's limits.
 
 ## CI
 

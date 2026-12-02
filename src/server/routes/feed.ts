@@ -1,19 +1,19 @@
 /*
- *   GET /api/feed       FeedData: trending, latest, from people you follow, recent notes, people to follow
- *   GET /api/search?q=  SearchResults: posts (FTS5) and people
+ *   GET /api/feed       FeedData: latest posts, new from authors you follow, authors to follow
+ *   GET /api/search?q=  SearchResults: published posts (FTS5 over title, subtitle, body) and people
  */
 import { Hono } from "hono";
 
-import type { FeedData, PersonCard, RecentNote, SearchResults } from "../../shared/types";
-import { posts } from "../db";
+import type { FeedData, PersonCard, SearchResults } from "../../shared/types";
+import { posts, PUBLISHED } from "../db";
 import type { AppEnv } from "../env";
 
 export const feedRoutes = new Hono<AppEnv>();
 
-/** People rows with post counts and whether the viewer (?1) follows them. */
+/** People rows with published-post counts and whether the viewer (?1) follows them. */
 export const PERSON_SELECT = `
   SELECT u.name, u.handle, u.image, u.bio,
-         (SELECT count(*) FROM post p WHERE p.user_id = u.id) AS posts,
+         (SELECT count(*) FROM post p WHERE p.user_id = u.id AND ${PUBLISHED}) AS posts,
          EXISTS (SELECT 1 FROM follow f WHERE f.follower_id = ?1 AND f.followee_id = u.id) AS following
   FROM "user" u`;
 export type PersonRow = { name: string; handle: string; image: string | null; bio: string | null; posts: number; following: number };
@@ -23,52 +23,22 @@ feedRoutes.get("/feed", async (c) => {
   const db = c.env.DB;
   const user = c.get("user");
   const uid = user?.id ?? "";
-  const [counts, trending, latest, following, notes, people] = await Promise.all([
-    db
-      .prepare(
-        `SELECT (SELECT n FROM counter WHERE name = 'posts') AS posts, (SELECT n FROM counter WHERE name = 'people') AS people,
-                (SELECT count(*) FROM follow WHERE follower_id = ?1) AS following`,
-      )
-      .bind(uid)
-      .first<{ posts: number; people: number; following: number }>(),
-    posts(db, user?.id, `WHERE p.trending > 0 ORDER BY p.trending DESC, p.created_at DESC LIMIT 6`),
-    posts(db, user?.id, `ORDER BY p.created_at DESC LIMIT 12`),
+  const [latest, following, people] = await Promise.all([
+    posts(db, user?.id, `WHERE ${PUBLISHED} ORDER BY p.published_at DESC LIMIT 20`),
     user
-      ? posts(db, user.id, `WHERE p.user_id IN (SELECT followee_id FROM follow WHERE follower_id = ?1) ORDER BY p.created_at DESC LIMIT 8`)
+      ? posts(db, user.id, `WHERE ${PUBLISHED} AND p.user_id IN (SELECT followee_id FROM follow WHERE follower_id = ?1) ORDER BY p.published_at DESC LIMIT 10`)
       : Promise.resolve([]),
-    db
-      .prepare(
-        `SELECT r.stars, r.note, r.created_at, u.name, u.handle, u.image, p.id AS post_id, p.title
-         FROM rating r JOIN "user" u ON u.id = r.user_id JOIN post p ON p.id = r.post_id
-         WHERE r.note IS NOT NULL AND r.note != '' ORDER BY r.created_at DESC LIMIT 6`,
-      )
-      .all<{ stars: number; note: string; created_at: number; name: string; handle: string | null; image: string | null; post_id: number; title: string }>(),
     db
       .prepare(
         `${PERSON_SELECT}
          WHERE u.handle IS NOT NULL AND u.id != ?1 AND NOT EXISTS (SELECT 1 FROM follow f WHERE f.follower_id = ?1 AND f.followee_id = u.id)
-           AND u.id IN (SELECT user_id FROM post ORDER BY created_at DESC LIMIT 50)
+           AND u.id IN (SELECT p.user_id FROM post p WHERE ${PUBLISHED} ORDER BY p.published_at DESC LIMIT 50)
          ORDER BY u.name LIMIT 4`,
       )
       .bind(uid)
       .all<PersonRow>(),
   ]);
-  const data: FeedData = {
-    user,
-    stats: { posts: counts?.posts ?? 0, people: counts?.people ?? 0, following: counts?.following ?? 0 },
-    // Nothing rated yet (a fresh deploy): trending falls back to the newest posts.
-    trending: trending.length ? trending : latest.slice(0, 6),
-    latest,
-    following,
-    notes: notes.results.map((n): RecentNote => ({
-      stars: n.stars,
-      note: n.note,
-      createdAt: n.created_at,
-      user: { name: n.name, handle: n.handle, image: n.image },
-      post: { id: n.post_id, title: n.title },
-    })),
-    people: people.results.map(toPerson),
-  };
+  const data: FeedData = { user, latest, following, people: people.results.map(toPerson) };
   return c.json(data);
 });
 
@@ -94,9 +64,10 @@ feedRoutes.get("/search", async (c) => {
     posts(
       db,
       user?.id,
-      `JOIN (SELECT rowid AS rid, bm25(post_fts, 10.0, 2.0, 6.0) AS score
+      `JOIN (SELECT rowid AS rid, bm25(post_fts, 10.0, 4.0, 1.0) AS score
              FROM post_fts WHERE post_fts MATCH ?2 ORDER BY score LIMIT 40) m
          ON m.rid = p.id
+       WHERE ${PUBLISHED}
        ORDER BY m.score`,
       fts,
     ),

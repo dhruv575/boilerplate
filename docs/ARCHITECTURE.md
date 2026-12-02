@@ -1,12 +1,12 @@
 # Architecture (template core: Starter)
 
-Project-specific detail moved out of [AGENTS.md](../AGENTS.md). It describes the app as it ships in the template: **Starter**, a small, general social app core. When you turn this into your own app, update this file as the architecture changes; AGENTS.md stays general.
+Project-specific detail moved out of [AGENTS.md](../AGENTS.md). It describes the app as it ships in the template: **Starter**, a simple place to write (a small blogging app). When you turn this into your own app, update this file as the architecture changes; AGENTS.md stays general.
 
 ## What this is
 
-People sign up, write **posts** (title, body, optional image), **rate** posts 1 to 5 with an optional short note, keep posts in named **collections**, **follow** each other, and **search** everything. Discover shows trending posts (ranked by an hourly background job), the latest posts, posts from people you follow, recent notes and people to follow. Every post and profile has a share card.
+People sign up, write long-form **posts** (title, subtitle, cover image, Markdown body) in an editor with a live preview, keep them as **drafts**, then **publish** now or **schedule** them. Readers get a reading view with good typography (byline, date, reading time), **like** posts (a heart and a count), leave flat **comments**, **follow** writers and **search** everything published. Home shows the newest post large, the latest posts, a Following tab and writers to follow. Every post and author has a share card and an RSS feed (sitewide and per author).
 
-It is deliberately the smallest core that most social ideas map onto: rename `post` to your content type (recipe, trip, review, project), add its fields, and keep the rest. The whole app is **one Cloudflare Worker**: React Router in framework mode server-renders every page (real HTML with data, title, canonical and share-card tags in the first response), the Hono API answers `/api/*`, and static assets are served before the Worker runs.
+It is deliberately the smallest blog core that most writing ideas map onto: rename `post` to your content type (issue, recipe, essay, changelog entry), add its fields, and keep the rest. The whole app is **one Cloudflare Worker**: React Router in framework mode server-renders every page (real HTML with data, title, canonical and share-card tags in the first response), the Hono API answers `/api/*`, and static assets are served before the Worker runs.
 
 ## Architecture
 
@@ -17,15 +17,15 @@ browser ──> static assets (build/client: hashed JS/CSS, favicon, og.jpg)   s
             ├─ /api/*     → Hono app   ← src/server/app.ts
                  ├─ /api/auth/*   Better Auth 1.7 (D1 passed directly)
                  ├─ /api/feed, /api/search
-                 ├─ /api/posts (+ /:id, /:id/image, /:id/rating)
-                 ├─ /api/collections (+ /:id, /:id/items/:postId), /api/me/collections
-                 ├─ /api/users/:handle (+ /follow, /followers, /following)
+                 ├─ /api/posts (+ /:id, /:id/publish, /:id/unpublish, /:id/cover, /:id/like, /:id/comments)
+                 ├─ /api/users/:handle (+ /follow, /followers, /following), /api/me/posts
                  └─ /api/me/profile, /api/me/avatar, /api/avatars/:uid/:ver, /api/handles/:handle
-            ├─ /robots.txt, /sitemap.xml, /sitemaps/*, /llms.txt, /og/*  → Hono (src/server/seo.ts, og.ts)
+            ├─ /robots.txt, /sitemap.xml, /sitemaps/*, /llms.txt, /rss.xml, /u/:handle/rss.xml, /og/*
+            │                                                    → Hono (src/server/seo.ts, og.ts)
             └─ every other path → React Router SSR (src/client/routes.ts; root.tsx is the document)
                  each route module: loader → src/server/pages.ts (SEO from D1 + the page's API data, in-process)
                                     meta → head tags; clientLoader → instant client navigation
-            scheduled() hourly → src/server/cron.ts → recompute post.trending
+            scheduled() every 10 min → src/server/cron.ts → publish scheduled posts
 Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 ```
 
@@ -33,20 +33,21 @@ Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/server/app.ts`            | Hono app: session middleware, route mounting, error handling                                                                                            |
 | `src/server/auth.ts`           | `createAuth(env)`: Better Auth with email/password (zero setup) and optional GitHub, plus the `handle` and `bio` fields                                 |
-| `src/server/db.ts`             | `POST_SELECT` + `posts()` and `COLLECTION_SELECT` + `collections()`: every list has the same card shape                                                 |
-| `src/server/routes/*`          | One file per area (`posts`, `collections`, `feed`, `people`, `profile`). Throw `HttpError`, call `requireUser(c)` for anything that needs auth          |
-| `src/server/cron.ts`           | `recomputeTrending(env)`, the example background job, called by `scheduled()`                                                                           |
+| `src/server/db.ts`             | `POST_SELECT` + `posts()`: every list has the same card shape; `PUBLISHED` is the public-post filter                                                    |
+| `src/server/routes/*`          | One file per area (`posts`, `feed`, `people`, `profile`). Throw `HttpError`, call `requireUser(c)` for anything that needs auth                         |
+| `src/shared/markdown.ts`       | The safe Markdown renderer (server: reading view and RSS; browser: editor preview), `plainText`, `readingMinutes`                                       |
+| `src/server/cron.ts`           | `publishScheduled(env)`, the background job, called by `scheduled()`                                                                                    |
 | `src/server/og*.ts`            | Share cards: layouts (`og-cards.ts`), satori + resvg rendering (`og-render.ts`), routes and R2 caching (`og.ts`)                                        |
 | `src/shared/types.ts`          | API response types, shared by the server and the client. Change these first                                                                             |
 | `src/client/lib/api.ts`        | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback)   |
 | `src/client/ui/`               | Our primitives. Pages import from here, never from `@ui-sdk/*` directly                                                                                 |
-| `src/client/components/`       | App components: Layout (header, tab bar, sheets), post rows and tiles, follow button, rate flow, collections sheet                                      |
+| `src/client/components/`       | App components: Layout (header, tab bar, sheets), post rows and the lead post, follow button, profile header                                            |
 | `src/client/routes.ts`         | Route config. `routes/*.tsx` are the route modules (loader, clientLoader, meta, headers) that render `pages/*`; `root.tsx` is the HTML document         |
 | `src/client/pages/`            | Page components (one or more per file), rendered by route modules                                                                                       |
 | `src/server/pages.ts`          | The server half of every page loader: `metaFor()` SEO plus the page's API response, fetched in-process from Hono with the visitor's cookie              |
 | `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables                                                                    |
 | `migrations/`                  | D1 SQL. `0001_auth.sql` is the Better Auth schema (+ `handle`, `bio`); `0002_app.sql` holds the app tables, FTS5, counters and triggers                 |
-| `seed/`                        | `demo-data.ts` (deterministic demo people, posts, ratings, follows, collections), `seed-demo.ts`, `setup.ts`, `og-default.ts` (Bun scripts)             |
+| `seed/`                        | `demo-posts.ts` (the demo writers and their posts), `demo-data.ts` (likes, comments, follows; the SQL), `seed-demo.ts`, `setup.ts`, `og-default.ts`     |
 | `test/`                        | `bun test`. `harness.ts` provides a real Miniflare D1 (getPlatformProxy), applies migrations, stands in for R2 and exposes `dispatch()` into the Worker |
 | `e2e/`                         | Playwright specs; projects `mobile` (390x664 dark) and `desktop` (light) against `vite preview`                                                         |
 
@@ -55,11 +56,12 @@ Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 See [schema.md](schema.md) (generated) for every column. In short:
 
 - `user` (Better Auth) + `handle`, `bio`. Avatars live in R2 under `avatars/<userId>/<ver>`.
-- `post`: `user_id`, `title` (1 to 120), `body` (up to 5,000), `image_key` (R2 `posts/<id>/<ver>`), `rating_count`/`rating_sum` (kept by triggers), `trending` (set by the cron). `post_fts` (FTS5) indexes title, body and author name.
-- `rating`: one per person per post, `stars` 1 to 5, optional `note` (up to 280).
+- `post`: `user_id`, `title` (1 to 120), `subtitle` (up to 200), `body` (Markdown, up to 100,000), `cover_key` (R2 `posts/<id>/<ver>`), `status` (`draft`, `scheduled`, `published`), `published_at` (the scheduled time while scheduled), `reading_minutes` (computed on save), `like_count`/`comment_count` (kept by triggers). `post_fts` (FTS5) indexes title, subtitle and body; every public query filters `status = 'published'`.
+- `post_like`: one heart per person per post. `comment`: flat comments (up to 2,000 characters); the commenter or the post's author can delete one.
 - `follow`: person follows person.
-- `collection` + `collection_item`: named public lists of posts; `item_count` kept by triggers.
-- `counter`: global totals (`posts`, `people`) so the feed never counts whole tables. `app_meta`: the generated auth secret and the last trending run.
+- `app_meta`: the generated auth secret and the last cron run.
+
+Drafts and scheduled posts are visible to their author only (`GET /api/posts/:id` is a 404 for anyone else, and the page is `noindex`).
 
 ## Rendering and data (React Router framework mode)
 
@@ -90,7 +92,7 @@ bun run setup        # .dev.vars, local migrations, demo data
 bun run seed:demo    # reload the demo data (wipes app tables)
 ```
 
-Demo login: `demo@example.com` / `starter-demo` (handle `demo`). The demo data is small and fictional; it exists so every screen has content in development, tests and screenshots. Production starts empty.
+Demo login: `demo@example.com` / `starter-demo` (handle `demo`, one published post and one draft). The demo data (six writers, about twenty long-form posts with headings, lists, quotes and code, plus likes, comments and follows) is fictional; it exists so every screen has content in development, tests and screenshots. Production starts empty (the deployed template demo loads it on purpose).
 
 Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to Web/Workers APIs (no `Bun.*` in `src/`).
 
@@ -104,7 +106,8 @@ After `bun run deploy`, verify with the URL Wrangler printed:
 
 - `curl -s <url>/api/health` returns ok
 - `curl -s <url>/api/feed` returns JSON (empty lists on a brand-new database)
-- sign up with a throwaway email (`POST /api/auth/sign-up/email` with an `origin` header equal to the URL), create a post (`POST /api/posts`), check `curl -s <url>/p/<id> | grep canonical` shows the deployed origin, then delete that user (`bunx wrangler d1 execute DB --remote --command "DELETE FROM user WHERE email = '…'"`; their posts cascade)
+- `curl -s <url>/rss.xml` returns RSS
+- sign up with a throwaway email (`POST /api/auth/sign-up/email` with an `origin` header equal to the URL), create a post (`POST /api/posts`) and publish it (`POST /api/posts/<id>/publish`), check `curl -s <url>/p/<id> | grep canonical` shows the deployed origin, then delete that user (`bunx wrangler d1 execute DB --remote --command "DELETE FROM user WHERE email = '…'"`; their posts cascade)
 
 On the very first deploy Wrangler creates the D1 database and R2 bucket (you'll see "DB provisioned"); the script then migrates right after. If `whoami` lists several accounts, ask which one, then set `"account_id"` in `wrangler.jsonc` (or export `CLOUDFLARE_ACCOUNT_ID`). In `wrangler.jsonc`, `name` becomes `https://<name>.<subdomain>.workers.dev`; rename `name`, `database_name` and `bucket_name` from the template defaults (`starter`, `starter-db`, `starter-files`) on a new copy. Never add a `database_id`.
 
@@ -132,13 +135,17 @@ Email + password works with no setup. Sign-up (5/min) and sign-in (10/min) are r
 
 ## Background job
 
-`wrangler.jsonc` `triggers.crons` runs `scheduled()` hourly, which calls `recomputeTrending(env)` (`src/server/cron.ts`): every post rated in the last 7 days gets `trending = Σ (stars − 2.5) × 0.5^(age / 1 day)`, everything else 0. It is two statements whatever the table size. Discover's trending rail reads `ORDER BY trending DESC` (index `post_trending_idx`) and falls back to the newest posts before anything is rated. Copy this shape for your own jobs: idempotent, bounded, and safe to run twice.
+`wrangler.jsonc` `triggers.crons` runs `scheduled()` every 10 minutes, which calls `publishScheduled(env)` (`src/server/cron.ts`): every post with `status = 'scheduled'` and `published_at <= now` becomes `published`. One statement over the index `post_status_published_idx`, whatever the table size. A scheduled post therefore goes live up to 10 minutes after its time. Copy this shape for your own jobs: idempotent, bounded, and safe to run twice.
+
+## Markdown and the editor
+
+Post bodies are Markdown. `src/shared/markdown.ts` renders the subset a blog needs (headings, emphasis, links, images, lists, quotes, fenced code, rules) and is safe by construction: all text is escaped, raw HTML shows as text, only known tags are emitted and URLs must be http(s), mailto, same-origin or `#`. The server renders `PostDetail.html` and the RSS `content:encoded`; the editor runs the same function for its live preview. Reading typography is the `.prose` class in `app.css` (a serif for body text, the UI sans for headings). Swap in a full Markdown library only together with a real HTML sanitizer.
 
 ## Images
 
-Avatars and post images are uploaded as raw bodies (`PUT /api/me/avatar`, `PUT /api/posts/:id/image`; WebP, JPEG or PNG up to 2 MB, magic bytes checked), stored in R2 under a versioned key and served from our origin with an immutable cache (`/api/avatars/:uid/:ver`, `/api/posts/:id/image/:ver`). A new upload gets a new key; the old object is deleted in the background. Posts without an image show a generated cover (flat shape and color from a hash of the title).
+Avatars and cover images are uploaded as raw bodies (`PUT /api/me/avatar`, `PUT /api/posts/:id/cover`; WebP, JPEG or PNG up to 2 MB, magic bytes checked), stored in R2 under a versioned key and served from our origin with an immutable cache (`/api/avatars/:uid/:ver`, `/api/posts/:id/cover/:ver`). A new upload gets a new key; the old object is deleted in the background. Posts without a cover show a generated one on Home's lead (flat shape and color from a hash of the title) and no thumbnail in lists.
 
-**Share cards (Open Graph).** Every post and profile has a 1200x630 card at `/og/p/:id.png` and `/og/u/:handle.png`, rendered on first request with satori + resvg (WebAssembly; Geist from `public/og-fonts/`) and stored in R2 under a key that hashes the card's data, so a new rating or avatar gives a new key. JPEG/PNG images are drawn into the card; WebP uploads (satori can't decode them) fall back to a generated tone. If a render fails (for example on the Free plan's CPU limit), the route redirects to `/og.jpg` (regenerate it with `bun seed/og-default.ts`).
+**Share cards (Open Graph).** Every published post and every author has a 1200x630 card at `/og/p/:id.png` and `/og/u/:handle.png`, rendered on first request with satori + resvg (WebAssembly; Geist from `public/og-fonts/`) and stored in R2 under a key that hashes the card's data, so an edited post or a new avatar gives a new key. JPEG/PNG images are drawn into the card; WebP uploads (satori can't decode them) fall back to a generated tone. If a render fails (for example on the Free plan's CPU limit), the route redirects to `/og.jpg` (regenerate it with `bun seed/og-default.ts`).
 
 ## Conventions
 
@@ -178,20 +185,20 @@ A dev-only board at **`/canvas`** (`bun run dev`): every screen and state render
 - **Light theme** (default): white, `#171717` ink, `#737373` muted, `#e5e5e5` hairlines. Blue `#2563eb` is the only accent, for links and primary actions.
 - **Dark theme**: warm charcoal `#101012` background, `#242428` surface, `#F2F2EF` ink, `#A4A4A0` muted, `#343434` lines.
 - The theme follows the system; the header toggle forces one (`data-theme` on `<html>`).
-- **Typography**: Geist. Tight negative tracking on large text. Tabular numbers (`.num`) for ratings and counts.
+- **Typography**: Geist. Tight negative tracking on large text. Tabular numbers (`.num`) for counts.
 - **No** shadows (except dialogs and popovers), gradients, glass, uppercase eyebrows, overlines, or tagline subtitles under headings. Labels are sentence case. Name buttons by their result: "Rate", "Save", "Follow", "Publish".
 - **Rows, not heavy cards**: image thumbnail, title, then author | date | ★ 4.2, with a hairline between rows.
 - **Separators**: inline metadata is separated by a vertical bar, never a middle dot or bullet. In JSX use `<Sep />` (`ui/primitives.tsx`); in plain strings (titles, OG cards, server SEO text) use `" | "`. The `app/no-dot-separator` lint rule fails on `·`/`•` in code; `test/skills/static-skills.test.ts` covers CSS, HTML and `public/`.
 - **Toasts** (`ui/Toaster.tsx`, `notify()`) only for errors, undo and effects the user can't see ("Link copied"). If the result of an action is visible on screen, don't toast it.
-- **Sheets** for short tasks (rate, note, save to a collection) are **inset floating cards** on phones; longer forms use the full-width drawer. Desktop dialogs scale 0.97 to 1 with a fade (200ms).
+- **Sheets** for short tasks (sign in, sign up) are **inset floating cards** on phones; longer forms use the full-width drawer. Desktop dialogs scale 0.97 to 1 with a fade (200ms).
 - **Pills** for filters and tabs, with an animated active indicator (`PillTabs`, `Segmented`).
 - **Motion**: one easing, `cubic-bezier(0.2,0,0,1)`, 150–250ms, press scale 0.96 (`.press`). Respect `prefers-reduced-motion`. No decorative entrance animations.
-- **Layout**: 1120px content shell (`.shell`). On mobile there is a bottom tab bar (Discover / Search / New / Me), touch targets are at least 44px.
-- **Rating feel**: labels stay put while busy, optimistic updates roll back on failure, a drawn check confirms, stars pop, and numbers tick (`src/client/ui/motion.tsx`). Green `--success` is used only for confirmations.
+- **Layout**: 1120px content shell (`.shell`). On mobile there is a bottom tab bar (Home / Search / Write / Me), touch targets are at least 44px.
+- **Interaction feel**: labels stay put while busy, optimistic updates (likes, follows) roll back on failure, a drawn check confirms, and numbers tick (`src/client/ui/motion.tsx`). Green `--success` is used only for confirmations.
 
 ## UI SDK notes
 
-`@ui-sdk/react` and `@ui-sdk/core` are pinned to exact beta versions. We use Dialog, Drawer, Rating, SegmentedControl, Tabs, Avatar and Input (toasts are our own, `ui/Toaster.tsx`), each wrapped in `src/client/ui/`. `@ui-sdk/core/web.css` is a full default theme: `app.css` maps its `--ui-*` variables to our tokens and overrides its global `a` styles, the rating star mask and the tab underline. When you add an SDK component, check its `data-slot` rules in `node_modules/@ui-sdk/core/dist/web.css`, then override them in the `@layer components` block in `app.css`. The component docs ship in `node_modules/@ui-sdk/react/docs/components/*.md`.
+`@ui-sdk/react` and `@ui-sdk/core` are pinned to exact beta versions. We use Dialog, Drawer, SegmentedControl, Tabs, Avatar and Input (toasts are our own, `ui/Toaster.tsx`), each wrapped in `src/client/ui/`. `@ui-sdk/core/web.css` is a full default theme: `app.css` maps its `--ui-*` variables to our tokens and overrides its global `a` styles, the rating star mask and the tab underline. When you add an SDK component, check its `data-slot` rules in `node_modules/@ui-sdk/core/dist/web.css`, then override them in the `@layer components` block in `app.css`. The component docs ship in `node_modules/@ui-sdk/react/docs/components/*.md`.
 
 ## How to add a feature (recipe)
 

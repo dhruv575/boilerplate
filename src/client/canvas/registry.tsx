@@ -9,37 +9,31 @@
  */
 import { type ReactNode, useState } from "react";
 
-import type { PostDetail, RatedCard } from "../../shared/types";
 import { AvatarEditor } from "../components/avatar-editor";
 import { BackHeader } from "../components/BackHeader";
 import { FollowButton } from "../components/FollowButton";
 import { Logo } from "../components/Layout";
 import {
   AuthorName,
-  CollectionTile,
-  CollectionTileSkeleton,
   Highlight,
+  LeadPost,
   PersonLink,
   PersonRow,
   PersonRowSkeleton,
   PostLink,
+  PostMeta,
   PostRow,
   PostRowSkeleton,
-  PostTile,
   PrefetchLink,
-  RatedRow,
-  RatedRowSkeleton,
 } from "../components/posts";
 import { CompletenessCard, ProfileHeader, profileStats, SignUpCard } from "../components/profile";
-import { RateFlow, SheetEntityTitle } from "../components/rate-flow";
 import { SignInSheet } from "../components/sheets";
 import { Cover, GeneratedCover } from "../ui/Cover";
 import { DrawnCheck, EmptyAction, Spinner } from "../ui/feedback";
 import { Ticker } from "../ui/motion";
-import { Avatar, AvgStars, Button, Icon, Sep, StarIcon, StarRow } from "../ui/primitives";
+import { Avatar, Button, HeartIcon, Icon, Sep } from "../ui/primitives";
 import { Sheet } from "../ui/Sheet";
 import { MeasuredSkeleton, SkeletonBlock } from "../ui/skeleton";
-import { StarPicker } from "../ui/stars";
 import { Segmented } from "../ui/tabs";
 import { PrefixInput, TextArea, TextInput } from "../ui/text-input";
 import { notify } from "../ui/Toaster";
@@ -57,30 +51,42 @@ export type Entry =
 
 const A = POSTS[0]!;
 const NO_IMAGE = POSTS[1]!;
-const FRESH = { ...POSTS[2]!, createdAt: Date.now() - 3_600_000 };
-const UNRATED = { ...POSTS[4]!, avg: null, ratingCount: 0 };
-const RATED: RatedCard = { ...A, theirStars: 4, theirNote: "Clear and specific. The second half earns the title.", ratedAt: Date.now() };
-const DETAIL: PostDetail = { ...A, body: "", distribution: [1, 2, 5, 11, 7], notes: [], myNote: null, isOwner: false };
+const LIKED = { ...POSTS[2]!, liked: true };
+const DRAFT = { ...POSTS[4]!, status: "draft" as const, publishedAt: null, likeCount: 0, commentCount: 0 };
+const SCHEDULED = { ...POSTS[5]!, status: "scheduled" as const, publishedAt: Date.now() + 86_400_000, likeCount: 0, commentCount: 0 };
 const PERSON = { name: "Maya Ortiz", handle: "maya", image: null, bio: null, posts: 12, following: false };
-const COLLECTION = { id: 1, name: "Read later", itemCount: 4, updatedAt: Date.now(), owner: A.author, covers: POSTS.slice(0, 3).map((p) => p.image) };
 const ME = {
-  user: { name: "Alex Rivera", handle: "alex", image: null, bio: "Draws maps, bakes bread, writes it all down." },
-  counts: { posts: 14, ratings: 37, followers: 120, following: 9, collections: 3 },
+  user: { name: "Alex Rivera", handle: "alex", image: null, bio: "Writes about maps, bread and the long way round." },
+  counts: { posts: 14, drafts: 2, followers: 120, following: 9 },
 };
 const HUE = 200; // sample photo: flat person shape (data URI, no network)
 const PHOTO = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' fill='hsl(${HUE} 50% 45%)'/><circle cx='60' cy='48' r='22' fill='hsl(${HUE} 40% 85%)'/><rect x='24' y='78' width='72' height='40' rx='20' fill='hsl(${HUE} 40% 85%)'/></svg>`)}`;
 
 const VARIANTS = ["primary", "secondary", "ghost", "accent", "danger", "quiet", "quiet-danger", "row"] as const;
 const SIZES = ["sm", "md", "lg", "sheet", "form", "hero", "action", "inline", "row"] as const;
-const ICONS = ["search", "home", "shelf", "me", "plus", "sun", "moon", "arrow", "check", "chevron", "back", "settings", "share", "close"] as const;
+const ICONS = [
+  "search",
+  "home",
+  "shelf",
+  "me",
+  "plus",
+  "sun",
+  "moon",
+  "arrow",
+  "check",
+  "chevron",
+  "back",
+  "settings",
+  "share",
+  "close",
+  "comment",
+  "rss",
+  "pen",
+] as const;
 
 const row = (children: ReactNode) => <div className="flex flex-wrap items-center gap-3">{children}</div>;
 
 /* Stateful demos (module scope: stable components). */
-function StarPickerDemo({ initial }: { initial: number | null }) {
-  const [v, setV] = useState(initial);
-  return <StarPicker value={v} onChange={setV} />;
-}
 function SegmentedDemo({ initial }: { initial: "system" | "light" | "dark" | null }) {
   const [v, setV] = useState(initial);
   return (
@@ -214,28 +220,13 @@ export const REGISTRY: Entry[] = [
     ],
   },
   {
-    name: "StarIcon",
+    name: "HeartIcon",
     file: "ui/primitives.tsx",
     group: "ui",
     variants: [
-      { label: "filled", render: () => <StarIcon /> },
-      { label: "outline", render: () => <StarIcon filled={false} /> },
+      { label: "outline", render: () => <HeartIcon className="size-5" /> },
+      { label: "filled", render: () => <HeartIcon filled className="size-5" /> },
     ],
-  },
-  {
-    name: "AvgStars",
-    file: "ui/primitives.tsx",
-    group: "ui",
-    variants: [
-      { label: "average", render: () => <AvgStars avg={4.2} count={18} /> },
-      { label: "no ratings (renders nothing)", render: () => <AvgStars avg={null} /> },
-    ],
-  },
-  {
-    name: "StarRow",
-    file: "ui/primitives.tsx",
-    group: "ui",
-    variants: [0, 1, 3, 5].map((v) => ({ label: `${v} stars`, render: () => <StarRow value={v} /> })),
   },
   {
     name: "Avatar",
@@ -251,7 +242,7 @@ export const REGISTRY: Entry[] = [
     file: "ui/Cover.tsx",
     group: "ui",
     variants: [
-      { label: "image", render: () => <Cover src={A.image} seed={A.title} className="h-24 w-36 rounded-md" /> },
+      { label: "image", render: () => <Cover src={A.cover} seed={A.title} className="h-24 w-36 rounded-md" /> },
       { label: "no image (generated)", render: () => <Cover src={null} seed="Margin Notes" className="h-24 w-36 rounded-md" /> },
       { label: "broken image (falls back)", render: () => <Cover src="data:image/png;base64,AAAA" seed="Field Guide" className="h-24 w-36 rounded-md" /> },
     ],
@@ -314,16 +305,6 @@ export const REGISTRY: Entry[] = [
     variants: [
       { label: "ticking number", render: () => <TickerDemo /> },
       { label: "no value", render: () => <Ticker value={null} /> },
-    ],
-  },
-  {
-    name: "StarPicker",
-    file: "ui/stars.tsx",
-    group: "ui",
-    variants: [
-      { label: "empty", render: () => <StarPickerDemo initial={null} /> },
-      { label: "value 3", render: () => <StarPickerDemo initial={3} /> },
-      { label: "focus", pseudo: "focus", render: () => <StarPickerDemo initial={4} /> },
     ],
   },
   {
@@ -512,29 +493,37 @@ export const REGISTRY: Entry[] = [
     ],
   },
   {
-    name: "PostTile",
+    name: "LeadPost",
     file: "components/posts.tsx",
     group: "components",
     variants: [
       {
-        label: "image, no image, unrated",
+        label: "with cover",
         render: () => (
-          <div className="grid w-full max-w-160 grid-cols-3 gap-4">
-            <PostTile p={A} />
-            <PostTile p={NO_IMAGE} />
-            <PostTile p={UNRATED} />
+          <div className="max-w-shell-760">
+            <LeadPost p={A} />
           </div>
         ),
       },
       {
-        label: "hover",
-        pseudo: "hover",
+        label: "generated cover",
         render: () => (
-          <div className="w-52">
-            <PostTile p={A} />
+          <div className="max-w-shell-760">
+            <LeadPost p={NO_IMAGE} />
           </div>
         ),
       },
+    ],
+  },
+  {
+    name: "PostMeta",
+    file: "components/posts.tsx",
+    group: "components",
+    variants: [
+      { label: "published", render: () => <PostMeta p={A} /> },
+      { label: "liked", render: () => <PostMeta p={LIKED} /> },
+      { label: "draft", render: () => <PostMeta p={DRAFT} /> },
+      { label: "scheduled", render: () => <PostMeta p={SCHEDULED} /> },
     ],
   },
   {
@@ -543,9 +532,9 @@ export const REGISTRY: Entry[] = [
     group: "components",
     variants: [
       { label: "default", render: () => <PostRow p={A} /> },
-      { label: "no image", render: () => <PostRow p={NO_IMAGE} /> },
-      { label: "new", render: () => <PostRow p={FRESH} /> },
-      { label: "compactRow", render: () => <PostRow p={A} compactRow /> },
+      { label: "no cover", render: () => <PostRow p={NO_IMAGE} /> },
+      { label: "without author (author page)", render: () => <PostRow p={A} showAuthor={false} /> },
+      { label: "draft (your posts)", render: () => <PostRow p={DRAFT} showAuthor={false} to="/p/5/edit" /> },
       { label: "search highlight", render: () => <PostRow p={A} highlight="bus map" /> },
       { label: "with action", render: () => <PostRow p={A} action={<Button size="sm">Remove</Button>} /> },
       { label: "hover", pseudo: "hover", render: () => <PostRow p={A} /> },
@@ -564,21 +553,6 @@ export const REGISTRY: Entry[] = [
     variants: [{ label: "matches", render: () => <Highlight text="A bus map I redrew for my city" q="bus map" /> }],
   },
   {
-    name: "RatedRow",
-    file: "components/posts.tsx",
-    group: "components",
-    variants: [
-      { label: "with note", render: () => <RatedRow p={RATED} /> },
-      { label: "stars only", render: () => <RatedRow p={{ ...RATED, theirNote: null }} /> },
-    ],
-  },
-  {
-    name: "RatedRowSkeleton",
-    file: "components/posts.tsx",
-    group: "components",
-    variants: [{ label: "loading", render: () => <RatedRowSkeleton count={2} /> }],
-  },
-  {
     name: "PersonRow",
     file: "components/posts.tsx",
     group: "components",
@@ -593,28 +567,6 @@ export const REGISTRY: Entry[] = [
     file: "components/posts.tsx",
     group: "components",
     variants: [{ label: "loading", render: () => <PersonRowSkeleton count={2} /> }],
-  },
-  {
-    name: "CollectionTile",
-    file: "components/posts.tsx",
-    group: "components",
-    variants: [
-      {
-        label: "covers, owner",
-        render: () => (
-          <div className="grid w-full max-w-160 grid-cols-3 gap-4">
-            <CollectionTile c={COLLECTION} />
-            <CollectionTile c={{ ...COLLECTION, id: 2, covers: [] }} showOwner />
-          </div>
-        ),
-      },
-    ],
-  },
-  {
-    name: "CollectionTileSkeleton",
-    file: "components/posts.tsx",
-    group: "components",
-    variants: [{ label: "loading", render: () => <CollectionTileSkeleton /> }],
   },
   {
     name: "AvatarEditor",
@@ -665,37 +617,6 @@ export const REGISTRY: Entry[] = [
     ],
   },
   {
-    name: "SheetEntityTitle",
-    file: "components/rate-flow.tsx",
-    group: "components",
-    variants: [
-      {
-        label: "rate / note",
-        render: () => (
-          <div className="grid max-w-100 gap-3">
-            <SheetEntityTitle prefix="Rate" a={DETAIL} />
-            <SheetEntityTitle prefix="Note for" a={DETAIL} />
-          </div>
-        ),
-      },
-    ],
-  },
-  {
-    name: "RateFlow",
-    file: "components/rate-flow.tsx",
-    group: "components",
-    variants: [
-      {
-        label: "stars stage (inline)",
-        render: () => (
-          <div className="max-w-100 rounded-lg border border-line p-4">
-            <RateFlow a={DETAIL} onClose={() => {}} />
-          </div>
-        ),
-      },
-    ],
-  },
-  {
     name: "SignInSheet",
     file: "components/sheets.tsx",
     group: "components",
@@ -705,12 +626,6 @@ export const REGISTRY: Entry[] = [
         render: () => <OpenDemo label="Open sign-in sheet" sheet={(o, set) => <SignInSheet open={o} onOpenChange={set} reason="Sign up to rate this" />} />,
       },
     ],
-  },
-  {
-    name: "SaveSheet",
-    file: "components/save-sheet.tsx",
-    group: "components",
-    skip: "Needs the viewer's collections from the API: board frame save-sheet.",
   },
   { name: "UiContext", file: "components/actions.ts", group: "components", skip: "React context, not a component; Layout provides it." },
 ];

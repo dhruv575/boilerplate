@@ -2,7 +2,7 @@ import { createRequestHandler, RouterContextProvider } from "react-router";
 
 import { pageContext } from "../shared/page";
 import { app } from "./app";
-import { recomputeTrending } from "./cron";
+import { publishScheduled } from "./cron";
 import { pageLoader } from "./pages";
 import { seo } from "./seo";
 
@@ -14,7 +14,7 @@ const render = createRequestHandler(
 );
 
 /** Non-page routes the Hono SEO app answers: robots, sitemaps, llms.txt, share cards. */
-const SEO_PATHS = /^\/(robots\.txt|llms\.txt|sitemap\.xml|sitemaps\/|og\/)/;
+const SEO_PATHS = /^\/(robots\.txt|llms\.txt|sitemap\.xml|rss\.xml|sitemaps\/|og\/|u\/[^/]+\/rss\.xml$)/;
 
 export default {
   // Static assets are served before the Worker runs. Then: /api/* is the Hono JSON API, the
@@ -35,6 +35,6 @@ export default {
     return render(req, context);
   },
   async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(recomputeTrending(env));
+    ctx.waitUntil(publishScheduled(env));
   },
 } satisfies ExportedHandler<Env>;

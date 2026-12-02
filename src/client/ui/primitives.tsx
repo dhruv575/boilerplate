@@ -15,7 +15,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 /** `danger`: the secondary outline in danger ink, for a confirm-to-remove state. */
 /** `quiet`: a muted text action (no box), e.g. "Edit note", "I'll do this later". `quiet-danger`: same, turning danger on hover ("Remove rating"). */
-/** `row`: a full-width list row control (settings rows, collection picker). */
+/** `row`: a full-width list row control (settings rows). */
 type Variant = "primary" | "secondary" | "ghost" | "accent" | "danger" | "quiet" | "quiet-danger" | "row";
 /** `sheet`: the equal-width footer pair of a card sheet (Cosign: 52px, 14px radius, not a pill). */
 /** `form`: full-width drawer submit (pill on phones). `hero`: onboarding step CTA. `action`: one button in the article action row (44px, tight padding). `icon`: square icon-only button in an action row. */
@@ -70,8 +70,6 @@ export const buttonClass = (variant: Variant = "secondary", size: Size = "md", e
 
 /* ---------- Icons ---------- */
 
-export const STAR_PATH = "M12 3.2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.7 6.6 19.7l1.2-6L3.3 9.5l6.1-.7z";
-
 /**
  * The one inline-metadata separator: a muted vertical bar with even spacing. Never a middle dot or bullet
  * (design rule; `bun run check` fails on them).
@@ -84,10 +82,13 @@ export function Sep({ className }: { className?: string }) {
   );
 }
 
-export function StarIcon({ filled = true, className = "size-3.5" }: { filled?: boolean; className?: string }) {
+export const HEART_PATH = "M12 20.3s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z";
+
+/** The like heart: outlined, or filled (in the danger ink) when `filled`. */
+export function HeartIcon({ filled = false, className = "size-4" }: { filled?: boolean; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <path d={STAR_PATH} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={filled ? 0 : 1.5} strokeLinejoin="round" />
+    <svg viewBox="0 0 24 24" className={cx(className, filled && "text-danger")} aria-hidden="true">
+      <path d={HEART_PATH} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" />
     </svg>
   );
 }
@@ -96,7 +97,24 @@ export function Icon({
   name,
   className = "size-6",
 }: {
-  name: "search" | "home" | "shelf" | "me" | "plus" | "sun" | "moon" | "arrow" | "check" | "chevron" | "back" | "settings" | "share" | "close";
+  name:
+    | "search"
+    | "home"
+    | "shelf"
+    | "me"
+    | "plus"
+    | "sun"
+    | "moon"
+    | "arrow"
+    | "check"
+    | "chevron"
+    | "back"
+    | "settings"
+    | "share"
+    | "close"
+    | "comment"
+    | "rss"
+    | "pen";
   className?: string;
 }) {
   const p = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -130,6 +148,14 @@ export function Icon({
       {name === "close" && <path d="M6 6l12 12M18 6L6 18" {...p} strokeWidth={1.8} />}
       {name === "share" && <path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" {...p} strokeWidth={1.7} />}
       {name === "check" && <path d="M5 12.5l4.5 4.5L19 7.5" {...p} />}
+      {name === "comment" && <path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4.5 3.5V17H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" {...p} />}
+      {name === "pen" && <path d="M15.5 4.5l4 4L8 20H4v-4zM13.5 6.5l4 4" {...p} />}
+      {name === "rss" && (
+        <>
+          <path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14" {...p} />
+          <circle cx="6" cy="18" r="1.3" fill="currentColor" />
+        </>
+      )}
       {name === "settings" && (
         <>
           <circle cx="12" cy="12" r="3" {...p} />
@@ -141,29 +167,6 @@ export function Icon({
         </>
       )}
     </svg>
-  );
-}
-
-/* ---------- Stars (display) ---------- */
-
-export function AvgStars({ avg, count, className }: { avg: number | null; count?: number; className?: string }) {
-  if (avg == null) return null;
-  return (
-    <span className={cx("inline-flex items-center gap-1 text-star", className)}>
-      <StarIcon className="size-3" />
-      <span className="num text-muted">{avg.toFixed(1)}</span>
-      {count != null && <span className="sr-only">from {count} ratings</span>}
-    </span>
-  );
-}
-
-export function StarRow({ value, size = "size-3.5" }: { value: number; size?: string }) {
-  return (
-    <span className="inline-flex gap-0.5 text-star" role="img" aria-label={`${value} out of 5 stars`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <StarIcon key={i} filled={i <= value} className={size} />
-      ))}
-    </span>
   );
 }
 

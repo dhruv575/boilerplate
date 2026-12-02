@@ -23,14 +23,14 @@ test("R3 / R4 the post skeleton has the loaded layout's geometry; one status; in
   await softNavigate(page, `/p/${r.post}`);
   const head = page.getByTestId("post-head").first();
   await expect(head).toBeAttached();
-  const sk = { head: box(await head.boundingBox()), cover: box(await page.locator("main [data-cover]").first().boundingBox()) };
+  const sk = { head: box(await head.boundingBox()), body: box(await page.locator("main .prose").first().boundingBox()) };
   expect(await page.locator("main [role=status]").count(), "one status per loading region").toBeLessThanOrEqual(2);
   expect(await page.locator("main [inert]").count(), "samples are inert").toBeGreaterThan(0);
   release();
   await expect(page.locator("main [inert]")).toHaveCount(0);
-  const loaded = { head: box(await head.boundingBox()), cover: box(await page.locator("main [data-cover]").first().boundingBox()) };
+  const loaded = { head: box(await head.boundingBox()), body: box(await page.locator("main .prose").first().boundingBox()) };
   expect(sk.head).toEqual(loaded.head);
-  expect(sk.cover).toEqual(loaded.cover);
+  expect(sk.body).toEqual(loaded.body);
 });
 
 test("R6 / R7 / R23 Back renders from cache: no refetch, no skeleton", async ({ page }) => {
@@ -61,28 +61,25 @@ test("R8 post links prefetch their data on intent", async ({ page }) => {
   await req;
 });
 
-test("R9 / R21 rating is optimistic and rolls back exactly with one toast on failure", async ({ page, request }) => {
+test("R9 / R21 a like is optimistic and rolls back exactly with one toast on failure", async ({ page, request }) => {
   const r = await routes(request);
   await page.goto("/");
   await signUpFresh(page, "Rollback");
   await page.goto(`/p/${r.post}`);
   await settle(page);
-  await page.route(`**/api/posts/${r.post}/rating`, async (route) => {
+  await page.route(`**/api/posts/${r.post}/like`, async (route) => {
     await new Promise((ok) => setTimeout(ok, 600));
     await route.fulfill({ status: 500, body: '{"error":"no"}', contentType: "application/json" });
   });
-  await page.getByRole("button", { name: "Rate", exact: true }).first().click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeInViewport();
-  await page.waitForTimeout(400);
-  const star = (await dialog.getByRole("radio").nth(2).boundingBox())!;
-  await page.mouse.click(star.x + star.width / 2, star.y + star.height / 2);
-  // Same frame: the stars fill before the server answers.
-  await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(1, { timeout: 150 });
+  const like = page.getByRole("button", { name: /^(Like|Unlike)/ });
+  const before = await like.textContent();
+  await like.click();
+  // Same frame: the heart fills before the server answers.
+  await expect(like).toHaveAttribute("aria-pressed", "true", { timeout: 150 });
   await expect(page.locator("[data-toast]")).toHaveCount(1, { timeout: 4000 });
   await expect(page.locator("[data-toast]")).toContainText("Couldn't");
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: "Rate", exact: true }).first()).toBeVisible();
+  await expect(like).toHaveAttribute("aria-pressed", "false");
+  await expect(like).toHaveText(before ?? "");
 });
 
 test("R10 / R26 a pending action keeps its label and width, sets aria-busy only when slow", async ({ page }) => {
@@ -152,7 +149,7 @@ test("R19 / M13 reduced motion: transitions and animations collapse to the end s
   expect(slow, "movement transitions must be off with prefers-reduced-motion").toBe(0);
 });
 
-test("R20 Discover loads with CLS < 0.1 and little main-thread blocking", async ({ page }) => {
+test("R20 Home loads with CLS < 0.1 and little main-thread blocking", async ({ page }) => {
   test.skip(isMobile(page), "desktop measurement");
   await page.addInitScript(() => {
     const w = window as unknown as { cls: number; tbt: number };

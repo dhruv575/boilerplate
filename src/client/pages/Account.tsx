@@ -19,7 +19,7 @@ import { PrefixInput, TextArea, TextInput } from "../ui/text-input";
 
 const SAMPLE_ME: MeProfile = {
   user: { name: "Sample Person", handle: "sample", image: null, bio: "A short line about what they make.", joinedAt: 0 },
-  counts: { posts: 4, ratings: 8, followers: 6, following: 5, collections: 2 },
+  counts: { posts: 4, drafts: 1, followers: 6, following: 5 },
   completeness: { photo: false, bio: true, posted: true, following: true, done: 3, total: 4 },
 };
 
@@ -34,7 +34,7 @@ export function Account() {
       <div className="shell max-w-shell-640 pt-safe-20 pb-10 md:pt-12">
         <Seo title="Account" index={false} />
         <h1 className="text-30 leading-110 font-semibold tracking-n040">Share what you make</h1>
-        <p className="mt-2 text-15 leading-155 text-muted">Post what you make, rate what others share, follow people and keep the best in collections.</p>
+        <p className="mt-2 text-15 leading-155 text-muted">Write long-form posts, keep drafts, publish when ready, and follow the writers you like.</p>
         <div className="mt-6 grid grid-cols-2 gap-2.5 md:flex">
           <button type="button" className={buttonClass("primary", "md")} onClick={() => requireSignIn("Create your account")}>
             Create free account

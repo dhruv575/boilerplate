@@ -4,15 +4,17 @@
  * - metaFor(path) computes a page's title, description, canonical, robots, OG/Twitter card and
  *   JSON-LD from D1. Every page route's loader returns it (src/server/pages.ts) and its `meta`
  *   export renders it (src/shared/page.ts metaTags), so the first HTML has real tags and body.
- * - Hono routes here: /robots.txt, /sitemap.xml (index), /sitemaps/*.xml, /llms.txt, /og/* cards.
+ * - Hono routes here: /robots.txt, /sitemap.xml (index), /sitemaps/*.xml, /llms.txt, /rss.xml and
+ *   /u/:handle/rss.xml (RSS 2.0), /og/* cards.
  *
  * Rules live in .agents/skills/seo/SKILL.md.
  */
 import { Hono } from "hono";
 
+import { renderMarkdown } from "../shared/markdown";
 import { DEFAULT_DESCRIPTION, type PageMeta, SITE, TAGLINE } from "../shared/page";
 import { opt } from "./bootstrap";
-import { excerpt, imageUrl } from "./db";
+import { clip, coverUrl, excerpt, PUBLISHED } from "./db";
 import type { AppEnv } from "./env";
 import { og } from "./og";
 
@@ -28,7 +30,6 @@ export const origin = (c: { env: Env; req: { url: string } }) => (opt(c.env, "PU
 export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 /** JSON-LD inside <script>: escape `<` so "</script>" in data can't break out. */
 export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
-const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const iso = (ms: number) => new Date(ms).toISOString();
 
 /** A page's SEO before URLs are made absolute (see toPageMeta). */
@@ -43,6 +44,7 @@ export interface RouteMeta {
   imageAlt?: string;
   publishedAt?: number;
   jsonLd?: unknown[];
+  rss?: string; // root-relative
 }
 
 export function toPageMeta(m: RouteMeta, base: string): PageMeta {
@@ -61,6 +63,7 @@ export function toPageMeta(m: RouteMeta, base: string): PageMeta {
     card: image.startsWith("/og/") ? "png" : image === "/og.jpg" ? "jpg" : undefined,
     publishedAt: m.publishedAt,
     jsonLd: m.jsonLd,
+    ...(m.rss ? { rss: abs(m.rss) } : {}),
   };
 }
 
@@ -76,12 +79,10 @@ const crumbs = (base: string, items: [string, string][]) => ({
  * Principle: index pages with real content; noindex thin ones, and never put a noindexed URL
  * in the sitemap.
  */
-/** Posts: at least 80 characters of body, or at least one rating. */
-export const POST_INDEXABLE = `(length(p.body) >= 80 OR p.rating_count > 0)`;
-/** Profiles: at least one post. */
-export const USER_INDEXABLE = `u.handle IS NOT NULL AND EXISTS (SELECT 1 FROM post p WHERE p.user_id = u.id)`;
-/** Collections: at least 3 posts. */
-export const COLLECTION_INDEXABLE = `c.item_count >= 3`;
+/** Posts: published. */
+export const POST_INDEXABLE = PUBLISHED;
+/** Profiles: at least one published post. */
+export const USER_INDEXABLE = `u.handle IS NOT NULL AND EXISTS (SELECT 1 FROM post p WHERE p.user_id = u.id AND ${PUBLISHED})`;
 
 /* ---------------- per-route metadata ---------------- */
 
@@ -95,7 +96,7 @@ const notFound = (what: string): RouteMeta => ({
 
 const privatePage = (title: string): RouteMeta => ({ status: 200, title: `${title} | ${SITE}`, description: DEFAULT_DESCRIPTION, path: null, index: false });
 
-const PRIVATE: Record<string, string> = { search: "Search", new: "New post", account: "Your account", me: "You" };
+const PRIVATE: Record<string, string> = { search: "Search", new: "New post", account: "Your account", me: "Your posts" };
 
 export async function metaFor(path: string, db: D1Database, base: string): Promise<RouteMeta> {
   const seg = path
@@ -116,6 +117,7 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       description: DEFAULT_DESCRIPTION,
       path: "/",
       index: true,
+      rss: "/rss.xml",
       jsonLd: [
         { "@context": "https://schema.org", "@type": "WebSite", name: SITE, url: `${base}/` },
         { "@context": "https://schema.org", "@type": "Organization", name: SITE, url: `${base}/`, logo: `${base}/favicon.svg` },
@@ -133,93 +135,55 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     if (!/^\d+$/.test(id)) return notFound("Post");
     const p = await db
       .prepare(
-        `SELECT p.id, p.title, p.body, p.image_key, p.created_at, p.updated_at, u.name AS author, u.handle,
-                p.rating_count AS n, CASE WHEN p.rating_count > 0 THEN p.rating_sum * 1.0 / p.rating_count END AS avg,
-                ${POST_INDEXABLE} AS ok
+        `SELECT p.id, p.title, p.subtitle, substr(p.body, 1, 1000) AS body, p.cover_key, p.status, p.published_at, p.updated_at, p.reading_minutes,
+                u.name AS author, u.handle
          FROM post p JOIN "user" u ON u.id = p.user_id WHERE p.id = ?`,
       )
       .bind(Number(id))
       .first<{
         id: number;
         title: string;
+        subtitle: string;
         body: string;
-        image_key: string | null;
-        created_at: number;
+        cover_key: string | null;
+        status: string;
+        published_at: number | null;
         updated_at: number;
+        reading_minutes: number;
         author: string;
         handle: string | null;
-        n: number;
-        avg: number | null;
-        ok: number;
       }>();
     if (!p) return notFound("Post");
-    const rated = p.n > 0 ? ` Rated ${p.avg!.toFixed(1)}/5 by ${p.n} ${p.n === 1 ? "person" : "people"}.` : "";
-    const description = clip(`${excerpt(p.body, 140) || `${p.title}, by ${p.author}.`}${rated}`, 160);
+    // Drafts and scheduled posts: the API shows them to their author only; never indexed.
+    if (p.status !== "published") return privatePage(p.title);
+    const description = clip(p.subtitle || excerpt(p.body, 160) || `${p.title}, by ${p.author}.`, 160);
     const path = `/p/${p.id}`;
-    const image = imageUrl(p.image_key);
+    const image = coverUrl(p.cover_key);
+    const published = p.published_at ?? p.updated_at;
     return {
       status: 200,
       title: `${p.title} | ${p.author} | ${SITE}`,
       description,
       path,
-      index: !!p.ok,
+      index: true,
       type: "article",
       image: `/og/p/${p.id}.png`,
-      imageAlt: `${p.title}, by ${p.author}${p.n > 0 ? `, rated ${p.avg!.toFixed(1)}/5` : ""}`,
-      publishedAt: p.created_at,
+      imageAlt: `${p.title}, by ${p.author}, ${p.reading_minutes} min read`,
+      publishedAt: published,
       jsonLd: [
         {
           "@context": "https://schema.org",
-          "@type": "Article",
+          "@type": "BlogPosting",
           headline: clip(p.title, 110),
           description,
           url: base + path,
           mainEntityOfPage: base + path,
-          datePublished: iso(p.created_at),
+          datePublished: iso(published),
           dateModified: iso(p.updated_at),
           ...(image ? { image: [base + image] } : {}),
           author: { "@type": "Person", name: p.author, ...(p.handle ? { url: `${base}/u/${p.handle}` } : {}) },
-          ...(p.n > 0
-            ? { aggregateRating: { "@type": "AggregateRating", ratingValue: Number(p.avg!.toFixed(2)), ratingCount: p.n, bestRating: 5, worstRating: 1 } }
-            : {}),
         },
         crumbs(base, [[SITE, "/"], ...(p.handle ? ([[p.author, `/u/${p.handle}`]] as [string, string][]) : []), [p.title, path]]),
-      ],
-    };
-  }
-
-  if (head === "l" && id && seg.length === 2) {
-    if (!/^\d+$/.test(id)) return notFound("Collection");
-    const col = await db
-      .prepare(
-        `SELECT c.id, c.name, c.item_count AS n, u.name AS owner, u.handle, ${COLLECTION_INDEXABLE} AS ok
-         FROM collection c JOIN "user" u ON u.id = c.user_id WHERE c.id = ?`,
-      )
-      .bind(Number(id))
-      .first<{ id: number; name: string; n: number; owner: string; handle: string | null; ok: number }>();
-    if (!col) return notFound("Collection");
-    const items = await db
-      .prepare(`SELECT p.id, p.title FROM collection_item ci JOIN post p ON p.id = ci.post_id WHERE ci.collection_id = ? ORDER BY ci.added_at DESC LIMIT 20`)
-      .bind(col.id)
-      .all<{ id: number; title: string }>();
-    const path = `/l/${col.id}`;
-    return {
-      status: 200,
-      title: `${col.name} | ${col.owner} | ${SITE}`,
-      description: `${col.name}: a collection of ${col.n} post${col.n === 1 ? "" : "s"} by ${col.owner} on ${SITE}.`,
-      path,
-      index: !!col.ok,
-      jsonLd: [
-        {
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: col.name,
-          url: base + path,
-          mainEntity: {
-            "@type": "ItemList",
-            itemListElement: items.results.map((r, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}/p/${r.id}`, name: r.title })),
-          },
-        },
       ],
     };
   }
@@ -235,10 +199,11 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     return {
       status: 200,
       title: `${u.name} (@${u.handle}) | ${SITE}`,
-      description: clip(u.bio || `${u.name} on ${SITE}: posts, ratings and collections.`, 160),
+      description: clip(u.bio || `Posts by ${u.name} on ${SITE}.`, 160),
       path,
       index: !!u.ok,
       type: "profile",
+      rss: `/u/${u.handle}/rss.xml`,
       image: `/og/u/${u.handle}.png`,
       imageAlt: `${u.name} (@${u.handle}) on ${SITE}`,
       jsonLd: [
@@ -266,10 +231,10 @@ export const BLOCKED_BOTS: string[] = [];
 
 export function robotsTxt(base: string) {
   return [
-    `# ${SITE}: posts, collections and active profiles are public.`,
+    `# ${SITE}: published posts, author pages and RSS feeds are public.`,
     "User-agent: *",
     "Allow: /",
-    "Allow: /api/posts/",
+    "Allow: /api/posts/*/cover/",
     "Allow: /api/avatars/",
     "Disallow: /api/",
     "Disallow: /search",
@@ -307,7 +272,7 @@ seo.get("/llms.txt", (c) => {
       "",
       `> ${DEFAULT_DESCRIPTION}`,
       "",
-      "Post pages show the post, its ratings and short notes. Profiles list a person's posts and collections.",
+      "Post pages show a long-form post with its likes and comments. Author pages list their published posts.",
       "AI crawlers (training and retrieval) are welcome on all public pages; private routes are disallowed in robots.txt.",
       "",
       "## Browse",
@@ -315,6 +280,7 @@ seo.get("/llms.txt", (c) => {
       "",
       "## Machine-readable",
       `- [Sitemap](${base}/sitemap.xml)`,
+      `- [RSS](${base}/rss.xml)`,
       `- [robots.txt](${base}/robots.txt)`,
       "",
     ].join("\n"),
@@ -336,17 +302,10 @@ const FAMILIES: Record<string, { count: string; page: string; loc: (r: Record<st
     loc: (r, base) => `${base}/p/${r.k}`,
     lastmod: "last",
   },
-  collections: {
-    count: `SELECT COUNT(*) AS n FROM collection c WHERE ${COLLECTION_INDEXABLE}`,
-    // oxlint-disable-next-line app/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
-    page: `SELECT c.id AS k, c.updated_at AS last FROM collection c WHERE ${COLLECTION_INDEXABLE} ORDER BY c.id LIMIT ? OFFSET ?`,
-    loc: (r, base) => `${base}/l/${r.k}`,
-    lastmod: "last",
-  },
   users: {
     count: `SELECT COUNT(*) AS n FROM "user" u WHERE ${USER_INDEXABLE}`,
     // oxlint-disable-next-line app/no-offset-pagination -- sitemap pages walk the indexable set (optimizing-queries exception); the protocol needs page N.
-    page: `SELECT u.handle AS k, (SELECT MAX(created_at) FROM post p WHERE p.user_id = u.id) AS last FROM "user" u WHERE ${USER_INDEXABLE} ORDER BY u.handle LIMIT ? OFFSET ?`,
+    page: `SELECT u.handle AS k, (SELECT MAX(p.published_at) FROM post p WHERE p.user_id = u.id AND ${PUBLISHED}) AS last FROM "user" u WHERE ${USER_INDEXABLE} ORDER BY u.handle LIMIT ? OFFSET ?`,
     loc: (r, base) => `${base}/u/${r.k}`,
     lastmod: "last",
   },
@@ -397,3 +356,55 @@ seo.get("/sitemaps/:file{[a-z0-9-]+.xml}", async (c) => {
     return unavailable();
   }
 });
+
+/* ---------------- RSS ---------------- */
+
+const RSS_ITEMS = 20;
+
+async function rss(c: { env: Env; req: { url: string } }, handle: string | null) {
+  const base = origin(c);
+  const db = c.env.DB;
+  let who: { id: string; name: string; handle: string; bio: string | null } | null = null;
+  if (handle) {
+    who = await db.prepare(`SELECT id, name, handle, bio FROM "user" WHERE handle = ?`).bind(handle.toLowerCase()).first();
+    if (!who) return new Response("Not found", { status: 404 });
+  }
+  const sql = `SELECT p.id, p.title, p.subtitle, p.body, p.published_at, u.name AS author FROM post p JOIN "user" u ON u.id = p.user_id`;
+  const q = who
+    ? db.prepare(`${sql} WHERE p.user_id = ?1 AND ${PUBLISHED} ORDER BY p.published_at DESC LIMIT ?2`).bind(who.id, RSS_ITEMS)
+    : db.prepare(`${sql} WHERE ${PUBLISHED} ORDER BY p.published_at DESC LIMIT ?1`).bind(RSS_ITEMS);
+  const { results } = await q.all<{ id: number; title: string; subtitle: string; body: string; published_at: number; author: string }>();
+  const title = who ? `${who.name} on ${SITE}` : SITE;
+  const link = who ? `${base}/u/${who.handle}` : `${base}/`;
+  const self = who ? `${base}/u/${who.handle}/rss.xml` : `${base}/rss.xml`;
+  const cdata = (s: string) => `<![CDATA[${s.replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
+  const items = results
+    .map(
+      (p) => `    <item>
+      <title>${esc(p.title)}</title>
+      <link>${base}/p/${p.id}</link>
+      <guid isPermaLink="true">${base}/p/${p.id}</guid>
+      <pubDate>${new Date(p.published_at).toUTCString()}</pubDate>
+      <dc:creator>${esc(p.author)}</dc:creator>
+      <description>${esc(p.subtitle || excerpt(p.body, 300))}</description>
+      <content:encoded>${cdata(renderMarkdown(p.body))}</content:encoded>
+    </item>`,
+    )
+    .join("\n");
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>${esc(title)}</title>
+    <link>${esc(link)}</link>
+    <description>${esc(who?.bio || DEFAULT_DESCRIPTION)}</description>
+    <language>en</language>
+    <atom:link href="${esc(self)}" rel="self" type="application/rss+xml"/>
+${items}
+  </channel>
+</rss>
+`;
+  return new Response(body, { headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=600" } });
+}
+
+seo.get("/rss.xml", (c) => rss(c, null));
+seo.get("/u/:handle/rss.xml", (c) => rss(c, c.req.param("handle")));

@@ -39,7 +39,7 @@ At the start of every session:
 
 > Tell me what you want to build, in your own words. Who is it for, what do they do with it, and why would they come back? Rough is fine; we'll sharpen it together over three short rounds.
 
-Before round 1, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) so you know what the template already has: accounts, profiles with avatars, one content type people create (`post`: title, body, optional image), 1 to 5 star ratings with short notes, collections of posts, follows between people, full-text search, a Discover feed, share cards and one background job (trending). Most ideas are this core with the content type renamed and a few fields added.
+Before round 1, read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) so you know what the template already has: accounts, author pages with avatars, one content type people write (`post`: title, subtitle, cover image, Markdown body; draft, scheduled or published), a Markdown editor with live preview, a reading view, likes, flat comments, follows between people, full-text search, a Home feed with a Following tab, RSS feeds, share cards and one background job (publishing scheduled posts). Most ideas are this core with the content type renamed and a few fields added.
 
 **Exactly three rounds.** Each round:
 
@@ -59,7 +59,7 @@ If round 3 leaves nothing unclear, say so and write the spec. After round 3, don
 - Problem (two or three sentences) and users
 - Core flows (numbered steps from the user's point of view)
 - Screens (route, purpose, main content, main action)
-- Data model sketch **mapped onto the template core**: for each table and feature, keep, rename, extend or remove. Example for a recipe app: "`post` becomes `recipe` (add `minutes`, `servings`); `rating` stays (stars + note = a review); `collection` becomes `cookbook`; `follow` stays; trending cron stays." Name new tables only for what the core cannot hold.
+- Data model sketch **mapped onto the template core**: for each table and feature, keep, rename, extend or remove. Example for a recipe app: "`post` becomes `recipe` (add `minutes`, `servings`; the Markdown body holds the method); drafts and publishing stay; `post_like` stays (a heart = "made it"); `comment` stays; `follow` stays; RSS stays; the scheduled-publish cron stays." Example for a newsletter: "`post` stays as `issue`; add an `email` table; the cron also sends due issues." Name new tables only for what the core cannot hold.
 - Non-goals
 - v1 scope: what ships first, what waits
 

@@ -2,7 +2,7 @@
   "name": "starter",
   "version": "0.1.0",
   "private": true,
-  "description": "A small social app core on one Cloudflare Worker (React, Hono, D1, R2, Better Auth): posts, ratings, collections, follows, search. One click to deploy.",
+  "description": "A simple place to write: a small blogging app on one Cloudflare Worker (React, Hono, D1, R2, Better Auth). Drafts, publishing, likes, comments, follows, search, RSS. One click to deploy.",
   "type": "module",
   "scripts": {
     "dev": "bunx vite dev",
@@ -74,10 +74,10 @@
   "cloudflare": {
     "bindings": {
       "DB": {
-        "description": "D1 database for people, posts, ratings, follows and collections. Created for you; tables are set up on every deploy."
+        "description": "D1 database for writers, posts, likes, comments and follows. Created for you; tables are set up on every deploy."
       },
       "BUCKET": {
-        "description": "R2 bucket for avatars, post images and share cards. Created for you."
+        "description": "R2 bucket for avatars, cover images and share cards. Created for you."
       },
       "APP_NAME": {
         "description": "Display name used in emails, share cards and metadata. Leave as `Starter` or rename."

@@ -1,4 +1,4 @@
-import { demoSql } from "../seed/demo-data";
+import { demoStatements } from "../seed/demo-data";
 import { dispatch, env } from "./harness";
 
 export const BASE = "http://localhost";
@@ -18,11 +18,7 @@ export function call(path: string, init: RequestInit & { json?: unknown; cookie?
 }
 
 export async function seedDemo() {
-  const statements = demoSql(Date.now())
-    .split("\n")
-    .filter(Boolean)
-    .map((sql) => env.DB.prepare(sql));
-  await env.DB.batch(statements);
+  await env.DB.batch(demoStatements(Date.now()).map((sql) => env.DB.prepare(sql)));
 }
 
 /** Sign up a fresh email/password user and return the session cookie. */

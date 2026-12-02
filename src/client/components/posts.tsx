@@ -1,18 +1,18 @@
 /*
- * Shared rows and tiles: posts, rated posts, people and collections. One owner per
+ * Shared rows: posts and people. One owner per
  * pattern (ui skill inventory); pages compose these, never restyle them.
  */
 import type { ReactNode } from "react";
 import { Link, type LinkProps } from "react-router";
 
-import type { Author, CollectionSummary, PersonCard, PostCard, RatedCard } from "../../shared/types";
+import type { Author, PersonCard, PostCard } from "../../shared/types";
 import { prefetch } from "../lib/api";
-import { compact, isNew, relativeDate } from "../lib/format";
+import { clock, compact, longDate, relativeDate } from "../lib/format";
 import { Cover } from "../ui/Cover";
-import { AvgStars, Avatar, Sep, StarRow } from "../ui/primitives";
+import { Avatar, cx, HeartIcon, Icon, Sep } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { FollowButton } from "./FollowButton";
-import { SAMPLE_COLLECTION, SAMPLE_PERSON, SAMPLE_POST, SAMPLE_RATED, samples } from "./samples";
+import { SAMPLE_PERSON, SAMPLE_POST, samples } from "./samples";
 
 /** Route chunks, preloaded alongside data on intent. */
 export const preloadRoute = {
@@ -50,27 +50,6 @@ export function AuthorName({ a, className }: { a: Author; className?: string }) 
   );
 }
 
-/** Rail card: image, title, author | ★ avg */
-export function PostTile({ p }: { p: PostCard }) {
-  return (
-    <PostLink p={p} className="group block min-w-0">
-      <Cover sizes="(max-width: 767px) 150px, 210px" src={p.image} seed={p.title} className="aspect-3/2 w-full rounded-md" />
-      <span className="clamp-2 mt-2.5 block text-14_5 leading-135 font-medium tracking-n010 group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-2">
-        {p.title}
-      </span>
-      <span className="mt-1 flex items-center gap-1.5 text-12_5 text-muted">
-        <span className="truncate">{p.author.name}</span>
-        {p.avg != null && (
-          <>
-            <Sep />
-            <AvgStars avg={p.avg} />
-          </>
-        )}
-      </span>
-    </PostLink>
-  );
-}
-
 /** Wrap each search term match in <mark>. Case-insensitive, whole query words. */
 export function Highlight({ text, q }: { text: string; q?: string }) {
   const terms = (q ?? "")
@@ -96,82 +75,121 @@ export function Highlight({ text, q }: { text: string; q?: string }) {
   );
 }
 
-/** List row: image thumb, title, excerpt, New | author | date | ★. */
-export function PostRow({ p, compactRow = false, highlight, action }: { p: PostCard; compactRow?: boolean; highlight?: string; action?: ReactNode }) {
-  const fresh = isNew(p.createdAt);
+/** Status words for the author's own lists. */
+function statusLine(p: PostCard) {
+  if (p.status === "draft") return `Draft, edited ${relativeDate(p.updatedAt)}`;
+  if (p.status === "scheduled") return `Scheduled for ${longDate(p.publishedAt ?? 0)}, ${clock(p.publishedAt ?? 0)}`;
+  return null;
+}
+
+/** Date | n min read | heart n | comments n (counts only when non-zero). */
+export function PostMeta({ p, className }: { p: PostCard; className?: string }) {
+  const status = statusLine(p);
   return (
-    <div className="flex items-start gap-3.5 border-b border-line py-3.5 last:border-b-0">
-      <PostLink p={p} className="shrink-0" tabIndex={-1} aria-hidden="true">
-        <Cover sizes="84px" src={p.image} seed={p.title} className={compactRow ? "size-16 rounded-sm" : "h-14 w-84px rounded-sm max-md:size-16"} />
-      </PostLink>
-      <div className="min-w-0 flex-1">
-        <PostLink p={p} className="block text-15 leading-135 font-medium tracking-n010 hover:underline hover:decoration-line-strong hover:underline-offset-2">
-          <Highlight text={p.title} q={highlight} />
-        </PostLink>
-        {!compactRow && p.excerpt && <p className="clamp-1 mt-3px text-13_5 leading-145 text-muted max-md:hidden">{p.excerpt}</p>}
-        <div className="mt-1 flex flex-wrap items-center gap-1.5 text-12_5 text-muted">
-          {fresh && (
-            <>
-              <span className="font-medium text-new">New</span>
-              <Sep />
-            </>
-          )}
-          <AuthorName a={p.author} className="hover:text-fg" />
+    <span className={cx("flex flex-wrap items-center gap-y-1 text-12_5 text-muted", className)}>
+      {status ? (
+        <span className={p.status === "scheduled" ? "font-medium text-new" : "font-medium text-muted-strong"}>{status}</span>
+      ) : (
+        <span>{p.publishedAt ? relativeDate(p.publishedAt) : ""}</span>
+      )}
+      <Sep />
+      <span className="whitespace-nowrap">{p.readingMinutes} min read</span>
+      {p.likeCount > 0 && (
+        <>
           <Sep />
-          <span>{relativeDate(p.createdAt)}</span>
-          {p.avg != null && (
-            <>
-              <Sep />
-              <AvgStars avg={p.avg} />
-            </>
+          <span className="num inline-flex items-center gap-1 whitespace-nowrap">
+            <HeartIcon filled={p.liked} className="size-3.5" />
+            {compact(p.likeCount)}
+            <span className="sr-only">{p.likeCount === 1 ? "like" : "likes"}</span>
+          </span>
+        </>
+      )}
+      {p.commentCount > 0 && (
+        <>
+          <Sep />
+          <span className="num inline-flex items-center gap-1 whitespace-nowrap">
+            <Icon name="comment" className="size-3.5" />
+            {compact(p.commentCount)}
+            <span className="sr-only">{p.commentCount === 1 ? "comment" : "comments"}</span>
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** List row: author, title, subtitle, meta; the cover as a thumbnail on the right. `to` overrides the link (an author's draft opens the editor). */
+export function PostRow({
+  p,
+  highlight,
+  showAuthor = true,
+  to,
+  action,
+}: {
+  p: PostCard;
+  highlight?: string;
+  showAuthor?: boolean;
+  to?: string;
+  action?: ReactNode;
+}) {
+  const href = to ?? `/p/${p.id}`;
+  return (
+    <article className="flex items-start gap-4 border-b border-line py-5 last:border-b-0 md:gap-6">
+      <div className="min-w-0 flex-1">
+        {showAuthor && (
+          <span className="mb-2 flex items-center gap-2 text-13 text-muted-strong">
+            <Avatar name={p.author.name} src={p.author.image} size={20} />
+            <AuthorName a={p.author} className="truncate hover:text-fg" />
+          </span>
+        )}
+        <PrefetchLink to={href} data={`/posts/${p.id}`} chunk={preloadRoute.post} className="group block">
+          <h3 className="text-18 leading-130 font-semibold tracking-n020 text-balance group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4 max-md:text-17">
+            <Highlight text={p.title} q={highlight} />
+          </h3>
+          {(p.subtitle || p.excerpt) && (
+            <p className="clamp-2 mt-1 text-14_5 leading-150 text-muted">
+              <Highlight text={p.subtitle || p.excerpt} q={highlight} />
+            </p>
           )}
-          {p.myStars != null && <span className="sr-only">You rated {p.myStars}</span>}
-        </div>
+        </PrefetchLink>
+        <PostMeta p={p} className="mt-2.5" />
       </div>
+      {p.cover && (
+        <PrefetchLink to={href} data={`/posts/${p.id}`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+          <Cover sizes="120px" src={p.cover} seed={p.title} className="aspect-4/3 w-30 rounded-md max-md:w-20" />
+        </PrefetchLink>
+      )}
       {action}
-    </div>
+    </article>
   );
 }
 
-/** One person's rating of a post: the PostRow, then their stars and note. */
-export function RatedRow({ p }: { p: RatedCard }) {
+/** The newest post, large: cover, title, subtitle, byline. */
+export function LeadPost({ p }: { p: PostCard }) {
   return (
-    <div className="border-b border-line last:border-b-0 [&>div]:border-b-0">
-      <PostRow p={p} />
-      <div className="-mt-2.5 flex flex-col gap-1 pb-3.5 pl-98px max-md:pl-78px">
-        <StarRow value={p.theirStars} size="size-3.5" />
-        {p.theirNote && <p className="text-14 leading-150 text-muted-strong">“{p.theirNote}”</p>}
+    <article className="min-w-0">
+      <PostLink p={p} className="group block">
+        <Cover priority sizes="(max-width: 767px) calc(100vw - 40px), 760px" src={p.cover} seed={p.title} className="aspect-2/1 w-full rounded-lg" />
+        <h2 className="mt-5 text-32 leading-110 font-semibold tracking-n040 text-balance group-hover:underline group-hover:decoration-line-strong group-hover:underline-offset-4 max-md:text-26">
+          {p.title}
+        </h2>
+        {p.subtitle && <p className="mt-2 max-w-620px text-17 leading-150 text-muted-strong max-md:text-16">{p.subtitle}</p>}
+      </PostLink>
+      <div className="mt-3.5 flex flex-wrap items-center gap-2 text-13 text-muted">
+        <Avatar name={p.author.name} src={p.author.image} size={22} />
+        <AuthorName a={p.author} className="font-medium text-fg hover:underline" />
+        <PostMeta p={p} className="text-13" />
       </div>
-    </div>
-  );
-}
-
-export function RatedRowSkeleton({ count = 3, label = "Loading ratings", announce }: { count?: number; label?: string; announce?: boolean }) {
-  return (
-    <MeasuredSkeleton label={label} announce={announce}>
-      {samples(SAMPLE_RATED, count).map((p) => (
-        <RatedRow key={p.id} p={p} />
-      ))}
-    </MeasuredSkeleton>
+    </article>
   );
 }
 
 /** Loading rows: the real PostRow, measured by Skullet over inert samples. */
-export function PostRowSkeleton({
-  count = 4,
-  compactRow,
-  label = "Loading posts",
-  announce,
-}: {
-  count?: number;
-  compactRow?: boolean;
-  label?: string;
-  announce?: boolean;
-}) {
+export function PostRowSkeleton({ count = 4, label = "Loading posts", announce }: { count?: number; label?: string; announce?: boolean }) {
   return (
     <MeasuredSkeleton label={label} announce={announce}>
       {samples(SAMPLE_POST, count).map((p) => (
-        <PostRow key={p.id} p={p} compactRow={compactRow} />
+        <PostRow key={p.id} p={p} />
       ))}
     </MeasuredSkeleton>
   );
@@ -205,49 +223,6 @@ export function PersonRowSkeleton({ count = 3, announce = false }: { count?: num
       {Array.from({ length: count }, (_, i) => (
         <PersonRow key={`sample-${String(i)}`} p={SAMPLE_PERSON} />
       ))}
-    </MeasuredSkeleton>
-  );
-}
-
-/** Collection tile: up to three images, name, owner | n posts. */
-export function CollectionTile({ c, showOwner = false }: { c: CollectionSummary; showOwner?: boolean }) {
-  const covers = [0, 1, 2].map((i) => c.covers[i] ?? null);
-  return (
-    <PrefetchLink to={`/l/${c.id}`} data={`/collections/${c.id}`} className="group block min-w-0">
-      <span className="grid aspect-3/2 grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden rounded-md">
-        {covers.map((src, i) => (
-          <Cover
-            // oxlint-disable-next-line app/no-index-key -- fixed three-slot mosaic; positions never reorder.
-            key={`${c.id}-${String(i)}`}
-            sizes="120px"
-            src={src}
-            seed={`${c.name}${String(i)}`}
-            className={i === 0 ? "row-span-2 h-full w-full" : "h-full w-full"}
-          />
-        ))}
-      </span>
-      <span className="mt-2.5 block truncate text-14_5 font-medium group-hover:underline">{c.name}</span>
-      <span className="mt-0.5 flex items-center gap-1.5 text-12_5 text-muted">
-        {showOwner && (
-          <>
-            <span className="truncate">{c.owner.name}</span>
-            <Sep />
-          </>
-        )}
-        {c.itemCount} {c.itemCount === 1 ? "post" : "posts"}
-      </span>
-    </PrefetchLink>
-  );
-}
-
-export function CollectionTileSkeleton({ count = 2 }: { count?: number }) {
-  return (
-    <MeasuredSkeleton label="Loading collections" announce={false}>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-        {samples(SAMPLE_COLLECTION, count).map((c) => (
-          <CollectionTile key={c.id} c={c} />
-        ))}
-      </div>
     </MeasuredSkeleton>
   );
 }

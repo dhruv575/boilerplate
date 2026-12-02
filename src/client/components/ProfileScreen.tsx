@@ -1,5 +1,5 @@
 /*
- * The profile. ONE screen renders both the Me tab (/account) and the public profile
+ * The author page. ONE screen renders both the Me tab (/account) and the public page
  * (/u/:handle): same header, stats, sections and rows for everyone. Owner-only and
  * visitor-only extras are layered in here, never in a second layout.
  */
@@ -15,7 +15,7 @@ import { buttonClass, Icon } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
 import { useUi } from "./actions";
 import { FollowButton } from "./FollowButton";
-import { CollectionTile, CollectionTileSkeleton, PostRow, PostRowSkeleton, RatedRow, RatedRowSkeleton } from "./posts";
+import { PostRow, PostRowSkeleton } from "./posts";
 import { CompletenessCard, ProfileHeader, profileStats, SignUpCard } from "./profile";
 import { SAMPLE_PROFILE } from "./samples";
 import { Seo } from "./Seo";
@@ -25,8 +25,8 @@ const firstName = (n: string) => n.split(/\s+/)[0] || n;
 function OwnerActions({ name, handle }: { name: string; handle: string }) {
   return (
     <>
-      <Link to="/new" className={buttonClass("primary", "md")}>
-        <Icon name="plus" className="size-4" /> New post
+      <Link to="/me" className={buttonClass("primary", "md")}>
+        Your posts
       </Link>
       <Link to="/account/edit" className={buttonClass("secondary", "md")}>
         Edit profile
@@ -63,12 +63,20 @@ function VisitorActions({ d }: { d: ProfileData }) {
 }
 
 /** A titled profile section. */
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+function Section({ id, title, rss, children }: { id: string; title: string; rss?: string; children: ReactNode }) {
   return (
     <section aria-labelledby={`${id}-title`} id={id} data-profile-section={id}>
-      <h2 id={`${id}-title`} className="text-16 font-semibold tracking-n020">
-        {title}
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id={`${id}-title`} className="text-16 font-semibold tracking-n020">
+          {title}
+        </h2>
+        {rss && (
+          <a href={rss} className="press inline-flex min-h-tap items-center gap-1.5 text-13 text-muted hover:text-fg md:min-h-8">
+            <Icon name="rss" className="size-4" />
+            RSS
+          </a>
+        )}
+      </div>
       <div className="mt-1">{children}</div>
     </section>
   );
@@ -93,7 +101,7 @@ export function ProfileScreen({ handle }: { handle: string }) {
           body="That handle doesn't belong to anyone yet."
           action={
             <Link to="/" className={buttonClass("primary", "md")}>
-              Back to Discover
+              Back to home
             </Link>
           }
         />
@@ -121,15 +129,15 @@ export function ProfileScreen({ handle }: { handle: string }) {
       </MeasuredSkeleton>
 
       <div className="mt-8 flex flex-col gap-8">
-        <Section id="posts" title="Posts">
+        <Section id="posts" title="Posts" rss={data ? `/u/${data.user.handle}/rss.xml` : undefined}>
           {!data ? (
             <PostRowSkeleton count={3} announce={false} />
           ) : data.posts.length ? (
-            data.posts.map((p) => <PostRow key={p.id} p={p} />)
+            data.posts.map((p) => <PostRow key={p.id} p={p} showAuthor={false} />)
           ) : owner ? (
             <EmptyAction
               title="No posts yet"
-              body="What you share shows up here, for you and anyone who visits your profile."
+              body="What you publish shows up here, for you and anyone who visits your page."
               action={
                 <Link to="/new" className={buttonClass("primary", "md")}>
                   Write your first post
@@ -137,29 +145,7 @@ export function ProfileScreen({ handle }: { handle: string }) {
               }
             />
           ) : (
-            <EmptyAction title={`${name} hasn't posted yet`} body="Check back soon, or find something good on Discover." />
-          )}
-        </Section>
-        <Section id="collections" title="Collections">
-          {!data ? (
-            <CollectionTileSkeleton />
-          ) : data.collections.length ? (
-            <div className="mt-2 grid grid-cols-2 gap-4 md:grid-cols-3">
-              {data.collections.map((c) => (
-                <CollectionTile key={c.id} c={c} />
-              ))}
-            </div>
-          ) : (
-            <EmptyAction title="No collections yet" body={owner ? "Tap Save on any post to start one." : undefined} />
-          )}
-        </Section>
-        <Section id="ratings" title="Recent ratings">
-          {!data ? (
-            <RatedRowSkeleton count={2} announce={false} />
-          ) : data.recent.length ? (
-            data.recent.map((p) => <RatedRow key={p.id} p={p} />)
-          ) : (
-            <EmptyAction title="Nothing rated yet" />
+            <EmptyAction title={`${name} hasn't published yet`} body="Check back soon, or find something good on Home." />
           )}
         </Section>
         {owner && me && <CompletenessCard c={me.completeness} counts={me.counts} />}
@@ -167,7 +153,7 @@ export function ProfileScreen({ handle }: { handle: string }) {
         {!user && data && (
           <SignUpCard
             title={`Follow ${name}`}
-            body="Make an account to follow people, rate posts and keep the best in collections."
+            body="Make an account to follow writers, like posts and join the comments."
             onSignUp={() => requireSignIn("Create your account")}
             compactCard
           />

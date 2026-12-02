@@ -4,7 +4,7 @@ import type { PageData } from "../../shared/page";
 import { clientPage, pageHeaders, pageLoader, pageMeta, useSeed } from "../lib/page";
 import { Me } from "../pages/People";
 
-const key = () => null;
+const key = () => "/me/posts";
 export const loader = pageLoader(key);
 export const clientLoader = clientPage(key);
 export const meta = pageMeta;

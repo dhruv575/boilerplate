@@ -15,7 +15,7 @@ Visual language and React practices. Component reuse and polish live in the `ui`
 - **State.** Colocate it; shareable state goes in the URL; server data lives in the query cache. Derive during render; effects only for external systems; user writes in handlers. Functional updates; lazy initial state; memo only when measured (memoize context values).
   - Do: `const fresh = isNew(a.publishedAt)`. Don't: `useEffect(() => setFresh(isNew(a.publishedAt)), [a])`.
 - **Numeric `&&` guard**: `{count > 0 && …}`, not `{count && …}`.
-- **Bundles.** Specific entry imports (`@ui-sdk/react/rating`), code-split routes and conditional UI, heavy libraries out of shared chrome.
+- **Bundles.** Specific entry imports (`@ui-sdk/react/avatar`), code-split routes and conditional UI, heavy libraries out of shared chrome.
 - **Visual.** Tokens only (`text-muted`, `bg-surface`; no hex or `gray-500`). Geist, existing type scale, `num` for figures. Sentence case; no eyebrows, overlines or tracked uppercase. No decorative shadows, gradients or glows. One easing (`var(--ease)`), 150–250 ms, transform/opacity, no `transition: all`. Radii from tokens. Inline metadata separates with `<Sep />` or `" | "`, never `·`/`•` (`app/no-dot-separator`).
   - Do: `className="text-[13px] text-muted"`. Don't: `className="text-xs uppercase tracking-widest text-gray-400 shadow-lg"`.
 - **Accessibility.** Visible focus everywhere; labelled inputs and icon buttons; AA contrast in both themes; `button` for actions, `Link` for navigation, one `h1`, landmarks; state not color-only (`aria-pressed`, `aria-current`).

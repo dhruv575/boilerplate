@@ -39,3 +39,7 @@ export function greeting(d = new Date()) {
 export function firstName(name: string) {
   return name.split(/\s+/)[0] ?? name;
 }
+
+export function clock(ts: number) {
+  return new Date(ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}

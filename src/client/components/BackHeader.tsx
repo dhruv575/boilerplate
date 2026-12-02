@@ -5,7 +5,7 @@ import { buttonClass, Icon } from "../ui/primitives";
 
 /**
  * Secondary-screen header: a 44px Back button (history back, else `fallback`) and the
- * page's h1. Every pushed screen (settings, edit, friends, ratings) uses this one.
+ * page's h1. Every pushed screen (settings, edit, followers) uses this one.
  */
 export function BackHeader({ title, fallback = "/account", children }: { title: ReactNode; fallback?: string; children?: ReactNode }) {
   const navigate = useNavigate();

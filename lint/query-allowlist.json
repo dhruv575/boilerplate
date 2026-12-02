@@ -5,18 +5,8 @@
     "reason": "People search LIKE over the user table; small in a new app. Move to FTS5 past ~10k people (optimizing-queries)."
   },
   {
-    "table": "post",
-    "match": "FROM post p WHERE (length(p.body) >= 80 OR p.rating_count > 0)",
-    "reason": "Sitemap and home-page indexability filter; cached 1h. Add an indexable flag column + partial index when posts grow."
-  },
-  {
     "table": "user",
-    "match": "FROM \"user\" u WHERE u.handle IS NOT NULL AND EXISTS (SELECT 1 FROM post p WHERE p.user_id = u.id)",
-    "reason": "Sitemap user family, cached 1h; people are few in a new app."
-  },
-  {
-    "table": "collection",
-    "match": "FROM collection c WHERE c.item_count >= 3",
-    "reason": "Sitemap collection family, cached 1h; collections are few in a new app."
+    "match": "FROM \"user\" u WHERE u.handle IS NOT NULL AND EXISTS (SELECT 1 FROM post p WHERE p.user_id = u.id AND p.status = 'published')",
+    "reason": "Sitemap user family, cached 1h; people are few in a new app. Each probe uses post_user_status_idx."
   }
 ]

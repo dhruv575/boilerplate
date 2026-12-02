@@ -30,10 +30,10 @@ try {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${out}/overview-${colorScheme}.png` });
     if (colorScheme === "light") {
-      await page.getByRole("button", { name: "rating table" }).click();
+      await page.getByRole("button", { name: "comment table" }).click();
       await page.locator("[data-query]").first().waitFor();
       await page.waitForTimeout(300);
-      await page.screenshot({ path: `${out}/inspect-rating.png` });
+      await page.screenshot({ path: `${out}/inspect-comment.png` });
       await page.getByRole("button", { name: "Close" }).click();
       await page.getByRole("button", { name: "0005_counters" }).click();
       await page.waitForTimeout(300);

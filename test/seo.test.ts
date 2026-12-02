@@ -8,13 +8,13 @@ import { call, seedDemo } from "./helpers";
 
 const BASE = "https://starter.example";
 
-let rated: number; // an indexable post
-let unrated: number;
+let rated: number; // a published post
+let unrated: number; // a draft
 
 beforeAll(async () => {
   await seedDemo();
   rated = (await env.DB.prepare(`SELECT p.id FROM post p WHERE ${POST_INDEXABLE} LIMIT 1`).first<{ id: number }>())!.id;
-  await env.DB.prepare(`INSERT INTO post (id, user_id, title, body, created_at, updated_at) VALUES (900, 'u_sam', 'Thin', 'Short.', 1, 1)`).run();
+  await env.DB.prepare(`INSERT INTO post (id, user_id, title, body, created_at, updated_at) VALUES (900, 'u_samuel', 'Draft', 'Short.', 1, 1)`).run();
   unrated = 900;
 });
 
@@ -23,7 +23,7 @@ describe("robots.txt and llms.txt", () => {
     const res = await call("/robots.txt");
     expect(res.status).toBe(200);
     const txt = await res.text();
-    for (const rule of ["Disallow: /api/", "Allow: /api/posts/", "Disallow: /search", "Disallow: /me", "Disallow: /account", "Sitemap: "])
+    for (const rule of ["Disallow: /api/", "Allow: /api/posts/*/cover/", "Disallow: /search", "Disallow: /me", "Disallow: /account", "Sitemap: "])
       expect(txt).toContain(rule);
     expect(txt).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
     // AI crawlers are allowed: no bot-specific group blocks the site.
@@ -48,7 +48,6 @@ describe("sitemaps", () => {
     expect(xml).toContain("<sitemapindex");
     expect(xml).toContain("/sitemaps/static.xml");
     expect(xml).toContain("/sitemaps/posts-1.xml");
-    expect(xml).toContain("/sitemaps/collections-1.xml");
     expect(xml).toContain("/sitemaps/users-1.xml");
   });
 
@@ -67,22 +66,23 @@ describe("sitemaps", () => {
 });
 
 describe("per-route metadata", () => {
-  it("post: title, canonical, OG, Article + BreadcrumbList JSON-LD, indexable", async () => {
+  it("post: title, canonical, OG, BlogPosting + BreadcrumbList JSON-LD, indexable", async () => {
     const m = await metaFor(`/p/${rated}`, env.DB, BASE);
     expect(m.status).toBe(200);
     expect(m.index).toBe(true);
     expect(m.path).toBe(`/p/${rated}`);
     const types = (m.jsonLd as { "@type": string }[]).map((d) => d["@type"]);
-    expect(types).toEqual(["Article", "BreadcrumbList"]);
+    expect(types).toEqual(["BlogPosting", "BreadcrumbList"]);
   });
 
-  it("thin post (short, unrated) is noindex, follow", async () => {
+  it("a draft is noindex without canonical", async () => {
     const m = await metaFor(`/p/${unrated}`, env.DB, BASE);
     expect(m.index).toBe(false);
+    expect(m.path).toBeNull();
   });
 
   it("missing entities are real 404s with noindex", async () => {
-    for (const p of ["/p/999999999", "/p/abc", "/l/999", "/u/nobody-here", "/random/path"]) {
+    for (const p of ["/p/999999999", "/p/abc", "/u/nobody-here", "/random/path"]) {
       const m = await metaFor(p, env.DB, BASE);
       expect(m.status, p).toBe(404);
       expect(m.index, p).toBe(false);
@@ -95,13 +95,6 @@ describe("per-route metadata", () => {
       expect(m.index, p).toBe(false);
       expect(m.path, p).toBeNull();
     }
-  });
-
-  it("collection pages use CollectionPage and need 3+ posts to be indexed", async () => {
-    const c = await metaFor("/l/3", env.DB, BASE);
-    expect((c.jsonLd![0] as { "@type": string })["@type"]).toBe("CollectionPage");
-    expect(c.index).toBe(true);
-    expect((await metaFor("/l/2", env.DB, BASE)).index).toBe(false); // 2 posts
   });
 });
 
@@ -153,6 +146,28 @@ describe("page loader (server half of every route loader)", () => {
   it("escapes hostile values", () => {
     expect(esc(`"><script>x</script>`)).toBe("&quot;&gt;&lt;script&gt;x&lt;/script&gt;");
     expect(jsonLd({ a: "</script><script>" })).not.toContain("</script>");
+  });
+});
+
+describe("RSS", () => {
+  it("sitewide and per-author feeds list published posts with full content", async () => {
+    const res = await call("/rss.xml");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/rss+xml");
+    const xml = await res.text();
+    expect(xml).toContain(`<link>http://localhost/p/${rated}</link>`);
+    expect(xml).not.toContain("/p/900<");
+    expect(xml).toContain("<content:encoded><![CDATA[<p>");
+    const maya = await (await call("/u/maya/rss.xml")).text();
+    expect(maya).toContain("<title>Maya Okafor on Starter</title>");
+    expect((maya.match(/<dc:creator>/g) ?? []).length).toBe((maya.match(/<dc:creator>Maya Okafor</g) ?? []).length);
+    expect((await call("/u/nobody-here/rss.xml")).status).toBe(404);
+  });
+
+  it("home and author pages advertise their feed", async () => {
+    const home = toPageMeta(await metaFor("/", env.DB, BASE), BASE);
+    expect(metaTags(home).find((t) => t.rel === "alternate")).toMatchObject({ href: `${BASE}/rss.xml` });
+    expect((await metaFor("/u/maya", env.DB, BASE)).rss).toBe("/u/maya/rss.xml");
   });
 });
 

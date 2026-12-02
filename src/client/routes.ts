@@ -18,7 +18,7 @@ export default [
       ]
     : []),
   layout("routes/layout.tsx", [
-    index("routes/discover.tsx"),
+    index("routes/home.tsx"),
     route("search", "routes/search.tsx"),
     route("new", "routes/new.tsx"),
     route("p/:id", "routes/post.tsx"),
@@ -26,7 +26,6 @@ export default [
     route("u/:handle", "routes/profile.tsx"),
     route("u/:handle/followers", "routes/followers.tsx"),
     route("u/:handle/following", "routes/following.tsx"),
-    route("l/:id", "routes/collection.tsx"),
     route("me", "routes/me.tsx"),
     route("account", "routes/account.tsx"),
     route("account/edit", "routes/account-edit.tsx"),

@@ -5,37 +5,27 @@ import { call, seedDemo, signUp } from "./helpers";
 
 /** The trigger-maintained counters (migrations/0002_app.sql) must equal the live counts. */
 async function drift() {
-  const q = (sql: string) =>
-    env.DB.prepare(sql)
-      .first<{ n: number }>()
-      .then((r) => r?.n ?? 0);
-  return {
-    postRatings: await q(`SELECT count(*) AS n FROM post p WHERE p.rating_count != (SELECT count(*) FROM rating r WHERE r.post_id = p.id)
-                          OR p.rating_sum != coalesce((SELECT sum(stars) FROM rating r WHERE r.post_id = p.id), 0)`),
-    collectionItems: await q(
-      `SELECT count(*) AS n FROM collection c WHERE c.item_count != (SELECT count(*) FROM collection_item i WHERE i.collection_id = c.id)`,
-    ),
-    totals: await q(`SELECT count(*) AS n FROM counter WHERE (name = 'posts' AND n != (SELECT count(*) FROM post))
-                     OR (name = 'people' AND n != (SELECT count(*) FROM "user"))`),
-  };
+  const r = await env.DB.prepare(
+    `SELECT count(*) AS n FROM post p
+     WHERE p.like_count != (SELECT count(*) FROM post_like l WHERE l.post_id = p.id)
+        OR p.comment_count != (SELECT count(*) FROM comment c WHERE c.post_id = p.id)`,
+  ).first<{ n: number }>();
+  return r?.n ?? 0;
 }
-const clean = { postRatings: 0, collectionItems: 0, totals: 0 };
 
 describe("denormalized counters", () => {
-  it("match the live tables after seeding, rating, re-rating, unrating, collecting and deleting", async () => {
+  it("match the live tables after seeding, liking, unliking, commenting and deleting", async () => {
     await seedDemo();
-    expect(await drift()).toEqual(clean);
+    expect(await drift()).toBe(0);
     const { cookie } = await signUp();
-    const put = (stars: number) => call(`/api/posts/3/rating`, { method: "PUT", json: { stars, note: null }, cookie });
-    expect((await put(2)).status).toBe(200);
-    expect((await put(5)).status).toBe(200);
-    expect(await drift()).toEqual(clean);
-    expect((await call(`/api/posts/3/rating`, { method: "DELETE", cookie })).status).toBe(200);
-    const { id } = (await (await call("/api/collections", { method: "POST", cookie, json: { name: "C", postId: 3 } })).json()) as { id: number };
-    await call(`/api/collections/${id}/items/4`, { method: "PUT", cookie });
-    expect(await drift()).toEqual(clean);
-    await env.DB.prepare(`DELETE FROM post WHERE id = 4`).run(); // cascades to collection_item and rating
-    expect(await drift()).toEqual(clean);
+    const id = (await env.DB.prepare(`SELECT id FROM post WHERE status = 'published' LIMIT 1`).first<{ id: number }>())!.id;
+    await call(`/api/posts/${id}/like`, { method: "PUT", cookie });
+    await call(`/api/posts/${id}/comments`, { method: "POST", cookie, json: { body: "Hi" } });
+    expect(await drift()).toBe(0);
+    await call(`/api/posts/${id}/like`, { method: "DELETE", cookie });
+    expect(await drift()).toBe(0);
+    await env.DB.prepare(`DELETE FROM "user" WHERE id = 'u_maya'`).run(); // cascades to her likes and comments
+    expect(await drift()).toBe(0);
     await seedDemo();
   });
 });

@@ -10,27 +10,28 @@ const text = (node: unknown): string => {
 };
 
 describe("OG card layouts", () => {
-  it("post: 1200x630 with title, author, rating", () => {
+  it("post: 1200x630 with title, author, subtitle, date and reading time", () => {
     const el = postCard({
       site: "Starter",
       title: "The case for boring infrastructure",
       author: "Maya Okafor",
       avatar: null,
       image: null,
-      avg: 4.25,
-      count: 8,
+      subtitle: "Why the dull parts matter",
+      readingMinutes: 6,
+      publishedAt: Date.UTC(2026, 10, 3),
     });
     expect(el.props.style).toMatchObject({ width: W, height: H });
     const t = text(el);
-    for (const s of ["Starter", "The case for boring infrastructure", "Maya Okafor", "4.3", "8 ratings"]) expect(t).toContain(s);
+    for (const s of ["Starter", "The case for boring infrastructure", "Maya Okafor", "Why the dull parts matter", "6 min read", "Nov 3, 2026"])
+      expect(t).toContain(s);
   });
-  it("post without ratings invites a rating instead of showing 0", () => {
-    const t = text(postCard({ site: "Starter", title: "x", author: "a", avatar: null, image: null, avg: null, count: 0 }));
-    expect(t).toContain("Rate it on Starter");
-    expect(t).not.toContain("0 ratings");
+  it("a post without a subtitle still shows its reading time", () => {
+    const t = text(postCard({ site: "Starter", title: "x", subtitle: "", author: "a", avatar: null, image: null, readingMinutes: 1, publishedAt: 1 }));
+    expect(t).toContain("1 min read");
   });
   it("user card carries their stats", () => {
-    const u = text(userCard({ site: "Starter", name: "Maya Chen", handle: "maya", avatar: null, posts: 4, ratings: 12, followers: 5 }));
-    for (const s of ["Maya Chen", "@maya", "MC", "12", "posts", "ratings", "followers"]) expect(u).toContain(s);
+    const u = text(userCard({ site: "Starter", name: "Maya Chen", handle: "maya", avatar: null, posts: 4, followers: 12, following: 5 }));
+    for (const s of ["Maya Chen", "@maya", "MC", "12", "posts", "followers", "following"]) expect(u).toContain(s);
   });
 });

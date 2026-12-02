@@ -14,7 +14,7 @@ export function pageLoader(env: Env, ctx: ExecutionContext): PageLoader {
     const base = origin({ env, req: { url: request.url } });
     const signedIn = SESSION.test(request.headers.get("cookie") ?? "");
     const headers: Record<string, string> = {
-      // Signed-in HTML carries personal data (your ratings, follows): never cache it in shared caches.
+      // Signed-in HTML carries personal data (your drafts, likes, follows): never cache it in shared caches.
       "cache-control": signedIn ? "private, no-store" : "public, max-age=0, must-revalidate",
       vary: "cookie",
     };

@@ -24,8 +24,8 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "deskto
 
 test.beforeAll(async ({ request }) => {
   const feed = await (await request.get("/api/feed")).json();
-  const post = feed.trending[0].id as number;
-  for (const path of ["/", `/p/${post}`, "/l/3", "/u/maya"]) {
+  const post = feed.latest[0].id as number;
+  for (const path of ["/", `/p/${post}`, "/u/maya"]) {
     const res = await request.get(path, { headers: { accept: "text/html" } });
     pages.push({ path, status: res.status(), headers: res.headers(), html: await res.text() });
   }
@@ -74,7 +74,7 @@ test("S6 canonical is absolute from the request origin and equals og:url", () =>
 });
 
 test("S15 JSON-LD parses and uses the type that matches the page", () => {
-  const want: Record<string, string[]> = { "/": ["WebSite"], "/p/": ["Article", "BreadcrumbList"], "/l/": ["CollectionPage"], "/u/": ["ProfilePage"] };
+  const want: Record<string, string[]> = { "/": ["WebSite"], "/p/": ["BlogPosting", "BreadcrumbList"], "/u/": ["ProfilePage"] };
   for (const { path, html } of pages) {
     const got = types(html);
     for (const t of want[path === "/" ? "/" : path.slice(0, 3)]!) expect(got, `${path} JSON-LD`).toContain(t);

@@ -74,7 +74,7 @@ describe("profile", () => {
     expect(mine).toMatchObject({ isOwner: true, user: { bio: "Hi" } });
     const anon = (await (await call(`/api/users/${h}`)).json()) as ProfileData;
     expect(anon.isOwner).toBe(false);
-    expect(anon.counts).toEqual({ posts: 0, ratings: 0, followers: 0, following: 0, collections: 0 });
+    expect(anon.counts).toEqual({ posts: 0, followers: 0, following: 0 });
   });
 });
 

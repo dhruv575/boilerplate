@@ -24,22 +24,12 @@ erDiagram
     TEXT key PK
     TEXT value
   }
-  collection {
+  comment {
     INTEGER id PK
+    INTEGER post_id FK
     TEXT user_id FK
-    TEXT name
+    TEXT body
     INTEGER created_at
-    INTEGER updated_at
-    INTEGER item_count
-  }
-  collection_item {
-    INTEGER collection_id PK,FK
-    INTEGER post_id PK,FK
-    INTEGER added_at
-  }
-  counter {
-    TEXT name PK
-    INTEGER n
   }
   follow {
     TEXT follower_id PK,FK
@@ -50,26 +40,26 @@ erDiagram
     INTEGER id PK
     TEXT user_id FK
     TEXT title
+    TEXT subtitle
     TEXT body
-    TEXT image_key
+    TEXT cover_key
+    TEXT status
+    INTEGER published_at
+    INTEGER reading_minutes
     INTEGER created_at
     INTEGER updated_at
-    INTEGER rating_count
-    INTEGER rating_sum
-    REAL trending
+    INTEGER like_count
+    INTEGER comment_count
   }
   post_fts {
     ANY title
+    ANY subtitle
     ANY body
-    ANY author
   }
-  rating {
+  post_like {
     TEXT user_id PK,FK
     INTEGER post_id PK,FK
-    INTEGER stars
-    TEXT note
     INTEGER created_at
-    INTEGER updated_at
   }
   session {
     TEXT id PK
@@ -101,14 +91,13 @@ erDiagram
     DATE updatedAt
   }
   user ||--o{ account : "userId"
-  user ||--o{ collection : "user_id"
-  post ||--o{ collection_item : "post_id"
-  collection ||--o{ collection_item : "collection_id"
+  user ||--o{ comment : "user_id"
+  post ||--o{ comment : "post_id"
   user ||--o{ follow : "followee_id"
   user ||--o{ follow : "follower_id"
   user ||--o{ post : "user_id"
-  post ||--o{ rating : "post_id"
-  user ||--o{ rating : "user_id"
+  post ||--o{ post_like : "post_id"
+  user ||--o{ post_like : "user_id"
   user ||--o{ session : "userId"
   post ||..|| post_fts : "fts"
 ```
@@ -146,51 +135,27 @@ Table | domain: system | created in `0002_app.sql`
 | key    | TEXT | PK   |          |         | 0002_app.sql |
 | value  | TEXT |      | yes      |         | 0002_app.sql |
 
-## collection
+## comment
 
-Table | domain: content | created in `0002_app.sql`
+Table | domain: system | created in `0002_app.sql`
 
 | Column     | Type    | Keys          | Not null | Default | Added in     |
 | ---------- | ------- | ------------- | -------- | ------- | ------------ |
 | id         | INTEGER | PK            |          |         | 0002_app.sql |
+| post_id    | INTEGER | FK -> post.id | yes      |         | 0002_app.sql |
 | user_id    | TEXT    | FK -> user.id | yes      |         | 0002_app.sql |
-| name       | TEXT    |               | yes      |         | 0002_app.sql |
+| body       | TEXT    |               | yes      |         | 0002_app.sql |
 | created_at | INTEGER |               | yes      |         | 0002_app.sql |
-| updated_at | INTEGER |               | yes      |         | 0002_app.sql |
-| item_count | INTEGER |               | yes      | 0       | 0002_app.sql |
 
-| Index               | Columns             | Unique | Partial |
-| ------------------- | ------------------- | ------ | ------- |
-| collection_user_idx | user_id, updated_at |        |         |
+| Index            | Columns             | Unique | Partial |
+| ---------------- | ------------------- | ------ | ------- |
+| comment_post_idx | post_id, created_at |        |         |
+| comment_user_idx | user_id             |        |         |
 
-## collection_item
-
-Table | domain: content | created in `0002_app.sql`
-
-| Column        | Type    | Keys                    | Not null | Default | Added in     |
-| ------------- | ------- | ----------------------- | -------- | ------- | ------------ |
-| collection_id | INTEGER | PK, FK -> collection.id | yes      |         | 0002_app.sql |
-| post_id       | INTEGER | PK, FK -> post.id       | yes      |         | 0002_app.sql |
-| added_at      | INTEGER |                         | yes      |         | 0002_app.sql |
-
-| Index                     | Columns                 | Unique | Partial |
-| ------------------------- | ----------------------- | ------ | ------- |
-| collection_item_added_idx | collection_id, added_at |        |         |
-| collection_item_post_idx  | post_id                 |        |         |
-
-| Trigger            | Event        | Writes                              |
-| ------------------ | ------------ | ----------------------------------- |
-| collection_item_ad | after delete | collection (item_count)             |
-| collection_item_ai | after insert | collection (item_count, updated_at) |
-
-## counter
-
-Table | domain: system | created in `0002_app.sql`
-
-| Column | Type    | Keys | Not null | Default | Added in     |
-| ------ | ------- | ---- | -------- | ------- | ------------ |
-| name   | TEXT    | PK   |          |         | 0002_app.sql |
-| n      | INTEGER |      | yes      | 0       | 0002_app.sql |
+| Trigger            | Event        | Writes               |
+| ------------------ | ------------ | -------------------- |
+| comment_counter_ad | after delete | post (comment_count) |
+| comment_counter_ai | after insert | post (comment_count) |
 
 ## follow
 
@@ -210,32 +175,32 @@ Table | domain: social | created in `0002_app.sql`
 
 Table | domain: content | created in `0002_app.sql`
 
-| Column       | Type    | Keys          | Not null | Default | Added in     |
-| ------------ | ------- | ------------- | -------- | ------- | ------------ |
-| id           | INTEGER | PK            |          |         | 0002_app.sql |
-| user_id      | TEXT    | FK -> user.id | yes      |         | 0002_app.sql |
-| title        | TEXT    |               | yes      |         | 0002_app.sql |
-| body         | TEXT    |               | yes      | ''      | 0002_app.sql |
-| image_key    | TEXT    |               |          |         | 0002_app.sql |
-| created_at   | INTEGER |               | yes      |         | 0002_app.sql |
-| updated_at   | INTEGER |               | yes      |         | 0002_app.sql |
-| rating_count | INTEGER |               | yes      | 0       | 0002_app.sql |
-| rating_sum   | INTEGER |               | yes      | 0       | 0002_app.sql |
-| trending     | REAL    |               | yes      | 0       | 0002_app.sql |
+| Column          | Type    | Keys          | Not null | Default | Added in     |
+| --------------- | ------- | ------------- | -------- | ------- | ------------ |
+| id              | INTEGER | PK            |          |         | 0002_app.sql |
+| user_id         | TEXT    | FK -> user.id | yes      |         | 0002_app.sql |
+| title           | TEXT    |               | yes      |         | 0002_app.sql |
+| subtitle        | TEXT    |               | yes      | ''      | 0002_app.sql |
+| body            | TEXT    |               | yes      | ''      | 0002_app.sql |
+| cover_key       | TEXT    |               |          |         | 0002_app.sql |
+| status          | TEXT    |               | yes      | 'draft' | 0002_app.sql |
+| published_at    | INTEGER |               |          |         | 0002_app.sql |
+| reading_minutes | INTEGER |               | yes      | 1       | 0002_app.sql |
+| created_at      | INTEGER |               | yes      |         | 0002_app.sql |
+| updated_at      | INTEGER |               | yes      |         | 0002_app.sql |
+| like_count      | INTEGER |               | yes      | 0       | 0002_app.sql |
+| comment_count   | INTEGER |               | yes      | 0       | 0002_app.sql |
 
-| Index                 | Columns              | Unique | Partial |
-| --------------------- | -------------------- | ------ | ------- |
-| post_created_idx      | created_at           |        |         |
-| post_trending_idx     | trending, created_at |        |         |
-| post_user_created_idx | user_id, created_at  |        |         |
+| Index                     | Columns                       | Unique | Partial |
+| ------------------------- | ----------------------------- | ------ | ------- |
+| post_status_published_idx | status, published_at          |        |         |
+| post_user_status_idx      | user_id, status, published_at |        |         |
 
-| Trigger         | Event                       | Writes                                |
-| --------------- | --------------------------- | ------------------------------------- |
-| post_counter_ad | after delete                | counter (n)                           |
-| post_counter_ai | after insert                | counter (n)                           |
-| post_fts_ad     | after delete                | post_fts                              |
-| post_fts_ai     | after insert                | post_fts (rowid, title, body, author) |
-| post_fts_au     | after update of title, body | post_fts (rowid, title, body, author) |
+| Trigger     | Event                                 | Writes                                  |
+| ----------- | ------------------------------------- | --------------------------------------- |
+| post_fts_ad | after delete                          | post_fts                                |
+| post_fts_ai | after insert                          | post_fts (rowid, title, subtitle, body) |
+| post_fts_au | after update of title, subtitle, body | post_fts (rowid, title, subtitle, body) |
 
 ## post_fts
 
@@ -243,36 +208,30 @@ FTS5 virtual table | domain: content | created in `0002_app.sql`
 
 Kept in sync with `post` by triggers.
 
-| Column | Type | Keys | Not null | Default | Added in     |
-| ------ | ---- | ---- | -------- | ------- | ------------ |
-| title  | any  |      |          |         | 0002_app.sql |
-| body   | any  |      |          |         | 0002_app.sql |
-| author | any  |      |          |         | 0002_app.sql |
+| Column   | Type | Keys | Not null | Default | Added in     |
+| -------- | ---- | ---- | -------- | ------- | ------------ |
+| title    | any  |      |          |         | 0002_app.sql |
+| subtitle | any  |      |          |         | 0002_app.sql |
+| body     | any  |      |          |         | 0002_app.sql |
 
-## rating
+## post_like
 
-Table | domain: social | created in `0002_app.sql`
+Table | domain: system | created in `0002_app.sql`
 
 | Column     | Type    | Keys              | Not null | Default | Added in     |
 | ---------- | ------- | ----------------- | -------- | ------- | ------------ |
 | user_id    | TEXT    | PK, FK -> user.id | yes      |         | 0002_app.sql |
 | post_id    | INTEGER | PK, FK -> post.id | yes      |         | 0002_app.sql |
-| stars      | INTEGER |                   | yes      |         | 0002_app.sql |
-| note       | TEXT    |                   |          |         | 0002_app.sql |
 | created_at | INTEGER |                   | yes      |         | 0002_app.sql |
-| updated_at | INTEGER |                   | yes      |         | 0002_app.sql |
 
-| Index                   | Columns             | Unique | Partial |
-| ----------------------- | ------------------- | ------ | ------- |
-| rating_created_idx      | created_at          |        |         |
-| rating_post_idx         | post_id, created_at |        |         |
-| rating_user_created_idx | user_id, updated_at |        |         |
+| Index              | Columns | Unique | Partial |
+| ------------------ | ------- | ------ | ------- |
+| post_like_user_idx | user_id |        |         |
 
-| Trigger           | Event                 | Writes                          |
-| ----------------- | --------------------- | ------------------------------- |
-| rating_counter_ad | after delete          | post (rating_count, rating_sum) |
-| rating_counter_ai | after insert          | post (rating_count, rating_sum) |
-| rating_counter_au | after update of stars | post (rating_sum)               |
+| Trigger         | Event        | Writes            |
+| --------------- | ------------ | ----------------- |
+| like_counter_ad | after delete | post (like_count) |
+| like_counter_ai | after insert | post (like_count) |
 
 ## session
 
@@ -314,11 +273,6 @@ Table | domain: auth | created in `0001_auth.sql`
 | ----------------------- | ------- | ------ | ------- |
 | sqlite_autoindex_user_2 | email   | yes    |         |
 | sqlite_autoindex_user_3 | handle  | yes    |         |
-
-| Trigger         | Event        | Writes      |
-| --------------- | ------------ | ----------- |
-| user_counter_ad | after delete | counter (n) |
-| user_counter_ai | after insert | counter (n) |
 
 ## verification
 

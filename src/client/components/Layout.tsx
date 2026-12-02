@@ -13,7 +13,6 @@ import { UiContext } from "./actions";
 // Sheets (UI SDK Dialog/Drawer + Better Auth) load on first use, warmed on intent.
 const loadSheets = () => import("./sheets").catch(recoverChunk<typeof import("./sheets")>);
 const SignInSheet = lazy(() => loadSheets().then((m) => ({ default: m.SignInSheet })));
-const SaveSheet = lazy(() => import("./save-sheet").catch(recoverChunk<typeof import("./save-sheet")>).then((m) => ({ default: m.SaveSheet })));
 
 export function Logo() {
   return (
@@ -198,8 +197,11 @@ function AccountMenu({ onSignIn }: { onSignIn: () => void }) {
               <Link to="/account/edit" className="block rounded-sm px-3 py-2 hover:bg-surface">
                 Edit profile
               </Link>
+              <Link to="/me" className="block rounded-sm px-3 py-2 hover:bg-surface">
+                Your posts
+              </Link>
               <Link to="/new" className="block rounded-sm px-3 py-2 hover:bg-surface">
-                New post
+                Write a post
               </Link>
               {/* oxlint-disable-next-line app/no-raw-controls -- header chrome control owned by Layout (tab bar / account menu / search clear) */}
               <button type="button" onClick={() => void signOut()} className="block w-full rounded-sm px-3 py-2 text-left hover:bg-surface">
@@ -238,7 +240,7 @@ function TabBar() {
     <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-bg pt-2.5 pb-safe-10 md:hidden">
       <NavLink to="/" end className={item} onClick={retap("/")}>
         <Icon name="home" />
-        Discover
+        Home
       </NavLink>
       <NavLink
         to="/search"
@@ -253,8 +255,8 @@ function TabBar() {
         Search
       </NavLink>
       <NavLink to="/new" className={item}>
-        <Icon name="plus" />
-        New
+        <Icon name="pen" />
+        Write
       </NavLink>
       <NavLink to="/account" className={item} onClick={retap("/account")}>
         <Icon name="me" />
@@ -270,8 +272,6 @@ export function Layout() {
   const onSearchPage = layoutPath === "/search";
   const mobile = useIsMobile();
   const [signIn, setSignInState] = useState(false);
-  const [save, setSaveState] = useState<{ postId: number; title: string } | null>(null);
-  const [saveOpen, setSaveOpen] = useState(false);
   // Keep a sheet mounted after first open so its exit animation can run.
   const [signInMounted, setSignInMounted] = useState(false);
 
@@ -289,17 +289,7 @@ export function Layout() {
     },
     [user, setSignIn],
   );
-  const ui = useMemo(
-    () => ({
-      requireSignIn,
-      openSave: (postId: number, title: string) => {
-        if (!requireSignIn("Sign up to save posts")) return;
-        setSaveState({ postId, title });
-        setSaveOpen(true);
-      },
-    }),
-    [requireSignIn],
-  );
+  const ui = useMemo(() => ({ requireSignIn }), [requireSignIn]);
 
   return (
     <UiContext.Provider value={ui}>
@@ -309,10 +299,13 @@ export function Layout() {
             <Logo />
             <nav aria-label="Primary" className="flex gap-1">
               <NavLink to="/" end className={pill}>
-                Discover
+                Home
+              </NavLink>
+              <NavLink to="/me" className={pill}>
+                Your posts
               </NavLink>
               <NavLink to="/new" className={pill}>
-                New post
+                Write
               </NavLink>
             </nav>
             {/* Desktop: landing on /search (typed URL, Back) puts the caret in the header box. */}
@@ -335,10 +328,7 @@ export function Layout() {
         <TabBar />
         <SearchFocusProxy />
         <Toaster />
-        <Suspense fallback={null}>
-          {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}
-          {save && <SaveSheet open={saveOpen} onOpenChange={setSaveOpen} postId={save.postId} title={save.title} />}
-        </Suspense>
+        <Suspense fallback={null}>{(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}</Suspense>
       </SkeletonTheme>
     </UiContext.Provider>
   );

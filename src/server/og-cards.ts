@@ -37,45 +37,19 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** Five drawn stars (Geist has no ★ glyph). */
-function Stars(value: number, size = 26) {
-  const path = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z";
-  return h(
-    "div",
-    { gap: 4 },
-    [1, 2, 3, 4, 5].map((i) => ({
-      type: "svg",
-      props: {
-        width: size,
-        height: size,
-        viewBox: "0 0 24 24",
-        children: {
-          type: "path",
-          props: { d: path, fill: i <= Math.round(value) ? C.star : "none", stroke: C.star, strokeWidth: 1.6, strokeLinejoin: "round" },
-        },
-      },
-    })),
-  );
-}
-
 export interface PostCardData {
   site: string;
   title: string;
   author: string;
   avatar: string | null;
   image: string | null;
-  avg: number | null;
-  count: number;
+  subtitle: string;
+  readingMinutes: number;
+  publishedAt: number | null;
 }
 export function postCard(d: PostCardData): El {
-  const rating =
-    d.count > 0
-      ? h("div", { alignItems: "center", gap: 16 }, [
-          h("div", { fontSize: 44, fontWeight: 600, letterSpacing: -1.5 }, (d.avg ?? 0).toFixed(1)),
-          Stars(d.avg ?? 0),
-          h("div", { fontSize: 24, color: C.muted }, `${d.count} ${d.count === 1 ? "rating" : "ratings"}`),
-        ])
-      : h("div", { fontSize: 24, color: C.muted }, `Rate it on ${d.site}`);
+  const date = d.publishedAt ? new Date(d.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : "Draft";
+  const meta = h("div", { fontSize: 24, color: C.muted }, `${date} | ${d.readingMinutes} min read`);
   return h("div", { width: W, height: H, background: C.bg, color: C.fg, fontFamily: "Geist" }, [
     h("div", { flexDirection: "column", justifyContent: "space-between", width: 700, padding: "56px 56px 52px 64px" }, [
       Brand(d.site),
@@ -84,9 +58,10 @@ export function postCard(d: PostCardData): El {
           Img(d.avatar, { width: 36, height: 36, borderRadius: 18 }, d.author),
           h("div", { display: "block", maxWidth: 560, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }, d.author),
         ]),
-        h("div", { display: "block", fontSize: d.title.length > 70 ? 48 : 58, fontWeight: 600, letterSpacing: -2, lineHeight: 1.08, lineClamp: 4 }, d.title),
+        h("div", { display: "block", fontSize: d.title.length > 70 ? 48 : 58, fontWeight: 600, letterSpacing: -2, lineHeight: 1.08, lineClamp: 3 }, d.title),
+        ...(d.subtitle ? [h("div", { display: "block", fontSize: 26, color: C.muted, lineHeight: 1.35, lineClamp: 2 }, d.subtitle)] : []),
       ]),
-      rating,
+      meta,
     ]),
     Img(d.image, { width: 500, height: H }, d.title),
   ]);
@@ -98,8 +73,8 @@ export interface UserCardData {
   handle: string;
   avatar: string | null;
   posts: number;
-  ratings: number;
   followers: number;
+  following: number;
 }
 export function userCard(d: UserCardData): El {
   const stat = (n: number, label: string) =>
@@ -134,8 +109,8 @@ export function userCard(d: UserCardData): El {
     ]),
     h("div", { gap: 72, marginTop: "auto", paddingTop: 28, borderTop: `2px solid ${C.line}` }, [
       stat(d.posts, "posts"),
-      stat(d.ratings, "ratings"),
       stat(d.followers, "followers"),
+      stat(d.following, "following"),
     ]),
   ]);
 }

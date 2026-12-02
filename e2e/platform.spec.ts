@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { anyPostId, softNavigate } from "./helpers";
 
 test("missing assets are real 404s (never the HTML shell); unknown pages 404", async ({ request }) => {
-  const asset = await request.get("/assets/Discover-doesnotexist.js");
+  const asset = await request.get("/assets/Home-doesnotexist.js");
   expect(asset.status()).toBe(404);
   expect(asset.headers()["content-type"] ?? "").not.toContain("text/html");
   expect((await request.get("/no-such-page-xyz")).status()).toBe(404);
@@ -29,7 +29,7 @@ test("version skew: a deleted chunk reloads once and the page still opens", asyn
   await page.route(/\/assets\/(post|Post)-\w{8}\.js$/, (route) => (failed++ === 0 ? route.fulfill({ status: 404, body: "gone" }) : route.continue()));
   await page.goto("/");
   await softNavigate(page, `/p/${id}`);
-  await expect(page.getByRole("heading", { name: "Notes" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: /^Comments/ })).toBeVisible({ timeout: 15_000 });
   expect(loads).toBeLessThanOrEqual(2); // at most one recovery reload
   await expect(page.getByText("Unexpected Application Error")).toHaveCount(0);
 });

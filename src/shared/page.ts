@@ -7,8 +7,8 @@ import { createContext } from "react-router";
 
 /** Rename in CUSTOMIZE.md phase 3. */
 export const SITE = "Starter";
-export const TAGLINE = "Share what you make";
-export const DEFAULT_DESCRIPTION = "Post what you make, rate what others share, and keep the best in collections.";
+export const TAGLINE = "A simple place to write";
+export const DEFAULT_DESCRIPTION = "Write and publish long-form posts, follow the writers you like, and read without the noise.";
 
 export interface PageMeta {
   status: 200 | 404;
@@ -25,6 +25,8 @@ export interface PageMeta {
   card?: "png" | "jpg";
   publishedAt?: number;
   jsonLd?: unknown[];
+  /** Absolute URL of the page's RSS feed (sitewide on Home, the author's on their page). */
+  rss?: string;
 }
 
 export interface PageData {
@@ -46,6 +48,7 @@ export function metaTags(m: PageMeta | null | undefined): MetaDescriptor[] {
     { name: "robots", content: m.index ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex, follow" },
   ];
   if (m.canonical) t.push({ tagName: "link", rel: "canonical", href: m.canonical });
+  if (m.rss) t.push({ tagName: "link", rel: "alternate", type: "application/rss+xml", title: m.title, href: m.rss });
   t.push(
     { property: "og:site_name", content: SITE },
     { property: "og:type", content: m.type ?? "website" },

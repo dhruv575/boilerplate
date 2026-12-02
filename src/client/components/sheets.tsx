@@ -21,7 +21,7 @@ function GitHubMark() {
 export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onOpenChange: (o: boolean) => void; reason?: string }) {
   const providers = useAuthConfig();
   const navigate = useNavigate();
-  // A contextual prompt ("Sign up to rate this") starts on sign-up; the header button on sign-in.
+  // A contextual prompt ("Sign up to like this") starts on sign-up; the header button on sign-in.
   const [mode, setMode] = useState<"in" | "up">(reason ? "up" : "in");
   const [lastReason, setLastReason] = useState(reason);
   if (reason !== lastReason) {
@@ -58,7 +58,7 @@ export function SignInSheet({ open, onOpenChange, reason }: { open: boolean; onO
     <Sheet open={open} onOpenChange={onOpenChange} title={mode === "up" ? (reason ?? "Create your account") : "Sign in to Starter"}>
       {mode === "up" && (
         <p className="mt-1.5 text-center text-14 leading-150 text-muted md:text-left">
-          Post what you make, rate what others share, and keep the best in collections. Free.
+          Write and publish long-form posts, follow writers, like and comment. Free.
         </p>
       )}
       <div className="mt-5 flex flex-col gap-2.5">

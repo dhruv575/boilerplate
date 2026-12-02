@@ -1,142 +1,98 @@
-import type { CSSProperties } from "react";
-import { useCallback, useRef, useState } from "react";
+/*
+ * /p/:id: the reading view. Title, subtitle, byline (author, follow, date, reading time),
+ * cover, the body (HTML rendered and sanitized on the server, styled by `.prose` in app.css),
+ * then like, share, and flat comments. Drafts and scheduled posts are visible to their author
+ * only, with a banner saying so.
+ */
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
-import type { PostDetail } from "../../shared/types";
-import { useUi } from "../components/actions";
+import { COMMENT_MAX, type Comment, type PostDetail } from "../../shared/types";
+import { setLike, useUi } from "../components/actions";
+import { FollowButton } from "../components/FollowButton";
 import { AuthorName, PrefetchLink } from "../components/posts";
-import { RateFlow, SheetEntityTitle, type Stage } from "../components/rate-flow";
 import { SAMPLE_DETAIL } from "../components/samples";
 import { Seo } from "../components/Seo";
-import { api, invalidate, useQuery } from "../lib/api";
-import { longDate, relativeDate } from "../lib/format";
+import { ApiError, api, invalidate, patchCache, useQuery } from "../lib/api";
+import { useSession } from "../lib/auth";
+import { clock, compact, longDate, relativeDate } from "../lib/format";
 import { shareLink } from "../lib/share";
 import { Cover } from "../ui/Cover";
-import { EmptyAction } from "../ui/feedback";
+import { EmptyAction, Spinner } from "../ui/feedback";
 import { Ticker } from "../ui/motion";
-import { Avatar, Button, buttonClass, cx, Icon, Sep, StarRow } from "../ui/primitives";
-import { Sheet, useIsMobile } from "../ui/Sheet";
+import { Avatar, Button, buttonClass, HeartIcon, Icon, Sep } from "../ui/primitives";
 import { MeasuredSkeleton } from "../ui/skeleton";
+import { TextArea } from "../ui/text-input";
 import { notify } from "../ui/Toaster";
 
-/** Save: opens the collections sheet (Layout owns it). */
-function SaveButton({ a, tabIndex }: { a: PostDetail; tabIndex?: number }) {
-  const { openSave } = useUi();
+function Byline({ a }: { a: PostDetail }) {
   return (
-    <Button size="action" className="min-w-0" tabIndex={tabIndex} onClick={() => openSave(a.id, a.title)}>
-      Save
+    <div className="mt-6 flex items-center gap-3">
+      <Avatar name={a.author.name} src={a.author.image} size={40} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2 text-14_5">
+          <AuthorName a={a.author} className="truncate font-medium hover:underline" />
+        </div>
+        <div className="mt-0.5 flex flex-wrap items-center text-13 text-muted">
+          <span>{a.publishedAt ? longDate(a.publishedAt) : "Not published"}</span>
+          <Sep />
+          <span>{a.readingMinutes} min read</span>
+        </div>
+      </div>
+      {!a.isOwner && a.author.handle && <FollowButton handle={a.author.handle} following={a.followingAuthor} />}
+    </div>
+  );
+}
+
+function StatusBanner({ a }: { a: PostDetail }) {
+  if (a.status === "published") return null;
+  return (
+    <p role="status" className="mb-6 rounded-md bg-surface px-4 py-3 text-14 text-muted-strong">
+      {a.status === "draft"
+        ? "This is a draft. Only you can see it."
+        : `Scheduled for ${longDate(a.publishedAt ?? 0)}, ${clock(a.publishedAt ?? 0)}. Only you can see it until then.`}
+    </p>
+  );
+}
+
+function LikeButton({ a }: { a: PostDetail }) {
+  const { requireSignIn } = useUi();
+  return (
+    <Button
+      size="md"
+      aria-pressed={a.liked}
+      disabled={a.status !== "published"}
+      onClick={async () => {
+        if (!requireSignIn("Sign up to like this")) return;
+        try {
+          await setLike(a.id, !a.liked);
+        } catch {
+          notify("Couldn't save your like", "Your change was undone.");
+        }
+      }}
+    >
+      <HeartIcon filled={a.liked} className="size-4.5" />
+      <span className="sr-only">{a.liked ? "Unlike" : "Like"}</span>
+      <span className="num">
+        <Ticker value={a.likeCount} />
+      </span>
     </Button>
   );
 }
-
-function Distribution({ a }: { a: PostDetail }) {
-  const total = a.ratingCount || 1;
-  return (
-    <div className="num mt-3.5 grid grid-cols-histogram items-center gap-x-2.5 gap-y-1.5 text-12 text-muted">
-      {[5, 4, 3, 2, 1].map((s) => {
-        const pct = Math.round((a.distribution[s - 1] / total) * 100);
-        return (
-          <div key={s} className="contents">
-            <span>{s}</span>
-            <i className="relative h-1.5 overflow-hidden rounded-r3 bg-surface">
-              <b
-                // oxlint-disable-next-line app/motion-rules -- histogram fill is a one-time data reveal, not UI feedback; reduced motion turns it off.
-                className="absolute inset-y-0 left-0 rounded-r3 bg-fg transition-width duration-400 ease-out motion-reduce:transition-none w-(--pct)"
-                style={{ "--pct": `${pct}%` } as CSSProperties}
-              />
-            </i>
-            <Ticker value={pct} className="after:content-percent" />
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Meta line: avatar author | date | ★ avg (n). Author truncates, date and rating never wrap. */
-function Byline({ a }: { a: PostDetail }) {
-  return (
-    <div className="flex min-w-0 items-center gap-1.5 text-13 text-muted">
-      <Avatar name={a.author.name} src={a.author.image} size={18} />
-      <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
-        <AuthorName a={a.author} className="min-w-0 truncate hover:text-fg" />
-        <span className="shrink-0">
-          <Sep className="ml-0" />
-          {longDate(a.createdAt)}
-        </span>
-        {a.ratingCount > 0 && (
-          <span className="num shrink-0" data-testid="avg">
-            <Sep className="ml-0" />
-            <span className="text-fg">
-              ★ <Ticker value={a.avg ?? 0} decimals={1} />
-            </span>{" "}
-            (<Ticker value={a.ratingCount} />)
-          </span>
-        )}
-      </span>
-    </div>
-  );
-}
-
-/**
- * Phones: small image, and beside it one text block (title, then the meta line) centered on
- * the image's height. Desktop: a short banner, then the title and the meta line.
- */
-function PostHead({ a }: { a: PostDetail }) {
-  // One LCP image per breakpoint: the hidden one stays lazy, so it is never fetched (R11).
-  const mobile = useIsMobile();
-  return (
-    <>
-      <Cover priority={!mobile} sizes="760px" src={a.image} seed={a.title} className="mb-6 aspect-3/1 w-full rounded-lg max-md:hidden" />
-      <div className="flex items-center gap-3.5" data-testid="post-head">
-        <Cover priority={mobile} sizes="76px" src={a.image} seed={a.title} className="size-76px shrink-0 rounded-r14 md:hidden" />
-        <div className="min-w-0 flex-1">
-          <h1 className="text-32 leading-115 font-semibold tracking-n040 text-balance max-md:line-clamp-3 max-md:text-20 max-md:leading-122 max-md:tracking-n030">
-            {a.title}
-          </h1>
-          <div className="mt-1.5 md:mt-3">
-            <Byline a={a} />
-          </div>
-        </div>
-      </div>
-    </>
-  );
-}
-
-/** Community average for the ratings panel: "3.0 | 1 rating" or "No ratings yet". */
-export function AvgInline({ a }: { a: { avg: number | null; ratingCount: number } }) {
-  if (!a.ratingCount) return <span className="shrink-0 text-13 text-muted">No ratings yet</span>;
-  return (
-    <span className="num inline-flex shrink-0 items-baseline gap-1.5 text-13 text-muted">
-      <b className="text-20 leading-none font-semibold tracking-n040 text-fg">
-        <Ticker value={a.avg ?? 0} decimals={1} />
-      </b>
-      <Sep className="mx-0.5" />
-      <Ticker value={a.ratingCount} /> {a.ratingCount === 1 ? "rating" : "ratings"}
-    </span>
-  );
-}
-
-/** Rate | Save share the width; Share is a square icon. Never wraps at 390px. */
-const ROW = "mt-5 grid grid-cols-action-row gap-2";
 
 function PostSkeleton() {
   const a = SAMPLE_DETAIL;
   return (
     <MeasuredSkeleton label="Loading post">
-      <div className="shell grid grid-cols-1 gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 md:grid-cols-aside-340">
-        <article className="min-w-0">
-          <PostHead a={a} />
-          <div className={ROW}>
-            <span className={buttonClass("primary", "action", "min-w-0")}>Rate</span>
-            <span className={buttonClass("secondary", "action", "min-w-0")}>Save</span>
-            <span className={buttonClass("secondary", "icon")} />
-          </div>
-        </article>
-        <aside className="max-md:hidden">
-          <div className="h-300px rounded-lg border border-line" />
-        </aside>
-      </div>
+      <article className="shell max-w-shell-720 pt-10 max-md:pt-safe-16">
+        <h1 data-testid="post-head" className="text-40 leading-110 font-semibold tracking-n040 text-balance max-md:text-30">
+          {a.title}
+        </h1>
+        <p className="mt-3 text-20 leading-140 text-muted-strong max-md:text-18">{a.subtitle}</p>
+        <Byline a={a} />
+        {/* oxlint-disable-next-line react/no-danger -- inert sample markup, no user content */}
+        <div className="prose mt-8" dangerouslySetInnerHTML={{ __html: a.html }} />
+      </article>
     </MeasuredSkeleton>
   );
 }
@@ -144,20 +100,7 @@ function PostSkeleton() {
 export function Post() {
   const { id } = useParams();
   const { data: a, loading, error } = useQuery<PostDetail>(`/posts/${id}`);
-  const { requireSignIn } = useUi();
   const navigate = useNavigate();
-  const mobile = useIsMobile();
-  const [sheet, setSheet] = useState(false);
-  const [stage, setStage] = useState<Stage>("stars");
-  const [blockVisible, setBlockVisible] = useState(true);
-  const io = useRef<IntersectionObserver | null>(null);
-  // Callback ref: observe the action row (external system); the sticky bar shows once it scrolls away.
-  const blockRef = useCallback((el: HTMLElement | null) => {
-    io.current?.disconnect();
-    if (!el) return;
-    io.current = new IntersectionObserver(([e]) => setBlockVisible(e.isIntersecting));
-    io.current.observe(el);
-  }, []);
 
   if (loading) return <PostSkeleton />;
   if (error || !a)
@@ -166,131 +109,83 @@ export function Post() {
         <Seo title="Post not found" index={false} />
         <EmptyAction
           title="Post not found"
+          body="It may have been unpublished or deleted."
           action={
             <Link to="/" className={buttonClass("primary", "md")}>
-              Back to Discover
+              Back to home
             </Link>
           }
         />
       </div>
     );
 
-  function openRate() {
-    if (!requireSignIn("Sign up to rate this")) return;
-    setStage("stars");
-    setSheet(true);
-  }
-  const tab = (sticky?: boolean) => (sticky && blockVisible ? -1 : undefined);
-  const rateButton = (sticky?: boolean) => (
-    <Button
-      variant="primary"
-      size="action"
-      className="min-w-0"
-      aria-label={a.myStars ? `Your rating: ${a.myStars} stars. Change` : "Rate"}
-      tabIndex={tab(sticky)}
-      onClick={openRate}
-    >
-      {a.myStars ? `★ ${a.myStars}` : "Rate"}
-    </Button>
-  );
-
   return (
-    <div className="shell grid grid-cols-1 gap-12 pt-9 max-md:gap-0 max-md:pt-safe-12 max-md:pb-72px md:grid-cols-aside-340">
+    <div className="pb-12">
       <Seo
         title={`${a.title} | ${a.author.name}`}
-        description={a.excerpt || `${a.title}, by ${a.author.name}.`}
+        description={a.subtitle || a.excerpt || `${a.title}, by ${a.author.name}.`}
         path={`/p/${a.id}`}
-        index={a.body.length >= 80 || a.ratingCount > 0}
+        index={a.status === "published"}
       />
-      <article className="min-w-0">
-        <PostHead a={a} />
-        <div ref={blockRef} className={ROW}>
-          {rateButton()}
-          <SaveButton a={a} />
-          <Button variant="secondary" size="icon" aria-label="Share" onClick={() => shareLink(a.title, `/p/${a.id}`)}>
+      <article className="shell max-w-shell-720 pt-10 max-md:pt-safe-16">
+        <StatusBanner a={a} />
+        <h1 data-testid="post-head" className="text-40 leading-110 font-semibold tracking-n040 text-balance max-md:text-30">
+          {a.title}
+        </h1>
+        {a.subtitle && <p className="mt-3 text-20 leading-140 text-muted-strong max-md:text-18">{a.subtitle}</p>}
+        <Byline a={a} />
+        {a.cover && <Cover priority sizes="(max-width: 767px) 100vw, 720px" src={a.cover} seed={a.title} className="mt-8 aspect-2/1 w-full rounded-lg" />}
+        {/* Sanitized on the server: src/shared/markdown.ts escapes all text and emits only known tags. */}
+        {/* oxlint-disable-next-line react/no-danger -- server-rendered, sanitized Markdown (PostDetail.html) */}
+        <div className="prose mt-8" data-testid="post-body" dangerouslySetInnerHTML={{ __html: a.html }} />
+
+        <div data-testid="post-actions" className="mt-10 flex items-center gap-2 border-y border-line py-3">
+          <LikeButton a={a} />
+          <a href="#comments" className={buttonClass("ghost", "md")}>
+            <Icon name="comment" className="size-4.5" />
+            <span className="num">{compact(a.commentCount)}</span>
+            <span className="sr-only">comments</span>
+          </a>
+          <Button variant="ghost" size="md" className="ml-auto" aria-label="Share" onClick={() => shareLink(a.title, `/p/${a.id}`)}>
             <Icon name="share" className="size-4" />
           </Button>
         </div>
 
-        {a.body && <p className="mt-6 max-w-620px text-16 leading-170 whitespace-pre-line text-muted-strong">{a.body}</p>}
+        {a.isOwner && <OwnerTools a={a} onDeleted={() => navigate("/me", { replace: true })} />}
 
-        {a.isOwner && <OwnerTools id={a.id} onDeleted={() => navigate(a.author.handle ? `/u/${a.author.handle}` : "/", { replace: true })} />}
-
-        <h2 className="mt-10 mb-1 text-18 font-medium tracking-n020">Notes</h2>
-        {a.notes.length ? (
-          a.notes.map((n) => (
-            <div key={`${n.user.handle ?? n.user.name}-${n.createdAt}`} className="border-b border-line py-3.5 text-14 leading-150 last:border-b-0">
-              <div className="mb-1.5 flex items-center gap-2 text-13">
-                <Avatar name={n.user.name} src={n.user.image} size={22} />
-                {n.user.handle ? (
-                  <Link to={`/u/${n.user.handle}`} className="font-medium hover:underline">
-                    {n.user.name}
-                  </Link>
-                ) : (
-                  <b className="font-medium">{n.user.name}</b>
-                )}
-                <StarRow value={n.stars} />
-                <span className="text-muted">
-                  <Sep className="ml-0" />
-                  {relativeDate(n.createdAt)}
-                </span>
-              </div>
-              {n.note}
-            </div>
-          ))
-        ) : (
-          <p className="py-3.5 text-14 text-muted">No notes yet. Rate it and leave the first one.</p>
-        )}
+        <Comments a={a} />
       </article>
-
-      {!mobile && (
-        <aside className="self-start md:sticky md:top-84px">
-          <div className="rounded-lg border border-line p-5">
-            <h2 className="mb-1 flex items-baseline justify-between text-16 font-medium tracking-n020">
-              Ratings <AvgInline a={a} />
-            </h2>
-            {a.ratingCount > 0 ? <Distribution a={a} /> : <p className="mt-2 text-14 text-muted">Be the first to rate it.</p>}
-          </div>
-        </aside>
-      )}
-
-      {mobile && (
-        <div
-          className={cx(
-            "fixed inset-x-0 bottom-above-tabbar z-30 border-t border-line bg-bg px-gutter py-2 transition-toast duration-200 ease-snap motion-reduce:transition-none",
-            blockVisible ? "pointer-events-none translate-y-2 opacity-0" : "opacity-100",
-          )}
-          aria-hidden={blockVisible}
-        >
-          <div className="grid grid-cols-2 gap-2">
-            {rateButton(true)}
-            <SaveButton a={a} tabIndex={tab(true)} />
-          </div>
-        </div>
-      )}
-
-      <Sheet
-        card
-        open={sheet}
-        onOpenChange={(o) => !o && setSheet(false)}
-        label={`${stage === "note" ? "Note for" : "Rate"} ${a.title}`}
-        title={<SheetEntityTitle prefix={stage === "note" ? "Note for" : "Rate"} a={a} />}
-      >
-        {sheet && <RateFlow key={a.id} a={a} onStage={setStage} onClose={() => setSheet(false)} />}
-      </Sheet>
     </div>
   );
 }
 
-/** Author-only: Edit and a two-step Delete. */
-function OwnerTools({ id, onDeleted }: { id: number; onDeleted: () => void }) {
+/** Author-only: Edit, Unpublish and a two-step Delete. */
+function OwnerTools({ a, onDeleted }: { a: PostDetail; onDeleted: () => void }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
-    <div className="mt-6 flex gap-2">
-      <PrefetchLink to={`/p/${id}/edit`} data={`/posts/${id}`} className={buttonClass("secondary", "md")}>
+    <div className="mt-4 flex flex-wrap gap-2">
+      <PrefetchLink to={`/p/${a.id}/edit`} data={`/posts/${a.id}`} className={buttonClass("secondary", "md")}>
         Edit
       </PrefetchLink>
+      {a.status !== "draft" && (
+        <Button
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await api(`/posts/${a.id}/unpublish`, { method: "POST" });
+              invalidate("/");
+            } catch {
+              notify("Couldn't unpublish the post");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Unpublish
+        </Button>
+      )}
       <Button
         variant={confirm ? "danger" : "secondary"}
         disabled={busy}
@@ -298,7 +193,7 @@ function OwnerTools({ id, onDeleted }: { id: number; onDeleted: () => void }) {
           if (!confirm) return setConfirm(true);
           setBusy(true);
           try {
-            await api(`/posts/${id}`, { method: "DELETE" });
+            await api(`/posts/${a.id}`, { method: "DELETE" });
             invalidate("/");
             onDeleted();
           } catch {
@@ -310,5 +205,122 @@ function OwnerTools({ id, onDeleted }: { id: number; onDeleted: () => void }) {
         {confirm ? "Delete for good" : "Delete"}
       </Button>
     </div>
+  );
+}
+
+function CommentRow({ c, postId }: { c: Comment; postId: number }) {
+  const key = `/posts/${postId}`;
+  async function remove() {
+    const rollback = patchCache((k, d) =>
+      k === key
+        ? { ...(d as PostDetail), comments: (d as PostDetail).comments.filter((x) => x.id !== c.id), commentCount: (d as PostDetail).commentCount - 1 }
+        : d,
+    );
+    try {
+      await api(`/posts/${postId}/comments/${c.id}`, { method: "DELETE" });
+      invalidate("/feed", { refetch: false });
+    } catch {
+      rollback();
+      notify("Couldn't delete the comment", "Your change was undone.");
+    }
+  }
+  return (
+    <li className="border-b border-line py-4 last:border-b-0">
+      <div className="mb-1.5 flex items-center gap-2 text-13">
+        <Avatar name={c.user.name} src={c.user.image} size={24} />
+        <AuthorName a={c.user} className="font-medium hover:underline" />
+        <span className="text-muted">
+          <Sep className="ml-0" />
+          {relativeDate(c.createdAt)}
+        </span>
+        {c.canDelete && (
+          <Button variant="quiet-danger" size="inline" className="ml-auto" onClick={() => void remove()}>
+            Delete
+          </Button>
+        )}
+      </div>
+      <p className="text-15 leading-160 whitespace-pre-line">{c.body}</p>
+    </li>
+  );
+}
+
+function Comments({ a }: { a: PostDetail }) {
+  const { user } = useSession();
+  const { requireSignIn } = useUi();
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const key = `/posts/${a.id}`;
+
+  async function submit() {
+    const body = text.trim();
+    if (!body || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const c = await api<Comment>(`${key}/comments`, { method: "POST", json: { body } });
+      patchCache((k, d) =>
+        k === key ? { ...(d as PostDetail), comments: [...(d as PostDetail).comments, c], commentCount: (d as PostDetail).commentCount + 1 } : d,
+      );
+      setText("");
+      invalidate("/feed", { refetch: false });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't post your comment. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section id="comments" aria-labelledby="comments-title" className="mt-10 scroll-mt-24">
+      <h2 id="comments-title" className="text-20 font-semibold tracking-n030">
+        Comments{a.commentCount > 0 && <span className="num ml-2 text-muted">{a.commentCount}</span>}
+      </h2>
+      {a.status === "published" &&
+        (user ? (
+          <form
+            className="mt-4 flex flex-col gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+          >
+            <TextArea
+              aria-label="Write a comment"
+              rows={3}
+              value={text}
+              maxLength={COMMENT_MAX}
+              placeholder="Add a comment"
+              onChange={(e) => setText(e.currentTarget.value)}
+            />
+            {error && (
+              <p role="alert" className="text-13 text-danger">
+                {error}
+              </p>
+            )}
+            <div className="flex justify-end">
+              <Button type="submit" variant="primary" disabled={!text.trim() || busy} aria-busy={busy}>
+                {busy && <Spinner />}
+                Comment
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="mt-3 flex items-center gap-3 text-14 text-muted">
+            <Button size="sm" onClick={() => requireSignIn("Sign up to comment")}>
+              Sign in to comment
+            </Button>
+          </div>
+        ))}
+      {a.comments.length ? (
+        <ul className="mt-4">
+          {a.comments.map((c) => (
+            <CommentRow key={c.id} c={c} postId={a.id} />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-14 text-muted">No comments yet.</p>
+      )}
+    </section>
   );
 }

@@ -44,7 +44,7 @@ test("a theme change propagates into the frames, and Save round-trips through to
   const original = readFileSync(TOKENS, "utf8");
   try {
     await openBoard(page, "?section=post&device=phone");
-    const frame = "post-unrated:phone";
+    const frame = "post-in:phone";
     expect(await frameVar(page, frame, "--accent")).toBe("#2563eb");
 
     // Edit one color: the frame picks it up without a reload.

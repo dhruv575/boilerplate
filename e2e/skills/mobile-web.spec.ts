@@ -85,43 +85,6 @@ test("M14 re-tapping the active tab scrolls to the top", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
 });
 
-test("M15 the sticky Rate bar clears the tab bar and the home indicator", async ({ page, request }) => {
-  const r = await routes(request);
-  await page.goto(`/p/${r.post}`);
-  await settle(page);
-  await page.mouse.wheel(0, 1600);
-  await page.waitForTimeout(400);
-  const boxes = await page.evaluate(() => {
-    const navEl = [...document.querySelectorAll<HTMLElement>('nav[aria-label="Primary"]')].find(
-      (n) => getComputedStyle(n).position === "fixed" && n.getBoundingClientRect().height > 0,
-    )!;
-    const nav = navEl.getBoundingClientRect();
-    const bars = [...document.querySelectorAll<HTMLElement>("div")].filter(
-      (el) => getComputedStyle(el).position === "fixed" && getComputedStyle(el).opacity !== "0" && el.querySelector("button") && !el.closest("[role=dialog]"),
-    );
-    return { navTop: nav.top, bars: bars.map((b) => b.getBoundingClientRect().bottom) };
-  });
-  for (const bottom of boxes.bars) expect(bottom).toBeLessThanOrEqual(boxes.navTop + 1);
-});
-
-test("M17 horizontal shelves snap and their images are lazy with sizes", async ({ page }) => {
-  await page.goto("/");
-  await settle(page);
-  const rails = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("main *")]
-      .filter((el) => getComputedStyle(el).overflowX === "auto" && el.scrollWidth > el.clientWidth + 10)
-      .map((el) => ({
-        snap: getComputedStyle(el).scrollSnapType,
-        imgs: [...el.querySelectorAll("img")].map((i) => ({ loading: i.loading, sizes: i.getAttribute("sizes") })),
-      })),
-  );
-  expect(rails.length).toBeGreaterThan(0);
-  for (const r of rails) {
-    expect(r.snap).toMatch(/x mandatory/);
-    for (const i of r.imgs.slice(2)) expect(i.loading).toBe("lazy");
-  }
-});
-
 test("M21 toasts: invisible effects only, centered, at most 360px, auto-dismiss", async ({ page, context, request }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const r = await routes(request);
@@ -152,30 +115,20 @@ test("M22 / U26 sheets slide up from the bottom edge (not spawn in place)", asyn
     };
     requestAnimationFrame(tick);
   });
-  await page.getByRole("button", { name: "Rate", exact: true }).first().click();
+  await page.getByRole("button", { name: /^Like/ }).first().click(); // signed out: the sign-up sheet
   await page.waitForTimeout(800);
   const ys = await page.evaluate(() => (window as unknown as { ys: number[] }).ys);
   expect(ys.length).toBeGreaterThan(3);
   expect(ys[0]!, "first frame should start lower than the resting position").toBeGreaterThan(ys.at(-1)! + 20);
 });
 
-test("U28 / M9 the rate sheet's Save stays inside the viewport", async ({ page, request }) => {
+test("U28 / M9 the sign-up sheet's submit stays inside the viewport", async ({ page, request }) => {
   const r = await routes(request);
-  await page.goto("/");
-  await signInDemo(page);
   await page.goto(`/p/${r.post}`);
   await settle(page);
-  await page
-    .getByRole("button", { name: /^(Rate$|Your rating)/ })
-    .first()
-    .click();
+  await page.getByRole("button", { name: /^Like/ }).first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeInViewport();
   await page.waitForTimeout(500);
-  const stars = dialog.getByRole("radio");
-  if (!(await dialog.getByRole("button", { name: "Save" }).isVisible())) {
-    const b = (await stars.nth(3).boundingBox())!;
-    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-  }
-  await expect(dialog.getByRole("button", { name: "Save" })).toBeInViewport({ ratio: 1 });
+  await expect(dialog.locator("button[type=submit]").first()).toBeInViewport({ ratio: 1 });
 });

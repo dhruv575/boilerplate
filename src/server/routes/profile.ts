@@ -34,6 +34,8 @@ const RESERVED = new Set([
   "login",
   "signup",
   "about",
+  "rss",
+  "drafts",
 ]);
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
 const AVATAR_TYPES = ["image/webp", "image/jpeg", "image/png"];

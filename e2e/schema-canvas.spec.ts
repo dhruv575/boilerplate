@@ -19,17 +19,17 @@ test("schema canvas renders every table and one edge per foreign key", async ({ 
 
 test("inspect panel shows indexes, triggers, sample rows and server queries with plans", async ({ page }) => {
   await page.goto("/schema");
-  await page.getByRole("button", { name: "rating table" }).click();
+  await page.getByRole("button", { name: "comment table" }).click();
   const panel = page.getByRole("complementary", { name: "Inspect" });
-  await expect(panel.getByRole("heading", { name: "rating", exact: true })).toBeVisible();
-  await expect(panel).toContainText("rating_counter_ai");
-  await expect(panel).toContainText("rating_post_idx");
+  await expect(panel.getByRole("heading", { name: "comment", exact: true })).toBeVisible();
+  await expect(panel).toContainText("comment_counter_ai");
+  await expect(panel).toContainText("comment_post_idx");
   await expect(panel.locator("table")).toBeVisible();
   await expect(panel.locator("[data-query]").first()).toContainText(/src\/server\/.+\.ts:\d+/);
   await expect(panel.getByLabel("Query plan").first()).toBeVisible();
   // Column view: queries and indexes using the column.
-  await panel.getByRole("button", { name: /^stars/ }).click();
-  await expect(panel.getByRole("heading", { name: "rating.stars" })).toBeVisible();
+  await panel.getByRole("button", { name: /^body/ }).click();
+  await expect(panel.getByRole("heading", { name: "comment.body" })).toBeVisible();
 });
 
 test("migration timeline steps back to an earlier schema", async ({ page }) => {
@@ -37,5 +37,5 @@ test("migration timeline steps back to an earlier schema", async ({ page }) => {
   await page.getByRole("button", { name: "0001_auth" }).click();
   await expect(page.locator("[data-table]")).toHaveCount(4);
   await page.getByRole("button", { name: "Live database" }).click();
-  await expect(page.locator('[data-table="collection_item"]')).toBeVisible();
+  await expect(page.locator('[data-table="post_like"]')).toBeVisible();
 });

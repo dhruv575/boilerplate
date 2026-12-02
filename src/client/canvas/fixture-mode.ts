@@ -13,10 +13,7 @@ import { type FixtureName, resolveFixture } from "./fixtures";
 
 /** Sheet name -> the accessible names of its trigger, in order (each step waits for the previous). */
 export const SHEETS: Record<string, string[]> = {
-  rate: ["Rate"],
-  note: ["Rate", "4 stars: Really liked it"],
   signin: ["Sign in"],
-  save: ["Save"],
 };
 
 const errors: string[] = [];

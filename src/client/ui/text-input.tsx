@@ -29,9 +29,9 @@ export function TextArea({
   /**
    * `boxed`: bordered field (forms, bio). `bare`: Cosign's note composer, borderless large type
    * straight on the sheet surface, growing with its content (use in a card sheet with its own
-   * Cancel/Save footer).
+   * Cancel/Save footer). `editor`: the post editor's tall monospace Markdown field.
    */
-  variant?: "boxed" | "bare";
+  variant?: "boxed" | "bare" | "editor";
 }): ReactNode {
   const own = useRef<HTMLTextAreaElement | null>(null);
   // Auto-grow (bare): measure after each value change; field-sizing isn't in every Safari yet.
@@ -46,7 +46,13 @@ export function TextArea({
     if (typeof ref === "function") ref(el);
     else if (ref) (ref as { current: HTMLTextAreaElement | null }).current = el;
   };
-  return <textarea ref={setRef as Ref<HTMLTextAreaElement>} className={cx(variant === "bare" ? "note-bare" : "note-field", className)} {...rest} />;
+  return (
+    <textarea
+      ref={setRef as Ref<HTMLTextAreaElement>}
+      className={cx(variant === "bare" ? "note-bare" : variant === "editor" ? "note-field editor-field" : "note-field", className)}
+      {...rest}
+    />
+  );
 }
 
 /**

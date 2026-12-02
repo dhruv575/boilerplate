@@ -15,7 +15,7 @@ Crawlers get correct tags in the **first HTML response** without JS: each route'
 - **Indexability.** Missing → real 404 + noindex (the loader's status comes from `metaFor()`). Thin → `noindex, follow` via shared SQL fragments (`ARTICLE_INDEXABLE`, `PUB_INDEXABLE`, `USER_INDEXABLE`). Private pages (`/search`, `/me`, `/following`, `/account`) are noindex in meta, `X-Robots-Tag` and robots.txt. No mass-produced thin variants.
 - **Sitemaps.** `/sitemap.xml` indexes paged files of ≤5,000 indexable URLs with real `lastmod`; never drop URLs silently; errors are 503 `Retry-After`, never an empty 200.
 - **robots.txt and AI crawlers.** Allow public pages, disallow `/api/` (except `/api/img/`) and private routes, absolute `Sitemap:`. AI crawler policy lives in `BLOCKED_BOTS` (default allow). `/llms.txt` describes the site.
-- **Structured data** matches the page (Article, CollectionPage/ItemList, ProfilePage/Person, BreadcrumbList, WebSite/Organization); ratings only when shown.
+- **Structured data** matches the page (BlogPosting/Article, ProfilePage/Person, BreadcrumbList, WebSite/Organization); counts only when shown. Feeds: RSS 2.0 sitewide and per author, advertised with `<link rel="alternate" type="application/rss+xml">`.
 - **Social cards.** 1200×630 JPEG default (`public/og.jpg`) with size and alt; article covers with `summary_large_image`; never SVG or favicon.
 - **Privacy.** Server HTML is anonymous and publicly cacheable; no email or private data in any SEO surface.
 - **Internal links.** Real `<a href>` in server bodies; no crawl traps.
@@ -36,7 +36,7 @@ Crawlers get correct tags in the **first HTML response** without JS: each route'
 - [ ] S12 Sitemap errors return 503 Retry-After, never an empty 200
 - [ ] S13 robots.txt allows public pages, blocks /api (except images) and private routes, applies the stated AI-crawler policy (default allow), and has an absolute Sitemap
 - [ ] S14 llms.txt present
-- [ ] S15 JSON-LD types match pages (Article, CollectionPage/ItemList, ProfilePage/Person, BreadcrumbList, WebSite/Organization); ratings only when shown
+- [ ] S15 JSON-LD types match pages (BlogPosting/Article, ProfilePage/Person, BreadcrumbList, WebSite/Organization); counts only when shown
 - [ ] S16 OG image: 1200×630 JPEG default; article cover otherwise; alt text; `summary_large_image`
 - [ ] S17 Server HTML is anonymous and publicly cacheable; no private data in any SEO surface
 - [ ] S18 Internal links in server bodies; no crawl traps

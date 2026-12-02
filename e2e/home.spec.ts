@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { isMobile } from "./helpers";
 
-test("signed-out home: lead post inside the content gutters, no sign-up block under it", async ({ page }) => {
+test("signed-out home: lead post inside the content gutters; RSS is linked", async ({ page }) => {
   await page.goto("/");
   const lead = page.locator("article").first();
   await expect(lead).toBeVisible();
@@ -17,5 +17,6 @@ test("signed-out home: lead post inside the content gutters, no sign-up block un
     await page.getByRole("button", { name: "Sign in" }).first().click();
     await expect(page.getByRole("dialog")).toBeVisible();
   }
+  await expect(page.locator('link[rel=alternate][type="application/rss+xml"]')).toHaveAttribute("href", /\/rss\.xml$/);
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

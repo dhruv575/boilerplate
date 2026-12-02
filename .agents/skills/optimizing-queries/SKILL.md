@@ -16,7 +16,7 @@ D1 bills **rows read** (Free: 5M/day): every row SQLite touches, not rows return
 - **Q7 Only needed columns**; one shared card shape (`ARTICLE_SELECT`); no `SELECT *`.
 - **Q8 Denormalize hot counts with triggers** plus a drift test (`test/counters.test.ts`).
 - **Q9 No whole-table `COUNT(*)` on request paths**; use a `counter` row or a small indexed scope.
-- **Q10 Partial indexes for "has any" filters** (`… WHERE rating_count > 0`).
+- **Q10 Partial indexes for "has any" filters** (`… WHERE like_count > 0`).
 - **Q11/Q12 Keyset over OFFSET**, small pages on phones.
   - Do: `WHERE (published_at, id) < (?, ?) ORDER BY published_at DESC, id DESC LIMIT 20`. Don't: `LIMIT 20 OFFSET 400`.
 - **Q13 Independent reads in `Promise.all`**; cap fan-out at 8.

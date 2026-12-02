@@ -5,7 +5,6 @@ import { createAuth, enabledProviders } from "./auth";
 import { authSecret } from "./bootstrap";
 import { type AppEnv, HttpError } from "./env";
 import { authRateLimit } from "./rate-limit";
-import { collectionRoutes } from "./routes/collections";
 import { feedRoutes } from "./routes/feed";
 import { peopleRoutes } from "./routes/people";
 import { postRoutes } from "./routes/posts";
@@ -38,7 +37,6 @@ app.get("/session", (c) => c.json({ user: c.get("user"), providers: enabledProvi
 app.route("/", feedRoutes);
 app.route("/", peopleRoutes);
 app.route("/", profileRoutes);
-app.route("/", collectionRoutes);
 app.route("/posts", postRoutes);
 
 app.notFound((c) => c.json({ error: "Not found." }, 404));

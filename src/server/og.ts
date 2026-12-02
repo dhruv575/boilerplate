@@ -2,20 +2,20 @@
  * Per-page Open Graph cards: /og/p/:id.png (posts), /og/u/:handle.png (people), 1200x630.
  *
  * Rendered on first request (satori + resvg wasm, og-render.ts) and stored in R2 under a key
- * that includes a hash of the card's data, so a new rating/post/avatar makes a new card and
+ * that includes a hash of the card's data, so an edited post or a new avatar makes a new card and
  * old ones are simply never asked for again. If rendering fails (e.g. the Free plan's CPU
  * limit), the route redirects to the default /og.jpg.
  */
 import { Hono } from "hono";
 
-import { imageUrl } from "./db";
+import { coverUrl } from "./db";
 import type { AppEnv } from "./env";
 import { type El, postCard, userCard } from "./og-cards";
 import { profileCounts } from "./routes/people";
 
 export const og = new Hono<AppEnv>();
 /** Bump when a card layout changes: every card gets a new R2 key. */
-const LAYOUT = 4;
+const LAYOUT = 5;
 const CACHE = "public, max-age=86400, stale-while-revalidate=604800";
 
 function hash(s: string) {
@@ -37,7 +37,7 @@ async function dataUri(env: Env, ref: string | null | undefined): Promise<string
       buf = await res.arrayBuffer();
     } else {
       // Our own R2 objects: avatars/<uid>/<ver> or posts/<id>/<ver>.
-      const key = ref.replace(/^\/api\/avatars\//, "avatars/").replace(/^\/api\/posts\/(\d+)\/image\//, "posts/$1/");
+      const key = ref.replace(/^\/api\/avatars\//, "avatars/").replace(/^\/api\/posts\/(\d+)\/cover\//, "posts/$1/");
       const obj = await env.BUCKET.get(key);
       if (!obj) return null;
       type = obj.httpMetadata?.contentType ?? "";
@@ -67,19 +67,36 @@ async function plan(env: Env, kind: string, id: string): Promise<Plan> {
   if (kind === "p" && /^\d+$/.test(id)) {
     const p = await db
       .prepare(
-        `SELECT p.id, p.title, p.image_key, u.name AS author, u.image AS avatar,
-                CASE WHEN p.rating_count > 0 THEN p.rating_sum * 1.0 / p.rating_count END AS avg, p.rating_count AS n
-         FROM post p JOIN "user" u ON u.id = p.user_id WHERE p.id = ?`,
+        `SELECT p.id, p.title, p.subtitle, p.cover_key, p.reading_minutes, p.published_at, u.name AS author, u.image AS avatar
+         FROM post p JOIN "user" u ON u.id = p.user_id WHERE p.id = ? AND p.status = 'published'`,
       )
       .bind(Number(id))
-      .first<{ id: number; title: string; image_key: string | null; author: string; avatar: string | null; avg: number | null; n: number }>();
+      .first<{
+        id: number;
+        title: string;
+        subtitle: string;
+        cover_key: string | null;
+        reading_minutes: number;
+        published_at: number | null;
+        author: string;
+        avatar: string | null;
+      }>();
     if (!p) return null;
     return {
-      key: `og/v${LAYOUT}/p/${p.id}-${hash(JSON.stringify([site, p.title, p.image_key, p.author, p.avatar, p.n, p.avg?.toFixed(1)]))}.png`,
+      key: `og/v${LAYOUT}/p/${p.id}-${hash(JSON.stringify([site, p.title, p.subtitle, p.cover_key, p.author, p.avatar, p.reading_minutes, p.published_at]))}.png`,
       fallback: "/og.jpg",
       build: async () => {
-        const [image, avatar] = await Promise.all([dataUri(env, imageUrl(p.image_key)), dataUri(env, p.avatar)]);
-        return postCard({ site, title: p.title, author: p.author, avatar, image, avg: p.avg, count: p.n });
+        const [image, avatar] = await Promise.all([dataUri(env, coverUrl(p.cover_key)), dataUri(env, p.avatar)]);
+        return postCard({
+          site,
+          title: p.title,
+          subtitle: p.subtitle,
+          author: p.author,
+          avatar,
+          image,
+          readingMinutes: p.reading_minutes,
+          publishedAt: p.published_at,
+        });
       },
     };
   }
@@ -93,11 +110,11 @@ async function plan(env: Env, kind: string, id: string): Promise<Plan> {
     if (!u) return null;
     const c = await profileCounts(db, u.id);
     return {
-      key: `og/v${LAYOUT}/u/${u.handle}-${hash(JSON.stringify([site, u.name, u.image, c.posts, c.ratings, c.followers]))}.png`,
+      key: `og/v${LAYOUT}/u/${u.handle}-${hash(JSON.stringify([site, u.name, u.image, c.posts, c.followers, c.following]))}.png`,
       fallback: "/og.jpg",
       build: async () => {
         const avatar = await dataUri(env, u.image);
-        return userCard({ site, name: u.name, handle: u.handle, avatar, posts: c.posts, ratings: c.ratings, followers: c.followers });
+        return userCard({ site, name: u.name, handle: u.handle, avatar, posts: c.posts, followers: c.followers, following: c.following });
       },
     };
   }

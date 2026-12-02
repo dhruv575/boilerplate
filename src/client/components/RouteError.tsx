@@ -26,7 +26,7 @@ export function RouteError() {
         <div className="mt-6 grid gap-2.5">
           {notFound ? (
             <a href="/" className={buttonClass("primary", "md", "h-tap")}>
-              Go to Discover
+              Go to home
             </a>
           ) : (
             <button type="button" className={buttonClass("primary", "md", "h-tap")} onClick={() => location.reload()}>

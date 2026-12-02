@@ -30,7 +30,7 @@ Feedback on input within 100 ms, useful content fast, a page that settles withou
 - [ ] R6 Back/revisit renders from cache with no skeleton; scroll is restored
 - [ ] R7 Cached content stays visible during refetch
 - [ ] R8 Article and publication links prefetch data and chunk on hover, focus or touch (bounded, Save-Data aware)
-- [ ] R9 Rating, shelf and follow are optimistic with exact rollback and a toast on failure
+- [ ] R9 Like and follow are optimistic with exact rollback and a toast on failure
 - [ ] R10 Pending buttons keep their label and width and set `aria-busy`
 - [ ] R11 Media have reserved aspect ratios or sizes; non-LCP images are lazy; the LCP image is eager and high priority
 - [ ] R12 Fonts are self-hosted with swap; no layout shift from font load
@@ -41,7 +41,7 @@ Feedback on input within 100 ms, useful content fast, a page that settles withou
 - [ ] R17 Touch targets are ≥ 44 px on mobile
 - [ ] R18 Safe-area insets are respected at top and bottom
 - [ ] R19 Reduced motion is honored everywhere
-- [ ] R20 Lighthouse mobile CLS < 0.1 and TBT < 200 ms on Discover and Article
+- [ ] R20 Lighthouse mobile CLS < 0.1 and TBT < 200 ms on Home and a post
 - [ ] R21 Every action changes the UI in the same frame (optimistic), counts included, with exact rollback
 - [ ] R22 Switching tabs/filters fires no data request and never changes or blanks counts (e2e: `e2e/shelves.spec.ts`)
 - [ ] R23 Cached data renders immediately; revalidation is silent (no skeleton, no flicker) unless data changed

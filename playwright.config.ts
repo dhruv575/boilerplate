@@ -12,6 +12,8 @@ const localWindows = process.platform === "win32" && !process.env.CI;
 
 export default defineConfig({
   testDir: "e2e",
+  // Removes the accounts E2E signs up, before and after the run (e2e/global-setup.ts).
+  globalSetup: "./e2e/global-setup.ts",
   timeout: 45_000,
   expect: { timeout: 8_000 },
   fullyParallel: false,

@@ -4,19 +4,19 @@
  *   GET    /api/users/:handle/following  { people: PersonCard[] }
  *   PUT    /api/users/:handle/follow
  *   DELETE /api/users/:handle/follow
+ *   GET    /api/me/posts                 MyPosts: the viewer's drafts, scheduled and published posts
  */
 import { Hono } from "hono";
 
-import type { PersonCard, ProfileData, RatedCard } from "../../shared/types";
-import { collections, posts } from "../db";
+import type { MeProfile, MyPosts, PersonCard, ProfileData } from "../../shared/types";
+import { posts, PUBLISHED } from "../db";
 import { type AppEnv, HttpError, requireUser } from "../env";
 import { PERSON_SELECT, type PersonRow, toPerson } from "./feed";
 
 export const peopleRoutes = new Hono<AppEnv>();
 
 /** Rows per profile section. */
-const PROFILE_POSTS = 20;
-const PROFILE_RECENT = 6;
+const PROFILE_POSTS = 50;
 
 async function byHandle(db: D1Database, handle: string) {
   const u = await db
@@ -27,55 +27,34 @@ async function byHandle(db: D1Database, handle: string) {
   return u;
 }
 
-/** Someone's latest ratings as post cards with their stars and note (newest first). */
-async function ratedBy(db: D1Database, viewerId: string | undefined, userId: string, limit: number): Promise<RatedCard[]> {
-  const [cards, theirs] = await Promise.all([
-    posts(db, viewerId, `JOIN rating ur ON ur.post_id = p.id AND ur.user_id = ?2 ORDER BY ur.updated_at DESC LIMIT ?3`, userId, limit),
-    db
-      .prepare(`SELECT post_id, stars, note, updated_at FROM rating WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?`)
-      .bind(userId, limit)
-      .all<{ post_id: number; stars: number; note: string | null; updated_at: number }>(),
-  ]);
-  const by = new Map(theirs.results.map((r) => [r.post_id, r]));
-  return cards.flatMap((p) => {
-    const r = by.get(p.id);
-    return r ? [{ ...p, theirStars: r.stars, theirNote: r.note || null, ratedAt: r.updated_at }] : [];
-  });
-}
-
 export async function profileCounts(db: D1Database, userId: string) {
   const row = await db
     .prepare(
-      `SELECT (SELECT count(*) FROM post WHERE user_id = ?1) AS posts,
-              (SELECT count(*) FROM rating WHERE user_id = ?1) AS ratings,
+      `SELECT (SELECT count(*) FROM post WHERE user_id = ?1 AND status = 'published') AS posts,
               (SELECT count(*) FROM follow WHERE followee_id = ?1) AS followers,
               (SELECT count(*) FROM follow WHERE follower_id = ?1) AS following,
-              (SELECT count(*) FROM collection WHERE user_id = ?1) AS collections`,
+              (SELECT count(*) FROM post WHERE user_id = ?1 AND status != 'published') AS drafts`,
     )
     .bind(userId)
-    .first<ProfileData["counts"]>();
-  return row ?? { posts: 0, ratings: 0, followers: 0, following: 0, collections: 0 };
+    .first<MeProfile["counts"]>();
+  return row ?? { posts: 0, drafts: 0, followers: 0, following: 0 };
 }
 
 peopleRoutes.get("/users/:handle", async (c) => {
   const viewer = c.get("user");
   const db = c.env.DB;
   const u = await byHandle(db, c.req.param("handle"));
-  const [counts, list, cols, recent, follows] = await Promise.all([
+  const [counts, list, follows] = await Promise.all([
     profileCounts(db, u.id),
-    posts(db, viewer?.id, `WHERE p.user_id = ?2 ORDER BY p.created_at DESC LIMIT ?3`, u.id, PROFILE_POSTS),
-    collections(db, `WHERE c.user_id = ?1 ORDER BY c.updated_at DESC LIMIT 12`, u.id),
-    ratedBy(db, viewer?.id, u.id, PROFILE_RECENT),
+    posts(db, viewer?.id, `WHERE p.user_id = ?2 AND ${PUBLISHED} ORDER BY p.published_at DESC LIMIT ?3`, u.id, PROFILE_POSTS),
     viewer ? db.prepare(`SELECT 1 FROM follow WHERE follower_id = ? AND followee_id = ?`).bind(viewer.id, u.id).first() : null,
   ]);
   const data: ProfileData = {
     user: { name: u.name, handle: u.handle, image: u.image, bio: u.bio, joinedAt: new Date(u.createdAt).getTime() },
-    counts,
+    counts: { posts: counts.posts, followers: counts.followers, following: counts.following },
     isOwner: viewer?.id === u.id,
     following: !!follows,
     posts: list,
-    collections: cols,
-    recent,
   };
   return c.json(data);
 });
@@ -108,4 +87,15 @@ peopleRoutes.delete("/users/:handle/follow", async (c) => {
   const u = await byHandle(c.env.DB, c.req.param("handle"));
   await c.env.DB.prepare(`DELETE FROM follow WHERE follower_id = ? AND followee_id = ?`).bind(viewer.id, u.id).run();
   return c.json({ ok: true, following: false });
+});
+
+peopleRoutes.get("/me/posts", async (c) => {
+  const viewer = requireUser(c);
+  const all = await posts(c.env.DB, viewer.id, `WHERE p.user_id = ?1 ORDER BY coalesce(p.published_at, p.updated_at) DESC LIMIT 200`);
+  const mine: MyPosts = {
+    drafts: all.filter((p) => p.status === "draft").sort((a, b) => b.updatedAt - a.updatedAt),
+    scheduled: all.filter((p) => p.status === "scheduled").sort((a, b) => (a.publishedAt ?? 0) - (b.publishedAt ?? 0)),
+    published: all.filter((p) => p.status === "published"),
+  };
+  return c.json(mine);
 });
