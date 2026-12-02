@@ -4,6 +4,8 @@
 interface __BaseEnv_Env {
 	BUCKET: R2Bucket;
 	DB: D1Database;
+	SIGN_UP_LIMITER: RateLimit;
+	SIGN_IN_LIMITER: RateLimit;
 	ASSETS: Fetcher;
 	APP_NAME: "Stxcks";
 	IMAGE_TRANSFORMS: "0";
