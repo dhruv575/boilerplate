@@ -34,7 +34,7 @@ function Byline({ a }: { a: PostDetail }) {
           <AuthorName a={a.author} className="truncate font-medium hover:underline" />
         </div>
         <div className="mt-0.5 flex flex-wrap items-center text-13 text-muted">
-          <span>{a.publishedAt ? longDate(a.publishedAt) : "Not published"}</span>
+          <span suppressHydrationWarning>{a.publishedAt ? longDate(a.publishedAt) : "Not published"}</span>
           <Sep />
           <span>{a.readingMinutes} min read</span>
         </div>
@@ -47,7 +47,7 @@ function Byline({ a }: { a: PostDetail }) {
 function StatusBanner({ a }: { a: PostDetail }) {
   if (a.status === "published") return null;
   return (
-    <p role="status" className="mb-6 rounded-md bg-surface px-4 py-3 text-14 text-muted-strong">
+    <p role="status" suppressHydrationWarning className="mb-6 rounded-md bg-surface px-4 py-3 text-14 text-muted-strong">
       {a.status === "draft"
         ? "This is a draft. Only you can see it."
         : `Scheduled for ${longDate(a.publishedAt ?? 0)}, ${clock(a.publishedAt ?? 0)}. Only you can see it until then.`}
@@ -229,7 +229,7 @@ function CommentRow({ c, postId }: { c: Comment; postId: number }) {
       <div className="mb-1.5 flex items-center gap-2 text-13">
         <Avatar name={c.user.name} src={c.user.image} size={24} />
         <AuthorName a={c.user} className="font-medium hover:underline" />
-        <span className="text-muted">
+        <span className="text-muted" suppressHydrationWarning>
           <Sep className="ml-0" />
           {relativeDate(c.createdAt)}
         </span>

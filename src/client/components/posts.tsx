@@ -88,9 +88,12 @@ export function PostMeta({ p, className }: { p: PostCard; className?: string }) 
   return (
     <span className={cx("flex flex-wrap items-center gap-y-1 text-12_5 text-muted", className)}>
       {status ? (
-        <span className={p.status === "scheduled" ? "font-medium text-new" : "font-medium text-muted-strong"}>{status}</span>
+        // Dates depend on the visitor's clock and time zone; the server's may differ.
+        <span suppressHydrationWarning className={p.status === "scheduled" ? "font-medium text-new" : "font-medium text-muted-strong"}>
+          {status}
+        </span>
       ) : (
-        <span>{p.publishedAt ? relativeDate(p.publishedAt) : ""}</span>
+        <span suppressHydrationWarning>{p.publishedAt ? relativeDate(p.publishedAt) : ""}</span>
       )}
       <Sep />
       <span className="whitespace-nowrap">{p.readingMinutes} min read</span>
