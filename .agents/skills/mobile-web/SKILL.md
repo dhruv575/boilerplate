@@ -47,7 +47,7 @@ sticky hover, rubber-banding, safe areas or tap delay. Say which checks need har
 - **Static document height.** Nothing in normal flow may depend on the toolbar state: no `env(safe-area-inset-bottom)` in page padding (Chrome on iOS flips it between 0 and 34px as its bottom toolbar shows and hides at the end of the page), no `dvh` on content height (use `svh`), no content mounted/unmounted by IntersectionObserver or scroll position (sticky bars are `fixed` and toggle opacity/transform only), and every lazy element reserves its size. Bottom clearance for the tab bar is a constant. A height change at the bottom of the page reads as a ~200px jump on iOS. `e2e/layout-shift.spec.ts` scrolls Discover and an article to the end in Chromium and WebKit and fails on any layout shift > 0.01 or document-height change.
 - End pages just below the last section: one bottom clearance (the layout's), not page padding on top of it.
 - `theme-color` per scheme, and `applyTheme()` re-points it when the user forces light/dark.
-- Installable: `manifest.webmanifest`, `apple-touch-icon.png` (180, full-bleed), `apple-mobile-web-app-*` metas. New public files must be excluded from `run_worker_first`.
+- Installable: `manifest.webmanifest`, `apple-touch-icon.png` (180, full-bleed), `apple-mobile-web-app-*` metas. Files in `public/` are served before the Worker, with no config.
 
 ### 5. Motion (Emil)
 
@@ -115,5 +115,5 @@ Most checklist items are automated. `lint/coverage.json` (key `"mobile-web"`) na
 
 ## References
 
-- `src/client/components/Layout.tsx` (SearchBox, openSearch, TabBar), `src/client/ui/Sheet.tsx`, `src/client/components/avatar-editor.tsx`, `src/client/styles/app.css`, `index.html`
+- `src/client/components/Layout.tsx` (SearchBox, openSearch, TabBar), `src/client/ui/Sheet.tsx`, `src/client/components/avatar-editor.tsx`, `src/client/styles/app.css`, `src/client/root.tsx`
 - Audit: `docs/audit/mobile-web.md`

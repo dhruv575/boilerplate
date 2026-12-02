@@ -43,14 +43,14 @@ Repo skills live in `.agents/skills/<name>/SKILL.md` (Codex and Claude Code read
 
 ## Stack
 
-| Piece    | Choice                                                                                                   |
-| -------- | -------------------------------------------------------------------------------------------------------- |
-| Hosting  | One Cloudflare Worker serves the SPA (static assets) and the API under `/api/*`                          |
-| Frontend | React 19, Vite, React Router, Tailwind v4, TanStack Query, UI SDK primitives wrapped in `src/client/ui/` |
-| API      | Hono (`src/server/app.ts`)                                                                               |
-| Data     | D1 (SQLite, migrations in `migrations/`), R2 for files                                                   |
-| Auth     | Better Auth (email + password with no setup; optional GitHub)                                            |
-| Tooling  | Bun (installs, scripts, `bun test`), oxlint + oxfmt, Playwright                                          |
+| Piece    | Choice                                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------------------- |
+| Hosting  | One Cloudflare Worker: React Router SSR pages, the Hono API under `/api/*`, static assets                      |
+| Frontend | React 19, Vite, React Router (framework mode), Tailwind v4, TanStack Query, UI SDK wrapped in `src/client/ui/` |
+| API      | Hono (`src/server/app.ts`)                                                                                     |
+| Data     | D1 (SQLite, migrations in `migrations/`), R2 for files                                                         |
+| Auth     | Better Auth (email + password with no setup; optional GitHub)                                                  |
+| Tooling  | Bun (installs, scripts, `bun test`), oxlint + oxfmt, Playwright                                                |
 
 Bun runs the tooling; the app runs on Cloudflare workerd. Keep server code to Web/Workers APIs (no `Bun.*` in `src/`).
 
@@ -73,8 +73,8 @@ bun run deploy       # build, migrate remote D1, deploy (only when the user asks
 ## Where things live
 
 ```
-src/client/   React app: pages/, components/, ui/ (primitives), lib/, styles/tokens.css (design tokens)
-src/server/   Hono app: app.ts, auth.ts, routes/
+src/client/   React app: routes.ts + routes/ (route modules), root.tsx, pages/, components/, ui/, lib/, styles/tokens.css
+src/server/   Worker entry (index.ts), Hono app (app.ts, routes/), page loaders (pages.ts), SEO (seo.ts)
 src/shared/   API types shared by both sides (change these first)
 migrations/   D1 SQL, one new file per change; never edit an applied one
 test/ e2e/    bun test and Playwright specs (e2e/skills/, test/skills/ enforce skill rules)

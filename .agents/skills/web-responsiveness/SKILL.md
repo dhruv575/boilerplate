@@ -26,7 +26,7 @@ visually settled page. Inspect the full loading sequence, not just the final scr
 - **Back is instant.** `staleTime` 30 s and `gcTime` 10 min mean a revisited page renders from cache and revalidates in place. `ScrollRestoration` restores scroll.
 - **Keep content while refreshing.** Only show a skeleton when `data` is undefined, never over cached data.
 - **Prefetch on intent, bounded.** Article and publication links use `PrefetchLink` (hover, focus, touchstart). It warms one data key plus the route chunk, and skips when Save-Data is on. Don't prefetch whole lists on viewport.
-- **Route loaders warm data, never block.** The loaders in main.tsx call `prefetch()` and return `null`.
+- **Client loaders warm data, never block.** Each route's `clientLoader` (`clientPage()` in lib/page.ts) calls `prefetch()` and returns at once; only the first, server-rendered request waits for data.
 - **Real links for navigation.** Use `<Link>`, not `onClick={() => navigate()}`, so modified clicks and new tabs work.
 
 ### Mutations
@@ -60,7 +60,7 @@ The reader acts; the screen answers in the same frame. Never make them watch dat
 
 ### JavaScript cost
 
-- **Split by route.** Pages load through react-router `lazy` in main.tsx. Layout (chrome) stays eager.
+- **Split by route.** Each page is a route module (`src/client/routes.ts`); React Router splits and preloads them. Layout (chrome) is the shared layout route.
 - **Defer what's closed or below the fold.** Sheets (Dialog/Drawer and Better Auth) load on first open, warmed on hover. Toasts load at idle. `motion` lives only in the Article chunk.
 - **Lazy types at module scope.** Never call `React.lazy` inside a component.
 - **Watch the build.** The main chunk must stay below Vite's 500 kB warning. Record gzip sizes when a change adds a dependency.

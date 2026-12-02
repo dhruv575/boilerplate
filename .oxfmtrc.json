@@ -17,6 +17,8 @@
     "playwright-report-canvas/**",
     "test-results/**",
     "dist/**",
+    "build/**",
+    ".react-router/**",
     ".wrangler/**",
     "bun.lock"
   ]

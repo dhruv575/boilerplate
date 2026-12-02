@@ -1,14 +1,16 @@
 /*
- * Client-side head tags for SPA navigation (React 19 hoists these into <head>).
- * The Worker injects the same tags into the first HTML response (src/server/seo.ts);
- * main.tsx removes those `data-ssr` tags at boot so there's one owner. Keep the
- * title format, names and index rules in sync with the server.
+ * Head tags on client-side navigations (React 19 hoists these into <head>).
+ * The first HTML response gets its tags from the route's `meta` export (server SEO from D1,
+ * src/server/seo.ts); while that page is showing, this renders nothing so there is one owner.
+ * Keep the title format and index rules in sync with the server.
  */
-const SITE = "Starter";
-const TAGLINE = "Share what you make";
-const DEFAULT_DESCRIPTION = "Post what you make, rate what others share, and keep the best in collections.";
+import { useMatches } from "react-router";
+
+import { DEFAULT_DESCRIPTION, type PageData, SITE, TAGLINE } from "../../shared/page";
 
 export function Seo({ title, description, path, index = true }: { title: string; description?: string; path?: string; index?: boolean }) {
+  const leaf = useMatches().at(-1);
+  if ((leaf?.loaderData as PageData | undefined)?.seo) return null;
   const full = title === SITE ? `${SITE} | ${TAGLINE}` : `${title} | ${SITE}`;
   return (
     <>

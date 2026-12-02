@@ -10,8 +10,8 @@
   "My collections": 50,
   "Me profile": 60,
   "Session": 10,
-  "Post page HTML (SEO)": 50,
-  "Profile page HTML (SEO)": 50,
+  "Post page SSR (SEO + data)": 100,
+  "Profile page SSR (SEO + data)": 100,
   "Sitemap index": 150,
   "Sitemap posts": 100,
   "Sitemap users": 60

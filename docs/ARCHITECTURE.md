@@ -8,21 +8,25 @@ For a full app built from an earlier version of this template, see [Stxcks](http
 
 People sign up, write **posts** (title, body, optional image), **rate** posts 1 to 5 with an optional short note, keep posts in named **collections**, **follow** each other, and **search** everything. Discover shows trending posts (ranked by an hourly background job), the latest posts, posts from people you follow, recent notes and people to follow. Every post and profile has a share card.
 
-It is deliberately the smallest core that most social ideas map onto: rename `post` to your content type (recipe, trip, review, project), add its fields, and keep the rest. The whole app is **one Cloudflare Worker** that serves the React SPA as static assets and the Hono API under `/api/*`.
+It is deliberately the smallest core that most social ideas map onto: rename `post` to your content type (recipe, trip, review, project), add its fields, and keep the rest. The whole app is **one Cloudflare Worker**: React Router in framework mode server-renders every page (real HTML with data, title, canonical and share-card tags in the first response), the Hono API answers `/api/*`, and static assets are served before the Worker runs.
 
 ## Architecture
 
 ```
-browser ──> Worker (wrangler.jsonc)
-            ├─ assets (dist/client)                    ← src/client (React 19 + React Router + Tailwind v4 + UI SDK)
-            └─ run_worker_first: /api/*  → Hono app   ← src/server/app.ts
+browser ──> static assets (build/client: hashed JS/CSS, favicon, og.jpg)   served before the Worker
+        └─> Worker src/server/index.ts (wrangler.jsonc, built by @cloudflare/vite-plugin)
+            ├─ /assets/*  → plain 404 (a deleted chunk after a deploy, never a page)
+            ├─ /api/*     → Hono app   ← src/server/app.ts
                  ├─ /api/auth/*   Better Auth 1.7 (D1 passed directly)
                  ├─ /api/feed, /api/search
                  ├─ /api/posts (+ /:id, /:id/image, /:id/rating)
                  ├─ /api/collections (+ /:id, /:id/items/:postId), /api/me/collections
                  ├─ /api/users/:handle (+ /follow, /followers, /following)
                  └─ /api/me/profile, /api/me/avatar, /api/avatars/:uid/:ver, /api/handles/:handle
-  everything else → src/server/seo.ts: HTML shell + injected meta/JSON-LD, robots.txt, sitemaps, llms.txt, /og/* share cards
+            ├─ /robots.txt, /sitemap.xml, /sitemaps/*, /llms.txt, /og/*  → Hono (src/server/seo.ts, og.ts)
+            └─ every other path → React Router SSR (src/client/routes.ts; root.tsx is the document)
+                 each route module: loader → src/server/pages.ts (SEO from D1 + the page's API data, in-process)
+                                    meta → head tags; clientLoader → instant client navigation
             scheduled() hourly → src/server/cron.ts → recompute post.trending
 Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 ```
@@ -39,7 +43,9 @@ Bindings: DB (D1 + FTS5), BUCKET (R2), ASSETS
 | `src/client/lib/api.ts`        | `api()` fetch wrapper, `useQuery(key)` over TanStack Query (30 s stale, 10 min gc), `prefetch`, `invalidate(prefix)`, `patchCache` (returns rollback)   |
 | `src/client/ui/`               | Our primitives. Pages import from here, never from `@ui-sdk/*` directly                                                                                 |
 | `src/client/components/`       | App components: Layout (header, tab bar, sheets), post rows and tiles, follow button, rate flow, collections sheet                                      |
-| `src/client/pages/`            | One file per route; routes are registered in `src/client/main.tsx`                                                                                      |
+| `src/client/routes.ts`         | Route config. `routes/*.tsx` are the route modules (loader, clientLoader, meta, headers) that render `pages/*`; `root.tsx` is the HTML document         |
+| `src/client/pages/`            | Page components (one or more per file), rendered by route modules                                                                                       |
+| `src/server/pages.ts`          | The server half of every page loader: `metaFor()` SEO plus the page's API response, fetched in-process from Hono with the visitor's cookie              |
 | `src/client/styles/tokens.css` | Design tokens (light and dark). `app.css` maps them to Tailwind and UI SDK variables                                                                    |
 | `migrations/`                  | D1 SQL. `0001_auth.sql` is the Better Auth schema (+ `handle`, `bio`); `0002_app.sql` holds the app tables, FTS5, counters and triggers                 |
 | `seed/`                        | `demo-data.ts` (deterministic demo people, posts, ratings, follows, collections), `seed-demo.ts`, `setup.ts`, `og-default.ts` (Bun scripts)             |
@@ -56,6 +62,28 @@ See [schema.md](schema.md) (generated) for every column. In short:
 - `follow`: person follows person.
 - `collection` + `collection_item`: named public lists of posts; `item_count` kept by triggers.
 - `counter`: global totals (`posts`, `people`) so the feed never counts whole tables. `app_meta`: the generated auth secret and the last trending run.
+
+## Rendering and data (React Router framework mode)
+
+Every page is server-rendered on the Worker, then hydrated. One route module per page in `src/client/routes/`:
+
+```tsx
+const key = (p: Params) => `/posts/${p.id}`; // the page's API path = its TanStack Query key
+export const loader = pageLoader(key); // server: SEO + data (src/server/pages.ts)
+export const clientLoader = clientPage(key); // browser navigation: prefetch, never block
+export const meta = pageMeta; // PageMeta -> title, description, canonical, robots, OG, JSON-LD
+export const headers = pageHeaders; // status, x-robots-tag, cache-control from the loader
+export default function Route() {
+  useSeed(useLoaderData<PageData>()); // put the server data into the query cache
+  return <Post />; // the page reads it with useQuery, exactly as on client navigations
+}
+```
+
+- **First request** (and crawlers): the loader asks the Worker (`pageContext`, set in `src/server/index.ts`) for `metaFor(path)` and the page's API response (Hono called in-process with the visitor's cookie). The page renders with real data; `meta` emits the tags. Missing entities return 404 with `noindex`. Signed-in HTML is `private, no-store`; signed-out HTML is `public, max-age=0, must-revalidate`.
+- **Client navigation**: `clientLoader` starts the TanStack Query fetch and returns at once, so pages show their skeleton then data as before (hover prefetch still warms the cache). `<Seo>` owns the head tags then; it renders nothing while server meta is showing.
+- **TanStack Query stays the data layer**: `useQuery` reads, `api()` writes, `patchCache` updates optimistically with rollback, `invalidate()` refetches. The server render uses a fresh `QueryClient` per request (`root.tsx`); the browser keeps one module cache.
+- **SEO** lives in `src/server/seo.ts` (`metaFor`, indexability rules shared with the sitemaps) and `src/shared/page.ts` (`metaTags`). Share cards are Hono routes (`/og/*`).
+- Pages must render on the server: no `window`/`document`/`localStorage` during render (read them in effects or event handlers; `useSyncExternalStore` needs a server snapshot).
 
 ## Local data
 
@@ -129,9 +157,9 @@ Avatars and post images are uploaded as raw bodies (`PUT /api/me/avatar`, `PUT /
 
 ## Design canvas
 
-A dev-only board at **`/canvas`** (`bun run dev`): every screen and state rendered as real routes in phone (390x844) and desktop (1280x800) iframes, grouped in sections, plus the component sheet (`/canvas/components`). It is never in the production bundle: `main.tsx` imports `src/client/canvas/boot.tsx` behind `import.meta.env.DEV`, the Worker 404s `/canvas`, and `e2e/canvas-prod.spec.ts` checks the built assets.
+A dev-only board at **`/canvas`** (`bun run dev`): every screen and state rendered as real routes in phone (390x844) and desktop (1280x800) iframes, grouped in sections, plus the component sheet (`/canvas/components`). It is never in the production bundle: `/canvas*` and `/schema` are added to `src/client/routes.ts` only in development (client-only route modules under `routes/dev/`), `entry.client.tsx` imports `src/client/canvas/boot.tsx` behind `import.meta.env.DEV`, production 404s `/canvas`, and `e2e/canvas-prod.spec.ts` checks the built assets.
 
-- **Fixtures.** A frame loads its route with `?fixture=<name>`. Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=…` opens a sheet by clicking its real trigger. `scripts/canvas-plugin.ts` (Vite, serve only) serves the SPA shell for canvas and fixture URLs and the tokens endpoint.
+- **Fixtures.** A frame loads its route with `?fixture=<name>`. Fixture mode wraps `window.fetch` and answers `/api/*` from `src/client/canvas/fixtures.ts` (real response types, deterministic data), so no database is involved; `loading` never settles and `error` returns 500s. `&sheet=…` opens a sheet by clicking its real trigger. Page loaders skip server data for fixture URLs (dev only), so frames render from fixtures after hydration. `scripts/canvas-plugin.ts` (Vite, serve only) serves the tokens endpoint.
 - **Screens:** `src/client/canvas/scenarios.ts`. **Components:** `src/client/canvas/registry.tsx` (variants, sizes, forced hover/focus/active via `data-pseudo`, disabled/loading via props); `bun scripts/check-canvas.ts` fails when a `ui/` or `components/` export or an inventory row is missing (ui U31).
 - **Theme panel.** Colors (bg, ink, muted, surface, hairline, accent; light and dark), font, radius, density and type scale, four presets, light/dark/system, AA contrast warnings. Changes are broadcast to every frame (BroadcastChannel). **Save** validates and rewrites only `src/client/styles/tokens.css`; **Reset** reloads it; **Copy CSS** copies the override block.
 
@@ -171,7 +199,7 @@ Example: comments on posts.
 2. **Types**: add the response shapes to `src/shared/types.ts`.
 3. **API**: create `src/server/routes/comments.ts` with a `new Hono<AppEnv>()`, use `requireUser`, `HttpError` and bound SQL. Mount it in `src/server/app.ts`.
 4. **Tests**: add `test/comments.test.ts`. Use `seedDemo()`, `signUp()` and `call()` from `test/helpers.ts`. Cover the 401 when signed out, 403 for someone else's comment, 422 validation and the happy path. Then `bun run test`.
-5. **UI**: add the section to the post page with `useQuery`, a `MeasuredSkeleton` over the real rows with samples, an empty state, and an optimistic `patchCache` write. New routes are registered in `src/client/main.tsx` and linked from `components/Layout.tsx` if primary.
+5. **UI**: add the section to the post page with `useQuery`, a `MeasuredSkeleton` over the real rows with samples, an empty state, and an optimistic `patchCache` write. A new page gets a route module in `src/client/routes/` (copy `routes/post.tsx`: `pageLoader(key)`, `clientPage(key)`, `meta`, `headers`), a line in `routes.ts`, a `metaFor()` case in `src/server/seo.ts` (title, canonical, index rule, JSON-LD), and a link from `components/Layout.tsx` if primary.
 6. **Canvas and queries**: add fixtures and a scenario (`src/client/canvas/`), and the endpoint to `scripts/lib/probe.ts` with a budget in `lint/query-budgets.json`.
 7. **Verify**: `bun run verify`, then check it in `bun run dev` at desktop width and at 390px in dark mode.
 

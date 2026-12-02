@@ -1,9 +1,8 @@
 /**
  * Design canvas dev server plugin (`apply: "serve"`: never part of a build).
  *
- * - Serves the SPA shell for /canvas* and for any page loaded with `?fixture=` (canvas frames),
- *   by rewriting them to "/" before the Worker sees them: those routes don't exist on the
- *   server (production 404s /canvas) and fixture frames must not depend on the local database.
+ * - /canvas* are dev-only React Router routes (src/client/routes.ts); fixture frames (`?fixture=`)
+ *   skip server data in their loaders (src/server/pages.ts), so they never depend on the local DB.
  * - GET  /__canvas/tokens  the editable tokens parsed from src/client/styles/tokens.css
  * - POST /__canvas/tokens  validate a Tokens body and write it back to that file only
  *   (CANVAS_TOKENS_FILE overrides the path, for tests).
@@ -90,11 +89,6 @@ export function canvasPlugin(): Plugin {
           res.setHeader("content-type", "image/svg+xml");
           res.setHeader("cache-control", "no-store");
           return res.end("<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='600' height='400' fill='gray'/></svg>");
-        }
-        const html = req.method === "GET" && String(req.headers.accept).includes("text/html");
-        if (html && (url.pathname === "/canvas" || url.pathname.startsWith("/canvas/") || url.searchParams.has("fixture"))) {
-          req.url = "/";
-          (req as IncomingMessage & { originalUrl?: string }).originalUrl = "/";
         }
         next();
       });

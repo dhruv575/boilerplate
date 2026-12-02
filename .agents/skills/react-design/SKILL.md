@@ -1,14 +1,14 @@
 ---
 
 name: react-design
-description: React component and UI design rules for the Stxcks client (Vite SPA, React 19, react-router, TanStack Query, UI SDK, Tailwind tokens). Use when creating or editing anything under src/client: components, pages, hooks, styles, copy, or UI SDK usage; and when reviewing a client diff for state, effects, accessibility or visual consistency.
+description: React component and UI design rules for the client (React Router framework mode with SSR, React 19, TanStack Query, UI SDK, Tailwind tokens). Use when creating or editing anything under src/client: components, pages, hooks, styles, copy, or UI SDK usage; and when reviewing a client diff for state, effects, accessibility or visual consistency.
 ---
 
 # React design
 
 Scope: visual language and React practices. Component architecture, reuse (`bun run ui:find`), owner/visitor screens and the polish rules live in the `ui` skill (U1–U30); load it alongside this one.
 
-The client is a Vite SPA: no Server Components, Server Actions or `next/*`. Apply the
+Pages are server-rendered by React Router (framework mode), then hydrated: no Server Components, Server Actions or `next/*`, and no browser APIs during render. Apply the
 Vercel React rules that hold in the browser and skip the server-only ones.
 
 ## Components and composition

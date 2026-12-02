@@ -1,16 +1,16 @@
 /*
- * SEO for an SPA on Workers. Crawlers get real tags without running client JS:
+ * SEO data for the server-rendered pages, plus the non-page SEO routes.
  *
- * - HTML routes (/, /p/:id, /u/:handle, /l/:id, private pages) are served by
- *   the Worker first (wrangler.jsonc run_worker_first). We fetch index.html from ASSETS
- *   and HTMLRewriter injects title, description, canonical, robots, OG/Twitter, JSON-LD,
- *   and a small server-rendered body (h1, text, links) into #root that React replaces.
- * - /robots.txt, /sitemap.xml (index), /sitemaps/*.xml, /llms.txt.
+ * - metaFor(path) computes a page's title, description, canonical, robots, OG/Twitter card and
+ *   JSON-LD from D1. Every page route's loader returns it (src/server/pages.ts) and its `meta`
+ *   export renders it (src/shared/page.ts metaTags), so the first HTML has real tags and body.
+ * - Hono routes here: /robots.txt, /sitemap.xml (index), /sitemaps/*.xml, /llms.txt, /og/* cards.
  *
- * Rules live in .agents/skills/seo/SKILL.md. Every injected value is escaped here.
+ * Rules live in .agents/skills/seo/SKILL.md.
  */
 import { Hono } from "hono";
 
+import { DEFAULT_DESCRIPTION, type PageMeta, SITE, TAGLINE } from "../shared/page";
 import { opt } from "./bootstrap";
 import { excerpt, imageUrl } from "./db";
 import type { AppEnv } from "./env";
@@ -21,10 +21,6 @@ seo.route("/", og);
 
 /* ---------------- helpers ---------------- */
 
-// Rename in CUSTOMIZE.md phase 3 (keep src/client/components/Seo.tsx in sync).
-export const SITE = "Starter";
-export const TAGLINE = "Share what you make";
-export const DEFAULT_DESCRIPTION = "Post what you make, rate what others share, and keep the best in collections.";
 export const SITEMAP_PAGE = 5000; // well under the 50,000-URL / 50 MB protocol limits
 
 export const origin = (c: { env: Env; req: { url: string } }) => (opt(c.env, "PUBLIC_URL") || new URL(c.req.url).origin).replace(/\/$/, "");
@@ -35,7 +31,8 @@ export const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 const iso = (ms: number) => new Date(ms).toISOString();
 
-export interface PageMeta {
+/** A page's SEO before URLs are made absolute (see toPageMeta). */
+export interface RouteMeta {
   status: 200 | 404;
   title: string;
   description: string;
@@ -46,35 +43,25 @@ export interface PageMeta {
   imageAlt?: string;
   publishedAt?: number;
   jsonLd?: unknown[];
-  body?: string; // trusted HTML built with esc()
 }
 
-export function headTags(m: PageMeta, base: string): string {
+export function toPageMeta(m: RouteMeta, base: string): PageMeta {
   const abs = (u: string) => (u.startsWith("http") ? u : base + u);
-  const canonical = m.path != null ? abs(m.path) : null;
-  const image = abs(m.image || "/og.jpg");
-  const t: string[] = [
-    `<meta name="description" content="${esc(m.description)}" data-ssr>`,
-    `<meta name="robots" content="${m.index ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex, follow"}" data-ssr>`,
-  ];
-  if (canonical) t.push(`<link rel="canonical" href="${esc(canonical)}" data-ssr>`);
-  t.push(
-    `<meta property="og:site_name" content="${SITE}">`,
-    `<meta property="og:type" content="${m.type ?? "website"}">`,
-    `<meta property="og:title" content="${esc(m.title)}">`,
-    `<meta property="og:description" content="${esc(m.description)}">`,
-    `<meta property="og:image" content="${esc(image)}">`,
-    `<meta property="og:image:alt" content="${esc(m.imageAlt ?? m.title)}">`,
-    `<meta name="twitter:card" content="summary_large_image">`,
-  );
-  // The default card and every /og/ card are 1200x630.
-  if (!m.image || m.image.startsWith("/og/")) t.push(`<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`);
-  if (m.image?.startsWith("/og/")) t.push(`<meta property="og:image:type" content="image/png">`);
-  t.push(`<meta name="twitter:image" content="${esc(image)}">`, `<meta name="twitter:image:alt" content="${esc(m.imageAlt ?? m.title)}">`);
-  if (canonical) t.push(`<meta property="og:url" content="${esc(canonical)}">`);
-  if (m.publishedAt) t.push(`<meta property="article:published_time" content="${iso(m.publishedAt)}">`);
-  for (const d of m.jsonLd ?? []) t.push(`<script type="application/ld+json">${jsonLd(d)}</script>`);
-  return t.join("\n    ");
+  const image = m.image || "/og.jpg";
+  return {
+    status: m.status,
+    title: m.title,
+    description: m.description,
+    canonical: m.path != null ? abs(m.path) : null,
+    index: m.index,
+    type: m.type,
+    image: abs(image),
+    imageAlt: m.imageAlt,
+    // The default card and every /og/ card are 1200x630.
+    card: image.startsWith("/og/") ? "png" : image === "/og.jpg" ? "jpg" : undefined,
+    publishedAt: m.publishedAt,
+    jsonLd: m.jsonLd,
+  };
 }
 
 const crumbs = (base: string, items: [string, string][]) => ({
@@ -82,8 +69,6 @@ const crumbs = (base: string, items: [string, string][]) => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: base + path })),
 });
-
-const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
 
 /* ---------------- indexability rules (shared with sitemap) ---------------- */
 
@@ -100,7 +85,7 @@ export const COLLECTION_INDEXABLE = `c.item_count >= 3`;
 
 /* ---------------- per-route metadata ---------------- */
 
-const notFound = (what: string): PageMeta => ({
+const notFound = (what: string): RouteMeta => ({
   status: 404,
   title: `${what} not found | ${SITE}`,
   description: DEFAULT_DESCRIPTION,
@@ -108,11 +93,11 @@ const notFound = (what: string): PageMeta => ({
   index: false,
 });
 
-const privatePage = (title: string): PageMeta => ({ status: 200, title: `${title} | ${SITE}`, description: DEFAULT_DESCRIPTION, path: null, index: false });
+const privatePage = (title: string): RouteMeta => ({ status: 200, title: `${title} | ${SITE}`, description: DEFAULT_DESCRIPTION, path: null, index: false });
 
 const PRIVATE: Record<string, string> = { search: "Search", new: "New post", account: "Your account", me: "You" };
 
-export async function metaFor(path: string, db: D1Database, base: string): Promise<PageMeta> {
+export async function metaFor(path: string, db: D1Database, base: string): Promise<RouteMeta> {
   const seg = path
     .split("/")
     .filter(Boolean)
@@ -125,9 +110,6 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
     });
 
   if (seg.length === 0) {
-    const latest = await db
-      .prepare(`SELECT p.id, p.title FROM post p WHERE ${POST_INDEXABLE} ORDER BY p.created_at DESC LIMIT 10`)
-      .all<{ id: number; title: string }>();
     return {
       status: 200,
       title: `${SITE} | ${TAGLINE}`,
@@ -138,7 +120,6 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
         { "@context": "https://schema.org", "@type": "WebSite", name: SITE, url: `${base}/` },
         { "@context": "https://schema.org", "@type": "Organization", name: SITE, url: `${base}/`, logo: `${base}/favicon.svg` },
       ],
-      body: `<h1>${SITE}</h1><p>${esc(DEFAULT_DESCRIPTION)}</p><ul>${latest.results.map((r) => `<li>${link(`/p/${r.id}`, r.title)}</li>`).join("")}</ul>`,
     };
   }
 
@@ -204,7 +185,6 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
         },
         crumbs(base, [[SITE, "/"], ...(p.handle ? ([[p.author, `/u/${p.handle}`]] as [string, string][]) : []), [p.title, path]]),
       ],
-      body: `<article><p>${p.handle ? link(`/u/${p.handle}`, p.author) : esc(p.author)}</p><h1>${esc(p.title)}</h1><p>${esc(excerpt(p.body, 300))}</p></article>`,
     };
   }
 
@@ -241,7 +221,6 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
           },
         },
       ],
-      body: `<h1>${esc(col.name)}</h1><ul>${items.results.map((r) => `<li>${link(`/p/${r.id}`, r.title)}</li>`).join("")}</ul>`,
     };
   }
 
@@ -252,11 +231,6 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
       .first<{ id: string; name: string; handle: string; bio: string | null; ok: number }>();
     if (!u) return notFound("Person");
     const path = `/u/${u.handle}`;
-    // Internal links for crawlers: their latest posts.
-    const recent = await db
-      .prepare(`SELECT id, title FROM post WHERE user_id = ? ORDER BY created_at DESC LIMIT 10`)
-      .bind(u.id)
-      .all<{ id: number; title: string }>();
     // Only public profile fields (name, handle, bio). Never email.
     return {
       status: 200,
@@ -275,31 +249,10 @@ export async function metaFor(path: string, db: D1Database, base: string): Promi
           mainEntity: { "@type": "Person", name: u.name, alternateName: `@${u.handle}`, url: base + path },
         },
       ],
-      body: `<h1>${esc(u.name)}</h1><p>@${esc(u.handle)}</p><ul>${recent.results.map((r) => `<li>${link(`/p/${r.id}`, r.title)}</li>`).join("")}</ul>`,
     };
   }
 
   return notFound("Page");
-}
-
-/* ---------------- HTML injection ---------------- */
-
-export async function renderPage(meta: PageMeta, shell: Response, base: string): Promise<Response> {
-  const tags = headTags(meta, base);
-  const res = new HTMLRewriter()
-    .on("title", { element: (e) => void e.setInnerContent(meta.title) })
-    .on('meta[name="description"]', { element: (e) => void e.remove() })
-    .on("head", { element: (e) => void e.append(`${tags}\n  `, { html: true }) })
-    .on("#root", { element: (e) => void (meta.body && e.setInnerContent(`<div class="shell pt-9" data-ssr-body>${meta.body}</div>`, { html: true })) })
-    .transform(shell);
-  const headers = new Headers(res.headers);
-  headers.set("content-type", "text/html; charset=utf-8");
-  // Anonymous HTML only (no viewer data is injected), so a short shared cache is safe.
-  // The shell names hashed chunks that a deploy deletes: always revalidate it.
-  headers.set("cache-control", "public, max-age=0, must-revalidate");
-  if (!meta.index) headers.set("x-robots-tag", "noindex, follow");
-  headers.delete("content-length");
-  return new Response(res.body, { status: meta.status, headers });
 }
 
 /* ---------------- robots, llms.txt, sitemaps ---------------- */
@@ -443,19 +396,4 @@ seo.get("/sitemaps/:file{[a-z0-9-]+.xml}", async (c) => {
     console.error("sitemap", file, err);
     return unavailable();
   }
-});
-
-/** Every other HTML route: the SPA shell with injected metadata. */
-seo.get("*", async (c) => {
-  const url = new URL(c.req.url);
-  const base = origin(c);
-  const shell = await c.env.ASSETS.fetch(new Request(new URL("/", url), { headers: { accept: "text/html" } }));
-  let meta: PageMeta;
-  try {
-    meta = await metaFor(url.pathname, c.env.DB, base);
-  } catch (err) {
-    console.error("seo meta", err);
-    return shell; // degrade to the plain SPA, never a broken page
-  }
-  return renderPage(meta, shell, base);
 });

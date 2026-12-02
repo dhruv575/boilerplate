@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { isMobile, signUpFresh } from "../helpers";
+import { isMobile, signUpFresh, softNavigate } from "../helpers";
 import { routes, settle } from "./routes";
 
 const box = (b: { x: number; width: number } | null) => (b ? { x: Math.round(b.x), w: Math.round(b.width) } : null);
@@ -17,7 +17,10 @@ test("R3 / R4 the post skeleton has the loaded layout's geometry; one status; in
     await gate;
     await route.continue();
   });
-  await page.goto(`/p/${r.post}`);
+  // Client-side navigation: the first HTML is server-rendered with data, so skeletons only show on soft navigations.
+  await page.goto("/");
+  await settle(page);
+  await softNavigate(page, `/p/${r.post}`);
   const head = page.getByTestId("post-head").first();
   await expect(head).toBeAttached();
   const sk = { head: box(await head.boundingBox()), cover: box(await page.locator("main [data-cover]").first().boundingBox()) };
@@ -125,7 +128,7 @@ test("R13 the byline stays on one line at 390px", async ({ page, request }) => {
 });
 
 test("R16 the main chunk stays under Vite's 500 kB warning", () => {
-  const dir = "dist/client/assets";
+  const dir = "build/client/assets";
   const js = readdirSync(dir).filter((f) => f.endsWith(".js"));
   const big = js.map((f) => ({ f, kb: statSync(join(dir, f)).size / 1024 })).filter((x) => x.kb > 500);
   expect(big).toEqual([]);

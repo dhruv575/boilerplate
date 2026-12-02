@@ -1,4 +1,4 @@
-/** Design canvas (dev only): token file round-trip, save validation, contrast, and the production 404. */
+/** Design canvas (dev only): token file round-trip, save validation, contrast (the production 404 is in e2e/skills/seo.spec.ts). */
 import { describe, expect, it } from "bun:test";
 import { copyFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +8,6 @@ import { saveTokens } from "../scripts/canvas-plugin";
 import { contrast, contrastChecks } from "../src/client/canvas/contrast";
 import presets from "../src/client/canvas/presets.json";
 import { parseTokensCss, type Tokens, toCss, validateTokens, writeTokensCss } from "../src/client/canvas/tokens-model";
-import { call } from "./helpers";
 
 const TOKENS = "src/client/styles/tokens.css";
 const css = readFileSync(TOKENS, "utf8");
@@ -75,11 +74,5 @@ describe("design canvas tokens", () => {
       expect(new Set(checks.map((c) => c.scheme))).toEqual(new Set(["light", "dark"]));
       for (const c of checks) expect(c.ratio, `${id} ${c.scheme}: ${c.label}`).toBeGreaterThanOrEqual(4.5);
     }
-  });
-});
-
-describe("design canvas in production", () => {
-  it("the Worker 404s /canvas (the route only exists in the dev bundle)", async () => {
-    for (const path of ["/canvas", "/canvas/components"]) expect((await call(path)).status).toBe(404);
   });
 });

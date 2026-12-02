@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 
 /** The schema canvas is dev-only: the production build ships none of it and the Worker 404s /schema. */
 test("production build has no schema canvas code and /schema is a 404", async ({ request }) => {
-  const dir = "dist/client/assets";
+  const dir = "build/client/assets";
   const js = readdirSync(dir).filter((f) => /\.(js|css)$/.test(f));
   expect(js.length).toBeGreaterThan(0);
   for (const f of js) {

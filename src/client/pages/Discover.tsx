@@ -186,16 +186,17 @@ export function Discover() {
       <div className="md:hidden">
         <div className="mt-1 mb-4 flex items-baseline justify-between">
           {signedOut ? (
-            <h1 className="flex items-center gap-2.5 text-28 leading-none font-semibold tracking-n045">
-              {/* Same mark as the desktop header Logo. */}
-              <span aria-hidden="true" className="size-24px rounded-full bg-fg" />
+            <p aria-hidden="true" className="flex items-center gap-2.5 text-28 leading-none font-semibold tracking-n045">
+              {/* Same mark as the desktop header Logo. The page's one h1 is the sr-only one below. */}
+              <span className="size-24px rounded-full bg-fg" />
               Starter
-            </h1>
+            </p>
           ) : (
             <span className="text-28 leading-none font-semibold tracking-n045">Discover</span>
           )}
           {!signedOut && data?.user && (
-            <span className="text-13 text-muted">
+            // The greeting depends on the visitor's clock; the server's may differ.
+            <span className="text-13 text-muted" suppressHydrationWarning>
               {greeting()}, {firstName(data.user.name)}
             </span>
           )}
@@ -213,9 +214,9 @@ export function Discover() {
         </a>
       </div>
 
-      {signedOut && <h1 className="sr-only max-md:hidden">Starter</h1>}
+      {signedOut && <h1 className="sr-only">Starter</h1>}
       {!signedOut && (
-        <h1 className="mb-7 text-34 leading-110 font-semibold tracking-n040 max-md:sr-only">
+        <h1 className="mb-7 text-34 leading-110 font-semibold tracking-n040 max-md:sr-only" suppressHydrationWarning>
           {data?.user ? `${greeting()}, ${firstName(data.user.name)}` : "Discover"}
         </h1>
       )}

@@ -1,13 +1,13 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 import { canvasPlugin } from "./scripts/canvas-plugin";
 import { schemaCanvas } from "./scripts/vite-schema-plugin";
 
 export default defineConfig({
-  // Dev-only plugins (apply: "serve"); both must run before cloudflare() so their middleware answers first
-  // (/schema; /canvas, fixture frames and /__canvas/tokens).
-  plugins: [schemaCanvas(), canvasPlugin(), react(), tailwindcss(), cloudflare()],
+  // Dev-only plugins (apply: "serve") run first so their middleware answers /__schema/* and
+  // /__canvas/tokens. The Worker (src/server/index.ts) is React Router's SSR environment.
+  plugins: [schemaCanvas(), canvasPlugin(), cloudflare({ viteEnvironment: { name: "ssr" } }), tailwindcss(), reactRouter()],
 });

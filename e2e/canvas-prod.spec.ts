@@ -10,7 +10,7 @@ const MARKERS = ["starter-design-canvas", "__canvas/tokens", "starter-canvas-dra
 test("/canvas is a 404 and no canvas code is in the production bundle", async ({ request }, info) => {
   test.skip(info.project.name !== "desktop", "one project is enough");
   for (const path of ["/canvas", "/canvas/components", "/canvas/fail"]) expect((await request.get(path)).status(), path).toBe(404);
-  const dir = "dist/client/assets";
+  const dir = "build/client/assets";
   const files = readdirSync(dir).filter((f) => /\.(js|css)$/.test(f));
   expect(files.length).toBeGreaterThan(0);
   for (const f of files) {

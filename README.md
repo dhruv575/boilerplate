@@ -28,7 +28,7 @@ A small, general social app core you can deploy with one click and then turn int
 
 **Full worked example:** [Stxcks](https://stxcks.cc) ([source](https://github.com/dhruv575/stxcks)), Goodreads for Substack, was built from an earlier version of this template. It adds RSS ingestion, a 1,000-publication catalog, shelves and friends on top of the same core.
 
-**Stack:** one Cloudflare Worker serves both the React 19 + Vite 8 + React Router SPA (static assets) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for avatars, post images and share cards, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives.
+**Stack:** one Cloudflare Worker serves server-rendered React 19 pages (React Router 8 framework mode via `@cloudflare/vite-plugin`, Vite 8) and a Hono API on `/api/*`. It also uses D1 with FTS5, R2 for avatars, post images and share cards, a Cron Trigger, Better Auth 1.7 (email + password, optional GitHub), Tailwind v4 and Vercel's UI SDK primitives.
 
 **Bun runs your tooling; Cloudflare runs your app.** Installs, scripts, demo data, unit tests (`bun test`), lint (oxlint), formatting (oxfmt) and E2E (Playwright) all go through Bun. In production the Worker runs on Cloudflare's workerd runtime, not Bun, so server code sticks to Web/Workers APIs.
 
@@ -86,8 +86,8 @@ E2E needs demo data (`bun run setup`) and a browser: `bunx playwright install ch
 ## Project layout
 
 ```
-src/client/   React app: pages/, components/, ui/ (primitives), lib/, styles/tokens.css
-src/server/   Hono app: app.ts, auth.ts, db.ts, cron.ts, og*.ts, seo.ts, routes/
+src/client/   React app: routes.ts, routes/, root.tsx, pages/, components/, ui/ (primitives), lib/, styles/tokens.css
+src/server/   Worker entry (index.ts), Hono app (app.ts, routes/), pages.ts, auth.ts, db.ts, cron.ts, og*.ts, seo.ts
 src/shared/   API types shared by both sides
 migrations/   D1 SQL (Better Auth schema, app tables + FTS5 + counters)
 seed/         demo-data.ts, seed-demo.ts, setup.ts, og-default.ts (Bun scripts)
@@ -126,7 +126,7 @@ That's the whole setup. There are no API tokens, secrets or environment variable
 
 Social apps cache cards. To refresh: Facebook's [Sharing Debugger](https://developers.facebook.com/tools/debug/) and LinkedIn's [Post Inspector](https://www.linkedin.com/post-inspector/) re-scrape on demand. X, Slack and iMessage cache per URL for days, so share the link with a throwaway query (`?v=2`) to get a fresh card.
 
-**SEO.** Canonical URLs, OG tags, robots.txt and the sitemap use the request origin (or the optional `PUBLIC_URL`). The origin drives canonical URLs, OG tags, robots.txt and the sitemap. The Worker serves `/robots.txt`, `/sitemap.xml`, `/sitemaps/*.xml` and `/llms.txt`, and injects per-route meta and JSON-LD into the HTML (see `.agents/skills/seo/SKILL.md`).
+**SEO.** Canonical URLs, OG tags, robots.txt and the sitemap use the request origin (or the optional `PUBLIC_URL`). The origin drives canonical URLs, OG tags, robots.txt and the sitemap. The Worker serves `/robots.txt`, `/sitemap.xml`, `/sitemaps/*.xml` and `/llms.txt`; every page is server-rendered by React Router with its title, canonical, OG tags and JSON-LD from the route's `meta` export (see `.agents/skills/seo/SKILL.md`).
 
 **Background job.** An hourly Cron Trigger recomputes trending scores (`src/server/cron.ts`): two statements, well inside the Free plan's limits.
 

@@ -10,3 +10,5 @@ seed/.generated
 playwright-report
 playwright-report-canvas
 test-results
+build
+.react-router

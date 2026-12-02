@@ -9,13 +9,13 @@ import { files, read } from "./static";
 
 const css = read("src/client/styles/app.css");
 const tokens = read("src/client/styles/tokens.css");
-const html = read("index.html");
+const html = read("src/client/root.tsx");
 const viewport = html.match(/<meta name="viewport" content="([^"]+)"/)?.[1] ?? "";
 
 describe("react-design", () => {
   it("separators: no middle dot or bullet in CSS, HTML, public/ or docs the linter does not parse", () => {
-    const bad = [...files("src", /\.(css|html|json|svg|md)$/), ...files("public", /\.(html|json|svg|txt|webmanifest|xml)$/), "index.html"].filter((f) =>
-      /[\u00B7\u2022\u2219\u22C5]/.test(read(f)),
+    const bad = [...files("src", /\.(css|html|json|svg|md)$/), ...files("public", /\.(html|json|svg|txt|webmanifest|xml)$/), "src/client/root.tsx"].filter(
+      (f) => /[\u00B7\u2022\u2219\u22C5]/.test(read(f)),
     );
     expect(bad, 'use <Sep /> in JSX and " | " in strings').toEqual([]);
   });
@@ -55,13 +55,13 @@ describe("web-responsiveness", () => {
     expect(html + css + tokens).not.toMatch(/fonts\.(googleapis|gstatic)|use\.typekit|fonts\.bunny/);
   });
 
-  it("R14 routes are code-split: every page loads through a lazy route", () => {
-    const main = read("src/client/main.tsx");
+  it("R14 routes are code-split: every page is its own route module (React Router framework mode)", () => {
+    const config = read("src/client/routes.ts");
+    for (const [, file] of config.matchAll(/"(routes\/[\w/-]+\.tsx)"/g)) expect(existsSync(`src/client/${file}`), file).toBe(true);
     for (const p of files("src/client/pages", /\.tsx$/)) {
       const name = p.split("/").pop()!.replace(".tsx", "");
-      if (name === "Search") continue; // in the main bundle on purpose (mobile-web M2: synchronous focus)
-      expect(main, `${name} should load via lazy: page(() => import("./pages/${name}"))`).toMatch(new RegExp(`import\\("\\./pages/${name}"\\)`));
-      expect(main).not.toMatch(new RegExp(`^import [^\\n]*from "\\./pages/${name}"`, "m"));
+      const users = files("src/client/routes", /\.tsx$/).filter((f) => read(f).includes(`from "../pages/${name}"`));
+      expect(users.length, `${name} is rendered by a route module in src/client/routes/`).toBeGreaterThan(0);
     }
   });
 
@@ -128,13 +128,12 @@ describe("mobile-web", () => {
       expect(existsSync(f), f).toBe(true);
     const manifest = JSON.parse(read("public/manifest.webmanifest"));
     expect(manifest.icons.length).toBeGreaterThan(0);
-    // run_worker_first must not swallow the static files.
-    const wrangler = read("wrangler.jsonc");
-    expect(wrangler).toMatch(/run_worker_first/);
-    for (const f of ["manifest.webmanifest", "apple-touch-icon.png", "favicon.svg"]) expect(wrangler).toContain(`"!/${f}"`);
+    // Static files are served before the Worker (no run_worker_first list to keep in sync).
+    expect(read("wrangler.jsonc")).not.toMatch(/run_worker_first/);
   });
 
   it("M19 missing assets are 404s, never the HTML shell", () => {
-    expect(read("wrangler.jsonc")).toMatch(/"not_found_handling":\s*"none"/);
+    // Unmatched /assets/* reach the Worker, which answers a plain 404 before React Router.
+    expect(read("src/server/index.ts")).toMatch(/startsWith\("\/assets\/"\)\) return new Response\("Not found", \{ status: 404/);
   });
 });

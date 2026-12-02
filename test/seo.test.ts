@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from "bun:test";
 
-import { esc, jsonLd, metaFor, POST_INDEXABLE, renderPage, robotsTxt, SITEMAP_PAGE } from "../src/server/seo";
+import { pageLoader } from "../src/server/pages";
+import { esc, jsonLd, metaFor, POST_INDEXABLE, robotsTxt, SITEMAP_PAGE, toPageMeta } from "../src/server/seo";
+import { metaTags } from "../src/shared/page";
 import { env } from "./harness";
 import { call, seedDemo } from "./helpers";
 
 const BASE = "https://starter.example";
-const SHELL = `<!doctype html><html><head><meta name="description" content="old" data-ssr><title data-ssr>Starter</title></head><body><div id="root"></div></body></html>`;
-const shell = () => new Response(SHELL, { headers: { "content-type": "text/html" } });
 
 let rated: number; // an indexable post
 let unrated: number;
@@ -105,26 +105,49 @@ describe("per-route metadata", () => {
   });
 });
 
-describe("HTML injection", () => {
-  it("rewrites title, replaces description, adds canonical/OG/JSON-LD and server text", async () => {
-    const m = await metaFor(`/p/${rated}`, env.DB, BASE);
-    const res = await renderPage(m, shell(), BASE);
-    const html = await res.text();
-    expect(res.status).toBe(200);
-    expect(html).toContain(`<title data-ssr>${esc(m.title)}</title>`);
-    expect(html).not.toContain('content="old"');
-    expect(html).toContain(`<link rel="canonical" href="${BASE}/p/${rated}" data-ssr>`);
-    expect(html).toContain('<meta property="og:type" content="article">');
-    expect(html).toContain('<script type="application/ld+json">');
-    expect(html).toMatch(/<div id="root"><div class="shell pt-9" data-ssr-body>.*<h1>/s);
-    expect(res.headers.get("x-robots-tag")).toBeNull();
+describe("page loader (server half of every route loader)", () => {
+  const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
+  const load = (path: string, key: string | null, cookie = "") => {
+    const request = new Request(`${BASE}${path}`, { headers: { cookie } });
+    return pageLoader(env, ctx)({ request, url: new URL(request.url) }, key);
+  };
+  const tag = (tags: Record<string, unknown>[], k: string, v: string) => tags.find((t) => t[k] === v);
+
+  it("returns absolute SEO and the page's API data; meta tags carry title, canonical, OG and JSON-LD", async () => {
+    const { page, init } = await load(`/p/${rated}`, `/posts/${rated}`);
+    expect(init.status).toBe(200);
+    expect((page.data as { id: number }).id).toBe(rated);
+    expect(page.seo?.canonical).toBe(`${BASE}/p/${rated}`);
+    const tags = metaTags(page.seo);
+    expect(tags[0]).toEqual({ title: page.seo!.title });
+    expect(tag(tags, "rel", "canonical")).toMatchObject({ tagName: "link", href: `${BASE}/p/${rated}` });
+    expect(tag(tags, "property", "og:type")).toMatchObject({ content: "article" });
+    for (const [k, v] of [
+      ["og:image", `${BASE}/og/p/${rated}.png`],
+      ["og:image:width", "1200"],
+      ["og:image:height", "630"],
+      ["og:image:type", "image/png"],
+    ])
+      expect(tag(tags, "property", k)).toMatchObject({ content: v });
+    expect(tag(tags, "name", "twitter:card")).toMatchObject({ content: "summary_large_image" });
+    expect(tags.some((t) => "script:ld+json" in t)).toBe(true);
+    expect((init.headers as Record<string, string>)["x-robots-tag"]).toBeUndefined();
+    expect((init.headers as Record<string, string>)["cache-control"]).toMatch(/public/);
   });
 
-  it("noindex pages get the header too and keep a 404 status", async () => {
-    const res = await renderPage(await metaFor("/p/999999999", env.DB, BASE), shell(), BASE);
-    expect(res.status).toBe(404);
-    expect(res.headers.get("x-robots-tag")).toBe("noindex, follow");
-    expect(await res.text()).toContain('content="noindex, follow"');
+  it("missing entities are 404 + noindex; signed-in HTML is never publicly cached", async () => {
+    const { page, init } = await load("/p/999999999", "/posts/999999999");
+    expect(init.status).toBe(404);
+    expect((init.headers as Record<string, string>)["x-robots-tag"]).toBe("noindex, follow");
+    expect(tag(metaTags(page.seo), "name", "robots")).toMatchObject({ content: "noindex, follow" });
+    const signedIn = await load("/", "/feed", "better-auth.session_token=x");
+    expect((signedIn.init.headers as Record<string, string>)["cache-control"]).toBe("private, no-store");
+  });
+
+  it("home and other pages use the default card", async () => {
+    const { page } = await load("/", "/feed");
+    expect(tag(metaTags(page.seo), "property", "og:image")).toMatchObject({ content: `${BASE}/og.jpg` });
+    expect(toPageMeta({ status: 200, title: "t", description: "d", path: null, index: false }, BASE).canonical).toBeNull();
   });
 
   it("escapes hostile values", () => {
@@ -147,24 +170,6 @@ describe("indexing rules", () => {
 });
 
 describe("Open Graph cards", () => {
-  it("every public entity points og:image / twitter:image at its 1200x630 card", async () => {
-    for (const [path, card] of [
-      [`/p/${rated}`, `/og/p/${rated}.png`],
-      ["/u/maya", "/og/u/maya.png"],
-    ] as const) {
-      const html = await (await call(path)).text();
-      expect(html).toContain(`<meta property="og:image" content="http://localhost${card}">`);
-      expect(html).toContain(`<meta name="twitter:image" content="http://localhost${card}">`);
-      expect(html).toContain(`<meta property="og:image:width" content="1200">`);
-      expect(html).toContain(`<meta property="og:image:height" content="630">`);
-      expect(html).toContain(`<meta property="og:image:type" content="image/png">`);
-      expect(html).toContain(`<meta name="twitter:card" content="summary_large_image">`);
-      expect(html).toMatch(/<meta property="og:image:alt" content="[^"]+">/);
-    }
-    // Home and other pages use the default card.
-    expect(await (await call("/")).text()).toContain(`<meta property="og:image" content="http://localhost/og.jpg">`);
-  });
-
   it("card routes: unknown entities 404; known ones render a real 1200x630 PNG and cache it in R2", async () => {
     expect((await call("/og/p/999999.png")).status).toBe(404);
     expect((await call("/og/p/abc.png")).status).toBe(404);

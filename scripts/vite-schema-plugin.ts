@@ -49,11 +49,6 @@ export function schemaCanvas(): Plugin {
       const handle = async (req: Connect.IncomingMessage, res: ServerResponse, next: Connect.NextFunction) => {
         const url = new URL(req.url ?? "/", "http://localhost");
         try {
-          if (url.pathname === "/schema" && req.method === "GET") {
-            const html = await server.transformIndexHtml("/schema", readFileSync("index.html", "utf8"));
-            res.setHeader("content-type", "text/html; charset=utf-8");
-            return res.end(html);
-          }
           if (!url.pathname.startsWith("/__schema/")) return next();
           const DB = await db();
           if (url.pathname === "/__schema/schema") {

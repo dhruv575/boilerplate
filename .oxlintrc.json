@@ -12,6 +12,8 @@
   "ignorePatterns": [
     "worker-configuration.d.ts",
     "dist/**",
+    "build/**",
+    ".react-router/**",
     "playwright-report/**",
     "playwright-report-canvas/**",
     "test-results/**",

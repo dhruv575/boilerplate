@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 
 import { signOut, useSession } from "../lib/auth";
 import { useIsMobile } from "../lib/media";
@@ -339,7 +339,6 @@ export function Layout() {
           {(signIn || signInMounted) && <SignInSheet open={signIn} onOpenChange={setSignIn} reason={signInReason} />}
           {save && <SaveSheet open={saveOpen} onOpenChange={setSaveOpen} postId={save.postId} title={save.title} />}
         </Suspense>
-        <ScrollRestoration />
       </SkeletonTheme>
     </UiContext.Provider>
   );

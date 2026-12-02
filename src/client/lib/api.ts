@@ -30,16 +30,15 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   return data;
 }
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000, // fresh for 30s: Back and re-visits render instantly with no refetch
-      gcTime: 10 * 60_000, // kept 10 min after leaving a page
-      retry: (count, err) => !(err instanceof ApiError && err.status < 500) && count < 2,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+export const queryDefaults = {
+  staleTime: 30_000, // fresh for 30s: Back and re-visits render instantly with no refetch
+  gcTime: 10 * 60_000, // kept 10 min after leaving a page
+  retry: (count: number, err: Error) => !(err instanceof ApiError && err.status < 500) && count < 2,
+  refetchOnWindowFocus: false,
+};
+
+/** The browser's cache. Server renders use a fresh client per request (lib/page.ts serverQueryClient). */
+export const queryClient = new QueryClient({ defaultOptions: { queries: queryDefaults } });
 
 /** The query's AbortSignal cancels the request when the key changes (stale searches). */
 const fetchKey = ({ queryKey, signal }: { queryKey: readonly unknown[]; signal?: AbortSignal }) => api<unknown>(queryKey[0] as string, { signal });

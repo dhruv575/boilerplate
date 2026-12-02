@@ -1,22 +1,23 @@
 ---
 name: seo
-description: Search, social and AI-crawler rules for Stxcks (an SPA on Cloudflare Workers with Worker-injected head tags). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
+description: Search, social and AI-crawler rules for this app (React Router framework mode: server-rendered pages on Cloudflare Workers). Use when adding or changing a public route, page title or copy, slugs/URLs, robots/sitemap/llms.txt, structured data, OG images, or anything that decides whether a page is indexable; and when a page shows the wrong title/preview, is missing from search, or appears with private data.
 ---
 
 # SEO
 
 Crawlers and link unfurlers must get correct tags in the **first HTML response**, without
-running JS. The Worker owns that (src/server/seo.ts). The client `<Seo>` component keeps
-tags right during SPA navigation. Both follow the same rules.
+running JS. Every page is server-rendered: its route loader returns `metaFor()` (src/server/seo.ts)
+and its `meta` export renders it. The client `<Seo>` component keeps tags right on client-side
+navigation. Both follow the same rules.
 
 ## Rules
 
 ### Head tags (server first)
 
-- **Every public route has an entry in `metaFor()`.** The Worker injects title, description, robots, canonical, OG/Twitter and JSON-LD with HTMLRewriter, plus a small server body (one `h1`, real text, internal links) inside `#root`. Search Console once flagged Cosign for "no declared canonical" when tags arrived late.
+- **Every public route has an entry in `metaFor()` and a route module with `loader`, `meta` and `headers`** (copy `src/client/routes/post.tsx`). The first HTML carries title, description, robots, canonical, OG/Twitter and JSON-LD, and the real page body (one `h1`, real text, internal links) rendered with the loader's data. Search Console once flagged Cosign for "no declared canonical" when tags arrived late.
 - **Unique title and description per page.** Titles take the form `<thing> · <context> · Stxcks`. Descriptions run 50–160 chars, are built from real data, and have a fallback that's never empty.
 - **One `h1` per page**, matching the title's subject.
-- **Mirror on the client.** Pages render `<Seo title description path index>` with the same title format and the same index rule. `main.tsx` deletes `[data-ssr]` tags at boot so each tag has one owner.
+- **Mirror on the client.** Pages render `<Seo title description path index>` with the same title format and the same index rule. `<Seo>` renders nothing while the server's `meta` tags are showing, so each tag has one owner.
 - **Escape everything.** Use `esc()` for attributes and text and `jsonLd()` for scripts (escapes `<`). Never interpolate raw DB strings into HTML.
 - Do: `{ title: \`${a.title} · ${a.pub_name} · Stxcks\`, description: clip(a.subtitle || a.excerpt || fallback, 160) }`
 - Don't: rely on `document.title` set in an effect, or ship a generic "Stxcks" title for every route.
@@ -31,7 +32,7 @@ tags right during SPA navigation. Both follow the same rules.
 
 ### Indexability and thin pages
 
-- **Missing → real 404** (status 404, noindex). Never serve a 200 SPA shell for a missing entity.
+- **Missing → real 404** (status 404, noindex). Never answer 200 for a missing entity: the loader's status comes from `metaFor()`.
 - **Principle: index pages where Stxcks adds original value.** Cosign's rule: noindex when absent or too thin, and never put a noindexed URL in the sitemap.
 - **Thin → `noindex, follow`.** The current per-type rules are user decisions. They live as SQL fragments (`ARTICLE_INDEXABLE`, `PUB_INDEXABLE`, `USER_INDEXABLE`) shared by pages and sitemaps:
   - Articles: at least 1 reader rating or note
@@ -84,7 +85,7 @@ tags right during SPA navigation. Both follow the same rules.
 
 ## Checklist
 
-- [ ] S1 Every public route has server-injected title, description, robots and canonical in the initial HTML
+- [ ] S1 Every public route has server-rendered title, description, robots and canonical in the initial HTML
 - [ ] S2 Titles and descriptions are unique, data-driven, length-bounded, and never empty
 - [ ] S3 One `h1` and real text in the server body; React replaces it without duplicate head tags
 - [ ] S4 The client `<Seo>` mirrors title format and index rules on SPA navigation
@@ -102,7 +103,7 @@ tags right during SPA navigation. Both follow the same rules.
 - [ ] S16 OG image: 1200×630 JPEG default; article cover otherwise; alt text; `summary_large_image`
 - [ ] S17 Server HTML is anonymous and publicly cacheable; no private data in any SEO surface
 - [ ] S18 Internal links in server bodies; no crawl traps
-- [ ] S19 Tests cover robots, sitemaps, meta injection, 404s and escaping
+- [ ] S19 Tests cover robots, sitemaps, page meta (test/seo.test.ts, e2e/skills/seo.spec.ts), 404s and escaping
 - [ ] S20 Lighthouse SEO is 1.0 on home, article, publication, category and profile
 
 ## Enforcement
@@ -117,4 +118,4 @@ Most checklist items are automated. `lint/coverage.json` (key `"seo"`) names the
 - C:\dev\a16z\cosign\docs\OG_PREVIEWS.md: 1200×630, JPEG over PNG (1.15 MB → 103 KB), cache by visible inputs, anonymous readers, no SVG previews
 - C:\dev\a16z\cosign\apps\cosign-main\app\robots.ts, app\sitemap.xml\route.ts, app\llms.txt\route.ts, app\layout.tsx (metadataBase), app\lists\[handle]\[slug]\page.tsx (thinness rule, ItemList), app\dash\dashboardSeo.ts (robots directives)
 - C:\dev\hobbies\development_blogs\vercel\catalog.json: Next.js Learn SEO course (crawling and indexing, status codes, robots.txt, metadata, URL structure, rendering and ranking)
-- src/server/seo.ts, src/client/components/Seo.tsx, test/seo.test.ts, docs/audit/seo.md
+- src/server/seo.ts, src/server/pages.ts, src/shared/page.ts, src/client/lib/page.ts, src/client/routes/, src/client/components/Seo.tsx, test/seo.test.ts, e2e/skills/seo.spec.ts

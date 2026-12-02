@@ -6,6 +6,7 @@
 import { getPlatformProxy } from "wrangler";
 
 import worker from "../../src/server/index";
+import { pageLoader } from "../../src/server/pages";
 
 export type Stat = { sql: string; rowsRead: number; rowsWritten: number; ms: number };
 export const probe = { log: [] as Stat[] };
@@ -56,7 +57,21 @@ const assets = {
 };
 const env = { ...proxy.env, DB, ASSETS: assets, BETTER_AUTH_SECRET: "measure-secret-measure-secret-0123456789" } as unknown as Env;
 const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
-export const call = (path: string, init?: RequestInit) => worker.fetch(new Request(`http://localhost${path}`, init) as never, env, ctx);
+const PAGE_KEYS: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^\/p\/(\d+)$/, (m) => `/posts/${m[1]}`],
+  [/^\/u\/([^/]+)$/, (m) => `/users/${m[1]}`],
+];
+/** API and SEO routes go through the Worker; page paths run the server page loader (the D1 work of an SSR render). */
+export const call = async (path: string, init?: RequestInit) => {
+  const req = new Request(`http://localhost${path}`, init);
+  for (const [re, key] of PAGE_KEYS) {
+    const m = path.match(re);
+    if (!m) continue;
+    const { page, init: res } = await pageLoader(env, ctx)({ request: req, url: new URL(req.url) }, key(m));
+    return Response.json(page, res);
+  }
+  return worker.fetch(req as never, env, ctx);
+};
 
 // Sign in as the demo user (bun run seed:demo) for the personal endpoints.
 const login = await call("/api/auth/sign-in/email", {
@@ -85,8 +100,8 @@ export const endpoints: [string, string, boolean][] = [
   ["My collections", `/api/me/collections?post=${post.id}`, true],
   ["Me profile", "/api/me/profile", true],
   ["Session", "/api/session", true],
-  ["Post page HTML (SEO)", `/p/${post.id}`, false],
-  ["Profile page HTML (SEO)", "/u/maya", false],
+  ["Post page SSR (SEO + data)", `/p/${post.id}`, false],
+  ["Profile page SSR (SEO + data)", "/u/maya", false],
   ["Sitemap index", "/sitemap.xml", false],
   ["Sitemap posts", "/sitemaps/posts-1.xml", false],
   ["Sitemap users", "/sitemaps/users-1.xml", false],
